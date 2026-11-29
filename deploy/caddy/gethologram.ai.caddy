@@ -108,6 +108,10 @@ gethologram.ai, hub.uor.foundation {
 	# Everything else is this repository's site, as pages.yml builds it, published on IPFS (no longer GitHub Pages).
 	# A path the site does not hold gets its 404.html, as Pages gave it: the hub's own router reads the address.
 	handle {
+		# Cloudflare's edge keeps the site's static files near every visitor and answers from its copy while it
+		# refreshes it, so no visitor waits on this server. Browsers do not read this header; pages are not
+		# edge-cached (Cloudflare's default), so the guide a tool gets at / is never served to a browser.
+		header Cloudflare-CDN-Cache-Control "public, max-age=300, stale-while-revalidate=86400"
 		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk{uri}
 		reverse_proxy hub-ipfs:8080 {
 			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
