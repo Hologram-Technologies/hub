@@ -91,12 +91,7 @@ fn apex_hk_30() {
     {
         let upstream = upstream.trim_end_matches(" {");
         assert!(
-            [
-                "hub-edge:8787",
-                "hub-spaces:8080",
-                "https://hologram-technologies.github.io"
-            ]
-            .contains(&upstream),
+            ["hub-edge:8787", "hub-spaces:8080", "hub-ipfs:8080"].contains(&upstream),
             "the apex may answer only from this repository's edge, Spaces and site, not {upstream}"
         );
     }
@@ -162,20 +157,25 @@ fn block(routes: &str, head: &str) -> String {
         )
 }
 
-/// The route that sends a tool's bare request to the guide Pages publishes.
+/// The IPNS name the site is published under, which the IPFS node beside the
+/// edge (hub-ipfs) holds the key of and answers from.
+const SITE: &str = "/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk";
+
+/// The route that sends a tool's bare request to the guide the site publishes.
 fn tool_route() -> String {
     [
-        "@tool {",
-        "path /",
-        "header_regexp tool User-Agent ^(curl|Wget|HTTPie|xh)/",
-        "}",
-        "header / Vary User-Agent",
-        "handle @tool {",
-        "rewrite * /hub/agent.txt",
-        "reverse_proxy https://hologram-technologies.github.io {",
-        "header_up Host hologram-technologies.github.io",
-        "}",
-        "}",
+        "@tool {".to_string(),
+        "path /".to_string(),
+        "header_regexp tool User-Agent ^(curl|Wget|HTTPie|xh)/".to_string(),
+        "}".to_string(),
+        "header / Vary User-Agent".to_string(),
+        "handle @tool {".to_string(),
+        format!("rewrite * {SITE}/agent.txt"),
+        "reverse_proxy hub-ipfs:8080 {".to_string(),
+        "header_up Host 127.0.0.1".to_string(),
+        format!("header_down Location ^{SITE}/ /"),
+        "}".to_string(),
+        "}".to_string(),
     ]
     .join(
         "
@@ -312,5 +312,87 @@ fn apex_hk_34() {
     assert!(
         smoke.contains("wider than the window"),
         "the published-site check must fail on any part of the landing wider than the window"
+    );
+}
+
+/// A source file with its `//` comments removed, so a needle named only in a
+/// comment cannot satisfy the test.
+fn code(relative: &str) -> String {
+    read(relative)
+        .lines()
+        .map(|line| match line.find("//") {
+            Some(at) if !line[..at].ends_with(':') => &line[..at],
+            _ => line,
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// `HK-55`: The hub's page boots its kernel in a holospace: the holospace kernel judges the holo (seal, members, provenance, every acceptance example) before anything of it runs, the kernel runs as a container in a worker of its own under the holospace's limits and never in the page, the holospace library is the pinned release held byte for byte, and a return visit takes the holo's verdict and its guest from the holospace store by their BLAKE3 label
+#[test]
+fn apex_hk_55() {
+    use sha2::{Digest, Sha256};
+
+    let lock: serde_json::Value = serde_json::from_str(&read("web/holospace.lock.json"))
+        .expect("web/holospace.lock.json is JSON");
+    let commit = lock["commit"]
+        .as_str()
+        .expect("the lock names the release's commit");
+    assert!(
+        commit.len() == 40 && commit.bytes().all(|b| b.is_ascii_hexdigit()),
+        "the lock names a full commit"
+    );
+    let folder = format!("web/holospace/{}", &commit[..12]);
+    let files = lock["files"]
+        .as_array()
+        .expect("the lock lists the library's files");
+    assert!(!files.is_empty(), "the lock must pin the library's files");
+    for file in files {
+        let path = file["path"].as_str().expect("a pinned file has a path");
+        let full = repo_model::repo_root().join(&folder).join(path);
+        let bytes =
+            std::fs::read(&full).unwrap_or_else(|e| panic!("reading {}: {e}", full.display()));
+        assert_eq!(
+            bytes.len() as u64,
+            file["size"].as_u64().expect("a pinned file has a size"),
+            "{path} is not the size the lock pins"
+        );
+        let digest: String = Sha256::digest(&bytes)
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(
+            digest,
+            file["sha256"]
+                .as_str()
+                .expect("a pinned file has a SHA-256"),
+            "{path} is not the bytes the lock pins"
+        );
+    }
+
+    let page = code("web/hub.mjs");
+    let library = format!(
+        r#"from "./holospace/{}/holospace.bundle.mjs";"#,
+        &commit[..12]
+    );
+    assert!(
+        page.contains(&library),
+        "web/hub.mjs must import the holospace library the lock pins ({library})"
+    );
+    assert!(
+        !page.contains("prism-code/src/browser.mjs"),
+        "web/hub.mjs must not open the kernel with prism-code's in-page loader"
+    );
+    for needle in [
+        "await h.open(bytes, { prove: false, receipt: true })",
+        "if (opened.verdict !== \"verified\")",
+        "await h.contain({ bytes, opened, space })",
+        "await h.app({ address: labelOf(bytes) })",
+    ] {
+        assert!(page.contains(needle), "web/hub.mjs must contain `{needle}`");
+    }
+    assert!(
+        !page.contains("h.run("),
+        "the kernel must never run in the page: nothing may fall back to h.run"
     );
 }

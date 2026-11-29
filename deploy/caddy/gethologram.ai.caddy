@@ -96,19 +96,35 @@ gethologram.ai, hub.uor.foundation {
 	}
 	header / Vary User-Agent
 	handle @tool {
-		rewrite * /hub/agent.txt
-		reverse_proxy https://hologram-technologies.github.io {
-			header_up Host hologram-technologies.github.io
+		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/agent.txt
+		reverse_proxy hub-ipfs:8080 {
+			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
+			# makes kubo a plain path gateway; its directory redirects come back relative to the apex.
+			header_up Host 127.0.0.1
+			header_down Location ^/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/ /
 		}
 	}
 
-	# Everything else is this repository's site, as Pages publishes it. Pages answers a directory without its slash
-	# with an absolute redirect to its own host; that Location is made relative so a reader stays on the apex.
+	# Everything else is this repository's site, as pages.yml builds it, published on IPFS (no longer GitHub Pages).
+	# A path the site does not hold gets its 404.html, as Pages gave it: the hub's own router reads the address.
 	handle {
-		rewrite * /hub{uri}
-		reverse_proxy https://hologram-technologies.github.io {
-			header_up Host hologram-technologies.github.io
-			header_down Location ^https://hologram-technologies\.github\.io/hub/ /
+		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk{uri}
+		reverse_proxy hub-ipfs:8080 {
+			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
+			# makes kubo a plain path gateway; its directory redirects come back relative to the apex.
+			header_up Host 127.0.0.1
+			header_down Location ^/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/ /
+			@missing status 404
+			handle_response @missing {
+				rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/404.html
+				reverse_proxy hub-ipfs:8080 {
+					header_up Host 127.0.0.1
+					@found status 2xx
+					handle_response @found {
+						copy_response 404
+					}
+				}
+			}
 		}
 	}
 }
@@ -123,9 +139,12 @@ http://gethologram.ai, http://hub.uor.foundation {
 	}
 	header / Vary User-Agent
 	handle @tool {
-		rewrite * /hub/agent.txt
-		reverse_proxy https://hologram-technologies.github.io {
-			header_up Host hologram-technologies.github.io
+		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/agent.txt
+		reverse_proxy hub-ipfs:8080 {
+			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
+			# makes kubo a plain path gateway; its directory redirects come back relative to the apex.
+			header_up Host 127.0.0.1
+			header_down Location ^/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/ /
 		}
 	}
 	handle {
