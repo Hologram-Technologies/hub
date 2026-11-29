@@ -56,6 +56,17 @@ planted-defect evidence for this change.
 | `web/hub.mjs` falls back to `h.run(opened)` when `h.contain` fails | `cargo test --locked -p repo-conformance --test apex apex_hk_55` | `the kernel must never run in the page: nothing may fall back to h.run` | passes |
 | one byte appended to `web/holospace/d92bc5908c87/kernels/kernel.json` | same | `kernels/kernel.json is not the size the lock pins` | passes |
 
+## prism-code cannot prove this model
+
+Built with prism-code 0.11.8 on 2026-11-29 (Lean `v4.32.2`, the lock it
+accepts), the model's 33 theorems came back 1 proved and 32
+`proof.rejected ... no proof found (Map maximum size exceeded)` after 11 hours:
+prism-code's JavaScript prover outgrows the largest map JavaScript allows on
+the hub's decision proofs. The SDK image proves them with Lean. So the holo v6
+this change needs has to come from an SDK image that writes one (PrismPM has
+since `a839904bc`); until `prismpm.lock` names such an image, the `pages.yml`
+step that builds it fails, and `web/hub.mjs` has no contained kernel to open.
+
 ## Open owner actions
 
 - **The SDK boundary.** `AGENTS.md` says to use PrismPM only through the SDK
