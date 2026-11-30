@@ -220,9 +220,10 @@ jobs:
           predicate-type: https://hologram.foundation/hub/index/v1
           # Two sources, named apart, because they are not equally first-hand:
           # every fact about a release is Hugging Face's own answer, and which
-          # other sources hold its bytes is the old hub's claim, as this
-          # repository recorded it once (sources/holders.json, HK-29).
-          predicate: '{"tool":"tools/index.mjs","releases":"https://huggingface.co","holders":"sources/holders.json, read from https://gethologram.ai/data/files on 2026-11-16"}'
+          # other sources hold its bytes is this repository's comparison of
+          # each host's hashes with Hugging Face's (sources/holders.json,
+          # written by tools/holders.mjs, HK-29, HK-56).
+          predicate: '{"tool":"tools/index.mjs","releases":"https://huggingface.co","holders":"sources/holders.json, written by tools/holders.mjs"}'
           show-summary: false
 
       # ---- the canonical UOR addresses of the models this build streamed

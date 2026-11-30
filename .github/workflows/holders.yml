@@ -1,0 +1,56 @@
+name: holders
+
+# Rewrites sources/holders.json: which hosts other than Hugging Face hold each
+# release's bytes (HK-56). The record used to come from the old hub's daily
+# build, which stopped on 2026-11-16 and left it frozen; this keeps it current
+# by asking each host directly. The result is a pull request, not a push, so a
+# change in who holds what is reviewed before the signed index is built on it.
+#
+# Weekly, not nightly: a run asks ModelScope about every file of every release,
+# about two hours, and a holder rarely changes faster than that.
+
+on:
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: holders
+  cancel-in-progress: false
+
+jobs:
+  holders:
+    name: ask each host what it holds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Rewrite the record
+        shell: bash
+        run: node tools/holders.mjs 500
+      - name: Open the new record as a pull request
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1
+        with:
+          branch: automation/holders
+          add-paths: sources/holders.json
+          commit-message: "Record which hosts hold each release, asked of each host"
+          delete-branch: true
+          title: "Record which hosts hold each release"
+          body: |
+            Written by `tools/holders.mjs` (HK-56). A host is listed as holding
+            a file only when its hash for that file equals Hugging Face's for
+            the revision Hugging Face names. The index reads this record
+            (HK-29), so merging it changes the second sources the next signed
+            index names.

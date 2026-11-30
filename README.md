@@ -14,7 +14,8 @@ answers `HF_ENDPOINT`, the Spaces and their object store run from
 itself from is Hugging Face: which models to index, and every fact in a release
 record, are Hugging Face's own answers, and the edge calls no hub but this
 repository's signed index. Which other sources hold a release's bytes is read
-from `sources/holders.json`, carried here (HK-29). The plan is in
+from `sources/holders.json`, which `tools/holders.mjs` writes by comparing each
+host's hashes with Hugging Face's (HK-29, HK-56). The plan is in
 [docs/brief.md](docs/brief.md); what was measured before building is in
 [docs/phase1-study.md](docs/phase1-study.md), and how the site was moved here
 is in [docs/cutover.md](docs/cutover.md).
