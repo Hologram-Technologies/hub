@@ -3510,3 +3510,12 @@ it, with the big file's bytes equal to the source's; a second run with the
 same list did nothing; a changed file was the only one fetched again; a list
 naming a size the served file does not have, and a list with `../etc/passwd`,
 were each refused with the published root and name unchanged.
+
+The first publish of main's build (13,229 files, 882 MB) placed 46 files a
+minute: four `docker exec` calls per file, each most of a second. The script
+now decides which files it already holds in one pass, adds and places files
+through the node's API on loopback (about 43 ms a copy, measured on the
+server), and writes the directory once at the end; it placed 229 files a
+minute while fetching every file, and a later build fetches only what changed.
+The IPNS publish itself takes about 27 seconds. The three planted defects
+above are rejected by the same assertions.

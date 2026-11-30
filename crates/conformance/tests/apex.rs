@@ -361,11 +361,11 @@ fn apex_hk_57() {
     );
     for (needed, why) in [
         (
-            r#"curl -fsS --retry 3 "$PAGES/site-manifest.json""#,
+            r#"curl -fsS --retry 6 --retry-all-errors --retry-delay 5 "$PAGES/site-manifest.json""#,
             "take the list from the Pages site",
         ),
         (
-            r#"curl -fsS --retry 3 "$PAGES/$url""#,
+            r#"curl -fsS --retry 6 --retry-all-errors --retry-delay 5 "$PAGES/$url""#,
             "take each file from the Pages site",
         ),
         (
