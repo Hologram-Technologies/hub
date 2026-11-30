@@ -40,7 +40,7 @@ carrying out the kernel's answer, or a byte range smaller than a file.
 Goal: a user who changes one endpoint gets only checked bytes, for the models
 people actually load.
 
-1. **Stream checked bytes.** The runner sends each piece as soon as its piece
+1. **Stream checked bytes.** As decided below, the runner sends each piece as soon as its piece
    hash matches, rather than the whole file after its file hash. This extends
    HK-10 from a file to a piece, so it is a kernel change with its own theorem
    and must say what a client holds if a later piece fails. It removes the
@@ -113,13 +113,18 @@ Goal: the vision's threat, answered and shown.
 Exit: the drill passes for all four families in all three formats with Hugging
 Face unreachable.
 
+## Decided for Phase 1 (2026-11-30)
+
+| Decision | Chosen | Why |
+| --- | --- | --- |
+| Streaming | Yes. An addressed file is sent piece by piece, each only after its piece hash matches, and a failed piece is fetched again from another source. A file with only a whole-file hash is streamed except its final piece, which is sent only when the whole file's hash matches; otherwise the connection is cut, so no client ever holds a complete file with the wrong hash. | The 10-second client timeout ends for every file, not only addressed ones, and the guarantee a client relies on (a complete file is the right file) is kept. |
+| Tensor address | The BLAKE3 of the tensor's data, as now; dtype, shape and byte order stay bound by the file's canonical skeleton, the manifest. | No address changes; identical data deduplicates; it is uor-addr's leaf, so the hub stays one number with upstream. |
+| Range checks | The 1 MiB piece tables, as now (HK-43, HK-44). | They exist and are tested, and they already check one tensor or one piece from a ranged read. Bao's 1 KiB chunks can follow if a smaller unit is needed. |
+
 ## Owner decisions, NOT_ESTABLISHED until decided
 
 | Decision | Why it matters |
 | --- | --- |
-| Whether a tensor's address binds dtype, shape and byte order, as the prompt asks, or stays the BLAKE3 of its data with those bound by the file's skeleton | Changes every address and the dedup semantics; uor-addr is upstream |
-| Bao 1 KiB chunk proofs, or the current per-tensor piece tables | Bao checks any range; piece tables already exist and are tested (HK-43, HK-44) |
-| Delivering a piece before its file is complete | Phase 1 item 1 changes HK-10's guarantee |
 | Who may sign a release, and how a publisher's identity is bound to a namespace | Phase 2 rests on it |
 | Who may sign a derivation, and what "reproduced" requires | Phase 3 item 1 |
 | Where the hub runs beyond one server, and who else holds the index's signing role | G5 |
