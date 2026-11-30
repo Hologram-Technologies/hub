@@ -603,3 +603,68 @@ fn kernel_hk_49() {
     );
     identity_decision_is_fixed();
 }
+
+/// `HK-59`: A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file
+#[test]
+fn kernel_hk_59() {
+    // Lean proves the two halves for every input.
+    pinned(
+        "StreamFinal",
+        "breaksStreamFinal",
+        "((((Stream::releaseDecision release) =? (Stream::answerSend)) && ((project release final) =? 1)) && (not ((project release accepted) =? 1)))",
+        "streamFinalHolds",
+        "release",
+        "Quot.sound, propext",
+    );
+    pinned(
+        "StreamResume",
+        "breaksStreamResume",
+        "(((Stream::resumeDecision resume) =? (Stream::answerResume)) && (not ((project resume sentEarly) =? 0)))",
+        "streamResumeHolds",
+        "resume",
+        "Quot.sound, propext",
+    );
+    let model = read("app/src/Stream.lex.tex");
+    assert!(
+        declaration(&model, "releaseDecision").ends_with("  body: (if ((project release final) =? 1) then (if ((project release accepted) =? 1) then (answerSend) else (answerCut)) else (answerSend))"),
+        "releaseDecision changed"
+    );
+    assert!(
+        declaration(&model, "resumeDecision").ends_with(
+            "  body: (if ((project resume sentEarly) =? 0) then (answerResume) else (answerWhole))"
+        ),
+        "resumeDecision changed"
+    );
+
+    // The runner carries out exactly that rule, and only that rule decides.
+    let rule = read("runner/stream.mjs");
+    for line in [
+        "export const SEND = 40, CUT = 41, RESUME = 42, WHOLE = 43;",
+        "export const releaseDecision = (final, accepted) => (final === 1 ? (accepted === 1 ? SEND : CUT) : SEND);",
+        "export const resumeDecision = (sentEarly) => (sentEarly === 0 ? RESUME : WHOLE);",
+    ] {
+        assert!(
+            rule.contains(line),
+            "runner/stream.mjs must transcribe the kernel's rule: {line}"
+        );
+    }
+    let runner = read("runner/local.mjs");
+    for used in [
+        "import { CUT, RESUME, releaseDecision, resumeDecision } from \"./stream.mjs\";",
+        "releaseDecision(1, accepted) === CUT",
+        "resumeDecision(sentEarly.has(stable) ? 1 : 0) === RESUME",
+    ] {
+        assert!(
+            runner.contains(used),
+            "runner/local.mjs must ask the rule before it sends: {used}"
+        );
+    }
+
+    // And a real stream is exercised: the final piece held, a bad file cut
+    // before it completes, a resume answered with the whole file.
+    let workflow = read(".github/workflows/runner.yml");
+    assert!(
+        workflow.contains("run: node tests/runner/stream.mjs"),
+        "the runner workflow must run tests/runner/stream.mjs"
+    );
+}

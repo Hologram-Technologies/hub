@@ -178,3 +178,9 @@ Feature: kernel
     Given the kernel model in app/src/Kernel.lex.tex
     When the Lean kernel checks identityTensorsHolds in app/src/Proofs/IdentityTensors.lex.tex during prismpm verify
     Then no input meets breaksIdentityTensors
+
+  @HK-59 @build
+  Scenario: A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file
+    Given the fixture HK-59 needs
+    When the suite exercises HK-59
+    Then A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file

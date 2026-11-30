@@ -363,3 +363,9 @@ id = "HK-58"
 level = "build"
 suite = "runner"
 statement = "The local runner starts with one command that builds it from main, keeps its verified cache across restarts and comes back after a reboot, and the image holds every file the runner loads, so checking every byte is the default for anyone who points HF_ENDPOINT at it"
+
+[[id]]
+id = "HK-59"
+level = "build"
+suite = "kernel"
+statement = "A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file"

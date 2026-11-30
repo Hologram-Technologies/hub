@@ -84,6 +84,7 @@ model does not sanction.
 | `HK-47` | `build` | A BLAKE3 address is minted only for a file that has none, never over an existing one |
 | `HK-48` | `build` | A file with an address is served only on the BLAKE3 axis |
 | `HK-49` | `build` | A file is served or minted only when every tensor it declares matches its address |
+| `HK-59` | `build` | A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file |
 
 ## pieces
 

@@ -69,6 +69,9 @@ jobs:
         # that is published, not only with the one in this tree.
         shell: bash
         run: node tests/runner/serve.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: A file streams as it arrives, and only a checked file completes (HK-59)
+        shell: bash
+        run: node tests/runner/stream.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: Install the Hugging Face client
         shell: bash
         run: |
