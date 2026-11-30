@@ -3582,3 +3582,57 @@ refused before it built anything.
 | --- | --- |
 | garbage collection after publishing removed | `the publish script must take back the replaced build's disk` |
 | the periodic write removed, `if false; then` | `the publish script must write its changes before the node's limit of unwritten ones` |
+
+## HK-59: a file streams while it arrives, and only a checked file completes
+
+The runner checked a whole file before its first byte, and the Hugging Face
+client gives up after ten seconds without one, so a large file failed through
+the runner unless the client's timeout was raised (HK-58). `app/src/Stream.lex.tex`
+now decides what may be sent: a streamed file's final piece only once the whole
+file matches its address (`Proofs.StreamFinal.streamFinalHolds`), and a resume
+from where the client left off only when no byte of the file went out before it
+was checked (`Proofs.StreamResume.streamResumeHolds`). `runner/stream.mjs`
+transcribes the rule and `runner/local.mjs` asks it before it sends.
+
+A per-piece rule was considered first and dropped: piece tables cover each
+tensor over 1 MiB (HK-44), not a whole file, so a file's header and small
+tensors have no piece hash to check while streaming. Holding back the final
+piece works for every file. Resuming is the hazard it leaves:
+`huggingface_hub` 2.4.0 appends a ranged answer to the bytes it holds
+(`file_download.py:377`) and checks only the size (`:443`, `:490`), but on a
+`200` to a ranged request it discards its partial copy (`:405`-`:417`). So a
+resume of a file that went out before it was checked is answered with the whole
+file.
+
+`tests/runner/stream.mjs`, against sources that send half a MiB every 150 ms:
+the first byte reached the client about 930 ms before the source finished and
+nothing of the final 1 MiB went early; a source sending other bytes was cut
+after 2.5 of 3.5 MiB; resuming that cut download got the whole file, `200`; a
+file never sent early resumed with `206`; a resume while the file was still
+arriving joined the stream and got the whole file, `200`, before the source
+finished. Every other runner test passes unchanged.
+
+Through the runner's image, `hf download openai-community/gpt2
+model.safetensors` with the client's default settings: downloaded in 309 s,
+SHA-256 `248dfc3911869ec4...`, Hugging Face's `lfs.oid`. The client timed out
+once on the source's first byte, resumed, and joined the stream. Before this
+change the same command failed after 324 s, every resume waiting for the whole
+file.
+
+Lean's proof ran locally in the pinned SDK image and was stopped twice by the
+disk, once after LexLean reported the exact axioms the proofs use
+(`[Quot.sound, propext]`, now declared); the proof gate in CI proves them.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/kernel.rs:610:
+    HK-59 is registered and not built: assert what its scenario states
+
+Planted, each restored before the next:
+
+| Defect | Rejected with |
+| --- | --- |
+| the final piece sent without asking the rule | `runner/local.mjs must ask the rule before it sends: releaseDecision(1, accepted) === CUT` |
+| nothing held back, `const early = head.size;` | `no byte of the final piece may go before the file is checked (sent 3145728 early)` |
+| every resume answered from where it left off | `runner/local.mjs must ask the rule before it sends: ...` and `a resume of a file sent before it was checked must be answered with the whole file` |
+| the kernel's rule sending every final piece | `releaseDecision changed` |

@@ -1,0 +1,39 @@
+\begin{lexlean}{Stream}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Kernel}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: answerSend, parameters: [], result: Nat, body: 40}
+
+definition{name: answerCut, parameters: [], result: Nat, body: 41}
+
+definition{name: answerResume, parameters: [], result: Nat, body: 42}
+
+definition{name: answerWhole, parameters: [], result: Nat, body: 43}
+
+structure{
+  name: Release,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: final, type: Nat}, {name: accepted, type: Nat}]
+}
+
+structure{name: Resume, type_parameters: [], parameters: [], fields: [{name: sentEarly, type: Nat}]}
+
+definition{
+  name: releaseDecision,
+  parameters: [release : Release],
+  result: Nat,
+  body: (if ((project release final) =? 1) then (if ((project release accepted) =? 1) then (answerSend) else (answerCut)) else (answerSend))
+}
+
+definition{
+  name: resumeDecision,
+  parameters: [resume : Resume],
+  result: Nat,
+  body: (if ((project resume sentEarly) =? 0) then (answerResume) else (answerWhole))
+}
+\end{semanticmodule}
+\end{lexlean}

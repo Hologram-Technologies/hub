@@ -1,0 +1,31 @@
+\begin{lexlean}{Proofs.StreamResume}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Kernel}
+\importmodule{Stream}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksStreamResume,
+  parameters: [resume : Stream::Resume],
+  result: Bool,
+  body: (((Stream::resumeDecision resume) =? (Stream::answerResume)) && (not ((project resume sentEarly) =? 0)))
+}
+
+theorem{
+  name: streamResumeHolds,
+  parameters: [resume : Stream::Resume],
+  statement: ((breaksStreamResume resume) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      Stream::answerResume,
+      Stream::answerWhole,
+      Stream::resumeDecision,
+      breaksStreamResume
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

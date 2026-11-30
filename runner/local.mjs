@@ -28,7 +28,7 @@
 import { createHash } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, open, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { dirname, join } from "node:path";
 import { tmpdir } from "node:os";
@@ -42,6 +42,7 @@ import { lookup, fetchTorrent } from "./pirateface.mjs";
 import { announce, fetchPieces, peerId } from "./swarm.mjs";
 import { findFile, piecesOf, readMagnet } from "./torrent.mjs";
 import { checkTensorsOfFile, loadManifest } from "./uor.mjs";
+import { CUT, RESUME, releaseDecision, resumeDecision } from "./stream.mjs";
 
 const HF = "https://huggingface.co";
 // The edge's three, and the swarm as the fourth. The kernel has exactly four
@@ -66,6 +67,16 @@ const torrents = new Map();
 // `huggingface_hub` retry loop started four concurrent swarm fetches and none
 // of them finished.
 const inflight = new Map();
+// A fetch in flight that a response streams from: the partial file it writes
+// and a way to wake the response when more of it is on disk.
+const growing = new Map();
+// Every file this runner ever sent bytes of before the file was checked
+// (HK-59). A client may hold such bytes from a download that was cut, so a
+// request to resume one is answered with the whole file. Kept on disk, because
+// the client's partial copy outlives a restart.
+let sentEarly = new Set();
+// The final piece of a streamed file is held until the file is checked.
+const FINAL_PIECE = 1 << 20;
 const quarantined = new Set();
 const id = peerId();
 // BLAKE3, at the piece hasher's speed (about 1 GB/s on one core), for every
@@ -105,6 +116,11 @@ export async function start({ holo, index, manifests = null, huggingFace = true,
     mints = new Map(Object.entries(JSON.parse(await readFile(join(settings.cacheDir, "mints.json"), "utf8"))));
   } catch {
     mints = new Map();
+  }
+  try {
+    sentEarly = new Set(JSON.parse(await readFile(join(settings.cacheDir, "sent-early.json"), "utf8")));
+  } catch {
+    sentEarly = new Set();
   }
   return {
     ...ready, runner: "local", sources: SOURCES, cache: settings.cacheDir,
@@ -171,11 +187,109 @@ async function cached(address) {
   }
 }
 
-async function fetchHttp(url, destination, timeoutMs = 30 * 60000) {
+async function fetchHttp(url, destination, onProgress = () => {}, timeoutMs = 30 * 60000) {
   const response = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   await mkdir(dirname(destination), { recursive: true });
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(destination));
+  const out = createWriteStream(destination);
+  // Called once each chunk is on disk, so a response reading the partial file
+  // never reads past what is there.
+  out.on("drain", onProgress);
+  const written = new Transform({ transform(chunk, _encoding, done) { done(null, chunk); setImmediate(onProgress); } });
+  await pipeline(Readable.fromWeb(response.body), written, out);
+  onProgress();
+}
+
+async function rememberSentEarly(key) {
+  if (sentEarly.has(key)) return;
+  sentEarly.add(key);
+  await writeFile(join(settings.cacheDir, "sent-early.json"), JSON.stringify([...sentEarly])).catch(() => {});
+}
+
+// A file answered while it is still arriving (HK-59): every byte but the final
+// piece is sent as it reaches the disk, at the pace the client reads it, and
+// the final piece only when the kernel's release rule says the checked file
+// may go. Otherwise the stream is cut, and the client never holds a complete
+// file that is not this one. `settled` is the fetch-and-check job: it resolves
+// with the checked file's path, or rejects.
+function streamed(head, key, into, settled) {
+  const headers = {
+    ...CORS,
+    "content-type": "application/octet-stream",
+    etag: `"${head.etag}"`,
+    "x-linked-etag": `"${head.etag}"`,
+    "x-linked-size": String(head.size),
+    "x-repo-commit": head.commit,
+    "x-hub-source": head.source,
+    "x-hub-runner": "local",
+    "accept-ranges": "bytes",
+    "cache-control": "no-store",
+    "content-length": String(head.size),
+  };
+  const early = head.size - Math.min(head.size, FINAL_PIECE);
+  let sent = 0;
+  let fd = null;
+  let outcome = null;
+  settled.then((path) => { outcome = { path }; }, (error) => { outcome = { error }; });
+  const progress = growing.get(key);
+  const nextEvent = () => new Promise((resolve) => {
+    progress.wakers.add(resolve);
+    settled.then(resolve, resolve);
+  });
+  const read = async (handle, at, limit) => {
+    const buffer = Buffer.alloc(Math.min(1 << 20, limit - at));
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, at);
+    return buffer.subarray(0, bytesRead);
+  };
+  const body = new ReadableStream({
+    async pull(controller) {
+      for (;;) {
+        if (sent < early) {
+          if (!fd) fd = await open(into, "r").catch(() => null);
+          const onDisk = fd ? (await fd.stat()).size : 0;
+          const limit = Math.min(onDisk, early);
+          if (limit > sent) {
+            const chunk = await read(fd, sent, limit);
+            sent += chunk.length;
+            controller.enqueue(new Uint8Array(chunk));
+            return;
+          }
+          if (!outcome) {
+            await nextEvent();
+            continue;
+          }
+        }
+        if (!outcome) {
+          await nextEvent();
+          continue;
+        }
+        await fd?.close().catch(() => {});
+        fd = null;
+        const accepted = outcome.path ? 1 : 0;
+        if (releaseDecision(1, accepted) === CUT) {
+          controller.error(new Error(`the file did not match its address; cut after ${sent} bytes`));
+          return;
+        }
+        const handle = await open(outcome.path, "r");
+        try {
+          while (sent < head.size) {
+            const chunk = await read(handle, sent, head.size);
+            if (!chunk.length) break;
+            sent += chunk.length;
+            controller.enqueue(new Uint8Array(chunk));
+          }
+        } finally {
+          await handle.close();
+        }
+        controller.close();
+        return;
+      }
+    },
+    async cancel() {
+      await fd?.close().catch(() => {});
+    },
+  });
+  return new Response(body, { status: 200, headers });
 }
 
 // One file out of the swarm. Every piece is checked against the torrent's own
@@ -305,6 +419,8 @@ async function serveFile(request, via, repo, revision, path, onNote) {
   // `edge.addressOf` is the same function the edge fills `addressed` from, so
   // the kernel never permits a file this cannot then verify.
   const address = lfs?.sha256 ?? edge.addressOf(info.record, path);
+  // The file's name before and after it is minted, for what HK-59 remembers.
+  const stable = address ?? sibling?.blobId;
 
   // A source this request already asked and could not get the file from. The
   // kernel reads two different facts here and the runner must not confuse
@@ -401,16 +517,27 @@ async function serveFile(request, via, repo, revision, path, onNote) {
       // is about to move, and a client that gives up and retries must not
       // start a second download that competes with the first for the same
       // peers.
+      let started = false;
       const job = inflight.get(key) ?? (() => {
+        started = true;
+        const into = join(settings.cacheDir, "partial", `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`);
+        // Every response streaming this file waits on the same fetch.
+        growing.set(key, { into, source, wakers: new Set() });
+        const wake = () => {
+          const g = growing.get(key);
+          if (!g) return;
+          const waiting = [...g.wakers];
+          g.wakers.clear();
+          for (const w of waiting) w();
+        };
         const made = (async () => {
-          const into = join(settings.cacheDir, "partial", `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`);
           try {
             if (source === "pirateface") await fetchSwarm(swarm, path, into, onNote);
             else {
               const target = source === "huggingface.co"
                 ? `${HF}/${repo}/resolve/${info.sha}/${path}`
                 : `${held.sources.find((x) => x.kind === source).resolve}${path}`;
-              await fetchHttp(target, into);
+              await fetchHttp(target, into, wake);
             }
           } catch (error) {
             await unlink(into).catch(() => {});
@@ -442,12 +569,13 @@ async function serveFile(request, via, repo, revision, path, onNote) {
           return (await cached(settled))?.path ?? into;
         })();
         inflight.set(key, made);
-        made.catch(() => {}).then(() => inflight.delete(key));
+        made.catch(() => {}).then(() => {
+          inflight.delete(key);
+          growing.delete(key);
+        });
         return made;
       })();
-      try {
-        file = await job;
-      } catch (error) {
+      const failedWith = (error) => {
         if (error.unreachable) {
           onNote(`${source} could not deliver ${repo}/${path}: ${error.message}`);
           silent.add(source);
@@ -457,6 +585,31 @@ async function serveFile(request, via, repo, revision, path, onNote) {
           if (error.expected) mismatch ??= { expected: error.expected, found: error.found };
         }
         edge.report(source, false);
+      };
+
+      // A file being fetched from an HTTP source is answered while it arrives,
+      // so a client never waits for the whole file before its first byte
+      // (HK-59). That holds for the request that started the fetch and for
+      // any that comes while it runs: a second client, or this one resuming
+      // after its own timeout. A request that may resume where it left off
+      // (the resume rule says so only when no byte of the file went out
+      // before it was checked) waits for the checked file instead, as does
+      // the first request when it asks for a range, and the swarm, which
+      // writes pieces out of order. The release rule decides the final piece,
+      // and a bad file is cut rather than completed.
+      const arriving = growing.get(key);
+      const ranged = request.headers.has("range");
+      const mayResume = ranged && resumeDecision(sentEarly.has(stable) ? 1 : 0) === RESUME;
+      if (arriving && arriving.source !== "pirateface" && sibling.size > FINAL_PIECE && !mayResume && !(started && ranged)) {
+        await rememberSentEarly(stable);
+        if (started) job.then(() => edge.report(source, true), failedWith);
+        return streamed({ etag, size: sibling.size, commit: info.sha, source: arriving.source }, key, arriving.into, job);
+      }
+
+      try {
+        file = await job;
+      } catch (error) {
+        failedWith(error);
         continue;
       }
     }
@@ -484,11 +637,17 @@ async function serveFile(request, via, repo, revision, path, onNote) {
 
     if (!hit) edge.report(source, true);
     const size = sibling.size;
+    // A request to resume is answered from where it left off only when this
+    // runner never sent any of this file before checking it; otherwise the
+    // client may hold bytes of a copy that was cut, and gets the whole file,
+    // which `huggingface_hub` takes in place of its partial one (HK-59).
+    const range = wantedRange(request, size);
+    const resumable = range && resumeDecision(sentEarly.has(stable) ? 1 : 0) === RESUME ? range : null;
     // A cache hit is named as one rather than credited to the source the
     // kernel would have used, because no source was asked.
     return served(method, file, {
       etag, size, commit: info.sha, source: hit ? "cache" : source, tensors,
-    }, wantedRange(request, size));
+    }, resumable);
   }
   // Every source the kernel would name has now failed for this file.
   return noneLeft(17);

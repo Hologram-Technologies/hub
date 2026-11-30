@@ -1,0 +1,26 @@
+\begin{lexlean}{Proofs.StreamFinal}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Kernel}
+\importmodule{Stream}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksStreamFinal,
+  parameters: [release : Stream::Release],
+  result: Bool,
+  body: ((((Stream::releaseDecision release) =? (Stream::answerSend)) && ((project release final) =? 1)) && (not ((project release accepted) =? 1)))
+}
+
+theorem{
+  name: streamFinalHolds,
+  parameters: [release : Stream::Release],
+  statement: ((breaksStreamFinal release) = false),
+  proof: linear_arithmetic{
+    definitions: [Stream::answerCut, Stream::answerSend, Stream::releaseDecision, breaksStreamFinal]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
