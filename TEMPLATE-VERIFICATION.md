@@ -3558,3 +3558,27 @@ Planted, each restored before the next:
 | `web/piece-worker.mjs` left out of the image | `runner/Dockerfile must copy web/piece-worker.mjs, which the runner loads` |
 | the README publishing the runner on every interface, `-p 8788:8788` | `the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked` |
 | the workflow's restart removed | `the runner workflow must drive the image with a client: docker restart hologram` |
+
+## HK-57: the publish, the server's disk and the node's write limit
+
+The server's disk reached 99% on 2026-11-30 (1.2 GB free; the IPFS node at
+14 of its 15 GB), and a publish was refused with `500` from the node. The
+cause was not the disk: the node holds at most 256 unwritten directory
+changes (`reached limit of 256 unflushed MFS operations`, read from the API),
+and the script made thousands before writing. It now writes every 200. It
+also refuses to start, or to add a file, with under 1,500 MB free; removes
+its folder when a run stops before publishing; unpins whatever root the name
+served before; and runs garbage collection after publishing. A garbage
+collection on 2026-11-30, with the live root pinned, removed 43,137 blocks
+and freed 1.2 GB.
+
+Run on the server under a throwaway key, removed afterwards: a publish
+succeeded with its root pinned; a run refused for a wrong SHA-256 left no
+folder in IPFS and the root unchanged; a new build was published, the old
+root unpinned and the new one pinned; a run below the free-space floor was
+refused before it built anything.
+
+| Defect | Rejected with |
+| --- | --- |
+| garbage collection after publishing removed | `the publish script must take back the replaced build's disk` |
+| the periodic write removed, `if false; then` | `the publish script must write its changes before the node's limit of unwritten ones` |
