@@ -369,3 +369,9 @@ id = "HK-59"
 level = "build"
 suite = "kernel"
 statement = "A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file"
+
+[[id]]
+id = "HK-60"
+level = "build"
+suite = "runner"
+statement = "Each adversarial case the plan names is refused before a client holds the bytes, by a check the refusal names: a corrupted, truncated or reordered file, a tensor under another tensor's name, an older revision's bytes, a hostile header, and a forged index signature; and no header length a source sends is trusted with more memory than the file it came in"

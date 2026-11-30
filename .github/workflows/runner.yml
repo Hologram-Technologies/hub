@@ -72,6 +72,9 @@ jobs:
       - name: A file streams as it arrives, and only a checked file completes (HK-59)
         shell: bash
         run: node tests/runner/stream.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: Every adversarial case is refused, by a check the refusal names (HK-60)
+        shell: bash
+        run: node tests/runner/adversarial.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: Install the Hugging Face client
         shell: bash
         run: |

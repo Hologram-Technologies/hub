@@ -28,3 +28,11 @@ Feature: runner
     Then the image holds every file the runner imports or reads beside its source, on the edge's pinned base, as the node user, with its cache in a volume
     And the command builds from main with runner/Dockerfile, publishes on loopback only, keeps the cache in a named volume and restarts unless stopped
     And a Hugging Face client sees through the container what huggingface.co would have shown it, before and after a restart, and the restart finds the verified bytes still held
+
+  @HK-60 @build
+  Scenario: Each adversarial case the plan names is refused before a client holds the bytes, by a check the refusal names: a corrupted, truncated or reordered file, a tensor under another tensor's name, an older revision's bytes, a hostile header, and a forged index signature; and no header length a source sends is trusted with more memory than the file it came in
+    Given byte sources on this machine that each attack one way, the published index root and its Sigstore bundle
+    When tests/runner/adversarial.mjs asks the runner for a shard from each source, and starts it on a forged index
+    Then a corrupted, truncated or reordered file, swapped tensors and an older revision's bytes are each refused as Quarantined, naming the digest and size compared
+    And swapped tensors are named per tensor by the manifest check, and a hostile header length is refused without being allocated
+    And the index with one byte changed under its real bundle is refused by the signature check
