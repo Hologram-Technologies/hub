@@ -127,3 +127,31 @@ jobs:
           "$py" tests/edge/compare.py "$RUNNER_TEMP/ref.json" "$RUNNER_TEMP/local.json"
           echo "== what the runner did"
           tail -40 "$RUNNER_TEMP/runner.log"
+      - name: The one-command runner is the same runner, and keeps what it checked (HK-58)
+        # Built from this checkout by runner/Dockerfile, as the command in the
+        # README builds it from main. The client must see what huggingface.co
+        # would have shown it, before and after a restart, and the restart
+        # must find the verified bytes still in the volume.
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=$(docker build -q -f runner/Dockerfile .)
+          docker run -d --name hologram --network host -e PORT=8789 -e HOLO_URL=http://127.0.0.1:8790/app.holo -v hologram:/cache "$image" > /dev/null
+          ready() {
+            for i in $(seq 1 90); do curl -sf http://127.0.0.1:8789/health > /dev/null && return 0; sleep 1; done
+            docker logs hologram
+            return 1
+          }
+          ready
+          py="$RUNNER_TEMP/hf/bin/python"
+          HF_ENDPOINT=http://127.0.0.1:8789 "$py" tests/edge/observe.py "$RUNNER_TEMP/container" > "$RUNNER_TEMP/container.json"
+          echo "== through the runner's container"
+          "$py" tests/edge/compare.py "$RUNNER_TEMP/ref.json" "$RUNNER_TEMP/container.json"
+          docker restart hologram > /dev/null
+          ready
+          held=$(docker exec hologram find /cache -type f -not -path '/cache/partial/*' | wc -l)
+          echo "== after a restart the volume still holds $held verified files"
+          test "$held" -gt 0
+          HF_ENDPOINT=http://127.0.0.1:8789 "$py" tests/edge/observe.py "$RUNNER_TEMP/restarted" > "$RUNNER_TEMP/restarted.json"
+          "$py" tests/edge/compare.py "$RUNNER_TEMP/ref.json" "$RUNNER_TEMP/restarted.json"
+          docker logs hologram 2>&1 | tail -20

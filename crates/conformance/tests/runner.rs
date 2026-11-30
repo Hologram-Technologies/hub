@@ -194,3 +194,140 @@ fn runner_hk_50() {
         "the runner workflow must run tests/runner/check.mjs"
     );
 }
+
+/// `HK-58`: The local runner starts with one command that builds it from main, keeps its verified cache across restarts and comes back after a reboot, and the image holds every file the runner loads, so checking every byte is the default for anyone who points HF_ENDPOINT at it
+#[test]
+fn runner_hk_58() {
+    // Every file the runner loads, followed from runner/serve.mjs through each
+    // relative import and each file it reads beside its own source.
+    let mut loads = std::collections::BTreeSet::new();
+    let mut queue = vec!["runner/serve.mjs".to_string()];
+    while let Some(file) = queue.pop() {
+        if !loads.insert(file.clone()) || !file.ends_with(".mjs") {
+            continue;
+        }
+        let source = without_comments(&file);
+        let dir = file.rsplit_once('/').map_or("", |(d, _)| d).to_string();
+        for opener in ["from \"", "import(\"", "new URL(\""] {
+            for (at, _) in source.match_indices(opener) {
+                let rest = &source[at + opener.len()..];
+                let end = rest.find('"').expect("a closed string");
+                let target = &rest[..end];
+                // A URL against a remote base is fetched, not loaded from the image.
+                let beside_source =
+                    opener != "new URL(\"" || rest[end..].starts_with("\", import.meta.url");
+                if target.starts_with("node:") || !beside_source {
+                    continue;
+                }
+                assert!(
+                    target.starts_with("./") || target.starts_with("../"),
+                    "{file} loads {target}, which the image could only hold with a package manager"
+                );
+                let mut parts: Vec<&str> = dir.split('/').filter(|p| !p.is_empty()).collect();
+                for part in target.split('/') {
+                    match part {
+                        "." => {}
+                        ".." => {
+                            parts.pop();
+                        }
+                        p => parts.push(p),
+                    }
+                }
+                queue.push(parts.join("/"));
+            }
+        }
+    }
+    assert!(
+        loads.contains("web/piece-hash.wasm") && loads.contains("edge/edge.mjs"),
+        "the walk must reach the edge and the piece hasher's wasm, or it read nothing"
+    );
+
+    // The image holds each of them where the runner looks for it.
+    let dockerfile = std::fs::read_to_string(repo_model::repo_root().join("runner/Dockerfile"))
+        .expect("runner/Dockerfile");
+    let lines: Vec<&str> = dockerfile
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('#'))
+        .collect();
+    let mut copied: Vec<String> = Vec::new();
+    for line in lines.iter().filter(|l| l.starts_with("COPY ")) {
+        let words: Vec<&str> = line.split_whitespace().skip(1).collect();
+        let (dest, sources) = words.split_last().expect("COPY has a destination");
+        for source in sources {
+            let parent = source.rsplit_once('/').map_or("", |(d, _)| d);
+            assert!(
+                *dest == *source || dest.trim_end_matches('/') == parent,
+                "COPY {source} must land at the same path in /hub, not {dest}"
+            );
+            copied.push(source.to_string());
+        }
+    }
+    for file in &loads {
+        assert!(
+            copied
+                .iter()
+                .any(|c| file == c || file.starts_with(&format!("{c}/"))),
+            "runner/Dockerfile must copy {file}, which the runner loads"
+        );
+    }
+
+    // On the edge's pinned base, as the node user, with the cache in a volume.
+    let base = |path: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(path))
+            .expect("a Dockerfile")
+            .lines()
+            .find(|l| l.starts_with("FROM "))
+            .expect("a FROM line")
+            .to_string()
+    };
+    let from = base("runner/Dockerfile");
+    assert!(
+        from.contains("@sha256:") && from == base("edge/Dockerfile"),
+        "the runner must be built on the edge's base image, pinned by digest"
+    );
+    for needed in [
+        "USER node",
+        "ENV PORT=8788 CACHE_DIR=/cache",
+        "VOLUME /cache",
+        "RUN mkdir /cache && chown node:node /cache",
+        "CMD [\"node\", \"runner/serve.mjs\"]",
+    ] {
+        assert!(
+            lines.contains(&needed),
+            "runner/Dockerfile must say `{needed}`"
+        );
+    }
+
+    // One command, from main, on loopback, kept across restarts.
+    let command = "docker run -d --restart unless-stopped --name hologram -p 127.0.0.1:8788:8788 -v hologram:/cache $(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)";
+    let readme =
+        std::fs::read_to_string(repo_model::repo_root().join("README.md")).expect("README.md");
+    assert!(
+        readme.contains(&format!(
+            "```sh\n{command}\nexport HF_ENDPOINT=http://127.0.0.1:8788\n```"
+        )),
+        "the README must give the one command and the endpoint it serves"
+    );
+
+    // And the workflow runs that image with a real client, across a restart.
+    let workflow = without_comments(".github/workflows/runner.yml");
+    let step = after(
+        &workflow,
+        "The one-command runner is the same runner, and keeps what it checked (HK-58)",
+        2400,
+    );
+    for needed in [
+        "image=$(docker build -q -f runner/Dockerfile .)",
+        "-v hologram:/cache \"$image\"",
+        "HF_ENDPOINT=http://127.0.0.1:8789 \"$py\" tests/edge/observe.py \"$RUNNER_TEMP/container\"",
+        "\"$py\" tests/edge/compare.py \"$RUNNER_TEMP/ref.json\" \"$RUNNER_TEMP/container.json\"",
+        "docker restart hologram",
+        "test \"$held\" -gt 0",
+        "\"$py\" tests/edge/compare.py \"$RUNNER_TEMP/ref.json\" \"$RUNNER_TEMP/restarted.json\"",
+    ] {
+        assert!(
+            step.contains(needed),
+            "the runner workflow must drive the image with a client: {needed}"
+        );
+    }
+}

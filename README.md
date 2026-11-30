@@ -20,6 +20,23 @@ host's hashes with Hugging Face's (HK-29, HK-56). The plan is in
 [docs/phase1-study.md](docs/phase1-study.md), and how the site was moved here
 is in [docs/cutover.md](docs/cutover.md).
 
+## Check every byte: run the hub on your machine
+
+One command builds the local runner from main and starts it; it comes back
+after a reboot and keeps what it has checked:
+
+```sh
+docker run -d --restart unless-stopped --name hologram -p 127.0.0.1:8788:8788 -v hologram:/cache $(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)
+export HF_ENDPOINT=http://127.0.0.1:8788
+```
+
+Every Hugging Face tool then downloads through it, and it hands on a file
+only when its bytes match the address in the hub's signed index, checking
+every tensor the index addresses as well (HK-58). Through
+`HF_ENDPOINT=https://gethologram.ai` alone, a large file is a redirect to
+another host, and checking it is left to the client. It needs Docker and
+nothing else; `node runner/serve.mjs` runs the same runner from a checkout.
+
 This repository was created from the
 [UOR Prism template](https://github.com/UOR-Foundation/template), so its gate,
 SDK pin and claim discipline are the template's. The sections below the hub
@@ -266,7 +283,8 @@ and replays every example.
 ## The local runner
 
 `runner/local.mjs` answers the same Hugging Face read surface, and carries the
-bytes instead of redirecting to them. `node runner/serve.mjs [port]` runs it;
+bytes instead of redirecting to them. The one command above runs it from
+`runner/Dockerfile`, and `node runner/serve.mjs [port]` from a checkout;
 `HF_ENDPOINT=http://127.0.0.1:8788` and an unmodified `huggingface_hub`, `hf`,
 transformers or llama.cpp downloads through it.
 
