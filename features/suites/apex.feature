@@ -16,7 +16,7 @@ Feature: apex
     Then the home screen's command is curl gethologram.ai
     And web/agent.txt is the guide's lines exactly, none wider than 100 columns
     And every curl in the guide asks for a path the edge or the object store answers
-    And both the https and the http site blocks send a curl, Wget, HTTPie or xh request for / to the guide on Pages, and vary on User-Agent
+    And both the https and the http site blocks send a curl, Wget, HTTPie or xh request for / to the guide the site publishes on IPFS, and vary on User-Agent
     And the http block sends every other request to https
 
   @HK-34 @build
@@ -26,3 +26,11 @@ Feature: apex
     Then the landing and its copy lay out in one column bounded by the window, minmax(0, 1fr)
     And every child of the hero, and the command line, is at most the width of that column
     And the published-site check opens the landing at 320 pixels wide and at desktop widths, and fails if any part of the hero or the page is wider than the window
+
+  @HK-55 @build
+  Scenario: The hub's page boots its kernel in a holospace: the holospace kernel judges the holo (seal, members, provenance, every acceptance example) before anything of it runs, the kernel runs as a container in a worker of its own under the holospace's limits and never in the page, the holospace library is the pinned release held byte for byte, and a return visit takes the holo's verdict and its guest from the holospace store by their BLAKE3 label
+    Given web/hub.mjs with its comments removed, web/holospace.lock.json and the library under web/holospace/
+    When the page's kernel boot is read
+    Then the kernel is opened by the holospace library the lock pins, not by prism-code's in-page loader
+    And it is judged with a receipt kept under its BLAKE3 label, contained in a worker of its own, and refused rather than run in the page when it cannot be contained
+    And every library file is the size and SHA-256 the lock names

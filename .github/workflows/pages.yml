@@ -153,6 +153,30 @@ jobs:
           ' "$FINGERPRINT" "$ATTESTATION_URL"
           node bootstrap/page.mjs site
           node bootstrap/precache.mjs site
+      - name: Build the kernel as a holo v6, the one the holospace runs (HK-55)
+        # The holospace runs a kernel as a container in a worker of its own only
+        # if it is a holo v5 or v6; the SDK image above writes a holo v4, which
+        # stays at app/app.holo for the proof page, the edge and the runner.
+        # Same model, every theorem proved and every example replayed here
+        # again; docs/holospace.md says why this is prism-code and not the SDK.
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx --yes prism-code@0.11.8 build app --out "$RUNNER_TEMP/holospace" --json > "$RUNNER_TEMP/holospace.json"
+          node -e '
+            const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+            const s = r.summary;
+            if (!r.ok || s.theoremsVerified !== s.theoremsDeclared || s.vectorsPassed !== s.vectorsTotal) {
+              console.error(JSON.stringify(r.diagnostics ?? r, null, 1));
+              process.exit(1);
+            }
+            console.log(`holospace kernel ${s.address}: ${s.theoremsVerified} theorems, ${s.vectorsPassed}/${s.vectorsTotal} examples`);
+          ' "$RUNNER_TEMP/holospace.json"
+          shopt -s nullglob
+          holos=("$RUNNER_TEMP"/holospace/*.holo)
+          test ${#holos[@]} -eq 1
+          head -c 4 "${holos[0]}" | grep -q UORC
+          cp "${holos[0]}" site/holospace.holo
       - name: Lighthouse at 100 on mobile, before anything is deployed
         shell: bash
         run: |

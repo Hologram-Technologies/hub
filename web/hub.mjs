@@ -4,7 +4,12 @@
 // checks it, asks it for screens, reads the catalog, and draws. The markup and
 // classes are gethologram.ai's, so the two sites look and behave alike.
 
-import { load } from "./app/vendor/prism-code/src/browser.mjs";
+// The kernel runs in a holospace of its own (HK-55): the holospace kernel judges the holo before anything of it
+// runs (seal, members, provenance, every acceptance example), and the kernel runs as a container in a worker of
+// its own under the holospace's limits, never in this page. The holo's verdict and its guest are kept in the
+// holospace store under their BLAKE3 label, so a return visit finds each by that label and does not replay the
+// examples or provision the guest again. The library is the release web/holospace.lock.json pins.
+import { openHolospace, labelOf, asBytes } from "./holospace/d92bc5908c87/holospace.bundle.mjs";
 import { blake3Hex } from "./app/vendor/prism-code/src/blake3.mjs";
 import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch } from "./pieces.mjs";
 import { verifyBundle } from "./sigstore.mjs";
@@ -26,9 +31,26 @@ let kernel, chrome;
 const screens = {};
 const decoder = new TextDecoder();
 
+const hexOf = (bytes) => `hex:${Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")}`;
+
+// The kernel as the renderer asks it: dispatch(bytes) -> bytes, and the replay of its examples.
+async function contained(url) {
+  const h = await openHolospace({ base: new URL("holospace/d92bc5908c87/", root), receipt: true });
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`the kernel's holo answered ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  const opened = await h.open(bytes, { prove: false, receipt: true });
+  if (opened.verdict !== "verified") throw new Error(`the kernel was judged ${opened.verdict}${opened.error ? ` (${opened.error})` : ""} and was not run`);
+  const space = await h.app({ address: labelOf(bytes) });
+  const container = await h.contain({ bytes, opened, space });
+  return {
+    replay: opened.replay,
+    dispatch: async (request) => asBytes((await container.step(hexOf(request))).at(-1)),
+  };
+}
+
 async function boot() {
-  kernel = await load(new URL("app/app.holo", root).href);
-  if (!kernel.identities.verified) throw new Error("the kernel's holo failed its identity check");
+  kernel = await contained(new URL("app/holospace.holo", root));
   const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"];
   for (const [i, name] of routes.entries()) screens[name] = JSON.parse(decoder.decode(await kernel.dispatch(new Uint8Array([3, i]))));
   chrome = screens.chrome;
@@ -37,7 +59,7 @@ async function boot() {
   document.addEventListener("click", onClick);
   await route();
   // Every example the holo carries is replayed here, after first paint.
-  const run = await kernel.acceptance();
+  const run = kernel.replay;
   const status = $("#proof");
   status.classList.remove("wait");
   status.classList.toggle("bad", run.passed !== run.total);

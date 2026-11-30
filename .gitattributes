@@ -3,3 +3,6 @@
 # line endings (Git for Windows does so by default) changes those bytes and
 # fails the gate before it reaches the project. No file here is converted.
 * -text
+
+# The holospace library is held to its SHA-256 and BLAKE3, so git must not touch its bytes.
+web/holospace/** -text

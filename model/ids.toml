@@ -345,3 +345,9 @@ id = "HK-54"
 level = "build"
 suite = "index"
 statement = "A page with no server checks the index root against its Sigstore signature and the trust roots the model pins, a record against the root by BLAKE3, and a file against its record by BLAKE3, with web/hub-client.mjs, and every refusal carries a stable code"
+
+[[id]]
+id = "HK-55"
+level = "build"
+suite = "apex"
+statement = "The hub's page boots its kernel in a holospace: the holospace kernel judges the holo (seal, members, provenance, every acceptance example) before anything of it runs, the kernel runs as a container in a worker of its own under the holospace's limits and never in the page, the holospace library is the pinned release held byte for byte, and a return visit takes the holo's verdict and its guest from the holospace store by their BLAKE3 label"

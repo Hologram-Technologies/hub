@@ -25,6 +25,7 @@ model does not sanction.
 | `HK-30` | `build` | Every command the model page gives a tool is one whose requests the apex routes to this repository, so the site never offers a command that reaches nothing |
 | `HK-33` | `build` | A tool that asks the apex for its bare name, curl gethologram.ai over http or https, gets a plain-text guide published as a static file and written from the home screen's model, every curl in it reaches a route the apex answers, and the home page prints that command |
 | `HK-34` | `build` | The landing hero fits every screen from 320 pixels wide: no part of it is wider than the window, so nothing is cut off and the page never scrolls sideways |
+| `HK-55` | `build` | The hub's page boots its kernel in a holospace: the holospace kernel judges the holo (seal, members, provenance, every acceptance example) before anything of it runs, the kernel runs as a container in a worker of its own under the holospace's limits and never in the page, the holospace library is the pinned release held byte for byte, and a return visit takes the holo's verdict and its guest from the holospace store by their BLAKE3 label |
 
 ## buckets
 
