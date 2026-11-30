@@ -1009,3 +1009,75 @@ fn index_hk_56() {
         "the holders workflow must run on a schedule and propose only sources/holders.json"
     );
 }
+
+/// `HK-62`: Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label
+#[test]
+fn index_hk_62() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    // The vectors cover every length where the tree changes shape, and both
+    // formats the hub addresses.
+    let path = repo_model::repo_root().join("tests/uor/vectors/vectors.json");
+    let vectors: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("vectors.json"))
+            .expect("vectors are JSON");
+    assert_eq!(vectors["format"], "hologram.hub.uor-vectors/1");
+    let lengths: Vec<u64> = vectors["blobs"]
+        .as_array()
+        .expect("blobs")
+        .iter()
+        .map(|b| b["length"].as_u64().expect("a length"))
+        .collect();
+    let p = 1_048_576;
+    for edge in [0, 1, 1023, 1024, 1025, 2048, p - 1, p, p + 1, 3 * p + 5] {
+        assert!(
+            lengths.contains(&edge),
+            "the vectors must hold a blob of {edge} bytes"
+        );
+    }
+    let formats: Vec<&str> = vectors["files"]
+        .as_array()
+        .expect("files")
+        .iter()
+        .map(|f| f["realization"].as_str().expect("a realization"))
+        .collect();
+    assert_eq!(
+        formats,
+        ["safetensors", "gguf"],
+        "the vectors must hold a safetensors and a GGUF file"
+    );
+
+    // The spec says what each value is, and names the vectors.
+    let spec = read("docs/uor-spec.md");
+    for section in [
+        "## 1. A blob's address",
+        "## 3. A piece table",
+        "## 4. A file's label",
+        "tests/uor/vectors/vectors.json",
+    ] {
+        assert!(
+            spec.contains(section),
+            "docs/uor-spec.md must define {section}"
+        );
+    }
+
+    // Three implementations reproduce them, in a workflow every change runs.
+    let workflow = read(".github/workflows/runner.yml");
+    for step in [
+        "node tests/uor/vectors/check.mjs",
+        "cargo build --release --locked -p uor-label",
+        "python3 -I tests/uor/vectors/check.py \"$PWD/target/release/uor-label\"",
+    ] {
+        assert!(
+            workflow.contains(step),
+            "the runner workflow must run {step}"
+        );
+    }
+    let python = read("tests/uor/vectors/check.py");
+    assert!(
+        python.contains("v.Blake3Reference(data)") && !python.contains(".wasm\""),
+        "the Python check must use web/uor-verify.py's own BLAKE3, and nothing of the wasm"
+    );
+}

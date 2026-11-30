@@ -369,3 +369,9 @@ id = "HK-59"
 level = "build"
 suite = "kernel"
 statement = "A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file"
+
+[[id]]
+id = "HK-62"
+level = "build"
+suite = "index"
+statement = "Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label"
