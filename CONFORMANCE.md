@@ -100,6 +100,7 @@ model does not sanction.
 | `HK-37` | `build` | When every source sends bytes that do not match the address, the runner refuses with Quarantined, naming the address it expected and the one it got, so a client can tell bad bytes from an outage |
 | `HK-50` | `build` | Every file the local runner serves or caches is decided by the kernel's identity rule: its bytes are held to its BLAKE3 address once it has one, and a file without one is minted once, from bytes matching the name Hugging Face gives it |
 | `HK-58` | `build` | The local runner starts with one command that builds it from main, keeps its verified cache across restarts and comes back after a reboot, and the image holds every file the runner loads, so checking every byte is the default for anyone who points HF_ENDPOINT at it |
+| `HK-61` | `build` | An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index |
 
 ## spaces
 

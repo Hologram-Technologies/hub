@@ -28,3 +28,11 @@ Feature: runner
     Then the image holds every file the runner imports or reads beside its source, on the edge's pinned base, as the node user, with its cache in a volume
     And the command builds from main with runner/Dockerfile, publishes on loopback only, keeps the cache in a named volume and restarts unless stopped
     And a Hugging Face client sees through the container what huggingface.co would have shown it, before and after a restart, and the restart finds the verified bytes still held
+
+  @HK-61 @build
+  Scenario: An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index
+    Given the published index root and its Sigstore bundle, and a runner's cache directory
+    When the runner starts on the published index, starts again, and starts once more after a root signed later was accepted
+    Then the published root is accepted and the time the transparency log took its signature is kept beside the cache
+    And the same root is accepted again after a restart
+    And the published root, its signature valid, is refused as older than the one already accepted

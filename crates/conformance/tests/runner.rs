@@ -331,3 +331,50 @@ fn runner_hk_58() {
         );
     }
 }
+
+/// `HK-61`: An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index
+#[test]
+fn runner_hk_61() {
+    // The log's own signature covers the time, so it is used only when that
+    // signature holds.
+    let sigstore = without_comments("web/sigstore.mjs");
+    assert!(
+        sigstore.contains("if (facts.log) facts.signedAt = integrated;"),
+        "verifyBundle must give the log time only when the log's signature holds"
+    );
+
+    // The edge refuses a root signed before the newest it accepted, and moves
+    // its floor up to each root it accepts.
+    let edge = without_comments("edge/edge.mjs");
+    let open = after(&edge, "async function openIndex(base, policy)", 1600);
+    for needed in [
+        "if (!(facts.signedAt >= indexFloor)) {",
+        "indexFloor = facts.signedAt;",
+        "onIndexAccepted(indexFloor);",
+    ] {
+        assert!(
+            open.contains(needed),
+            "openIndex must keep the index floor: {needed}"
+        );
+    }
+    assert!(
+        open.find("if (failed.length) throw").unwrap()
+            < open.find("if (!(facts.signedAt >= indexFloor)) {").unwrap(),
+        "the floor is compared only after the signature is checked"
+    );
+
+    // The runner keeps the floor across restarts.
+    let runner = without_comments("runner/local.mjs");
+    for needed in [
+        "const floorFile = join(cacheDir ?? settings.cacheDir, \"index-floor.json\");",
+        "const ready = await edge.start({ holo, index, huggingFace, drain, indexSignedAfter, indexAccepted });",
+    ] {
+        assert!(runner.contains(needed), "the runner must keep the index floor: {needed}");
+    }
+
+    let workflow = without_comments(".github/workflows/runner.yml");
+    assert!(
+        workflow.contains("run: node tests/runner/index-floor.mjs"),
+        "the runner workflow must run tests/runner/index-floor.mjs"
+    );
+}

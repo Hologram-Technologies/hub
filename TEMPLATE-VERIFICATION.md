@@ -3636,3 +3636,31 @@ Planted, each restored before the next:
 | nothing held back, `const early = head.size;` | `no byte of the final piece may go before the file is checked (sent 3145728 early)` |
 | every resume answered from where it left off | `runner/local.mjs must ask the rule before it sends: ...` and `a resume of a file sent before it was checked must be answered with the whole file` |
 | the kernel's rule sending every final piece | `releaseDecision changed` |
+
+## HK-61: an older, validly signed index is refused
+
+`tests/runner/adversarial.mjs` showed that the runner checked the index root's
+signature but not its age, so a source replaying an older, validly signed
+root would be believed. Every Sigstore bundle carries the time the
+transparency log took the signature, covered by the log's own signature.
+`verifyBundle` now gives that time when the log's signature holds; the edge
+refuses a root signed before the newest it accepted; and the runner keeps that
+floor in `index-floor.json` beside its cache, so a restart cannot be handed an
+older root.
+
+Only the current root is published, so an older one cannot be fetched to
+replay. `tests/runner/index-floor.mjs` reaches the refusal from the other
+side, against the real published index on 2026-11-30: accepted with nothing
+before it (signed at 2026-11-30T23:10:39Z) and kept as the floor; accepted
+again after a restart; and, with a floor one second later, refused as `the
+index root was signed at 1796080239, before the one already accepted
+(1796080240)`.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/runner.rs (runner_hk_61):
+    HK-61 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| the comparison removed, `if (false) {` | `openIndex must keep the index floor: if (!(facts.signedAt >= indexFloor)) {`, and the test: an older root accepted (`457 models`) |
