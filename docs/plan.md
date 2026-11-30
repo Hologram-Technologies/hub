@@ -26,6 +26,7 @@ Hugging Face uploader can publish.
 | G6 | No quantization lineage. GGUF Q4, MLX 4-bit and NVFP4 builds are unrelated repositories; nothing links a quant's tensors to its source, or says whether that link was reproduced. | audit gap 5 |
 | G7 | Personal stashes are not sources. A local GGUF cannot be announced and found by another client. | audit, V6 |
 | G8 | Untested at scale and under attack. Corrupted bytes from a source and a corrupted cache are tested; truncation, reordered shards, a tensor under the wrong name, a replayed revision, a forged signature and a hostile header have no test. No run has measured 10 GB or 500 GB models, 100 or 1,000 clients, resume, or verification cost per GB against Hugging Face. | `tests/runner/serve.mjs`; not run |
+| G10 | An older signed index is accepted. The runner and edge check the index root's Sigstore signature but not its age, so a source replaying an older, validly signed root would be believed. | `edge/edge.mjs` `openIndex`; `tests/runner/adversarial.mjs`, 2026-11-30 |
 | G9 | Surface gaps. Collections, papers, likes, user and org pages answer `401`; commit history is shortened; `/v2/` (Ollama) and `/mcp` are gone; the swarm catalog and most model pages answer `404`; uploads and Xet transfer are absent. | audit gaps 6 to 9 |
 
 What the Lean theorem covers today, exactly: HK-10, "Received bytes are
@@ -57,7 +58,8 @@ people actually load.
    Python verifier (`web/uor-verify.py`) and the JavaScript runner pass the
    same vectors as two implementations.
 5. **The adversarial suite.** One test per case in G8, each naming the check
-   that rejects it, run in CI against the runner.
+   that rejects it, run in CI against the runner, and an index root refused
+   when it is older than the one the runner last accepted (G10).
 6. **The benchmark.** Time to first byte, throughput, verification cost per GB,
    memory and resume, at 100 MB, 10 GB and a sharded 500 GB model, against
    Hugging Face from the same machine.
