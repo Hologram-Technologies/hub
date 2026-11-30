@@ -73,9 +73,11 @@ step that builds it fails, and `web/hub.mjs` has no contained kernel to open.
   image in `prismpm.lock`. That image (`ghcr.io/uor-foundation/...`) cannot be
   pulled while the UOR Foundation organization on GitHub is down, and it
   writes a holo v4 in any case. The holo v6 here was built with prism-code
-  0.11.8 from npm, with `app/` moved to the Lean toolchain it requires
-  (`v4.32.2`). The owner decides whether this stands, or whether the next SDK
-  image (PrismPM writes a holo v6 since `a839904bc`) replaces it.
+  0.11.8 from npm, which requires Lean `v4.32.2`. Decided 2026-11-30: `app/`
+  stays on `v4.32.1`, the toolchain the pinned SDK accepts, so the kernel is
+  proved by the SDK on every change. The holo v6 waits for an SDK image that
+  writes one (PrismPM since `a839904bc`); prism-code could not prove this model
+  in any case.
 - **One kernel.** prism-code 0.11.8 keeps every export the hub imports from
   the vendored 0.2.0 and reads a holo v4 or v6, so moving the vendored copy
   forward would let the proof page, the edge and the runner read the same
