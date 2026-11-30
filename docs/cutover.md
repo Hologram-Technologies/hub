@@ -49,12 +49,33 @@ and that every command the site prints reaches one of them.
 | `/spaces/<id>/`, `/kit/…`, a Space's `/tokens.css` | the Spaces (`deploy/spaces/`, HK-27) |
 | `/api/v1/objects/sha256:<hex>` | the object store, in the Spaces release (HK-28) |
 | `/<owner>/<name>` from a browser | a redirect to `/models/<owner>/<name>/` |
-| everything else | this repository's site, from Pages through Caddy |
+| everything else | this repository's site, from IPFS through Caddy, as main last built it (below) |
 
 Retired with hologram-live, and answered by nothing: `/v2/` (OCI, Ollama),
 `/mcp`, sign-in and `/api/account/*`, the registry screen, the old docs, the
 agent page, `llms.txt`, `/openapi.json`, blake3 object addresses, `/_*`,
 `/archive.json` and `/pins.json`.
+
+## How a build reaches the domain
+
+Every path the edge and the Spaces do not answer is this repository's site on
+IPFS, under the IPNS name the route record serves, whose key the server's
+`hub-ipfs` node holds. Since 2026-11-30 nothing is published there by hand
+(HK-57):
+
+1. `pages.yml`, on main only, writes `site-manifest.json` at the site's root:
+   every other file with its size and SHA-256 (`tools/site-manifest.mjs`), and
+   deploys the site to Pages.
+2. `deploy/ipfs/publish-site.sh` runs on the server every 15 minutes. It takes
+   the list from main's Pages site, fetches only the files whose hash it does
+   not already hold, refuses the whole build if any file is not the size and
+   SHA-256 listed or a path leaves the site, builds the directory in IPFS from
+   the list alone, pins it and publishes it under the name. The previous root
+   is unpinned once the new one is published.
+
+A refused or failed run leaves the domain on the build it already serves.
+Rolling back is publishing an earlier root:
+`docker exec hub-ipfs ipfs name publish --key=gethologram /ipfs/<root>`.
 
 ## The order
 

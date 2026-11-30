@@ -416,6 +416,8 @@ jobs:
               writeFileSync(process.argv[2], JSON.stringify(bundle));
             ' "$SWARM_BUNDLE" "$RUNNER_TEMP/pages/data/swarm/swarm.sigstore.json"
           fi
+      - name: List every file of the site with its SHA-256, the list gethologram.ai is published from (HK-57)
+        run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA"
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - name: Upload the page

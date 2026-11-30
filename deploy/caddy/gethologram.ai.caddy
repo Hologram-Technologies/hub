@@ -1,6 +1,7 @@
 # The gethologram.ai site block in the VPS's front Caddyfile (/root/twenty/Caddyfile), exactly as it runs. Every path
 # the apex answers comes from this repository: the edge (deploy/edge/), the Spaces and their object store
-# (deploy/spaces/), and everything else from this repository's site on Pages. Applied 2026-11-16, replacing the
+# (deploy/spaces/), and everything else from this repository's site on IPFS, which deploy/ipfs/publish-site.sh
+# publishes from main's build (HK-57). Applied 2026-11-16, replacing the
 # routes to Hologram-Technologies/hologram-live, whose services were stopped, not deleted (docs/cutover.md).
 #
 # Rollback: restore the Caddyfile backup the apply wrote, `caddy reload`, and start hologram-live's services.
@@ -96,19 +97,39 @@ gethologram.ai, hub.uor.foundation {
 	}
 	header / Vary User-Agent
 	handle @tool {
-		rewrite * /hub/agent.txt
-		reverse_proxy https://hologram-technologies.github.io {
-			header_up Host hologram-technologies.github.io
+		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/agent.txt
+		reverse_proxy hub-ipfs:8080 {
+			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
+			# makes kubo a plain path gateway; its directory redirects come back relative to the apex.
+			header_up Host 127.0.0.1
+			header_down Location ^/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/ /
 		}
 	}
 
-	# Everything else is this repository's site, as Pages publishes it. Pages answers a directory without its slash
-	# with an absolute redirect to its own host; that Location is made relative so a reader stays on the apex.
+	# Everything else is this repository's site, as pages.yml builds it, published on IPFS by deploy/ipfs/publish-site.sh.
+	# A path the site does not hold gets its 404.html, as Pages gave it: the hub's own router reads the address.
 	handle {
-		rewrite * /hub{uri}
-		reverse_proxy https://hologram-technologies.github.io {
-			header_up Host hologram-technologies.github.io
-			header_down Location ^https://hologram-technologies\.github\.io/hub/ /
+		# Cloudflare's edge keeps the site's static files near every visitor and answers from its copy while it
+		# refreshes it, so no visitor waits on this server. Browsers do not read this header; pages are not
+		# edge-cached (Cloudflare's default), so the guide a tool gets at / is never served to a browser.
+		header Cloudflare-CDN-Cache-Control "public, max-age=300, stale-while-revalidate=86400"
+		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk{uri}
+		reverse_proxy hub-ipfs:8080 {
+			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
+			# makes kubo a plain path gateway; its directory redirects come back relative to the apex.
+			header_up Host 127.0.0.1
+			header_down Location ^/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/ /
+			@missing status 404
+			handle_response @missing {
+				rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/404.html
+				reverse_proxy hub-ipfs:8080 {
+					header_up Host 127.0.0.1
+					@found status 2xx
+					handle_response @found {
+						copy_response 404
+					}
+				}
+			}
 		}
 	}
 }
@@ -123,9 +144,12 @@ http://gethologram.ai, http://hub.uor.foundation {
 	}
 	header / Vary User-Agent
 	handle @tool {
-		rewrite * /hub/agent.txt
-		reverse_proxy https://hologram-technologies.github.io {
-			header_up Host hologram-technologies.github.io
+		rewrite * /ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/agent.txt
+		reverse_proxy hub-ipfs:8080 {
+			# The site is on IPFS under this IPNS name (the hub-ipfs node holds its key and pins it). Host 127.0.0.1
+			# makes kubo a plain path gateway; its directory redirects come back relative to the apex.
+			header_up Host 127.0.0.1
+			header_down Location ^/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/ /
 		}
 	}
 	handle {
