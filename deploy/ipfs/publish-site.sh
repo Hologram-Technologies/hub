@@ -31,10 +31,29 @@ api() {
 say() { printf '%s publish-site: %s\n' "$(date -u +%FT%TZ)" "$*"; }
 refuse() { say "refused: $*"; exit 1; }
 
+# The node shares its disk with the server's other services, so a publish stops
+# before it takes the last of it.
+MIN_FREE_MB=1500
+room() {
+  local free
+  free=$(df --output=avail -m /root/hub/ipfs | tail -1 | tr -d ' ')
+  [ "$free" -ge "$MIN_FREE_MB" ] || refuse "only $free MB free on the node's disk, below $MIN_FREE_MB"
+}
+
 exec 9>/root/hub/publish-site.lock
 flock -n 9 || exit 0
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+dir=
+published=0
+# A run that stops before publishing leaves nothing in IPFS that keeps its
+# blocks alive, so the next garbage collection takes them back.
+finish() {
+  if [ "$published" != 1 ] && [ -n "$dir" ]; then
+    ipfs files rm -r "$dir" >/dev/null 2>&1 || true
+  fi
+  rm -rf "$tmp"
+}
+trap finish EXIT
 
 curl -fsS --retry 6 --retry-all-errors --retry-delay 5 "$PAGES/site-manifest.json" -o "$tmp/manifest.json" || refuse "no site-manifest.json at $PAGES"
 jq -e '.format == "hologram.hub.site/1" and (.revision | test("^[0-9a-f]{40}$")) and (.files | length > 0)' \
@@ -52,6 +71,10 @@ say "building $revision ($manifest)"
 jq -e 'all(.files[].path; (test("[\\t\\n]") | not) and (split("/") | all(. != "" and . != "." and . != "..")))' \
   "$tmp/manifest.json" >/dev/null || refuse "site-manifest.json names a path outside the site"
 
+room
+for old in $(ipfs files ls /publish-site 2>/dev/null); do
+  ipfs files rm -r "/publish-site/$old"
+done
 dir="/publish-site/$manifest"
 if ipfs files stat "$dir" >/dev/null 2>&1; then ipfs files rm -r "$dir"; fi
 ipfs files mkdir -p --cid-version 1 "$dir"
@@ -62,6 +85,7 @@ fetched=0
 : > "$tmp/placed.tsv"
 while IFS=$'\t' read -r path size sha url cid; do
   if [ "$cid" = "-" ]; then
+    room
     curl -fsS --retry 6 --retry-all-errors --retry-delay 5 "$PAGES/$url" -o "$tmp/file" || refuse "$path could not be fetched"
     [ "$(stat -c %s "$tmp/file")" = "$size" ] || refuse "$path is not the $size bytes the list names"
     [ "$(sha256sum < "$tmp/file" | cut -c1-64)" = "$sha" ] || refuse "$path is not the SHA-256 the list names"
@@ -75,24 +99,35 @@ done < <(jq -r --slurpfile state "$STATE" '.files[] as $f
   | [$f.path, ($f.size | tostring), $f.sha256, ($f.path | split("/") | map(@uri) | join("/")),
      (if $held != null and $held.sha256 == $f.sha256 then $held.cid else "-" end)] | @tsv' "$tmp/manifest.json")
 
-# The directory is built through the API, one call per file.
+# The directory is built through the API, one call per file. Each call leaves
+# the change in the node's memory, and the node holds at most 256 of them
+# before they must be written (Internal.MFSNoFlushLimit), so it writes every 200.
 last=
+pending=0
 while IFS=$'\t' read -r cid _ path; do
   parent=$(dirname "$dir/$path")
   if [ "$parent" != "$last" ]; then
     curl -fsS -X POST -G --data-urlencode "arg=$parent" "$API/files/mkdir?parents=true&cid-version=1&flush=false" >/dev/null \
       || refuse "$parent could not be made in IPFS"
     last=$parent
+    pending=$((pending + 1))
   fi
   api "files/cp?flush=false" "/ipfs/$cid" "$dir/$path" >/dev/null || refuse "$path could not be placed in IPFS"
+  pending=$((pending + 1))
+  if [ "$pending" -ge 200 ]; then
+    api files/flush "$dir" >/dev/null || refuse "the site could not be written in IPFS"
+    pending=0
+  fi
 done < "$tmp/placed.tsv"
-# Each call above leaves the directory in the node's memory; it is written once.
 api files/flush "$dir" >/dev/null || refuse "the site could not be written in IPFS"
 
 root=$(ipfs files stat --hash "$dir")
+# What the name served until now, whoever published it, is replaced below.
+name=$(ipfs key list -l | awk -v k="$KEY" '$2 == k { print $1 }')
+previous=$(ipfs name resolve --offline "/ipns/$name" 2>/dev/null | sed 's|^/ipfs/||') || previous=
 ipfs pin add "$root" >/dev/null
 ipfs name publish -Q --key="$KEY" "/ipfs/$root" >/dev/null
-previous=$(jq -r .root "$STATE")
+published=1
 jq -Rn --arg m "$manifest" --arg r "$root" --arg v "$revision" \
   '{manifest: $m, root: $r, revision: $v, files: ([inputs | split("\t") | {(.[2]): {sha256: .[1], cid: .[0]}}] | add)}' \
   "$tmp/placed.tsv" > "$STATE.new"
@@ -100,7 +135,6 @@ mv "$STATE.new" "$STATE"
 if [ -n "$previous" ] && [ "$previous" != "$root" ]; then
   ipfs pin rm "$previous" >/dev/null 2>&1 || true
 fi
-for old in $(ipfs files ls /publish-site); do
-  [ "$old" = "$manifest" ] || ipfs files rm -r "/publish-site/$old"
-done
+# The replaced build's blocks are no longer pinned or named; take the disk back.
+ipfs repo gc --quiet >/dev/null
 say "published $revision as /ipfs/$root under $KEY ($fetched files fetched)"

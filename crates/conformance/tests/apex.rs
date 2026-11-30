@@ -384,6 +384,26 @@ fn apex_hk_57() {
             r#"ipfs name publish -Q --key="$KEY" "/ipfs/$root""#,
             "publish the directory it built under the site's key",
         ),
+        (
+            r#"[ "$free" -ge "$MIN_FREE_MB" ] || refuse"#,
+            "refuse to fill the disk the server's other services share",
+        ),
+        (
+            "  if [ \"$cid\" = \"-\" ]; then\n    room\n",
+            "check the disk before it adds each file",
+        ),
+        (
+            "trap finish EXIT",
+            "leave nothing in IPFS from a run that did not publish",
+        ),
+        (
+            r#"if [ "$pending" -ge 200 ]; then"#,
+            "write its changes before the node's limit of unwritten ones",
+        ),
+        (
+            "ipfs repo gc --quiet >/dev/null",
+            "take back the replaced build's disk",
+        ),
     ] {
         assert!(script.contains(needed), "the publish script must {why}");
     }
