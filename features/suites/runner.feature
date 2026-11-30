@@ -20,3 +20,11 @@ Feature: runner
     Given the local runner in runner/local.mjs and the kernel the hub publishes
     When tests/runner/check.mjs and tests/runner/serve.mjs run in the runner workflow
     Then every file served was decided by operation 9: on its BLAKE3 address once minted, and minted once from bytes Hugging Face's name vouched for
+
+  @HK-58 @build
+  Scenario: The local runner starts with one command that builds it from main, keeps its verified cache across restarts and comes back after a reboot, and the image holds every file the runner loads, so checking every byte is the default for anyone who points HF_ENDPOINT at it
+    Given runner/Dockerfile, every file runner/serve.mjs loads, the README and the runner workflow
+    When the README's one command builds the runner from main and starts it, and the workflow builds the same image from its checkout
+    Then the image holds every file the runner imports or reads beside its source, on the edge's pinned base, as the node user, with its cache in a volume
+    And the command builds from main with runner/Dockerfile, publishes on loopback only, keeps the cache in a named volume and restarts unless stopped
+    And a Hugging Face client sees through the container what huggingface.co would have shown it, before and after a restart, and the restart finds the verified bytes still held

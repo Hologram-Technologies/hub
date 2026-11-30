@@ -357,3 +357,9 @@ id = "HK-57"
 level = "build"
 suite = "apex"
 statement = "gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys"
+
+[[id]]
+id = "HK-58"
+level = "build"
+suite = "runner"
+statement = "The local runner starts with one command that builds it from main, keeps its verified cache across restarts and comes back after a reboot, and the image holds every file the runner loads, so checking every byte is the default for anyone who points HF_ENDPOINT at it"

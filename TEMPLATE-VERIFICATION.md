@@ -3519,3 +3519,42 @@ server), and writes the directory once at the end; it placed 229 files a
 minute while fetching every file, and a later build fetches only what changed.
 The IPNS publish itself takes about 27 seconds. The three planted defects
 above are rejected by the same assertions.
+
+## HK-58: checking every byte is one command
+
+The local runner checks every file and every addressed tensor before it hands
+them on, but it ran only from a checkout with `node runner/serve.mjs`, so a
+user pointing `HF_ENDPOINT` at gethologram.ai got redirects and no check.
+`runner/Dockerfile` now builds it, and one command in the README builds that
+image from main and starts it on loopback, with its verified bytes in a named
+volume and a restart policy that brings it back after a reboot.
+
+Built and run locally on 2026-11-30: the kernel loaded with 99 examples
+replayed, `openai-community/gpt2` `config.json` came through with the git blob
+id Hugging Face lists (`10c66461e4c1...`), and after `docker restart` the
+volume still held the verified file.
+
+The README's command, built from GitHub, served in 9 seconds. `hf download
+openai-community/gpt2 model.safetensors` through it failed on the client's
+default ten-second read timeout, because the runner checks a whole file
+before it sends the first byte; with `HF_HUB_DOWNLOAD_TIMEOUT=3600` it
+succeeded in 12 min 45 s (Hugging Face dropped the connection once and
+another source served the file), SHA-256 `248dfc3911869ec4...`, Hugging
+Face's `lfs.oid`. The command now sets that timeout.
+
+The runner workflow now builds the image
+from its checkout and runs the Hugging Face client comparison through it,
+before and after a restart.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/runner.rs:201:
+    HK-58 is registered and not built: assert what its scenario states
+
+Planted, each restored before the next:
+
+| Defect | Rejected with |
+| --- | --- |
+| `web/piece-worker.mjs` left out of the image | `runner/Dockerfile must copy web/piece-worker.mjs, which the runner loads` |
+| the README publishing the runner on every interface, `-p 8788:8788` | `the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked` |
+| the workflow's restart removed | `the runner workflow must drive the image with a client: docker restart hologram` |
