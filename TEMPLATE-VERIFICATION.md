@@ -3532,7 +3532,17 @@ volume and a restart policy that brings it back after a reboot.
 Built and run locally on 2026-11-30: the kernel loaded with 99 examples
 replayed, `openai-community/gpt2` `config.json` came through with the git blob
 id Hugging Face lists (`10c66461e4c1...`), and after `docker restart` the
-volume still held the verified file. The runner workflow now builds the image
+volume still held the verified file.
+
+The README's command, built from GitHub, served in 9 seconds. `hf download
+openai-community/gpt2 model.safetensors` through it failed on the client's
+default ten-second read timeout, because the runner checks a whole file
+before it sends the first byte; with `HF_HUB_DOWNLOAD_TIMEOUT=3600` it
+succeeded in 12 min 45 s (Hugging Face dropped the connection once and
+another source served the file), SHA-256 `248dfc3911869ec4...`, Hugging
+Face's `lfs.oid`. The command now sets that timeout.
+
+The runner workflow now builds the image
 from its checkout and runs the Hugging Face client comparison through it,
 before and after a restart.
 
@@ -3546,5 +3556,5 @@ Planted, each restored before the next:
 | Defect | Rejected with |
 | --- | --- |
 | `web/piece-worker.mjs` left out of the image | `runner/Dockerfile must copy web/piece-worker.mjs, which the runner loads` |
-| the README publishing the runner on every interface, `-p 8788:8788` | `the README must give the one command and the endpoint it serves` |
+| the README publishing the runner on every interface, `-p 8788:8788` | `the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked` |
 | the workflow's restart removed | `the runner workflow must drive the image with a client: docker restart hologram` |

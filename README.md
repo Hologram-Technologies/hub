@@ -27,14 +27,17 @@ after a reboot and keeps what it has checked:
 
 ```sh
 docker run -d --restart unless-stopped --name hologram -p 127.0.0.1:8788:8788 -v hologram:/cache $(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)
-export HF_ENDPOINT=http://127.0.0.1:8788
+export HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600
 ```
 
 Every Hugging Face tool then downloads through it, and it hands on a file
 only when its bytes match the address in the hub's signed index, checking
 every tensor the index addresses as well (HK-58). Through
 `HF_ENDPOINT=https://gethologram.ai` alone, a large file is a redirect to
-another host, and checking it is left to the client. It needs Docker and
+another host, and checking it is left to the client. The runner checks a
+whole file before it sends the first byte, so a client must wait as long as
+the fetch takes: `HF_HUB_DOWNLOAD_TIMEOUT` raises the Hugging Face client's
+ten seconds. It needs Docker and
 nothing else; `node runner/serve.mjs` runs the same runner from a checkout.
 
 This repository was created from the

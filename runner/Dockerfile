@@ -3,7 +3,7 @@
 # checked against the hub's signed index.
 #
 #   docker run -d --restart unless-stopped --name hologram -p 127.0.0.1:8788:8788 -v hologram:/cache $(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)
-#   export HF_ENDPOINT=http://127.0.0.1:8788
+#   export HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600
 #
 # It is built from this repository's source rather than pulled from a
 # registry, so what runs is what main holds. `--restart unless-stopped` brings

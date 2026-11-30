@@ -304,9 +304,9 @@ fn runner_hk_58() {
         std::fs::read_to_string(repo_model::repo_root().join("README.md")).expect("README.md");
     assert!(
         readme.contains(&format!(
-            "```sh\n{command}\nexport HF_ENDPOINT=http://127.0.0.1:8788\n```"
+            "```sh\n{command}\nexport HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600\n```"
         )),
-        "the README must give the one command and the endpoint it serves"
+        "the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked"
     );
 
     // And the workflow runs that image with a real client, across a restart.
