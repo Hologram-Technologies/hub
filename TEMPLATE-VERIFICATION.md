@@ -3474,6 +3474,24 @@ Registered first and failing:
     panicked at crates/conformance/tests/index.rs:947:
     HK-56 is registered and not built: assert what its scenario states
 
+## HK-57: gethologram.ai is published only from main
+
+The site moved from GitHub Pages to IPFS on 2026-11-16, but nothing published
+it: a build reached the domain only when someone added it by hand under the
+IPNS name. `main`'s route record also still said Pages, while the server
+answered from IPFS; it now records the site blocks as they run (compared line
+by line with `/root/twenty/Caddyfile` on 2026-11-30; the one other block there
+is another domain), with the HK-30 and HK-33 updates #70 made for that route.
+
+Before the change, main's Pages site and the domain served the same bytes for
+`hub.mjs`, `hub.css`, `app/app.holo` and `index.html` (SHA-256 compared), so
+the first automatic publish changes nothing a visitor sees.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/apex.rs:321:
+    HK-57 is registered and not built: assert what its scenario states
+
 Planted, each restored before the next:
 
 | Defect | Rejected with |
@@ -3481,3 +3499,14 @@ Planted, each restored before the next:
 | every file counted as held, `files.filter((f, i) => false)` | `a file must be missing unless what was observed equals Hugging Face's hash for it` |
 | a pin kept whatever revision it was pinned at, `if (true)` | `an IPFS pin must be kept only for the revision it was pinned at` |
 | the old hub's record left in place | `sources/holders.json must be written by tools/holders.mjs` |
+
+| the SHA-256 check removed from the publish script | `the publish script must refuse a file that is not the SHA-256 listed` |
+| files fetched from `https://gethologram.ai/` instead of Pages | `the publish script must fetch from no other host` |
+| the manifest step removed from `pages.yml` | `pages.yml must list the site with tools/site-manifest.mjs` |
+
+Run on the server against a three-file site under a throwaway key, removed
+afterwards: the first run published the directory and the name resolved to
+it, with the big file's bytes equal to the source's; a second run with the
+same list did nothing; a changed file was the only one fetched again; a list
+naming a size the served file does not have, and a list with `../etc/passwd`,
+were each refused with the published root and name unchanged.

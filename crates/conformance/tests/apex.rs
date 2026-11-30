@@ -91,12 +91,7 @@ fn apex_hk_30() {
     {
         let upstream = upstream.trim_end_matches(" {");
         assert!(
-            [
-                "hub-edge:8787",
-                "hub-spaces:8080",
-                "https://hologram-technologies.github.io"
-            ]
-            .contains(&upstream),
+            ["hub-edge:8787", "hub-spaces:8080", "hub-ipfs:8080"].contains(&upstream),
             "the apex may answer only from this repository's edge, Spaces and site, not {upstream}"
         );
     }
@@ -162,20 +157,25 @@ fn block(routes: &str, head: &str) -> String {
         )
 }
 
-/// The route that sends a tool's bare request to the guide Pages publishes.
+/// The IPNS name the site is published under, which the IPFS node beside the
+/// edge (hub-ipfs) holds the key of and answers from.
+const SITE: &str = "/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk";
+
+/// The route that sends a tool's bare request to the guide the site publishes.
 fn tool_route() -> String {
     [
-        "@tool {",
-        "path /",
-        "header_regexp tool User-Agent ^(curl|Wget|HTTPie|xh)/",
-        "}",
-        "header / Vary User-Agent",
-        "handle @tool {",
-        "rewrite * /hub/agent.txt",
-        "reverse_proxy https://hologram-technologies.github.io {",
-        "header_up Host hologram-technologies.github.io",
-        "}",
-        "}",
+        "@tool {".to_string(),
+        "path /".to_string(),
+        "header_regexp tool User-Agent ^(curl|Wget|HTTPie|xh)/".to_string(),
+        "}".to_string(),
+        "header / Vary User-Agent".to_string(),
+        "handle @tool {".to_string(),
+        format!("rewrite * {SITE}/agent.txt"),
+        "reverse_proxy hub-ipfs:8080 {".to_string(),
+        "header_up Host 127.0.0.1".to_string(),
+        format!("header_down Location ^{SITE}/ /"),
+        "}".to_string(),
+        "}".to_string(),
     ]
     .join(
         "
@@ -312,5 +312,94 @@ fn apex_hk_34() {
     assert!(
         smoke.contains("wider than the window"),
         "the published-site check must fail on any part of the landing wider than the window"
+    );
+}
+
+/// `HK-57`: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys
+#[test]
+fn apex_hk_57() {
+    // The build lists the site it uploads, and only main's build deploys.
+    let pages = read(".github/workflows/pages.yml");
+    let listed = pages
+        .find(r#"run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA""#)
+        .expect("pages.yml must list the site with tools/site-manifest.mjs");
+    let uploaded = pages
+        .find("uses: actions/upload-pages-artifact@")
+        .expect("pages.yml uploads the site");
+    assert!(
+        listed < uploaded,
+        "the site must be listed before it is uploaded"
+    );
+    assert!(
+        pages.contains("branches: [main]"),
+        "only main's build may deploy the Pages site the server publishes from"
+    );
+
+    let tool = read("tools/site-manifest.mjs");
+    for needed in [
+        r#"format: "hologram.hub.site/1""#,
+        r#"createHash("sha256")"#,
+        "if (name === NAME) continue;",
+        "is neither a file nor a directory",
+    ] {
+        assert!(
+            tool.contains(needed),
+            "tools/site-manifest.mjs must list every other file by SHA-256 ({needed})"
+        );
+    }
+
+    // The server takes the list and every byte from main's Pages site only.
+    let script = read("deploy/ipfs/publish-site.sh");
+    assert!(
+        script.contains("PAGES=https://hologram-technologies.github.io/hub\n"),
+        "the publish script must read main's Pages site"
+    );
+    assert_eq!(
+        script.matches("https://").count(),
+        1,
+        "the publish script must fetch from no other host"
+    );
+    for (needed, why) in [
+        (
+            r#"curl -fsS --retry 3 "$PAGES/site-manifest.json""#,
+            "take the list from the Pages site",
+        ),
+        (
+            r#"curl -fsS --retry 3 "$PAGES/$url""#,
+            "take each file from the Pages site",
+        ),
+        (
+            r#"[ "$(stat -c %s "$tmp/file")" = "$size" ] || refuse"#,
+            "refuse a file that is not the size listed",
+        ),
+        (
+            r#"[ "$(sha256sum < "$tmp/file" | cut -c1-64)" = "$sha" ] || refuse"#,
+            "refuse a file that is not the SHA-256 listed",
+        ),
+        (
+            r#"if ipfs files stat "$dir" >/dev/null 2>&1; then ipfs files rm -r "$dir"; fi"#,
+            "build the directory from the list alone",
+        ),
+        (
+            r#"ipfs name publish -Q --key="$KEY" "/ipfs/$root""#,
+            "publish the directory it built under the site's key",
+        ),
+    ] {
+        assert!(script.contains(needed), "the publish script must {why}");
+    }
+    assert!(
+        script.contains("\nKEY=gethologram\n"),
+        "the publish script must publish under the gethologram key"
+    );
+
+    // The route record serves that IPNS name and says what publishes it.
+    let record = routes();
+    assert!(
+        record.contains("/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk"),
+        "the route record must serve the site's IPNS name"
+    );
+    assert!(
+        read("deploy/caddy/gethologram.ai.caddy").contains("deploy/ipfs/publish-site.sh"),
+        "the route record must name what publishes the site"
     );
 }

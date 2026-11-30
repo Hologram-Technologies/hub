@@ -351,3 +351,9 @@ id = "HK-56"
 level = "build"
 suite = "index"
 statement = "The holders record is written by this repository's own tool, which lists a source as holding a file of the revision Hugging Face names only when the source's hash for that file equals Hugging Face's, so no retired hub is needed to say where a release's bytes are"
+
+[[id]]
+id = "HK-57"
+level = "build"
+suite = "apex"
+statement = "gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys"

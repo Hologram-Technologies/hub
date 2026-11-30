@@ -16,7 +16,7 @@ Feature: apex
     Then the home screen's command is curl gethologram.ai
     And web/agent.txt is the guide's lines exactly, none wider than 100 columns
     And every curl in the guide asks for a path the edge or the object store answers
-    And both the https and the http site blocks send a curl, Wget, HTTPie or xh request for / to the guide on Pages, and vary on User-Agent
+    And both the https and the http site blocks send a curl, Wget, HTTPie or xh request for / to the guide the site publishes on IPFS, and vary on User-Agent
     And the http block sends every other request to https
 
   @HK-34 @build
@@ -26,3 +26,11 @@ Feature: apex
     Then the landing and its copy lay out in one column bounded by the window, minmax(0, 1fr)
     And every child of the hero, and the command line, is at most the width of that column
     And the published-site check opens the landing at 320 pixels wide and at desktop widths, and fails if any part of the hero or the page is wider than the window
+
+  @HK-57 @build
+  Scenario: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys
+    Given pages.yml, tools/site-manifest.mjs, deploy/ipfs/publish-site.sh and the route record
+    When main's build assembles the site and the server's publish script runs
+    Then the build writes site-manifest.json listing every other file of the site with its size and SHA-256, before the site is uploaded
+    And the script takes the list and every file only from the Pages site main deploys, and refuses a file that is not the size and SHA-256 listed
+    And it builds the published directory from the list alone and publishes it under the key the route record's IPNS name belongs to
