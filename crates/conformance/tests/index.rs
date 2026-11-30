@@ -941,3 +941,71 @@ fn index_hk_54() {
         "edge.yml must run tests/index/client.mjs"
     );
 }
+
+/// `HK-56`: The holders record is written by this repository's own tool, which lists a source as holding a file of the revision Hugging Face names only when the source's hash for that file equals Hugging Face's, so no retired hub is needed to say where a release's bytes are
+#[test]
+fn index_hk_56() {
+    let tool = without_comments("tools/holders.mjs");
+
+    // No retired or other hub is asked: the hosts are the ones that hold bytes.
+    for host in [
+        "gethologram.ai",
+        "/data/files",
+        "hologram-live",
+        "hub.uor.foundation",
+    ] {
+        assert!(
+            !tool.contains(host),
+            "tools/holders.mjs must ask each host directly, not another hub (it names {host})"
+        );
+    }
+
+    // An LFS file is held when ModelScope's SHA-256 is Hugging Face's; a small
+    // file when the git blob id of ModelScope's bytes is Hugging Face's.
+    assert!(
+        tool.contains("r.headers.get(\"x-linked-etag\")"),
+        "an LFS file must be judged by ModelScope's SHA-256 header"
+    );
+    assert!(
+        tool.contains("createHash(\"sha1\").update(`blob ${b.length}\\0`)"),
+        "a small file must be judged by the git blob id of the bytes ModelScope serves"
+    );
+    assert!(
+        tool.contains("seen[i][1] !== (f.lfs ? f.lfs.oid : f.oid)"),
+        "a file must be missing unless what was observed equals Hugging Face's hash for it"
+    );
+
+    // A pin is of one revision's bytes.
+    assert!(
+        tool.contains("previous[repo].revision === revision"),
+        "an IPFS pin must be kept only for the revision it was pinned at"
+    );
+    assert!(
+        tool.contains("format: \"hologram.hub.holders/1\"")
+            && tool.contains("by: \"tools/holders.mjs\""),
+        "the tool must write the record's format and name itself as its writer"
+    );
+
+    // The record in the tree is this tool's, not the retired hub's.
+    let path = repo_model::repo_root().join("sources/holders.json");
+    let record: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(&path)
+            .unwrap_or_else(|e| panic!("reading {}: {e}", path.display())),
+    )
+    .expect("sources/holders.json is JSON");
+    assert_eq!(
+        record["read"]["by"], "tools/holders.mjs",
+        "sources/holders.json must be written by tools/holders.mjs"
+    );
+
+    // It is kept current, and only as a reviewed proposal of that one file.
+    let workflow = without_comments(".github/workflows/holders.yml");
+    assert!(
+        workflow.contains("run: node tools/holders.mjs"),
+        "the holders workflow must run tools/holders.mjs"
+    );
+    assert!(
+        workflow.contains("schedule:") && workflow.contains("add-paths: sources/holders.json"),
+        "the holders workflow must run on a schedule and propose only sources/holders.json"
+    );
+}

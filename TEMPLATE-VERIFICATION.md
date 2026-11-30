@@ -3442,3 +3442,42 @@ The address tab was not exercised in a browser against the live kernel: the
 fetcher was (above), and the tab's verdict path is the kernel accept rule
 `HK-25` already pins. The live index gains tables on the first Pages build
 after this merges.
+
+## HK-56: this repository writes its own holders record
+
+`sources/holders.json` was the last answer of the old hub's daily build
+(2026-11-16), which read it from a server that no longer runs. Nothing could
+rewrite it, so every release that moved since lost its second source, and
+`hologram-live` could not be archived without freezing the record for good.
+
+`tools/holders.mjs` now writes it. For every file of the revision Hugging Face
+names it asks ModelScope directly: an LFS file is held when ModelScope's
+`X-Linked-Etag` equals Hugging Face's `lfs.oid`, a small file when the git blob
+id of the bytes ModelScope serves equals Hugging Face's `oid`. Anything else is
+listed as missing. An IPFS pin from the previous record is kept only while
+Hugging Face names the revision it was pinned at. `.github/workflows/holders.yml`
+runs it weekly and proposes the result as a pull request.
+
+Measured 2026-11-30 on three releases before the full run: gpt2 and
+Qwen3-0.6B lack only `.gitattributes` on ModelScope and bge-m3 only
+`imgs/.DS_Store`, exactly as the old record said.
+
+The full run, 2026-11-30: 409 releases, 273 with a second source (269
+ModelScope bases, 13 IPFS pins), against 243 of 404 in the old record. Thirty
+releases failed on the first pass (renamed repositories answering 307, dropped
+connections, timeouts); the tool now follows renames and retries a whole file
+check, and a rerun of those thirty read all but one, which Hugging Face no
+longer lists and keeps its previous entry as the record of who held it.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/index.rs:947:
+    HK-56 is registered and not built: assert what its scenario states
+
+Planted, each restored before the next:
+
+| Defect | Rejected with |
+| --- | --- |
+| every file counted as held, `files.filter((f, i) => false)` | `a file must be missing unless what was observed equals Hugging Face's hash for it` |
+| a pin kept whatever revision it was pinned at, `if (true)` | `an IPFS pin must be kept only for the revision it was pinned at` |
+| the old hub's record left in place | `sources/holders.json must be written by tools/holders.mjs` |

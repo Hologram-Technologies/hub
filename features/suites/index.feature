@@ -94,3 +94,11 @@ Feature: index
     When a page opens the index with web/hub-client.mjs and reads a record and a file
     Then the root is accepted only if all seven signature checks hold, the record only if its BLAKE3 is the root's, and the file only if its BLAKE3 and length are the record's
     And a changed root, record or file, an unknown repository and an unaddressed file are each refused with their own code
+
+  @HK-56 @build
+  Scenario: The holders record is written by this repository's own tool, which lists a source as holding a file of the revision Hugging Face names only when the source's hash for that file equals Hugging Face's, so no retired hub is needed to say where a release's bytes are
+    Given the releases the index lists, each at the revision Hugging Face names, and the previous holders record
+    When tools/holders.mjs asks ModelScope for each file's SHA-256 header, or its bytes for a file with no LFS hash, and the weekly holders workflow proposes the result
+    Then a ModelScope file is held only when its SHA-256 is Hugging Face's LFS hash, or its git blob id is Hugging Face's, and every other file is listed as missing
+    And an IPFS pin is kept only while Hugging Face names the revision it was pinned at, and the tool names no other hub
+    And sources/holders.json says tools/holders.mjs wrote it

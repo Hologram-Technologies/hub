@@ -21,9 +21,9 @@
 //
 // All three lists, and every fact in a record, come from Hugging Face. Which
 // other sources hold a release's bytes comes from sources/holders.json, the
-// record this repository carries of what the old hub had hashed (read once,
-// 2026-11-16), and only for the revision it names; a build reads no other hub
-// (HK-29). A release it does not name is indexed with no second source.
+// record this repository writes itself with tools/holders.mjs (HK-56), and
+// only for the revision it names; a build reads no other hub (HK-29). A
+// release it does not name is indexed with no second source.
 //
 //   node tools/index.mjs <out dir> [limit]
 //
@@ -63,11 +63,11 @@ if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
 // gethologram.ai's 399, so the seed is a longer one as well as a first-hand
 // one. `full=true` is what carries `sha`; without it no row does.
 const CATALOG = `${HF}/api/models?sort=trendingScore&direction=-1&limit=${limit}&full=true`;
-// Which other sources hold a release's bytes. This is the one thing the build
-// still asks of the live hub, because nothing here re-derives it: a claim that
-// ModelScope or IPFS holds the same bytes has to be made by whoever hashed
-// them. A release it does not answer for is indexed with no second source,
-// which costs the model page its cross-source check and nothing else.
+// Which other sources hold a release's bytes. A claim that ModelScope or IPFS
+// holds the same bytes has to be made by whoever compared the hashes, which is
+// tools/holders.mjs, before this runs. A release it does not answer for is
+// indexed with no second source, which costs the model page its cross-source
+// check and nothing else.
 //
 // Seeding from Hugging Face rather than from the live hub makes that a third
 // of the catalog rather than a handful. That is a decision taken on
