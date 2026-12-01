@@ -309,6 +309,21 @@ fn runner_hk_58() {
         "the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked"
     );
 
+    // And `curl gethologram.ai` gives it too, as the model's guide holds it:
+    // built from main, on loopback, with its cache in the named volume.
+    let guide = std::fs::read_to_string(repo_model::repo_root().join("web/agent.txt"))
+        .expect("web/agent.txt");
+    for line in [
+        "  i=$(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)",
+        "  docker run -d --restart unless-stopped -p 127.0.0.1:8788:8788 -v hologram:/cache $i",
+        "  export HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600",
+    ] {
+        assert!(
+            guide.lines().any(|l| l == line),
+            "the guide a tool gets at gethologram.ai must give the runner: {line}"
+        );
+    }
+
     // And the workflow runs that image with a real client, across a restart.
     let workflow = without_comments(".github/workflows/runner.yml");
     let step = after(
