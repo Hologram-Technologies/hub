@@ -112,7 +112,24 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
       if (free < need) refuse(`only ${Math.floor(free)} MB free on the node's disk, and this site needs ${Math.ceil(need)}`);
 
       job.status = "fetching the site over IPFS";
-      await call("pin/add", { arg: root, progress: false }, { ms: timeoutMs });
+      // With progress, the node answers at once and writes a line as blocks
+      // arrive. Without it the answer waits for the whole site, and Node's
+      // fetch gives up on an answer with no headers after five minutes
+      // (2026-12-01: "fetch failed" five minutes into the first publish).
+      const pinning = await call("pin/add", { arg: root, progress: true }, { raw: true, ms: timeoutMs });
+      let tail = "";
+      let done = false;
+      for await (const chunk of pinning.body) {
+        tail += Buffer.from(chunk).toString("utf8");
+        const lines = tail.split("\n");
+        tail = lines.pop();
+        for (const line of lines.filter(Boolean)) {
+          const event = JSON.parse(line);
+          if (event.Type === "error") refuse(`the node could not fetch the site: ${event.Message}`);
+          if (Array.isArray(event.Pins) && event.Pins.includes(root)) done = true;
+        }
+      }
+      if (!done) refuse("the node stopped fetching the site before it held all of it");
       pinned = true;
 
       job.status = "checking every file";
@@ -135,7 +152,8 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
       await rename(`${statePath}.new`, statePath);
       if (before.root && before.root !== root) await call("pin/rm", { arg: before.root }).catch(() => {});
       // The replaced site's blocks are no longer pinned or named; take the disk back.
-      await call("repo/gc", { quiet: true }, { raw: true, ms: 30 * 60_000 }).then((r) => r.text()).catch(() => {});
+      // A line per block removed keeps the answer moving, as the fetch above.
+      await call("repo/gc", {}, { raw: true, ms: 30 * 60_000 }).then((r) => r.text()).catch(() => {});
       job.status = "published";
     } catch (error) {
       job.status = "refused";

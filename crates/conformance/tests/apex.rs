@@ -415,8 +415,12 @@ fn apex_hk_57() {
             "refuse to fill the disk the server's other services share",
         ),
         (
-            r#"await call("pin/add", { arg: root, progress: false }, { ms: timeoutMs });"#,
-            "fetch the site over IPFS",
+            r#"const pinning = await call("pin/add", { arg: root, progress: true }, { raw: true, ms: timeoutMs });"#,
+            "fetch the site over IPFS, with progress so the answer never waits without headers",
+        ),
+        (
+            r#"if (!done) refuse("the node stopped fetching the site before it held all of it");"#,
+            "publish only a root the node holds whole",
         ),
         (
             r#"if (pinned && now.root !== root) await call("pin/rm", { arg: root })"#,
