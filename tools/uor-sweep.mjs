@@ -3,7 +3,8 @@
 //   node tools/uor-sweep.mjs plan <published index url> <runners> <dir>
 //   node tools/uor-sweep.mjs merge <into dir> <minted dir>...
 //
-// `plan` reads manifests/uor.txt against the published signed index, writes
+// `plan` reads manifests/uor.txt and manifests/onnx.txt against the published
+// signed index, writes
 // the index records each listed repository needs to <dir>/index, and shares
 // the repositories among <runners> by the bytes each must stream, largest
 // first, into <dir>/share-<n>.txt. It prints the runner numbers as JSON, for
@@ -20,7 +21,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises"
 import { join } from "node:path";
 
 const [verb, ...args] = process.argv.slice(2);
-const lines = async () => (await readFile("manifests/uor.txt", "utf8"))
+const lines = async (name = "uor.txt") => (await readFile(`manifests/${name}`, "utf8"))
   .split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"));
 
 if (verb === "plan") {
@@ -37,6 +38,16 @@ if (verb === "plan") {
     if (!path) want.set(repo, null);
     else if (!want.has(repo)) want.set(repo, new Set([path]));
     else want.get(repo)?.add(path);
+  }
+  // A graph manifests/onnx.txt lists is minted by the share that holds its
+  // repository; a repository left out of the plan has no record in the index
+  // the merge reads, and its graphs would be refused as not held.
+  const graphs = new Map();
+  for (const line of await lines("onnx.txt")) {
+    const [repo, path] = line.split(/\s+/);
+    if (!graphs.has(repo)) graphs.set(repo, new Set());
+    graphs.get(repo).add(path);
+    if (!want.has(repo)) want.set(repo, new Set());
   }
   const root = await (await fetch(new URL("root.json", published))).json();
   const held = new Map(root.records.map((r) => [r.repo.toLowerCase(), r]));
@@ -55,7 +66,7 @@ if (verb === "plan") {
     await writeFile(join(dir, "index", "models", `${entry.repo}.json`), bytes);
     records.push(entry);
     const size = record.files
-      .filter((f) => /\.(gguf|safetensors)$/i.test(f.path) && (!paths || paths.has(f.path)))
+      .filter((f) => (/\.(gguf|safetensors)$/i.test(f.path) && (!paths || paths.has(f.path))) || graphs.get(repo)?.has(f.path))
       .reduce((n, f) => n + f.size, 0);
     work.push({ repo, size });
   }

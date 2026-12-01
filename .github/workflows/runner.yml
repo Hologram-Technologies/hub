@@ -82,6 +82,7 @@ jobs:
           set -euo pipefail
           cargo build --release --locked -p uor-label
           node tests/uor/reuse.mjs "$PWD/target/release/uor-label"
+          node tests/uor/sweep-plan.mjs
       - name: A file streams as it arrives, and only a checked file completes (HK-59)
         shell: bash
         run: node tests/runner/stream.mjs https://hologram-technologies.github.io/hub/app/app.holo
