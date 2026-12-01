@@ -92,6 +92,9 @@ jobs:
       - name: An older, validly signed index is refused (HK-61)
         shell: bash
         run: node tests/runner/index-floor.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: gethologram.ai publishes only a newer signed root whose every file is listed (HK-57)
+        shell: bash
+        run: node tests/publish/publish.mjs
       - name: Install the Hugging Face client
         shell: bash
         run: |
@@ -140,7 +143,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          HOLO_URL=http://127.0.0.1:8790/app.holo CACHE_DIR="$RUNNER_TEMP/bytes" node runner/serve.mjs 8788 > "$RUNNER_TEMP/runner.log" 2>&1 &
+          HOLO_URL=http://127.0.0.1:8790/app.holo INDEX_URL=https://hologram-technologies.github.io/hub/data/index/ CACHE_DIR="$RUNNER_TEMP/bytes" node runner/serve.mjs 8788 > "$RUNNER_TEMP/runner.log" 2>&1 &
           for i in $(seq 1 90); do curl -sf http://127.0.0.1:8788/health > /dev/null && break; sleep 1; done
           cat "$RUNNER_TEMP/runner.log"
           py="$RUNNER_TEMP/hf/bin/python"
@@ -159,7 +162,7 @@ jobs:
         run: |
           set -euo pipefail
           image=$(docker build -q -f runner/Dockerfile .)
-          docker run -d --name hologram --network host -e PORT=8789 -e HOLO_URL=http://127.0.0.1:8790/app.holo -v hologram:/cache "$image" > /dev/null
+          docker run -d --name hologram --network host -e PORT=8789 -e HOLO_URL=http://127.0.0.1:8790/app.holo -e INDEX_URL=https://hologram-technologies.github.io/hub/data/index/ -v hologram:/cache "$image" > /dev/null
           ready() {
             for i in $(seq 1 90); do curl -sf http://127.0.0.1:8789/health > /dev/null && return 0; sleep 1; done
             docker logs hologram

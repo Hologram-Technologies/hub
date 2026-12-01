@@ -25,7 +25,8 @@ model does not sanction.
 | `HK-30` | `build` | Every command the model page gives a tool is one whose requests the apex routes to this repository, so the site never offers a command that reaches nothing |
 | `HK-33` | `build` | A tool that asks the apex for its bare name, curl gethologram.ai over http or https, gets a plain-text guide published as a static file and written from the home screen's model, every curl in it reaches a route the apex answers, and the home page prints that command |
 | `HK-34` | `build` | The landing hero fits every screen from 320 pixels wide: no part of it is wider than the window, so nothing is cut off and the page never scrolls sideways |
-| `HK-57` | `build` | gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys |
+| `HK-57` | `build` | gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS |
+| `HK-64` | `build` | Serving gethologram.ai takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from gethologram.ai |
 
 ## buckets
 

@@ -11,7 +11,8 @@ import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { start, handle } from "./edge.mjs";
 
-const SITE = "https://hologram-technologies.github.io/hub";
+// The hub's own domain, served from IPFS (HK-64), not the Pages mirror this repository checks itself against.
+const SITE = "https://gethologram.ai";
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8787);
 const host = process.env.HOST ?? (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
 const ready = await start({

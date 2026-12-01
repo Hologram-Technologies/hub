@@ -1,7 +1,7 @@
 # The gethologram.ai site block in the VPS's front Caddyfile (/root/twenty/Caddyfile), exactly as it runs. Every path
 # the apex answers comes from this repository: the edge (deploy/edge/), the Spaces and their object store
-# (deploy/spaces/), and everything else from this repository's site on IPFS, which deploy/ipfs/publish-site.sh
-# publishes from main's build (HK-57). Applied 2026-11-16, replacing the
+# (deploy/spaces/), and everything else from this repository's site on IPFS, which deploy/publish/ publishes from
+# main's signed build (HK-57). Applied 2026-11-16, replacing the
 # routes to Hologram-Technologies/hologram-live, whose services were stopped, not deleted (docs/cutover.md).
 #
 # Rollback: restore the Caddyfile backup the apply wrote, `caddy reload`, and start hologram-live's services.
@@ -16,6 +16,14 @@ gethologram.ai, hub.uor.foundation {
 		X-Content-Type-Options "nosniff"
 		Content-Security-Policy "frame-ancestors 'self'"
 		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	# The publish service (deploy/publish/, HK-57): a build of main asks here to publish a site root it holds on IPFS.
+	# The service checks the root's signature and every byte under it itself, so nothing about the asker is trusted.
+	handle /_hologram/publish* {
+		request_header -Authorization
+		request_header -Cookie
+		reverse_proxy hub-publish:8790
 	}
 
 	# The Hugging Face dialect under /via/<source>/, all but SHA256SUMS. The published source names are translated to
@@ -106,7 +114,7 @@ gethologram.ai, hub.uor.foundation {
 		}
 	}
 
-	# Everything else is this repository's site, as pages.yml builds it, published on IPFS by deploy/ipfs/publish-site.sh.
+	# Everything else is this repository's site, as pages.yml builds it, published on IPFS by deploy/publish/.
 	# A path the site does not hold gets its 404.html, as Pages gave it: the hub's own router reads the address.
 	handle {
 		# Cloudflare's edge keeps the site's static files near every visitor and answers from its copy while it

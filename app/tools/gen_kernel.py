@@ -991,6 +991,11 @@ def main():
     # screen so the page and the file cannot say different things.
     with open(os.path.join(HERE, "..", "..", "web", "agent.txt"), "w", newline="\n") as f:
         f.write("\n".join(site_spec.SCREENS["home"]["guide"]) + "\n")
+    # The signing policy the server checks a site root against before it publishes the site (HK-57), written from
+    # the same model screen 3 pins, so the server and every page hold one policy.
+    with open(os.path.join(HERE, "..", "..", "deploy", "publish", "policy.json"), "w", newline="\n") as f:
+        json.dump(site_spec.SCREENS["model"]["trust"]["policy"], f, indent=1, sort_keys=True)
+        f.write("\n")
     stale =os.path.join(SRC, "KernelProofs.lex.tex")
     if os.path.exists(stale):
         os.remove(stale)
