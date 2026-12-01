@@ -3806,3 +3806,11 @@ Registered first and failing:
 | Defect | Rejected with |
 | --- | --- |
 | the budget ignored, `if (false) {` | `tools/uor-index.mjs must hold: if (streamed + file.size > budget) {`, and the reuse test's budget-of-0 case |
+| the plan reading only `manifests/uor.txt`, `for (const line of []) {` | `tests/uor/sweep-plan.mjs`: `the plan's index must hold every listed repository`, and `tools/uor-sweep.mjs must plan the repositories manifests/onnx.txt lists`; restored, all three cases pass |
+
+The first sweep, on 2026-12-01, minted its eight shares and then failed its
+own check: `Xenova/all-MiniLM-L6-v2/onnx/model_q4.onnx is listed in
+manifests/onnx.txt and is neither addressed nor refused by the reader`. The
+plan had copied index records only for `manifests/uor.txt`, so the ten graphs
+only `manifests/onnx.txt` names reached the merge with no record. The plan now
+reads both lists, and `tests/uor/sweep-plan.mjs` holds it to that.

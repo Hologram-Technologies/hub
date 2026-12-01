@@ -1140,4 +1140,15 @@ fn index_hk_63() {
         runner.contains("node tests/uor/reuse.mjs \"$PWD/target/release/uor-label\""),
         "the runner workflow must run tests/uor/reuse.mjs"
     );
+    assert!(
+        runner.contains("node tests/uor/sweep-plan.mjs"),
+        "the runner workflow must run tests/uor/sweep-plan.mjs"
+    );
+    // The plan reads both lists: a repository only manifests/onnx.txt names
+    // would otherwise reach the merge with no record (2026-12-01 sweep).
+    let plan = read("tools/uor-sweep.mjs");
+    assert!(
+        plan.contains("for (const line of await lines(\"onnx.txt\"))"),
+        "tools/uor-sweep.mjs must plan the repositories manifests/onnx.txt lists"
+    );
 }
