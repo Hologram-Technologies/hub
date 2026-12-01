@@ -427,8 +427,15 @@ jobs:
           PEER: /ip4/217.216.66.62/tcp/4001/p2p/12D3KooWHENSS9siRvEJmdtyVdtNqn8C8oXD8re4XBpihLVsNmwB
         run: |
           set -euo pipefail
-          docker run -d --name ipfs -e IPFS_PROFILE=server -v "$RUNNER_TEMP/pages:/site:ro" "$KUBO" >/dev/null
+          # As root inside the container, with the repository made here: started
+          # as the image's own user, the node cannot write its datastore on a
+          # hosted runner (`newManifest error: open
+          # /data/ipfs/datastore/CURRENT.bak: permission denied`, 2026-12-01),
+          # whatever volume it is given. The container holds only this node and
+          # the site, read only.
+          docker run -d --name ipfs --user 0:0 --entrypoint sh -v "$RUNNER_TEMP/pages:/site:ro" "$KUBO" -c 'ipfs init --profile=server >/dev/null && exec ipfs daemon' >/dev/null
           for _ in $(seq 1 60); do docker exec ipfs ipfs id >/dev/null 2>&1 && break; sleep 1; done
+          docker exec ipfs ipfs id >/dev/null 2>&1 || { docker logs ipfs 2>&1 | tail -20; exit 1; }
           root=$(docker exec ipfs ipfs add -r -Q --cid-version=1 --raw-leaves=true /site)
           # Kept connected to the server's node, which fetches the site from here.
           docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
