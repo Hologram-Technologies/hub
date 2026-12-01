@@ -248,7 +248,8 @@ jobs:
         run: |
           set -euo pipefail
           cargo build --release --locked -p uor-label
-          node tools/uor-index.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/uor"
+          # At most 20 GB streamed a deploy; the rest waits for uor-sweep.yml (HK-63).
+          node tools/uor-index.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/uor" --budget 20000000000
       - name: Every address shard is the bytes its root names
         shell: bash
         run: node tests/uor/index.mjs "$RUNNER_TEMP/uor"

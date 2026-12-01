@@ -369,3 +369,9 @@ id = "HK-59"
 level = "build"
 suite = "kernel"
 statement = "A file streams to a client as it arrives except its final piece, which is sent only after the whole file matches its address, and a resumed request is answered from where it left off only when no byte of that file was ever sent before the file was checked, so a client that completes a download holds the checked file"
+
+[[id]]
+id = "HK-63"
+level = "build"
+suite = "index"
+statement = "A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them"

@@ -1,0 +1,147 @@
+name: uor-sweep
+
+# Addresses what `pages.yml` leaves waiting, and leaves the result in the cache
+# `pages.yml` reads (HK-63).
+#
+# It is here rather than inside `pages.yml` because of the bytes. A label needs
+# every file streamed once, and the list `manifests/uor.txt` names is hundreds
+# of gigabytes: measured 2026-12-01, the 55 most-downloaded open repositories
+# under 50 GB and the Ornith-1.5-9B and Qwen3.8-27B drill sets come to under
+# about 730 GB. The deploy streams at most its budget and says the rest is
+# waiting for the sweep; this streams the rest across runners at once, and
+# every later deploy keeps it unread while the signed records are unchanged.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runners:
+        description: "How many runners share the list"
+        type: string
+        required: false
+        default: "8"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uor-sweep
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: share the list among runners by the bytes each must stream
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      shares: ${{ steps.plan.outputs.shares }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Share the list
+        id: plan
+        shell: bash
+        env:
+          RUNNERS: ${{ inputs.runners }}
+        run: |
+          set -euo pipefail
+          shares=$(node tools/uor-sweep.mjs plan https://hologram-technologies.github.io/hub/data/index/ "$RUNNERS" "$RUNNER_TEMP/plan")
+          echo "shares=$shares" >> "$GITHUB_OUTPUT"
+      - name: Keep the plan for the runners
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: uor-plan
+          path: ${{ runner.temp }}/plan
+          retention-days: 2
+
+  mint:
+    name: mint one share
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        share: ${{ fromJSON(needs.plan.outputs.shares) }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Make room for the largest file, which is read whole
+        # About fourteen gigabytes are free on a runner and the largest file on
+        # the list is 16.6 GB, so the toolchains this job does not use go.
+        shell: bash
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h "$RUNNER_TEMP" | tail -1
+      - name: Take the plan
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: uor-plan
+          path: ${{ runner.temp }}/plan
+      - name: Mint this share
+        shell: bash
+        env:
+          SHARE: ${{ matrix.share }}
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p uor-label
+          node tools/uor-index.mjs "$RUNNER_TEMP/plan/index" "$RUNNER_TEMP/minted" --only "$RUNNER_TEMP/plan/share-$SHARE.txt" --max-bytes 40000000000
+      - name: Keep what this share minted
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: uor-minted-${{ matrix.share }}
+          path: ${{ runner.temp }}/minted
+          retention-days: 2
+
+  merge:
+    name: keep every share's rows, checked, where the deploy finds them
+    needs: [plan, mint]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Start from whatever addresses are already cached
+        # The key is pages.yml's, so the deploy restores what this leaves.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/uor
+          key: uor-${{ hashFiles('manifests/uor.txt', 'tools/uor-index.mjs', 'crates/uor-label/src/main.rs', 'Cargo.lock', 'manifests/onnx.txt', 'tools/onnx.mjs', 'tools/blake3.mjs', 'web/piece-hash.wasm', 'web/piece-hash.mjs', 'web/pieces.mjs') }}-${{ github.run_id }}
+          restore-keys: uor-${{ hashFiles('manifests/uor.txt', 'tools/uor-index.mjs', 'crates/uor-label/src/main.rs', 'Cargo.lock', 'manifests/onnx.txt', 'tools/onnx.mjs', 'tools/blake3.mjs', 'web/piece-hash.wasm', 'web/piece-hash.mjs', 'web/pieces.mjs') }}-
+      - name: Take the plan and every share
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          path: ${{ runner.temp }}/artifacts
+      - name: Keep every row, checked again as it is kept
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/uor"
+          node tools/uor-sweep.mjs merge "$RUNNER_TEMP/kept" "$RUNNER_TEMP/uor" "$RUNNER_TEMP"/artifacts/uor-minted-*
+          rm -rf "$RUNNER_TEMP/uor"
+          mv "$RUNNER_TEMP/kept" "$RUNNER_TEMP/uor"
+          cargo build --release --locked -p uor-label
+          node tools/uor-index.mjs "$RUNNER_TEMP/artifacts/uor-plan/index" "$RUNNER_TEMP/uor" --budget 0
+      - name: Every address shard is the bytes its root names
+        shell: bash
+        run: node tests/uor/index.mjs "$RUNNER_TEMP/uor"
+      - name: Say what is addressed, and what is still waiting
+        shell: bash
+        run: |
+          node -e 'const r = require(process.argv[1]); console.log(JSON.stringify(r.counts)); const w = r.unaddressed.filter((u) => /waiting/.test(u.why)); console.log(`${w.length} files still waiting`)' "$RUNNER_TEMP/uor/root.json"
+          du -sh "$RUNNER_TEMP/uor"

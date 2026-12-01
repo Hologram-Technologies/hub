@@ -1009,3 +1009,63 @@ fn index_hk_56() {
         "the holders workflow must run on a schedule and propose only sources/holders.json"
     );
 }
+
+/// `HK-63`: A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them
+#[test]
+fn index_hk_63() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    // A kept row is used only while its bytes are the ones it was minted from,
+    // and a minted file is the SHA-256 its record names.
+    let minter = without_comments("tools/uor-index.mjs");
+    for needed in [
+        "before.revision === record.revision",
+        "before.size === file.size && before.sha256 === (file.sha256 ?? null)",
+        "if (file.sha256 && sha !== file.sha256) throw",
+        "if (streamed + file.size > budget) {",
+        "if (only && !only.has(repo)) continue;",
+    ] {
+        assert!(
+            minter.contains(needed),
+            "tools/uor-index.mjs must hold: {needed}"
+        );
+    }
+
+    // The deploy streams at most its budget; the sweep has none, and leaves
+    // its rows under the very key the deploy restores.
+    let pages = read(".github/workflows/pages.yml");
+    assert!(
+        pages.contains("node tools/uor-index.mjs \"$RUNNER_TEMP/index\" \"$RUNNER_TEMP/uor\" --budget 20000000000"),
+        "the deploy must mint within a budget"
+    );
+    let sweep = read(".github/workflows/uor-sweep.yml");
+    let key = |text: &str| {
+        text.lines()
+            .find(|l| l.trim_start().starts_with("key: uor-"))
+            .map(|l| l.trim().to_string())
+            .expect("a uor cache key")
+    };
+    assert_eq!(
+        key(&pages),
+        key(&sweep),
+        "the sweep must leave its rows under the deploy's cache key"
+    );
+    for needed in [
+        "node tools/uor-sweep.mjs plan",
+        "--only \"$RUNNER_TEMP/plan/share-$SHARE.txt\"",
+        "node tools/uor-sweep.mjs merge",
+        "--budget 0",
+        "node tests/uor/index.mjs \"$RUNNER_TEMP/uor\"",
+    ] {
+        assert!(sweep.contains(needed), "uor-sweep.yml must run {needed}");
+    }
+
+    // And the behaviour is exercised on every change.
+    let runner = read(".github/workflows/runner.yml");
+    assert!(
+        runner.contains("node tests/uor/reuse.mjs \"$PWD/target/release/uor-label\""),
+        "the runner workflow must run tests/uor/reuse.mjs"
+    );
+}
