@@ -3636,3 +3636,18 @@ Planted, each restored before the next:
 | nothing held back, `const early = head.size;` | `no byte of the final piece may go before the file is checked (sent 3145728 early)` |
 | every resume answered from where it left off | `runner/local.mjs must ask the rule before it sends: ...` and `a resume of a file sent before it was checked must be answered with the whole file` |
 | the kernel's rule sending every final piece | `releaseDecision changed` |
+
+## HK-58: the guide a tool gets names the runner
+
+`curl gethologram.ai` printed only `HF_ENDPOINT=https://gethologram.ai`, the
+path on which a large file is a redirect and nothing is checked. The guide,
+which the kernel's model holds and `app/tools/gen_kernel.py` writes to
+`web/agent.txt`, now ends with the runner built from main. A LexLean string
+holds no backslash, and a screen is JSON, so no quote either; the command is
+two lines joined by a variable, each under 100 columns (HK-33). The kernel's
+screen and its acceptance vectors change with it, and Lean proves the kernel
+again in CI.
+
+| Defect | Rejected with |
+| --- | --- |
+| the `docker run` line removed from `web/agent.txt` | `the guide a tool gets at gethologram.ai must give the runner: ...`, and HK-33: `web/agent.txt must be the model's guide exactly` |

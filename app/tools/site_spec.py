@@ -399,6 +399,15 @@ SCREENS = {
             "",
             f"  curl -L {API}/via/modelscope/openai-community/gpt2/resolve/main/config.json",
             "",
+            # The default that checks for you (HK-58): the local runner, built from this repository's main,
+            # checks every file and every addressed tensor before it hands them on. A LexLean string holds no
+            # backslash or quote, so the command is two lines joined by a variable, each under 100 columns.
+            "Or have every byte checked for you, by a runner on your own machine:",
+            "",
+            "  i=$(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)",
+            "  docker run -d --restart unless-stopped -p 127.0.0.1:8788:8788 -v hologram:/cache $i",
+            "  export HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600",
+            "",
             f"Browse: {API}",
         ],
         "families": [
