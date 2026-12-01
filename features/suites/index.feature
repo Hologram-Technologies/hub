@@ -110,3 +110,11 @@ Feature: index
     Then JavaScript, with two BLAKE3 hashers, reproduces every blob address, every piece table and its fold, and every tensor address
     And web/uor-verify.py's pure-Python BLAKE3 reproduces the same, and each file's label from its own reading of the canonical form
     And uor-label mints each file again to the same label and the same tensor rows
+
+  @HK-63 @build
+  Scenario: A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them
+    Given two small models from the published signed index, and manifests/uor.txt
+    When tests/uor/reuse.mjs mints them four times into one directory, and uor-sweep.yml shares the list among runners
+    Then a budget of nothing streams nothing and names every weight file as waiting for the sweep
+    And a second full run keeps every file unread and publishes the same shards, and --only mints one share
+    And the sweep keeps its rows under the cache key the deploy restores, and the deploy streams at most its budget

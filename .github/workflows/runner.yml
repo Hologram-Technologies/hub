@@ -76,6 +76,12 @@ jobs:
           node tests/uor/vectors/check.mjs
           cargo build --release --locked -p uor-label
           python3 -I tests/uor/vectors/check.py "$PWD/target/release/uor-label"
+      - name: The minter keeps what it addressed, within a budget, a share at a time (HK-63)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p uor-label
+          node tests/uor/reuse.mjs "$PWD/target/release/uor-label"
       - name: A file streams as it arrives, and only a checked file completes (HK-59)
         shell: bash
         run: node tests/runner/stream.mjs https://hologram-technologies.github.io/hub/app/app.holo

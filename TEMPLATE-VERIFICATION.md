@@ -3774,3 +3774,35 @@ again in CI.
 | Defect | Rejected with |
 | --- | --- |
 | the `docker run` line removed from `web/agent.txt` | `the guide a tool gets at gethologram.ai must give the runner: ...`, and HK-33: `web/agent.txt must be the model's guide exactly` |
+
+## HK-63: the address index grows by a sweep, kept between deploys
+
+`manifests/uor.txt` named 25 releases, and every deploy streamed every file of
+every one again: GGUF and safetensors rows were never reused. The Phase 1
+list (2026-12-01) adds the 55 most-downloaded repositories that are not gated,
+hold GGUF or safetensors weights and come to under 50 GB, and the Ornith-1.5-9B
+and Qwen3.8-27B drill sets (the release, its MLX 4-bit and NVFP4 builds, and
+the GGUF repository's Q4_K_M file only): under about 730 GB, more than a
+deploy can stream.
+
+So the minter now keeps a GGUF or safetensors row unread while the signed
+record names the revision, size and SHA-256 it was minted from, and checks a
+streamed file against that SHA-256 before minting it; a deploy streams at most
+20 GB and names the rest as waiting for the sweep; `uor-sweep.yml` shares the
+list among runners by bytes, mints each share, merges every row through the
+minter itself with a budget of nothing, and leaves the result under the cache
+key the deploy restores. The index now holds every model the list names.
+
+`tests/uor/reuse.mjs`, against two models from the published index: a budget
+of 0 streamed nothing and left 6 weight files waiting; a full run minted 8
+files (199,501,664 bytes); a second run kept all 8 unread, streamed nothing
+and published the same shards; `--only` minted one model's share.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/index.rs (index_hk_63):
+    HK-63 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| the budget ignored, `if (false) {` | `tools/uor-index.mjs must hold: if (streamed + file.size > budget) {`, and the reuse test's budget-of-0 case |
