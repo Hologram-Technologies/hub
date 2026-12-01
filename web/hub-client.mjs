@@ -35,7 +35,7 @@
 import { verifyBundle } from "./sigstore.mjs";
 
 // The web/sigstore.mjs this module was written and tested against.
-export const SIGSTORE_BLAKE3 = "0f25ca52fed3967f36d291179b35b36f10ed39f60c46be948b94037a369f3afa";
+export const SIGSTORE_BLAKE3 = "cbd6e994fd49247d0153fd70cd17f49a41a029d33255fc47621d99af8c3fa9be";
 
 export const CODES = Object.freeze({
   // root.json or its bundle could not be fetched.
