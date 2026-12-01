@@ -3676,3 +3676,23 @@ Registered first and failing:
 | Defect | Rejected with |
 | --- | --- |
 | the header bound removed | `checkTensorsOfFile must bound a header length by the file before allocating it`, and the suite: `a header claiming 2 GiB must not be allocated (memory grew 1780846592 bytes)` |
+
+## HK-57: a refused publish keeps what it checked
+
+The first publish of main's build after the disk fix was refused, correctly:
+a Pages deploy during the run (from two merges) changed
+`data/browse/search/likes/t2.bin`, so it was no longer the size the run's list
+named. A first publish of 13,229 files takes most of an hour, so any deploy in
+that time refuses it, and each run started again from nothing. A refused run
+now keeps the address of every file it fetched and checked; the next run
+fetches only the rest. A file the state names that cannot be placed (its block
+gone) drops everything kept, and every call to the node is bounded to two
+minutes, so a missing block cannot hang a run.
+
+Run on the server under a throwaway key, removed afterwards: a run refused at
+`data/z99.txt` (a SHA-256 the served file does not have) kept 299 of 300
+files; the next run, with the list corrected, fetched 1 file and published.
+
+| Defect | Rejected with |
+| --- | --- |
+| a refused run keeping nothing, `elif false; then` | `the publish script must keep what a refused run checked, so the next run fetches only the rest` |

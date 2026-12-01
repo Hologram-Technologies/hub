@@ -404,6 +404,18 @@ fn apex_hk_57() {
             "ipfs repo gc --quiet >/dev/null",
             "take back the replaced build's disk",
         ),
+        (
+            r#"elif [ "$published" != 1 ] && [ -s "$tmp/placed.tsv" ] && [ -f "$STATE" ]; then"#,
+            "keep what a refused run checked, so the next run fetches only the rest",
+        ),
+        (
+            r#"|| { unplaceable=1; refuse "$path could not be placed in IPFS"; }"#,
+            "forget what it kept when a kept file cannot be placed",
+        ),
+        (
+            r#"curl -fsS --max-time 120 -X POST -G"#,
+            "never wait without end on the node",
+        ),
     ] {
         assert!(script.contains(needed), "the publish script must {why}");
     }
