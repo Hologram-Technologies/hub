@@ -1013,10 +1013,6 @@ fn index_hk_56() {
 /// `HK-62`: Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label
 #[test]
 fn index_hk_62() {
-
-/// `HK-63`: A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them
-#[test]
-fn index_hk_63() {
     let read = |p: &str| {
         std::fs::read_to_string(repo_model::repo_root().join(p))
             .unwrap_or_else(|e| panic!("{p}: {e}"))
@@ -1083,7 +1079,16 @@ fn index_hk_63() {
     assert!(
         python.contains("v.Blake3Reference(data)") && !python.contains(".wasm\""),
         "the Python check must use web/uor-verify.py's own BLAKE3, and nothing of the wasm"
+    );
+}
 
+/// `HK-63`: A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them
+#[test]
+fn index_hk_63() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
     // A kept row is used only while its bytes are the ones it was minted from,
     // and a minted file is the SHA-256 its record names.
     let minter = without_comments("tools/uor-index.mjs");

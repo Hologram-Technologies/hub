@@ -394,6 +394,8 @@ fn runner_hk_60() {
         check.find("return allFail();").unwrap()
             < check.find("Buffer.alloc(headerLength)").unwrap(),
         "the bound must come before the allocation"
+    );
+}
 
 /// `HK-61`: An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index
 #[test]
