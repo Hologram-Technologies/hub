@@ -1,0 +1,210 @@
+// Publishes gethologram.ai from a signed IPFS root (HK-57).
+//
+//   node deploy/publish/publish.mjs        on the server, beside its IPFS node
+//
+// Why: the domain is served from IPFS, so publishing it must not need a host
+// that is not IPFS. A build of main adds the whole site to IPFS on its own
+// machine and signs one small statement, the site root: the root's CID, the
+// SHA-256 of the site's file list and the commit. It then asks here. Nothing
+// here trusts the asker: the statement must carry a Sigstore signature by the
+// identity the hub's model pins, newer than the one this serves, and every
+// file under the root must be exactly the bytes the list names. Only then is
+// the site's IPNS name moved to it.
+//
+// The blocks come over IPFS from whoever holds them, usually the build that
+// asked, which stays connected until this answers. No file is taken from any
+// web host, so the server needs no GitHub to publish, and none to serve.
+//
+// What: POST /_hologram/publish {statement, bundle} starts one publish and
+// answers 202; GET /_hologram/publish/<root> says how it stands; GET
+// /_hologram/publish says what is published. A refusal names its reason.
+import { createHash } from "node:crypto";
+import { readFile, rename, statfs, writeFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const STATEMENT_FORMAT = "hologram.hub.site-root/1";
+export const SITE_FORMAT = "hologram.hub.site/1";
+const FACTS = ["chain", "time", "log", "signature", "identity", "subject", "predicate"];
+const LIST = "site-manifest.json";
+const MB = 1024 * 1024;
+
+export class Refused extends Error {}
+const refuse = (why) => { throw new Refused(why); };
+
+// A path is a name inside the site: no empty, dot or absolute segment.
+const inside = (path) => typeof path === "string" && !/[\t\n]/.test(path)
+  && path.split("/").every((s) => s !== "" && s !== "." && s !== "..");
+
+// The statement a build signs, read strictly: anything else is refused.
+export function readStatement(bytes) {
+  let s;
+  try { s = JSON.parse(new TextDecoder().decode(bytes)); } catch { refuse("the statement is not JSON"); }
+  if (s?.format !== STATEMENT_FORMAT) refuse(`the statement is not a ${STATEMENT_FORMAT} root`);
+  if (!/^baf[a-z2-7]{50,}$/.test(s.root ?? "")) refuse("the statement names no CIDv1 root");
+  if (!/^[0-9a-f]{64}$/.test(s.manifest ?? "")) refuse("the statement names no SHA-256 for the file list");
+  if (!/^[0-9a-f]{40}$/.test(s.revision ?? "")) refuse("the statement names no commit");
+  return { root: s.root, manifest: s.manifest, revision: s.revision };
+}
+
+// `api` is the node's HTTP API base; `verify(bundle, bytes)` answers the
+// signature's facts; `freeMB()` the disk left to the node.
+export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500, freeMB, timeoutMs = 50 * 60_000 }) {
+  const call = async (path, params = {}, { ms = 120_000, raw = false } = {}) => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) for (const one of [v].flat()) q.append(k, String(one));
+    const response = await fetch(`${api}/api/v0/${path}?${q}`, { method: "POST", signal: AbortSignal.timeout(ms) });
+    if (!response.ok) refuse(`the node refused ${path}: ${(await response.text()).slice(0, 200)}`);
+    return raw ? response : response.json();
+  };
+  const sha256Of = async (path) => {
+    const response = await call("cat", { arg: path }, { raw: true, ms: 10 * 60_000 });
+    const h = createHash("sha256");
+    let size = 0;
+    for await (const chunk of response.body) { h.update(chunk); size += chunk.length; }
+    return { size, sha256: h.digest("hex") };
+  };
+  // Every file under the root, by path, read from the node's own listing.
+  const listed = async (root) => {
+    const files = new Set();
+    const walk = async (dir) => {
+      const { Objects } = await call("ls", { arg: `/ipfs/${root}${dir ? `/${dir}` : ""}`, size: false }, { ms: 10 * 60_000 });
+      for (const link of Objects[0].Links) {
+        const path = dir ? `${dir}/${link.Name}` : link.Name;
+        if (link.Type === 1) await walk(path);
+        else if (link.Type === 2) files.add(path);
+        else refuse(`${path} is neither a file nor a directory`);
+      }
+    };
+    await walk("");
+    return files;
+  };
+
+  const state = async () => { try { return JSON.parse(await readFile(statePath, "utf8")); } catch { return { root: "", signedAt: 0 }; } };
+  const jobs = new Map();
+  let busy = null;
+
+  async function run(job, statement) {
+    const { root } = statement;
+    let pinned = false;
+    try {
+      job.status = "checking the file list";
+      const list = await call("cat", { arg: `/ipfs/${root}/${LIST}` }, { raw: true, ms: timeoutMs });
+      const bytes = Buffer.from(await list.arrayBuffer());
+      if (createHash("sha256").update(bytes).digest("hex") !== statement.manifest) refuse(`${LIST} is not the SHA-256 the statement names`);
+      const manifest = JSON.parse(bytes);
+      if (manifest.format !== SITE_FORMAT || manifest.revision !== statement.revision) refuse(`${LIST} is not ${SITE_FORMAT} for ${statement.revision}`);
+      if (!manifest.files.every((f) => inside(f.path) && f.path !== LIST)) refuse(`${LIST} names a path outside the site`);
+      // Room for the whole site as if no block were shared with the last one.
+      const need = manifest.files.reduce((n, f) => n + f.size, 0) / MB + minFreeMB;
+      const free = await freeMB();
+      if (free < need) refuse(`only ${Math.floor(free)} MB free on the node's disk, and this site needs ${Math.ceil(need)}`);
+
+      job.status = "fetching the site over IPFS";
+      await call("pin/add", { arg: root, progress: false }, { ms: timeoutMs });
+      pinned = true;
+
+      job.status = "checking every file";
+      const files = await listed(root);
+      const named = new Map(manifest.files.map((f) => [f.path, f]));
+      for (const path of files) if (path !== LIST && !named.has(path)) refuse(`${path} is in the root but not in ${LIST}`);
+      for (const f of manifest.files) {
+        if (!files.has(f.path)) refuse(`${f.path} is in ${LIST} but not in the root`);
+        const seen = await sha256Of(`/ipfs/${root}/${f.path}`);
+        if (seen.size !== f.size) refuse(`${f.path} is not the ${f.size} bytes ${LIST} names`);
+        if (seen.sha256 !== f.sha256) refuse(`${f.path} is not the SHA-256 ${LIST} names`);
+      }
+
+      job.status = "publishing";
+      const before = await state();
+      // Checked again: another publish may have finished meanwhile.
+      if (!(job.signedAt > before.signedAt)) refuse("a site signed later is already published");
+      await call("name/publish", { arg: `/ipfs/${root}`, key, quieter: true, "allow-offline": true }, { ms: 10 * 60_000 });
+      await writeFile(`${statePath}.new`, JSON.stringify({ root, signedAt: job.signedAt, revision: statement.revision, manifest: statement.manifest }) + "\n");
+      await rename(`${statePath}.new`, statePath);
+      if (before.root && before.root !== root) await call("pin/rm", { arg: before.root }).catch(() => {});
+      // The replaced site's blocks are no longer pinned or named; take the disk back.
+      await call("repo/gc", { quiet: true }, { raw: true, ms: 30 * 60_000 }).then((r) => r.text()).catch(() => {});
+      job.status = "published";
+    } catch (error) {
+      job.status = "refused";
+      job.reason = error instanceof Refused ? error.message : `the publish failed: ${error?.message ?? error}`;
+      const now = await state();
+      if (pinned && now.root !== root) await call("pin/rm", { arg: root }).catch(() => {});
+    } finally {
+      busy = null;
+    }
+  }
+
+  // Checks the signature and the statement, then starts the publish.
+  async function request(statementText, bundle) {
+    const bytes = new TextEncoder().encode(statementText);
+    const statement = readStatement(bytes);
+    const facts = await verify(bundle, bytes);
+    const failed = FACTS.filter((f) => facts[f] !== true);
+    if (failed.length) refuse(`the signature does not hold: ${failed.join(", ")}`);
+    const now = await state();
+    if (now.root === statement.root) return { code: 200, body: { root: statement.root, status: "published" } };
+    if (!(facts.signedAt > now.signedAt)) refuse("the statement is not newer than the published site");
+    if (busy && busy !== statement.root) return { code: 409, body: { root: busy, status: "another publish is running" } };
+    if (!busy) {
+      busy = statement.root;
+      const job = { root: statement.root, status: "accepted", signedAt: facts.signedAt };
+      jobs.set(statement.root, job);
+      run(job, statement);
+    }
+    return { code: 202, body: { root: statement.root, status: jobs.get(statement.root).status } };
+  }
+
+  return {
+    request,
+    status: (root) => jobs.get(root) ?? null,
+    published: state,
+    idle: () => busy === null,
+  };
+}
+
+// ---------------------------------------------------------------- the service
+async function main() {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const { verifyBundle } = await import("../../web/sigstore.mjs");
+  // Generated from the hub's model (app/tools/gen_kernel.py), never edited.
+  const policy = JSON.parse(await readFile(join(here, "policy.json"), "utf8"));
+  const STATE = process.env.STATE ?? "/state/published.json";
+  const DISK = process.env.DISK ?? "/disk";
+  const publisher = createPublisher({
+    api: process.env.IPFS_API ?? "http://hub-ipfs:5001",
+    key: process.env.KEY ?? "gethologram",
+    statePath: STATE,
+    verify: (bundle, bytes) => verifyBundle(bundle, bytes, { ...policy, predicateType: policy.sitePredicateType }),
+    freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
+  });
+  const send = (res, code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body) + "\n");
+  createServer(async (req, res) => {
+    try {
+      const path = new URL(req.url, "http://x").pathname.replace(/\/$/, "");
+      if (req.method === "GET" && path === "/_hologram/publish") return send(res, 200, await publisher.published());
+      if (req.method === "GET" && path.startsWith("/_hologram/publish/")) {
+        const job = publisher.status(path.slice("/_hologram/publish/".length));
+        return job ? send(res, 200, job) : send(res, 404, { status: "unknown" });
+      }
+      if (req.method === "POST" && path === "/_hologram/publish") {
+        let body = "";
+        for await (const chunk of req) {
+          body += chunk;
+          if (body.length > 256 * 1024) return send(res, 413, { status: "refused", reason: "the request is larger than a statement and its bundle" });
+        }
+        const { statement, bundle } = JSON.parse(body);
+        const { code, body: answer } = await publisher.request(String(statement), bundle);
+        return send(res, code, answer);
+      }
+      send(res, 404, { status: "unknown" });
+    } catch (error) {
+      send(res, error instanceof Refused ? 403 : 400, { status: "refused", reason: error instanceof Refused ? error.message : "the request is not {statement, bundle}" });
+    }
+  }).listen(Number(process.env.PORT ?? 8790), process.env.HOST ?? "0.0.0.0");
+  console.log(`publish: serving, signer ${policy.identity}`);
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

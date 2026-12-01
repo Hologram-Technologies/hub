@@ -24,7 +24,8 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { handle, start } from "./local.mjs";
 
-const SITE = "https://hologram-technologies.github.io/hub";
+// The hub's own domain, served from IPFS (HK-64), not the Pages mirror this repository checks itself against.
+const SITE = "https://gethologram.ai";
 
 export async function pull(repo, paths, { via = null, port = null, onNote = () => {} } = {}) {
   const done = [];

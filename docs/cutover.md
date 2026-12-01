@@ -64,14 +64,24 @@ IPFS, under the IPNS name the route record serves, whose key the server's
 (HK-57):
 
 1. `pages.yml`, on main only, writes `site-manifest.json` at the site's root:
-   every other file with its size and SHA-256 (`tools/site-manifest.mjs`), and
-   deploys the site to Pages.
-2. `deploy/ipfs/publish-site.sh` runs on the server every 15 minutes. It takes
-   the list from main's Pages site, fetches only the files whose hash it does
-   not already hold, refuses the whole build if any file is not the size and
-   SHA-256 listed or a path leaves the site, builds the directory in IPFS from
-   the list alone, pins it and publishes it under the name. The previous root
-   is unpinned once the new one is published.
+   every other file with its size and SHA-256 (`tools/site-manifest.mjs`).
+2. The same build adds the whole site to an IPFS node of its own (the image the
+   server's node runs, by digest), writes the site root, its CID, the SHA-256
+   of `site-manifest.json` and the commit, and signs it with Sigstore as main's
+   workflow. It stays connected to the server's node and asks
+   `https://gethologram.ai/_hologram/publish` to publish it
+   (`tools/site-publish.mjs`).
+3. The publish service (`deploy/publish/`, on the server as `hub-publish`)
+   checks the signature against the policy generated from the hub's model,
+   refuses a root signed no later than the one it serves, fetches the site over
+   IPFS, refuses it unless every file under it is listed and is the size and
+   SHA-256 listed, then publishes it under the name and unpins the root it
+   replaces. No file passes through a web host, and the domain reads nothing
+   from GitHub (HK-64).
+
+GitHub Pages still receives the site, without the address index, as the
+mirror this repository's own checks run against; gethologram.ai does not read
+it.
 
 A refused or failed run leaves the domain on the build it already serves.
 Rolling back is publishing an earlier root:

@@ -94,7 +94,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          HOLO_URL=http://127.0.0.1:8790/app.holo node edge/serve.mjs 8787 > "$RUNNER_TEMP/edge.log" 2>&1 &
+          HOLO_URL=http://127.0.0.1:8790/app.holo INDEX_URL=https://hologram-technologies.github.io/hub/data/index/ node edge/serve.mjs 8787 > "$RUNNER_TEMP/edge.log" 2>&1 &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8787/health > /dev/null && break; sleep 1; done
           cat "$RUNNER_TEMP/edge.log"
           py="$RUNNER_TEMP/hf/bin/python"

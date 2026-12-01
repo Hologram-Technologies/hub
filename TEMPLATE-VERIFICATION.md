@@ -3814,3 +3814,24 @@ manifests/onnx.txt and is neither addressed nor refused by the reader`. The
 plan had copied index records only for `manifests/uor.txt`, so the ten graphs
 only `manifests/onnx.txt` names reached the merge with no record. The plan now
 reads both lists, and `tests/uor/sweep-plan.mjs` holds it to that.
+
+## HK-57 and HK-64: published over IPFS from a signed root, served with no GitHub
+
+On 2026-12-01 the address sweep made the site 990 MB, past the 950 MB the build
+allows a Pages site, so the server's script, which fetched every file from
+Pages, could not have published it. The site now goes to the domain without a
+web host: the build adds it to an IPFS node of its own, signs the root as
+main's workflow, and asks the server's publish service, which checks the
+signature against the policy generated from the model (`sitePredicateType`),
+refuses a root signed no later than the one it serves, fetches the blocks over
+IPFS and checks every file against `site-manifest.json` before it moves the
+name. The edge loads the kernel and the index from the site's IPNS name through
+the server's node, and the runner reads them from gethologram.ai by default.
+
+`tests/publish/publish.mjs` runs the service against the image the server's
+node runs, with only the Sigstore check stood in for: ten cases, all passing.
+
+| Defect | Rejected with |
+| --- | --- |
+| the unlisted-file check removed, `if (false) refuse(` | `tests/publish/publish.mjs`: `actual: 'published', expected: 'refused'` for a root holding `extra.js`; and `the publish service must refuse a file the list does not name`; restored, all ten cases pass |
+| the edge's IPFS index source dropped from `deploy/edge/docker-compose.yml` | `apex_hk_64`: `the deployed edge must load INDEX_URL: http://hub-ipfs:8080/ipns/k51qzi5u.../data/index/`; restored, it passes |

@@ -5,7 +5,7 @@ Feature: apex
     Given the route record in deploy/caddy/gethologram.ai.caddy, with its comments removed, and the site's model as generated
     When every command the site prints is read: each command, each entry of commands and each tool row
     Then the record sends the Hugging Face dialect to this repository's edge and routes nothing to /v2
-    And every server the record proxies to is this repository's edge, Spaces or site
+    And every server the record proxies to is this repository's edge, Spaces, site or publish service
     And no command needs /v2, as an OCI or Ollama client does
     And every curl the site prints at the apex asks for a path the edge or the object store answers
 
@@ -28,9 +28,18 @@ Feature: apex
     And the published-site check opens the landing at 320 pixels wide and at desktop widths, and fails if any part of the hero or the page is wider than the window
 
   @HK-57 @build
-  Scenario: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys
-    Given pages.yml, tools/site-manifest.mjs, deploy/ipfs/publish-site.sh and the route record
-    When main's build assembles the site and the server's publish script runs
-    Then the build writes site-manifest.json listing every other file of the site with its size and SHA-256, before the site is uploaded
-    And the script takes the list and every file only from the Pages site main deploys, and refuses a file that is not the size and SHA-256 listed
-    And it builds the published directory from the list alone and publishes it under the key the route record's IPNS name belongs to
+  Scenario: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS
+    Given pages.yml, tools/site-manifest.mjs, tools/site-publish.mjs, the publish service and the route record
+    When main's build assembles the site, adds it to IPFS, signs its root and asks the publish service
+    Then the build writes site-manifest.json listing every other file of the site with its size and SHA-256, before the site is added to IPFS
+    And the service refuses a root whose signature is not main's workflow's under the policy the model pins, or that is signed no later than the root it serves
+    And it fetches the root over IPFS, and refuses it unless every file under it is listed and is the size and SHA-256 listed, with the disk left above its floor
+    And only then publishes the root under the key the route record's IPNS name belongs to, and unpins the root it replaces
+
+  @HK-64 @build
+  Scenario: Serving gethologram.ai takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from gethologram.ai
+    Given the edge as deployed, the runner and the edge sources, and the route record
+    When the edge starts on the server and the runner starts with no URL set
+    Then the edge loads the kernel and the signed index from the site IPNS name through the server own IPFS node
+    And the runner and the edge read them from gethologram.ai by default, naming no GitHub host
+    And the route record proxies nothing to GitHub

@@ -91,8 +91,8 @@ fn apex_hk_30() {
     {
         let upstream = upstream.trim_end_matches(" {");
         assert!(
-            ["hub-edge:8787", "hub-spaces:8080", "hub-ipfs:8080"].contains(&upstream),
-            "the apex may answer only from this repository's edge, Spaces and site, not {upstream}"
+            ["hub-edge:8787", "hub-spaces:8080", "hub-ipfs:8080", "hub-publish:8790"].contains(&upstream),
+            "the apex may answer only from this repository's edge, Spaces, site and publish service, not {upstream}"
         );
     }
 
@@ -315,7 +315,7 @@ fn apex_hk_34() {
     );
 }
 
-/// `HK-57`: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, and the server publishes under the site IPNS name only a site whose every file is the bytes that list names, taken from the Pages site main deploys
+/// `HK-57`: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS
 #[test]
 fn apex_hk_57() {
     // The build lists the site it uploads, and only main's build deploys.
@@ -348,80 +348,112 @@ fn apex_hk_57() {
         );
     }
 
-    // The server takes the list and every byte from main's Pages site only.
-    let script = read("deploy/ipfs/publish-site.sh");
+    // The build adds the listed site to IPFS, signs its root, and asks the
+    // server; Pages is a mirror the domain reads nothing from.
+    let added = pages
+        .find("ipfs add -r -Q --cid-version=1 --raw-leaves=true /site")
+        .expect("pages.yml must add the site to IPFS");
     assert!(
-        script.contains("PAGES=https://hologram-technologies.github.io/hub\n"),
-        "the publish script must read main's Pages site"
-    );
-    assert_eq!(
-        script.matches("https://").count(),
-        1,
-        "the publish script must fetch from no other host"
+        listed < added,
+        "the site must be listed before it is added to IPFS"
     );
     for (needed, why) in [
         (
-            r#"curl -fsS --retry 6 --retry-all-errors --retry-delay 5 "$PAGES/site-manifest.json""#,
-            "take the list from the Pages site",
+            "subject-path: ${{ runner.temp }}/site-root.json",
+            "sign the site root",
         ),
         (
-            r#"curl -fsS --retry 6 --retry-all-errors --retry-delay 5 "$PAGES/$url""#,
-            "take each file from the Pages site",
+            "predicate-type: https://hologram.foundation/hub/site/v1",
+            "sign it as a site root",
         ),
         (
-            r#"[ "$(stat -c %s "$tmp/file")" = "$size" ] || refuse"#,
-            "refuse a file that is not the size listed",
+            r#"node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish"#,
+            "ask the domain's publish service",
         ),
         (
-            r#"[ "$(sha256sum < "$tmp/file" | cut -c1-64)" = "$sha" ] || refuse"#,
+            r#"rm -rf "$RUNNER_TEMP/pages/data/uor""#,
+            "keep the address index out of the Pages mirror",
+        ),
+    ] {
+        assert!(pages.contains(needed), "pages.yml must {why}");
+    }
+    let published = pages.find("node tools/site-publish.mjs").unwrap();
+    assert!(
+        added < published && published < uploaded,
+        "the site must be published to IPFS before the Pages mirror is uploaded"
+    );
+
+    // The service: the model's policy, a newer signature, every byte checked.
+    let service = read("deploy/publish/publish.mjs");
+    for (needed, why) in [
+        (
+            r#"const FACTS = ["chain", "time", "log", "signature", "identity", "subject", "predicate"];"#,
+            "require every fact of the signature",
+        ),
+        (
+            "verifyBundle(bundle, bytes, { ...policy, predicateType: policy.sitePredicateType })",
+            "check the signature against the model's policy for a site root",
+        ),
+        (
+            r#"if (!(facts.signedAt > now.signedAt)) refuse("the statement is not newer than the published site");"#,
+            "refuse a root signed no later than the one it serves",
+        ),
+        (
+            r#"if (createHash("sha256").update(bytes).digest("hex") !== statement.manifest) refuse("#,
+            "take only the list the statement names",
+        ),
+        (
+            "if (path !== LIST && !named.has(path)) refuse(`${path} is in the root but not in ${LIST}`);",
+            "refuse a file the list does not name",
+        ),
+        (
+            "if (seen.sha256 !== f.sha256) refuse(`${f.path} is not the SHA-256 ${LIST} names`);",
             "refuse a file that is not the SHA-256 listed",
         ),
         (
-            r#"if ipfs files stat "$dir" >/dev/null 2>&1; then ipfs files rm -r "$dir"; fi"#,
-            "build the directory from the list alone",
-        ),
-        (
-            r#"ipfs name publish -Q --key="$KEY" "/ipfs/$root""#,
-            "publish the directory it built under the site's key",
-        ),
-        (
-            r#"[ "$free" -ge "$MIN_FREE_MB" ] || refuse"#,
+            "if (free < need) refuse(",
             "refuse to fill the disk the server's other services share",
         ),
         (
-            "  if [ \"$cid\" = \"-\" ]; then\n    room\n",
-            "check the disk before it adds each file",
+            r#"await call("pin/add", { arg: root, progress: false }, { ms: timeoutMs });"#,
+            "fetch the site over IPFS",
         ),
         (
-            "trap finish EXIT",
-            "leave nothing in IPFS from a run that did not publish",
-        ),
-        (
-            r#"if [ "$pending" -ge 200 ]; then"#,
-            "write its changes before the node's limit of unwritten ones",
-        ),
-        (
-            "ipfs repo gc --quiet >/dev/null",
-            "take back the replaced build's disk",
-        ),
-        (
-            r#"elif [ "$published" != 1 ] && [ -s "$tmp/placed.tsv" ] && [ -f "$STATE" ]; then"#,
-            "keep what a refused run checked, so the next run fetches only the rest",
-        ),
-        (
-            r#"|| { unplaceable=1; refuse "$path could not be placed in IPFS"; }"#,
-            "forget what it kept when a kept file cannot be placed",
-        ),
-        (
-            r#"curl -fsS --max-time 120 -X POST -G"#,
-            "never wait without end on the node",
+            r#"if (pinned && now.root !== root) await call("pin/rm", { arg: root })"#,
+            "keep nothing of a refused root",
         ),
     ] {
-        assert!(script.contains(needed), "the publish script must {why}");
+        assert!(service.contains(needed), "the publish service must {why}");
     }
     assert!(
-        script.contains("\nKEY=gethologram\n"),
-        "the publish script must publish under the gethologram key"
+        !service.contains("https://"),
+        "the publish service must fetch from no web host"
+    );
+    // One policy: the file the service reads is the model's, as generated.
+    assert!(
+        read("app/tools/gen_kernel.py").contains(
+            r#"json.dump(site_spec.SCREENS["model"]["trust"]["policy"], f, indent=1, sort_keys=True)"#
+        ),
+        "the service's policy must be generated from the model"
+    );
+    let policy = read("deploy/publish/policy.json");
+    assert!(
+        policy.contains(r#""sitePredicateType": "https://hologram.foundation/hub/site/v1""#)
+            && policy.contains(r#""identity": "https://github.com/Hologram-Technologies/hub/.github/workflows/pages.yml@refs/heads/main""#),
+        "the service's policy must pin main's workflow and the site predicate"
+    );
+    let compose = read("deploy/publish/docker-compose.yml");
+    assert!(
+        compose.contains("KEY: gethologram") && compose.contains("aliases: [hub-publish]"),
+        "the service must publish under the gethologram key, reachable as hub-publish"
+    );
+    assert!(
+        read("deploy/caddy/gethologram.ai.caddy").contains("handle /_hologram/publish* {"),
+        "the route record must route the publish requests to the service"
+    );
+    assert!(
+        read(".github/workflows/runner.yml").contains("node tests/publish/publish.mjs"),
+        "the service's behaviour must be exercised on every change"
     );
 
     // The route record serves that IPNS name and says what publishes it.
@@ -431,7 +463,47 @@ fn apex_hk_57() {
         "the route record must serve the site's IPNS name"
     );
     assert!(
-        read("deploy/caddy/gethologram.ai.caddy").contains("deploy/ipfs/publish-site.sh"),
+        read("deploy/caddy/gethologram.ai.caddy").contains("deploy/publish/"),
         "the route record must name what publishes the site"
     );
+}
+
+/// `HK-64`: Serving gethologram.ai takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from gethologram.ai
+#[test]
+fn apex_hk_64() {
+    // The name the route record serves the site under.
+    let name = "k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk";
+    assert!(
+        routes().contains(&format!("/ipns/{name}")),
+        "the route record must serve the site under its IPNS name"
+    );
+    let edge = read("deploy/edge/docker-compose.yml");
+    for needed in [
+        format!("HOLO_URL: http://hub-ipfs:8080/ipns/{name}/app/app.holo\n"),
+        format!("INDEX_URL: http://hub-ipfs:8080/ipns/{name}/data/index/\n"),
+    ] {
+        assert!(
+            edge.contains(&needed),
+            "the deployed edge must load {needed} from the server's own IPFS node"
+        );
+    }
+    for path in ["edge/serve.mjs", "runner/serve.mjs", "runner/pull.mjs"] {
+        let source = read(path);
+        assert!(
+            source.contains("const SITE = \"https://gethologram.ai\";"),
+            "{path} must read the kernel and the index from gethologram.ai by default"
+        );
+        assert!(
+            !source.contains("github.io") && !source.contains("github.com"),
+            "{path} must name no GitHub host"
+        );
+    }
+    // Nothing the domain answers is proxied to GitHub.
+    let record = read("deploy/caddy/gethologram.ai.caddy");
+    for line in record.lines().filter(|l| l.contains("reverse_proxy")) {
+        assert!(
+            !line.contains("github"),
+            "the route record must proxy nothing to GitHub: {line}"
+        );
+    }
 }

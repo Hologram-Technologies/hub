@@ -382,15 +382,6 @@ jobs:
             cp -r "$RUNNER_TEMP/browse" "$RUNNER_TEMP/pages/data/browse"
             echo "roll: $(du -sh "$RUNNER_TEMP/pages/data/roll" | cut -f1), index $(du -sh "$RUNNER_TEMP/pages/data/browse" | cut -f1)"
           fi
-          # A published GitHub Pages site may be no larger than 1 GB, and the
-          # roll is most of what this one weighs. Refusing here names the
-          # problem; letting the deploy do it gives an error about an artifact.
-          size=$(du -sm "$RUNNER_TEMP/pages" | cut -f1)
-          echo "site: ${size} MB of the 1024 MB a published Pages site may be"
-          if [ "$size" -gt 950 ]; then
-            echo "::error::The site is ${size} MB. GitHub refuses a published Pages site over 1024 MB, and this is past the 950 MB this build allows itself."
-            exit 1
-          fi
           node tools/web-routes.mjs "$RUNNER_TEMP/pages"
           node tools/web-data.mjs "$RUNNER_TEMP/pages"
           node -e '
@@ -419,6 +410,58 @@ jobs:
           fi
       - name: List every file of the site with its SHA-256, the list gethologram.ai is published from (HK-57)
         run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA"
+      # ---- gethologram.ai, published over IPFS from this build (HK-57)
+      # The domain is served from IPFS, so the site goes there without passing
+      # through any web host: this build adds it to an IPFS node of its own,
+      # signs its root, and asks the server's publish service to take it. The
+      # service checks the signature and fetches every block from this node,
+      # then checks every file against site-manifest.json before it moves the
+      # site's IPNS name. Pages below is a mirror for this repository's own
+      # checks, and gethologram.ai reads nothing from it.
+      - name: Add the whole site to an IPFS node of this build's own
+        id: site
+        shell: bash
+        env:
+          # The image the server's node runs, by digest.
+          KUBO: ipfs/kubo@sha256:b293923d66e490e70ced64df42ea7a6cf7eac2740e3fb29101df18070fa7be48
+          PEER: /ip4/217.216.66.62/tcp/4001/p2p/12D3KooWHENSS9siRvEJmdtyVdtNqn8C8oXD8re4XBpihLVsNmwB
+        run: |
+          set -euo pipefail
+          docker run -d --name ipfs -e IPFS_PROFILE=server -v "$RUNNER_TEMP/pages:/site:ro" "$KUBO" >/dev/null
+          for _ in $(seq 1 60); do docker exec ipfs ipfs id >/dev/null 2>&1 && break; sleep 1; done
+          root=$(docker exec ipfs ipfs add -r -Q --cid-version=1 --raw-leaves=true /site)
+          # Kept connected to the server's node, which fetches the site from here.
+          docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
+          for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
+          manifest=$(sha256sum < "$RUNNER_TEMP/pages/site-manifest.json" | cut -c1-64)
+          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s"}\n' \
+            "$root" "$manifest" "$GITHUB_SHA" > "$RUNNER_TEMP/site-root.json"
+          echo "site: /ipfs/$root"
+      - name: Sign the site root as this repository's workflow
+        id: sitesig
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/site-root.json
+          predicate-type: https://hologram.foundation/hub/site/v1
+          predicate: '{"tool":"ipfs add -r --cid-version=1 --raw-leaves, kubo 0.43.1","list":"site-manifest.json"}'
+          show-summary: false
+      - name: Ask gethologram.ai to publish the signed site root, and wait for its answer
+        env:
+          SITE_BUNDLE: ${{ steps.sitesig.outputs.bundle-path }}
+        run: node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish
+      - name: Leave the address index out of the Pages mirror, and keep it within GitHub's limit
+        shell: bash
+        # The address index is served from IPFS only: with it the site is past
+        # the 1 GB a published Pages site may be (measured 2026-12-01: 990 MB).
+        run: |
+          set -euo pipefail
+          rm -rf "$RUNNER_TEMP/pages/data/uor"
+          size=$(du -sm "$RUNNER_TEMP/pages" | cut -f1)
+          echo "pages mirror: ${size} MB of the 1024 MB a published Pages site may be"
+          if [ "$size" -gt 950 ]; then
+            echo "::error::The Pages mirror is ${size} MB. GitHub refuses a published Pages site over 1024 MB, and this is past the 950 MB this build allows itself."
+            exit 1
+          fi
       - name: Configure Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d
       - name: Upload the page

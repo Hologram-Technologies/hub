@@ -1,0 +1,31 @@
+# The publish service as gethologram.ai runs it, at /root/hub-publish on the VPS (HK-57).
+# Caddy reaches it on the twenty_default network as hub-publish:8790, for /_hologram/publish only; no host port is
+# published. It reaches the IPFS node's API as hub-ipfs:5001 on the same network. /disk is the node's repository,
+# read only, so the service can see how much disk a publish would leave.
+name: hub-publish
+services:
+  publish:
+    image: ${PUBLISH_IMAGE:?deploy.sh sets PUBLISH_IMAGE in .env}
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8790"
+      IPFS_API: http://hub-ipfs:5001
+      KEY: gethologram
+      STATE: /state/published.json
+      DISK: /disk
+    volumes:
+      - /root/hub-publish/state:/state
+      - /root/hub/ipfs:/disk:ro
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+    networks:
+      default:
+        aliases: [hub-publish]
+networks:
+  default:
+    name: twenty_default
+    external: true

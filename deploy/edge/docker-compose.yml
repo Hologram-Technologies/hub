@@ -9,6 +9,10 @@ services:
     environment:
       PORT: "8787"
       HOST: 0.0.0.0
+      # The kernel and the signed index from the site's IPNS name, through this server's own IPFS node (HK-64): the
+      # edge reads nothing from GitHub. Both are checked as they load, the index by its signature.
+      HOLO_URL: http://hub-ipfs:8080/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/app/app.holo
+      INDEX_URL: http://hub-ipfs:8080/ipns/k51qzi5uqu5dkpoiv0jurj70yzdhkjiley60rli7jaqaxvf30caqtmlm9z2jfk/data/index/
     mem_limit: 256m
     cpus: 0.5
     logging:
