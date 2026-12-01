@@ -85,13 +85,26 @@ export async function checkTensorsOfFile(manifest, path, filePath, { chunk = 4 <
   const expected = (manifest.tensors ?? []).filter((t) => t.file === path);
   if (!expected.length) return { witnessed: false, total: 0, matched: 0, mismatched: [] };
   const handle = await open(filePath, "r");
+  // Every tensor fails when the header cannot be what it claims: shorter than
+  // its own length field, past the format's 100 MB bound, or not JSON. The
+  // bytes come from a source nobody vetted, before the file is matched, so a
+  // header length is never trusted with an allocation.
+  const allFail = () => ({ witnessed: true, total: expected.length, matched: 0, mismatched: expected.map((t) => ({ name: t.name, expected: t.blake3, found: null })) });
   try {
+    const { size } = await handle.stat();
     const head = Buffer.alloc(8);
     await handle.read(head, 0, 8, 0);
     const headerLength = Number(head.readBigUInt64LE(0));
+    if (size < 8 || headerLength < 2 || headerLength > 100_000_000 || 8 + headerLength > size) return allFail();
     const header = Buffer.alloc(headerLength);
     await handle.read(header, 0, headerLength, 8);
-    const declared = JSON.parse(header.toString("utf8"));
+    let declared;
+    try {
+      declared = JSON.parse(header.toString("utf8"));
+    } catch {
+      return allFail();
+    }
+    if (!declared || typeof declared !== "object") return allFail();
     const dataStart = 8 + headerLength;
     const buffer = Buffer.alloc(chunk);
     const mismatched = [];

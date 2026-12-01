@@ -3636,3 +3636,43 @@ Planted, each restored before the next:
 | nothing held back, `const early = head.size;` | `no byte of the final piece may go before the file is checked (sent 3145728 early)` |
 | every resume answered from where it left off | `runner/local.mjs must ask the rule before it sends: ...` and `a resume of a file sent before it was checked must be answered with the whole file` |
 | the kernel's rule sending every final piece | `releaseDecision changed` |
+
+## HK-60: every adversarial case is refused, by a named check
+
+`tests/runner/adversarial.mjs` stands one byte source per attack on this
+machine and asks the runner for a shard from each, pinned to it, with Hugging
+Face drained so the signed record is the only authority. Run 2026-11-30:
+
+| Attack | Refused by |
+| --- | --- |
+| one bit of a tensor flipped | HK-10 accept, the SHA-256 the record names |
+| the first half of the file | HK-10 accept, the size the record names |
+| the second shard's bytes under the first shard's name | HK-10 accept, the SHA-256 |
+| two valid tensors' bytes swapped under each other's names | HK-10 accept for the file; HK-49 names tensors `a` and `b` |
+| the same file from an older revision | HK-10 accept, the SHA-256 |
+| a header length of 2 GiB in a 10-byte file | HK-10 accept on delivery; the tensor check refuses it unread |
+| the published index root with one byte changed, under its real Sigstore bundle | the index signature check (`signature check failed: subject`) |
+
+Each delivery attack answers `502 Quarantined` with the digest and size it
+compared, and the client never holds the file.
+
+The suite found a defect on its first run: `checkTensorsOfFile`, which runs on
+a source's bytes before they are matched, allocated whatever header length the
+file claimed, and the hostile header crashed the runner with
+`ERR_STRING_TOO_LONG` after allocating 2 GiB. It now refuses a header shorter
+than its length field, past the format's 100 MB, or not JSON, before
+allocating.
+
+Not covered: a replayed index. Only the current signed root is published, so
+an older one could not be forged here, and `openIndex` checks a root's
+signature but not its age, so an older, validly signed root would be
+accepted. `docs/plan.md` records it as a gap.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/runner.rs:337:
+    HK-60 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| the header bound removed | `checkTensorsOfFile must bound a header length by the file before allocating it`, and the suite: `a header claiming 2 GiB must not be allocated (memory grew 1780846592 bytes)` |

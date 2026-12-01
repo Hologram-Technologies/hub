@@ -331,3 +331,53 @@ fn runner_hk_58() {
         );
     }
 }
+
+/// `HK-60`: Each adversarial case the plan names is refused before a client holds the bytes, by a check the refusal names: a corrupted, truncated or reordered file, a tensor under another tensor's name, an older revision's bytes, a hostile header, and a forged index signature; and no header length a source sends is trusted with more memory than the file it came in
+#[test]
+fn runner_hk_60() {
+    // Every case is in the suite, and the suite is one the workflow runs.
+    let suite = without_comments("tests/runner/adversarial.mjs");
+    for case in [
+        "[\"corrupted\",",
+        "[\"truncated\",",
+        "[\"reordered\",",
+        "[\"wrong-name\",",
+        "[\"replayed\",",
+        "attempt(\"hostile\")",
+        "start({ holo, index: `${base}/forged/`",
+    ] {
+        assert!(
+            suite.contains(case),
+            "tests/runner/adversarial.mjs must attack with {case}"
+        );
+    }
+    for refusal in [
+        "assert.equal(seen.response.headers.get(\"x-error-code\"), \"Quarantined\"",
+        r"assert.match(ready.index, /^refused \(signature check failed: .*subject/",
+        "assert.ok(grew < 256 << 20",
+    ] {
+        assert!(
+            suite.contains(refusal),
+            "tests/runner/adversarial.mjs must require the refusal: {refusal}"
+        );
+    }
+    let workflow = without_comments(".github/workflows/runner.yml");
+    assert!(
+        workflow.contains("run: node tests/runner/adversarial.mjs"),
+        "the runner workflow must run tests/runner/adversarial.mjs"
+    );
+
+    // A header length from a source is bounded by the file before anything is
+    // allocated for it.
+    let uor = without_comments("runner/uor.mjs");
+    let check = after(&uor, "export async function checkTensorsOfFile", 1800);
+    assert!(
+        check.contains("if (size < 8 || headerLength < 2 || headerLength > 100_000_000 || 8 + headerLength > size) return allFail();"),
+        "checkTensorsOfFile must bound a header length by the file before allocating it"
+    );
+    assert!(
+        check.find("return allFail();").unwrap()
+            < check.find("Buffer.alloc(headerLength)").unwrap(),
+        "the bound must come before the allocation"
+    );
+}
