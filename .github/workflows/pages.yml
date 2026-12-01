@@ -440,6 +440,7 @@ jobs:
           # Kept connected to the server's node, which fetches the site from here.
           docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
           for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
+          docker exec ipfs ipfs swarm peers | grep -q "${PEER##*/}" || { echo "::error::this build's node could not connect to the server's"; exit 1; }
           manifest=$(sha256sum < "$RUNNER_TEMP/pages/site-manifest.json" | cut -c1-64)
           printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s"}\n' \
             "$root" "$manifest" "$GITHUB_SHA" > "$RUNNER_TEMP/site-root.json"
@@ -453,9 +454,17 @@ jobs:
           predicate: '{"tool":"ipfs add -r --cid-version=1 --raw-leaves, kubo 0.43.1","list":"site-manifest.json"}'
           show-summary: false
       - name: Ask gethologram.ai to publish the signed site root, and wait for its answer
+        shell: bash
+        # The server's node trims connections past its limit once their first
+        # minute is up, so this one is made again every 20 seconds until the
+        # server has every block (2026-12-01: dropped, and the fetch timed out).
         env:
           SITE_BUNDLE: ${{ steps.sitesig.outputs.bundle-path }}
-        run: node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish
+          PEER: /ip4/217.216.66.62/tcp/4001/p2p/12D3KooWHENSS9siRvEJmdtyVdtNqn8C8oXD8re4XBpihLVsNmwB
+        run: |
+          set -euo pipefail
+          ( while true; do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 || true; sleep 20; done ) &
+          node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish
       - name: Leave the address index out of the Pages mirror, and keep it within GitHub's limit
         shell: bash
         # The address index is served from IPFS only: with it the site is past

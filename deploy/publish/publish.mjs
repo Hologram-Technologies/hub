@@ -90,8 +90,18 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
     let pinned = false;
     try {
       job.status = "checking the file list";
-      const list = await call("cat", { arg: `/ipfs/${root}/${LIST}` }, { raw: true, ms: timeoutMs });
-      const bytes = Buffer.from(await list.arrayBuffer());
+      // The node gives up on a path after a minute without its blocks, and the
+      // build's connection can take longer than that to settle, so the list is
+      // asked for again for up to ten minutes before the root is refused.
+      let bytes;
+      for (let attempt = 1; ; attempt++) {
+        try {
+          bytes = Buffer.from(await (await call("cat", { arg: `/ipfs/${root}/${LIST}` }, { raw: true, ms: 120_000 })).arrayBuffer());
+          break;
+        } catch (error) {
+          if (attempt >= 10) refuse(`${LIST} could not be fetched over IPFS: ${error?.message ?? error}`);
+        }
+      }
       if (createHash("sha256").update(bytes).digest("hex") !== statement.manifest) refuse(`${LIST} is not the SHA-256 the statement names`);
       const manifest = JSON.parse(bytes);
       if (manifest.format !== SITE_FORMAT || manifest.revision !== statement.revision) refuse(`${LIST} is not ${SITE_FORMAT} for ${statement.revision}`);
