@@ -51,6 +51,7 @@ model does not sanction.
 | `HK-52` | `build` | Every initializer of an ONNX graph manifests/onnx.txt lists is in the UOR address index with its name, data type and dims, the file its bytes lie in, their offset and length there, and an address that is the BLAKE3 of exactly those bytes, so a reader checks one tensor from a ranged read |
 | `HK-54` | `build` | A page with no server checks the index root against its Sigstore signature and the trust roots the model pins, a record against the root by BLAKE3, and a file against its record by BLAKE3, with web/hub-client.mjs, and every refusal carries a stable code |
 | `HK-56` | `build` | The holders record is written by this repository's own tool, which lists a source as holding a file of the revision Hugging Face names only when the source's hash for that file equals Hugging Face's, so no retired hub is needed to say where a release's bytes are |
+| `HK-62` | `build` | Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label |
 
 ## kernel
 

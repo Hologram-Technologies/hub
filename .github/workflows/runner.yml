@@ -69,6 +69,13 @@ jobs:
         # that is published, not only with the one in this tree.
         shell: bash
         run: node tests/runner/serve.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: Three implementations reproduce every UOR test vector (HK-62)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/uor/vectors/check.mjs
+          cargo build --release --locked -p uor-label
+          python3 -I tests/uor/vectors/check.py "$PWD/target/release/uor-label"
       - name: A file streams as it arrives, and only a checked file completes (HK-59)
         shell: bash
         run: node tests/runner/stream.mjs https://hologram-technologies.github.io/hub/app/app.holo

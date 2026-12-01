@@ -3724,3 +3724,38 @@ Registered first and failing:
 | Defect | Rejected with |
 | --- | --- |
 | the comparison removed, `if (false) {` | `openIndex must keep the index floor: if (!(facts.signedAt >= indexFloor)) {`, and the test: an older root accepted (`457 models`) |
+
+## HK-62: one spec, test vectors, and three implementations that agree
+
+`docs/uor-spec.md` states what a second implementation must compute: a blob's
+address, a tensor's bytes in safetensors and GGUF, a piece table and its
+`HPTREE01` encoding, and a file's label. `tests/uor/vectors/vectors.json`
+(written once by `tests/uor/vectors/make.mjs`) holds ten blobs, at every
+length where the BLAKE3 tree changes shape (0, 1, 1023, 1024, 1025, 2048,
+and 1 MiB minus one, exactly, plus one, and three times plus five), with
+the piece tables of the two past 1 MiB, and a 241-byte safetensors file
+(F32, BF16 and an empty I64) and a 208-byte GGUF file (whose canonical form
+reorders its two tensors), each with its label and tensor rows. Blob 0's
+address is `af1349b9f5f9a1a6...`, BLAKE3's own value for the empty input.
+
+Run 2026-11-30, every value reproduced by:
+
+- this repository's JavaScript, `node tests/uor/vectors/check.mjs`: blob and
+  tensor addresses with prism-code's pure-JavaScript BLAKE3, piece tables and
+  their fold with `web/piece-hash.wasm`, and the runner's own reading of the
+  safetensors file;
+- `web/uor-verify.py`'s pure-Python BLAKE3 reference,
+  `python3 -I tests/uor/vectors/check.py`: every address, every piece table
+  from its own chunk and parent compressions, and each file's label from its
+  own reading of canonical forms 2 and 3;
+- `uor-label`, which is upstream uor-addr, given to the same script: each file
+  minted again to the same label and the same tensor rows.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/index.rs (index_hk_62):
+    HK-62 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| one chaining value of the 3 MiB blob's piece table changed | `piece table of 3145733 bytes`, by both the JavaScript and the Python check |

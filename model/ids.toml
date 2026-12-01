@@ -381,3 +381,9 @@ id = "HK-61"
 level = "build"
 suite = "runner"
 statement = "An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index"
+
+[[id]]
+id = "HK-62"
+level = "build"
+suite = "index"
+statement = "Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label"

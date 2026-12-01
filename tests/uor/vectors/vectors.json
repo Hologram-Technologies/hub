@@ -1,0 +1,138 @@
+{
+ "format": "hologram.hub.uor-vectors/1",
+ "spec": "docs/uor-spec.md",
+ "pattern": "byte i of an n-byte blob is (i * 31 + 7) mod 256",
+ "pieceLength": 1048576,
+ "blobs": [
+  {
+   "length": 0,
+   "blake3": "blake3:af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+  },
+  {
+   "length": 1,
+   "blake3": "blake3:448bd8dd9624154a690f8e84dc52d6f633ba7cd545c4d3c9b4e0f6a2f6fa71f4"
+  },
+  {
+   "length": 1023,
+   "blake3": "blake3:7cc12c8435bc5cdb011ba62b7367601fb7d30b23b32e177f7e41907b210a8673"
+  },
+  {
+   "length": 1024,
+   "blake3": "blake3:16f3b22ae43940fb8c8f328b033272ae752c203c3385d00bdda1696540f4c37e"
+  },
+  {
+   "length": 1025,
+   "blake3": "blake3:b8c5c46b114817810a6ed499350cb4d2423cd23dd08d32c137b226d8559b8ab0"
+  },
+  {
+   "length": 2048,
+   "blake3": "blake3:634f590a498b3e29165cd8bd32f30a99a2b0d8949a3d7ce35779b6253d8ca0d5"
+  },
+  {
+   "length": 1048575,
+   "blake3": "blake3:f8ce903f3a867d7afdf75b3932af9bfe771c08d7781aec8b66132e469d59d745"
+  },
+  {
+   "length": 1048576,
+   "blake3": "blake3:ec7c941fd6aaef5d85b287992a159da0e5a8068c000f0838c4b476c092f7d42c"
+  },
+  {
+   "length": 1048577,
+   "blake3": "blake3:ab21c5ebfbadbb9caeede0e2fcc98d05d20e9814cedf167cc50c3fd692ec58d8",
+   "pieces": [
+    "25985e2db9a715c6a8be634254aba279c5d6e2fd216ab040931599cc957b2439",
+    "ea03f4e1b987238fd00966cce41c76041c28cf7833e59bbdb64bdbb4280caf12"
+   ],
+   "tableSha256": "265889895eaf522878a1d7418d8572116f4abc20a2899534b5c562da6a83cece"
+  },
+  {
+   "length": 3145733,
+   "blake3": "blake3:726f527c5523cee7abf53def384762714ad09555a7b3dbe0df17cbfaf1479ccb",
+   "pieces": [
+    "25985e2db9a715c6a8be634254aba279c5d6e2fd216ab040931599cc957b2439",
+    "2cd3cdf908e667faea01f51d16b4409639dee7433358bbc7d0d3aaaed93e9d9f",
+    "994e72a973e09b82b591f75a9a2575a4a4704a762a03fe3760931a7ad2bcd74e",
+    "67c9939621eee15ac6f227d35399526dc1309cd0ce411a5e046693ad001c86a0"
+   ],
+   "tableSha256": "59f6c20712f3826eb2e5434b4d09be3703174b4fd422bfa1f765270ce980b250"
+  }
+ ],
+ "files": [
+  {
+   "name": "vectors.safetensors",
+   "realization": "safetensors",
+   "canonicalForm": 2,
+   "hex": "c7000000000000007b225f5f6d657461646174615f5f223a7b22666f726d6174223a227074227d2c2261223a7b226474797065223a22463332222c227368617065223a5b332c325d2c22646174615f6f666673657473223a5b302c32345d7d2c2262223a7b226474797065223a2242463136222c227368617065223a5b355d2c22646174615f6f666673657473223a5b32342c33345d7d2c2263223a7b226474797065223a22493634222c227368617065223a5b305d2c22646174615f6f666673657473223a5b33342c33345d7d7d0726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d05d7c1f3ed9f89bbaa544",
+   "blake3": "blake3:b718ceede01e29841b7ca411a68d3c48343f957476231b07232ab837225313f9",
+   "label": "blake3:89b987543e4459b69bd05b304fc2b9c69df7b94dc3fae63e13ca0e7a2b8ab88a",
+   "tensors": [
+    {
+     "name": "a",
+     "dtype": "F32",
+     "shape": [
+      3,
+      2
+     ],
+     "begin": 207,
+     "length": 24,
+     "canonicalOffset": 0,
+     "address": "blake3:fda5bda12a4b785abfa46fe2ea3329a719256cd2667023a57cd5971ad2c143eb"
+    },
+    {
+     "name": "b",
+     "dtype": "BF16",
+     "shape": [
+      5
+     ],
+     "begin": 231,
+     "length": 10,
+     "canonicalOffset": 24,
+     "address": "blake3:46dcd60e1fd1123066d1cec354f4110ef0a6881ea3f5a4e5c1b3a06c0e181bcc"
+    },
+    {
+     "name": "c",
+     "dtype": "I64",
+     "shape": [
+      0
+     ],
+     "begin": 241,
+     "length": 0,
+     "canonicalOffset": 34,
+     "address": "blake3:af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+    }
+   ]
+  },
+  {
+   "name": "vectors.gguf",
+   "realization": "gguf",
+   "canonicalForm": 3,
+   "hex": "4747554603000000020000000000000001000000000000000c0000000000000067656e6572616c2e6e616d65080000000700000000000000766563746f7273010000000000000077010000000400000000000000000000000000000000000000010000000000000076010000000800000000000000010000002000000000000000000000000000000000000000000000000000000000000000000000000000000726456483a2c1e0ff1e3d5c7b9ab9d800000000000000000000000000000000a283e0c1260764455abb98f9de3f1c7d",
+   "blake3": "blake3:18d551e0cb41060c0f208d7a01d208e8198fd4e4910cbdea1f9a1ecf70941f90",
+   "label": "blake3:3a344dd2a1ae05400c62ebffa774ef6560e46e70c29adcdd2ac9c584d957b896",
+   "tensors": [
+    {
+     "name": "v",
+     "ggmlType": 1,
+     "shape": [
+      8
+     ],
+     "begin": 192,
+     "length": 16,
+     "canonicalOffset": 0,
+     "address": "blake3:f949be8f2b2f3b8a793a5ecbe7e2e4bfcb286d566c900318e5d1394f2768f387"
+    },
+    {
+     "name": "w",
+     "ggmlType": 0,
+     "shape": [
+      4
+     ],
+     "begin": 160,
+     "length": 16,
+     "canonicalOffset": 32,
+     "address": "blake3:100c3893d019b13386b5cb9f0d5f9ed38ef04f2cf16f64daaa5e3571008756b7"
+    }
+   ]
+  }
+ ]
+}
