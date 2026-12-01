@@ -43,6 +43,7 @@ import { createWriteStream } from "node:fs";
 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 
@@ -82,6 +83,22 @@ const maxBytes = (() => {
   }
   return value;
 })();
+// `--budget N`: stream at most N bytes in this run, and leave the rest for the
+// sweep (HK-63). The Pages build passes one, so a long list can never stop the
+// site from deploying; .github/workflows/uor-sweep.yml passes none.
+const budget = (() => {
+  const at = rest.indexOf("--budget");
+  if (at < 0) return Infinity;
+  const value = Number(rest[at + 1]);
+  if (!Number.isFinite(value) || value < 0) {
+    console.error(`--budget wants a number of bytes, not ${rest[at + 1]}`);
+    process.exit(64);
+  }
+  return value;
+})();
+// `--only <file>`: mint only the repositories that file names, one per line,
+// so a sweep job takes its share of the list.
+const onlyFile = rest.indexOf("--only") >= 0 ? rest[rest.indexOf("--only") + 1] : null;
 
 // Which models to address, as a list a reviewer can read, the way
 // `manifests/models.txt` names the witnessed ones. A model named here that the
@@ -121,11 +138,44 @@ for (const line of await named("onnx.txt")) {
   if (!onnxListed.has(repo)) onnxListed.set(repo, []);
   onnxListed.get(repo).push(path);
 }
-const wanted = listed.filter((repo) => held.has(repo.toLowerCase()));
-for (const repo of listed.filter((r) => !held.has(r.toLowerCase()))) {
+// A line names a repository, for every GGUF and safetensors file it holds, or a
+// repository and one file of it: a GGUF repository holds one file per
+// quantization, and the list wants the one people load.
+const filesOf = new Map();
+for (const line of listed) {
+  const [repo, path, extra] = line.split(/\s+/);
+  if (extra) throw new Error(`uor-index: manifests/uor.txt wants "<repo>" or "<repo> <path>", not ${JSON.stringify(line)}`);
+  if (!path) filesOf.set(repo, null);
+  else if (!filesOf.has(repo)) filesOf.set(repo, new Set([path]));
+  else filesOf.get(repo)?.add(path);
+}
+const only = onlyFile
+  ? new Set((await readFile(onlyFile, "utf8")).split("\n").map((l) => l.trim()).filter(Boolean))
+  : null;
+const repos = [...filesOf.keys()].filter((repo) => !only || only.has(repo));
+const wanted = repos.filter((repo) => held.has(repo.toLowerCase()));
+for (const repo of repos.filter((r) => !held.has(r.toLowerCase()))) {
   unaddressed.push({ repo, path: null, size: null, why: "named in manifests/uor.txt, but the signed index no longer holds it" });
   console.log(`${repo}: the index does not hold it, left unaddressed`);
 }
+
+// The rows a previous build left, read before anything is cleared, so a file
+// whose bytes have not changed is not streamed again (HK-63). A kept row is
+// used only on a check made now: GGUF and safetensors rows while the signed
+// record names the same revision, size and SHA-256 they were minted from,
+// ONNX rows (below) while their files are the BLAKE3 the record names, and
+// either only while every piece table it needs still folds to its tensor.
+const kept = new Map();
+try {
+  const before = JSON.parse(await readFile(join(out, "root.json"), "utf8"));
+  for (const shard of before.shards ?? []) {
+    for (const row of JSON.parse(await readFile(join(out, shard.path), "utf8"))) {
+      kept.set(`${row.repo} ${row.path}`, row);
+    }
+  }
+} catch {}
+let weightsReused = 0;
+let streamed = 0;
 
 // One file's label and tensor addresses, from bytes this process streamed and
 // hashed. The file is written to disk because it is read whole, and removed
@@ -136,9 +186,15 @@ async function addressOne(repo, revision, file, work) {
   const started = Date.now();
   const response = await fetch(url, { signal: AbortSignal.timeout(60 * 60000) });
   if (!response.ok) throw new Error(`${repo}/${file.path}: ${response.status}`);
-  await pipeline(response.body, createWriteStream(local));
+  // Hashed as it is written: a label minted here is kept and reused while the
+  // record names this SHA-256, so the bytes must be the ones it names.
+  const digest = createHash("sha256");
+  const hashing = new Transform({ transform(chunk, _encoding, done) { digest.update(chunk); done(null, chunk); } });
+  await pipeline(response.body, hashing, createWriteStream(local));
   const seen = (await stat(local)).size;
   if (seen !== file.size) throw new Error(`${repo}/${file.path}: ${seen} bytes, the record says ${file.size}`);
+  const sha = digest.digest("hex");
+  if (file.sha256 && sha !== file.sha256) throw new Error(`${repo}/${file.path}: sha256 ${sha}, the record says ${file.sha256}`);
   // The label and the tensor addresses come from `uor-label`, which calls
   // `uor-addr` and refuses to print a leaf that is not the BLAKE3 of exactly
   // the byte range beside it. Its JSON is this build's only source for either.
@@ -154,7 +210,13 @@ for (const repo of wanted) {
   const record = JSON.parse(await readFile(join(indexDir, "models", `${held.get(repo.toLowerCase()).repo}.json`), "utf8"));
   // The extension only chooses which files to fetch. `uor-label` decides the
   // realization from the bytes, so a misnamed file is refused, not misread.
-  const weights = record.files.filter((f) => /\.(gguf|safetensors)$/i.test(f.path));
+  const chosen = filesOf.get(repo) ?? filesOf.get([...filesOf.keys()].find((r) => r.toLowerCase() === repo.toLowerCase()));
+  const weights = record.files.filter((f) => /\.(gguf|safetensors)$/i.test(f.path) && (!chosen || chosen.has(f.path)));
+  for (const path of chosen ?? []) {
+    if (!record.files.some((f) => f.path === path)) {
+      unaddressed.push({ repo: record.repo, path, size: null, why: "named in manifests/uor.txt, but this release has no such file" });
+    }
+  }
   // A graph manifests/onnx.txt lists is addressed below; any other is said to
   // be left unaddressed.
   const other = record.files.filter((f) => /\.onnx$/i.test(f.path) && !(onnxListed.get(record.repo) ?? []).includes(f.path));
@@ -164,11 +226,28 @@ for (const repo of wanted) {
   console.log(`${record.repo}@${record.revision.slice(0, 8)}: ${weights.length} weight file${weights.length === 1 ? "" : "s"}`);
   if (!weights.length) continue;
   for (const file of weights) {
+    // Kept unread while its bytes are the ones it was minted from.
+    const before = kept.get(`${record.repo} ${file.path}`);
+    if (before && before.realization !== "onnx" && before.revision === record.revision
+        && before.size === file.size && before.sha256 === (file.sha256 ?? null)) {
+      const found = await keptTables(before);
+      if (found) {
+        for (const [hex, table] of found) tables.set(hex, table);
+        rows.push(before);
+        weightsReused += 1;
+        continue;
+      }
+    }
     if (file.size > maxBytes) {
-      unaddressed.push({ repo: record.repo, path: file.path, size: file.size, why: `larger than the ${maxBytes} bytes this build reads whole` });
+      unaddressed.push({ repo: record.repo, path: file.path, size: file.size, why: `waiting for the sweep: larger than the ${maxBytes} bytes this build reads whole` });
       console.log(`  ${record.repo}/${file.path}: ${file.size} bytes, left unaddressed`);
       continue;
     }
+    if (streamed + file.size > budget) {
+      unaddressed.push({ repo: record.repo, path: file.path, size: file.size, why: "waiting for the sweep: past this build's streaming budget" });
+      continue;
+    }
+    streamed += file.size;
     const work = await mkdtemp(join(tmpdir(), "uor-"));
     try {
       let minted;
@@ -228,21 +307,11 @@ for (const repo of wanted) {
 
 // ---- ONNX: every initializer of each listed graph, by BLAKE3 (HK-52).
 //
-// The rows a previous build left are read before anything is cleared, so a
-// graph whose files have not changed is not streamed again. A kept row is
-// trusted only on a check made now: every file it was read from must still be
-// the BLAKE3 the signed record names, and every piece table it needs must
-// still fold to its tensor's address. A row that fails either is a miss and is
-// read again in full.
-const kept = new Map();
-try {
-  const before = JSON.parse(await readFile(join(out, "root.json"), "utf8"));
-  for (const shard of before.shards ?? []) {
-    for (const row of JSON.parse(await readFile(join(out, shard.path), "utf8"))) {
-      if (row.realization === "onnx") kept.set(`${row.repo} ${row.path}`, row);
-    }
-  }
-} catch {}
+// A graph whose files have not changed is not streamed again: its kept row
+// (read above) is trusted only while every file it was read from is still the
+// BLAKE3 the signed record names, and every piece table it needs still folds
+// to its tensor's address. A row that fails either is a miss and is read again
+// in full.
 async function keptTables(row) {
   const found = new Map();
   for (const t of row.tensors.filter((x) => x.length > 1 << 20)) {
@@ -263,6 +332,8 @@ const stream = async (record, path) => {
 };
 let onnxReused = 0;
 for (const [repo, paths] of onnxListed) {
+  // A share of the list is a share of the ONNX graphs too.
+  if (only && !only.has(repo)) continue;
   const entry = held.get(repo.toLowerCase());
   if (!entry) {
     unaddressed.push({ repo, path: null, size: null, why: "named in manifests/onnx.txt, but the signed index does not hold it" });
@@ -419,4 +490,4 @@ const manifest = {
   shards: written,
 };
 await writeFile(join(out, "root.json"), JSON.stringify(manifest));
-console.log(`uor-index: ${manifest.counts.files} files, ${manifest.counts.tensors} tensors, ${manifest.counts.models} models, ${written.length} shards, ${unaddressed.length} unaddressed, ${onnxReused} ONNX graphs kept unread`);
+console.log(`uor-index: ${manifest.counts.files} files, ${manifest.counts.tensors} tensors, ${manifest.counts.models} models, ${written.length} shards, ${unaddressed.length} unaddressed, ${weightsReused} weight files and ${onnxReused} ONNX graphs kept unread, ${streamed} bytes streamed`);

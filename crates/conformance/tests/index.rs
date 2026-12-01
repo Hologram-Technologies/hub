@@ -1009,3 +1009,135 @@ fn index_hk_56() {
         "the holders workflow must run on a schedule and propose only sources/holders.json"
     );
 }
+
+/// `HK-62`: Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label
+#[test]
+fn index_hk_62() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    // The vectors cover every length where the tree changes shape, and both
+    // formats the hub addresses.
+    let path = repo_model::repo_root().join("tests/uor/vectors/vectors.json");
+    let vectors: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&path).expect("vectors.json"))
+            .expect("vectors are JSON");
+    assert_eq!(vectors["format"], "hologram.hub.uor-vectors/1");
+    let lengths: Vec<u64> = vectors["blobs"]
+        .as_array()
+        .expect("blobs")
+        .iter()
+        .map(|b| b["length"].as_u64().expect("a length"))
+        .collect();
+    let p = 1_048_576;
+    for edge in [0, 1, 1023, 1024, 1025, 2048, p - 1, p, p + 1, 3 * p + 5] {
+        assert!(
+            lengths.contains(&edge),
+            "the vectors must hold a blob of {edge} bytes"
+        );
+    }
+    let formats: Vec<&str> = vectors["files"]
+        .as_array()
+        .expect("files")
+        .iter()
+        .map(|f| f["realization"].as_str().expect("a realization"))
+        .collect();
+    assert_eq!(
+        formats,
+        ["safetensors", "gguf"],
+        "the vectors must hold a safetensors and a GGUF file"
+    );
+
+    // The spec says what each value is, and names the vectors.
+    let spec = read("docs/uor-spec.md");
+    for section in [
+        "## 1. A blob's address",
+        "## 3. A piece table",
+        "## 4. A file's label",
+        "tests/uor/vectors/vectors.json",
+    ] {
+        assert!(
+            spec.contains(section),
+            "docs/uor-spec.md must define {section}"
+        );
+    }
+
+    // Three implementations reproduce them, in a workflow every change runs.
+    let workflow = read(".github/workflows/runner.yml");
+    for step in [
+        "node tests/uor/vectors/check.mjs",
+        "cargo build --release --locked -p uor-label",
+        "python3 -I tests/uor/vectors/check.py \"$PWD/target/release/uor-label\"",
+    ] {
+        assert!(
+            workflow.contains(step),
+            "the runner workflow must run {step}"
+        );
+    }
+    let python = read("tests/uor/vectors/check.py");
+    assert!(
+        python.contains("v.Blake3Reference(data)") && !python.contains(".wasm\""),
+        "the Python check must use web/uor-verify.py's own BLAKE3, and nothing of the wasm"
+    );
+}
+
+/// `HK-63`: A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them
+#[test]
+fn index_hk_63() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    // A kept row is used only while its bytes are the ones it was minted from,
+    // and a minted file is the SHA-256 its record names.
+    let minter = without_comments("tools/uor-index.mjs");
+    for needed in [
+        "before.revision === record.revision",
+        "before.size === file.size && before.sha256 === (file.sha256 ?? null)",
+        "if (file.sha256 && sha !== file.sha256) throw",
+        "if (streamed + file.size > budget) {",
+        "if (only && !only.has(repo)) continue;",
+    ] {
+        assert!(
+            minter.contains(needed),
+            "tools/uor-index.mjs must hold: {needed}"
+        );
+    }
+
+    // The deploy streams at most its budget; the sweep has none, and leaves
+    // its rows under the very key the deploy restores.
+    let pages = read(".github/workflows/pages.yml");
+    assert!(
+        pages.contains("node tools/uor-index.mjs \"$RUNNER_TEMP/index\" \"$RUNNER_TEMP/uor\" --budget 20000000000"),
+        "the deploy must mint within a budget"
+    );
+    let sweep = read(".github/workflows/uor-sweep.yml");
+    let key = |text: &str| {
+        text.lines()
+            .find(|l| l.trim_start().starts_with("key: uor-"))
+            .map(|l| l.trim().to_string())
+            .expect("a uor cache key")
+    };
+    assert_eq!(
+        key(&pages),
+        key(&sweep),
+        "the sweep must leave its rows under the deploy's cache key"
+    );
+    for needed in [
+        "node tools/uor-sweep.mjs plan",
+        "--only \"$RUNNER_TEMP/plan/share-$SHARE.txt\"",
+        "node tools/uor-sweep.mjs merge",
+        "--budget 0",
+        "node tests/uor/index.mjs \"$RUNNER_TEMP/uor\"",
+    ] {
+        assert!(sweep.contains(needed), "uor-sweep.yml must run {needed}");
+    }
+
+    // And the behaviour is exercised on every change.
+    let runner = read(".github/workflows/runner.yml");
+    assert!(
+        runner.contains("node tests/uor/reuse.mjs \"$PWD/target/release/uor-label\""),
+        "the runner workflow must run tests/uor/reuse.mjs"
+    );
+}

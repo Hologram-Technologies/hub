@@ -69,12 +69,28 @@ jobs:
         # that is published, not only with the one in this tree.
         shell: bash
         run: node tests/runner/serve.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: Three implementations reproduce every UOR test vector (HK-62)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/uor/vectors/check.mjs
+          cargo build --release --locked -p uor-label
+          python3 -I tests/uor/vectors/check.py "$PWD/target/release/uor-label"
+      - name: The minter keeps what it addressed, within a budget, a share at a time (HK-63)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --release --locked -p uor-label
+          node tests/uor/reuse.mjs "$PWD/target/release/uor-label"
       - name: A file streams as it arrives, and only a checked file completes (HK-59)
         shell: bash
         run: node tests/runner/stream.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: Every adversarial case is refused, by a check the refusal names (HK-60)
         shell: bash
         run: node tests/runner/adversarial.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: An older, validly signed index is refused (HK-61)
+        shell: bash
+        run: node tests/runner/index-floor.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: Install the Hugging Face client
         shell: bash
         run: |

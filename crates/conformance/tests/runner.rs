@@ -309,6 +309,21 @@ fn runner_hk_58() {
         "the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked"
     );
 
+    // And `curl gethologram.ai` gives it too, as the model's guide holds it:
+    // built from main, on loopback, with its cache in the named volume.
+    let guide = std::fs::read_to_string(repo_model::repo_root().join("web/agent.txt"))
+        .expect("web/agent.txt");
+    for line in [
+        "  i=$(docker build -q -f runner/Dockerfile https://github.com/Hologram-Technologies/hub.git#main)",
+        "  docker run -d --restart unless-stopped -p 127.0.0.1:8788:8788 -v hologram:/cache $i",
+        "  export HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600",
+    ] {
+        assert!(
+            guide.lines().any(|l| l == line),
+            "the guide a tool gets at gethologram.ai must give the runner: {line}"
+        );
+    }
+
     // And the workflow runs that image with a real client, across a restart.
     let workflow = without_comments(".github/workflows/runner.yml");
     let step = after(
@@ -379,5 +394,52 @@ fn runner_hk_60() {
         check.find("return allFail();").unwrap()
             < check.find("Buffer.alloc(headerLength)").unwrap(),
         "the bound must come before the allocation"
+    );
+}
+
+/// `HK-61`: An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index
+#[test]
+fn runner_hk_61() {
+    // The log's own signature covers the time, so it is used only when that
+    // signature holds.
+    let sigstore = without_comments("web/sigstore.mjs");
+    assert!(
+        sigstore.contains("if (facts.log) facts.signedAt = integrated;"),
+        "verifyBundle must give the log time only when the log's signature holds"
+    );
+
+    // The edge refuses a root signed before the newest it accepted, and moves
+    // its floor up to each root it accepts.
+    let edge = without_comments("edge/edge.mjs");
+    let open = after(&edge, "async function openIndex(base, policy)", 1600);
+    for needed in [
+        "if (!(facts.signedAt >= indexFloor)) {",
+        "indexFloor = facts.signedAt;",
+        "onIndexAccepted(indexFloor);",
+    ] {
+        assert!(
+            open.contains(needed),
+            "openIndex must keep the index floor: {needed}"
+        );
+    }
+    assert!(
+        open.find("if (failed.length) throw").unwrap()
+            < open.find("if (!(facts.signedAt >= indexFloor)) {").unwrap(),
+        "the floor is compared only after the signature is checked"
+    );
+
+    // The runner keeps the floor across restarts.
+    let runner = without_comments("runner/local.mjs");
+    for needed in [
+        "const floorFile = join(cacheDir ?? settings.cacheDir, \"index-floor.json\");",
+        "const ready = await edge.start({ holo, index, huggingFace, drain, indexSignedAfter, indexAccepted });",
+    ] {
+        assert!(runner.contains(needed), "the runner must keep the index floor: {needed}");
+    }
+
+    let workflow = without_comments(".github/workflows/runner.yml");
+    assert!(
+        workflow.contains("run: node tests/runner/index-floor.mjs"),
+        "the runner workflow must run tests/runner/index-floor.mjs"
     );
 }

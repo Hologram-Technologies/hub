@@ -90,7 +90,21 @@ let mints = new Map();
 const mintKey = (repo, commit, path) => `${repo}@${commit}/${path}`;
 
 export async function start({ holo, index, manifests = null, huggingFace = true, drain = [], cacheDir, piratefaceHost, swarmIndex = null, swarmSigned = true } = {}) {
-  const ready = await edge.start({ holo, index, huggingFace, drain });
+  // The newest index root this runner ever accepted, kept beside its cache, so
+  // a restart cannot be handed an older one (HK-61).
+  const floorFile = join(cacheDir ?? settings.cacheDir, "index-floor.json");
+  let indexSignedAfter = 0;
+  try {
+    indexSignedAfter = Number(JSON.parse(await readFile(floorFile, "utf8")).signedAt) || 0;
+  } catch {
+    indexSignedAfter = 0;
+  }
+  const indexAccepted = (signedAt) => {
+    mkdir(dirname(floorFile), { recursive: true })
+      .then(() => writeFile(floorFile, JSON.stringify({ signedAt })))
+      .catch(() => {});
+  };
+  const ready = await edge.start({ holo, index, huggingFace, drain, indexSignedAfter, indexAccepted });
   addresses = null;
   if (swarmIndex) {
     try {

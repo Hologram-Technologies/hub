@@ -23,3 +23,68 @@ openai-community/gpt2
 sentence-transformers/all-MiniLM-L6-v2
 BAAI/bge-small-en-v1.5
 Qwen/Qwen3-0.6B
+
+# The most-downloaded repositories (2026-12-01) that are not gated, hold GGUF or
+# safetensors weights, and come to under 50 GB each, with every weight file:
+autogluon/chronos-2
+cross-encoder/ms-marco-MiniLM-L6-v2
+google-bert/bert-base-uncased
+sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+microsoft/Florence-2-base
+sentence-transformers/all-mpnet-base-v2
+google-t5/t5-small
+BAAI/bge-large-en-v1.5
+BAAI/bge-reranker-v2-m3
+Qwen/Qwen3-14B
+google/vit-base-patch16-224
+Comfy-Org/Z-Image-Turbo
+nomic-ai/nomic-embed-text-v1.5
+amazon/chronos-2
+intfloat/multilingual-e5-small
+sentence-transformers/paraphrase-multilingual-mpnet-base-v2
+BAAI/bge-base-en-v1.5
+openai/clip-vit-large-patch14
+laion/clap-htsat-fused
+FacebookAI/xlm-roberta-base
+intfloat/multilingual-e5-large
+ibm-granite/granite-embedding-small-english-r2
+FacebookAI/roberta-base
+Qwen/Qwen3.8-27B-FP8
+Snowflake/snowflake-arctic-embed-l-v2.0
+Qwen/Qwen2.5-7B-Instruct
+Qwen/Qwen3-Embedding-0.6B
+laion/CLIP-ViT-B-32-laion2B-s34B-b79K
+openai/whisper-base
+Qwen/Qwen3-8B
+Qwen/Qwen3.5-9B
+baidu/Unlimited-OCR
+Alibaba-NLP/gte-multilingual-base
+openai/gpt-oss-20b
+thenlper/gte-small
+intfloat/multilingual-e5-base
+distilbert/distilbert-base-uncased
+Qwen/Qwen3.5-2B
+autogluon/chronos-bolt-small
+Qwen/Qwen2.5-1.5B-Instruct
+k2-fsa/OmniVoice
+openai/whisper-large-v3-turbo
+FacebookAI/roberta-large
+openai/whisper-small
+Qwen/Qwen3-TTS-12Hz-1.7B-Base
+Qwen/Qwen2.5-VL-7B-Instruct
+NeoQuasar/Kronos-Tokenizer-base
+Qwen/Qwen3-VL-8B-Instruct
+facebook/dinov2-base
+Serveurperso/YuE2-GGUF
+handy-computer/Qwen3-ASR-1.7B-gguf
+
+# The shutdown drill's first two families: the release, its MLX 4-bit and NVFP4
+# builds, and from the GGUF repository only its Q4_K_M file.
+ornith-ai/Ornith-1.5-9B
+ornith-ai/Ornith-1.5-9B-MLX
+ornith-ai/Ornith-1.5-9B-NVFP4
+ornith-ai/Ornith-1.5-9B-GGUF Ornith-1.5-9B-Q4_K_M.gguf
+Qwen/Qwen3.8-27B
+lmstudio-community/Qwen3.8-27B-MLX-4bit
+unsloth/Qwen3.8-27B-NVFP4
+unsloth/Qwen3.8-27B-GGUF Qwen3.8-27B-UD-Q4_K_M.gguf

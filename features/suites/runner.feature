@@ -36,3 +36,11 @@ Feature: runner
     Then a corrupted, truncated or reordered file, swapped tensors and an older revision's bytes are each refused as Quarantined, naming the digest and size compared
     And swapped tensors are named per tensor by the manifest check, and a hostile header length is refused without being allocated
     And the index with one byte changed under its real bundle is refused by the signature check
+
+  @HK-61 @build
+  Scenario: An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index
+    Given the published index root and its Sigstore bundle, and a runner's cache directory
+    When the runner starts on the published index, starts again, and starts once more after a root signed later was accepted
+    Then the published root is accepted and the time the transparency log took its signature is kept beside the cache
+    And the same root is accepted again after a restart
+    And the published root, its signature valid, is refused as older than the one already accepted

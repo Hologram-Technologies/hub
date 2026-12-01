@@ -102,3 +102,19 @@ Feature: index
     Then a ModelScope file is held only when its SHA-256 is Hugging Face's LFS hash, or its git blob id is Hugging Face's, and every other file is listed as missing
     And an IPFS pin is kept only while Hugging Face names the revision it was pinned at, and the tool names no other hub
     And sources/holders.json says tools/holders.mjs wrote it
+
+  @HK-62 @build
+  Scenario: Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label
+    Given docs/uor-spec.md and tests/uor/vectors/vectors.json
+    When the runner workflow runs tests/uor/vectors/check.mjs, and tests/uor/vectors/check.py with the uor-label it builds
+    Then JavaScript, with two BLAKE3 hashers, reproduces every blob address, every piece table and its fold, and every tensor address
+    And web/uor-verify.py's pure-Python BLAKE3 reproduces the same, and each file's label from its own reading of the canonical form
+    And uor-label mints each file again to the same label and the same tensor rows
+
+  @HK-63 @build
+  Scenario: A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them
+    Given two small models from the published signed index, and manifests/uor.txt
+    When tests/uor/reuse.mjs mints them four times into one directory, and uor-sweep.yml shares the list among runners
+    Then a budget of nothing streams nothing and names every weight file as waiting for the sweep
+    And a second full run keeps every file unread and publishes the same shards, and --only mints one share
+    And the sweep keeps its rows under the cache key the deploy restores, and the deploy streams at most its budget

@@ -169,6 +169,16 @@ for (const repo of witnessed.filter((r) => !from.has(r))) {
 const missing = witnessed.filter((r) => !from.has(r));
 if (missing.length) throw new Error(`index: witnessed models without a release: ${missing.join(", ")}`);
 
+// Every model `manifests/uor.txt` names is indexed as well, because the minter
+// addresses only what the signed index holds (HK-63). Unlike a witnessed
+// model, one Hugging Face no longer lists, or now gates, is not a failure:
+// the minter records it as unaddressed, where a reader sees it.
+const addressable = [...new Set((await named("uor.txt")).map((line) => line.split(/\s+/)[0]))];
+for (const repo of addressable.filter((r) => !from.has(r))) {
+  const m = await hf(`/api/models/${repo}`).catch(() => null);
+  if (m && listable(m)) add(m, "addressed");
+}
+
 // Owners the hub indexes whole. Hugging Face lists an owner's models under
 // `author`, which is its own spelling letter for letter, and `full=true`
 // carries the release commit, so one call lists however many models a page

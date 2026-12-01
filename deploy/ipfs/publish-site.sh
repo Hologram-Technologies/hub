@@ -26,7 +26,9 @@ api() {
   shift
   local args=()
   for a in "$@"; do args+=(--data-urlencode "arg=$a"); done
-  curl -fsS -X POST -G "${args[@]}" "$API/$call"
+  # Bounded, so a block the node no longer holds cannot hang the run while the
+  # node looks for it on the network.
+  curl -fsS --max-time 120 -X POST -G "${args[@]}" "$API/$call"
 }
 say() { printf '%s publish-site: %s\n' "$(date -u +%FT%TZ)" "$*"; }
 refuse() { say "refused: $*"; exit 1; }
@@ -45,9 +47,26 @@ flock -n 9 || exit 0
 tmp=$(mktemp -d)
 dir=
 published=0
-# A run that stops before publishing leaves nothing in IPFS that keeps its
-# blocks alive, so the next garbage collection takes them back.
+unplaceable=0
+# A run that stops before publishing leaves no folder in IPFS, so nothing it
+# built is mistaken for a site.
+#
+# What it fetched and checked is kept, though: a first publish takes most of an
+# hour, and a Pages deploy in that time changes a file and refuses the run, so
+# a run that started again from nothing might never finish. The next run takes
+# each file whose hash it already holds from here. Those blocks stay in the node
+# until the next publish, whose garbage collection keeps only what that root
+# names, and the state it writes then names only those. If a file the state
+# names could not be placed, its block may be gone, so the kept files are
+# dropped and the next run fetches every file again.
 finish() {
+  if [ "$unplaceable" = 1 ] && [ -f "$STATE" ]; then
+    jq '.files = {}' "$STATE" > "$STATE.new" && mv "$STATE.new" "$STATE"
+  elif [ "$published" != 1 ] && [ -s "$tmp/placed.tsv" ] && [ -f "$STATE" ]; then
+    jq -Rn --slurpfile s "$STATE" \
+      '$s[0] + {files: ($s[0].files + ([inputs | split("\t") | {(.[2]): {sha256: .[1], cid: .[0]}}] | add // {}))}' \
+      "$tmp/placed.tsv" > "$STATE.new" && mv "$STATE.new" "$STATE"
+  fi
   if [ "$published" != 1 ] && [ -n "$dir" ]; then
     ipfs files rm -r "$dir" >/dev/null 2>&1 || true
   fi
@@ -112,7 +131,7 @@ while IFS=$'\t' read -r cid _ path; do
     last=$parent
     pending=$((pending + 1))
   fi
-  api "files/cp?flush=false" "/ipfs/$cid" "$dir/$path" >/dev/null || refuse "$path could not be placed in IPFS"
+  api "files/cp?flush=false" "/ipfs/$cid" "$dir/$path" >/dev/null || { unplaceable=1; refuse "$path could not be placed in IPFS"; }
   pending=$((pending + 1))
   if [ "$pending" -ge 200 ]; then
     api files/flush "$dir" >/dev/null || refuse "the site could not be written in IPFS"

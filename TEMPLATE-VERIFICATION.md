@@ -3676,3 +3676,133 @@ Registered first and failing:
 | Defect | Rejected with |
 | --- | --- |
 | the header bound removed | `checkTensorsOfFile must bound a header length by the file before allocating it`, and the suite: `a header claiming 2 GiB must not be allocated (memory grew 1780846592 bytes)` |
+
+## HK-57: a refused publish keeps what it checked
+
+The first publish of main's build after the disk fix was refused, correctly:
+a Pages deploy during the run (from two merges) changed
+`data/browse/search/likes/t2.bin`, so it was no longer the size the run's list
+named. A first publish of 13,229 files takes most of an hour, so any deploy in
+that time refuses it, and each run started again from nothing. A refused run
+now keeps the address of every file it fetched and checked; the next run
+fetches only the rest. A file the state names that cannot be placed (its block
+gone) drops everything kept, and every call to the node is bounded to two
+minutes, so a missing block cannot hang a run.
+
+Run on the server under a throwaway key, removed afterwards: a run refused at
+`data/z99.txt` (a SHA-256 the served file does not have) kept 299 of 300
+files; the next run, with the list corrected, fetched 1 file and published.
+
+| Defect | Rejected with |
+| --- | --- |
+| a refused run keeping nothing, `elif false; then` | `the publish script must keep what a refused run checked, so the next run fetches only the rest` |
+
+## HK-61: an older, validly signed index is refused
+
+`tests/runner/adversarial.mjs` showed that the runner checked the index root's
+signature but not its age, so a source replaying an older, validly signed
+root would be believed. Every Sigstore bundle carries the time the
+transparency log took the signature, covered by the log's own signature.
+`verifyBundle` now gives that time when the log's signature holds; the edge
+refuses a root signed before the newest it accepted; and the runner keeps that
+floor in `index-floor.json` beside its cache, so a restart cannot be handed an
+older root.
+
+Only the current root is published, so an older one cannot be fetched to
+replay. `tests/runner/index-floor.mjs` reaches the refusal from the other
+side, against the real published index on 2026-11-30: accepted with nothing
+before it (signed at 2026-11-30T23:10:39Z) and kept as the floor; accepted
+again after a restart; and, with a floor one second later, refused as `the
+index root was signed at 1796080239, before the one already accepted
+(1796080240)`.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/runner.rs (runner_hk_61):
+    HK-61 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| the comparison removed, `if (false) {` | `openIndex must keep the index floor: if (!(facts.signedAt >= indexFloor)) {`, and the test: an older root accepted (`457 models`) |
+
+## HK-62: one spec, test vectors, and three implementations that agree
+
+`docs/uor-spec.md` states what a second implementation must compute: a blob's
+address, a tensor's bytes in safetensors and GGUF, a piece table and its
+`HPTREE01` encoding, and a file's label. `tests/uor/vectors/vectors.json`
+(written once by `tests/uor/vectors/make.mjs`) holds ten blobs, at every
+length where the BLAKE3 tree changes shape (0, 1, 1023, 1024, 1025, 2048,
+and 1 MiB minus one, exactly, plus one, and three times plus five), with
+the piece tables of the two past 1 MiB, and a 241-byte safetensors file
+(F32, BF16 and an empty I64) and a 208-byte GGUF file (whose canonical form
+reorders its two tensors), each with its label and tensor rows. Blob 0's
+address is `af1349b9f5f9a1a6...`, BLAKE3's own value for the empty input.
+
+Run 2026-11-30, every value reproduced by:
+
+- this repository's JavaScript, `node tests/uor/vectors/check.mjs`: blob and
+  tensor addresses with prism-code's pure-JavaScript BLAKE3, piece tables and
+  their fold with `web/piece-hash.wasm`, and the runner's own reading of the
+  safetensors file;
+- `web/uor-verify.py`'s pure-Python BLAKE3 reference,
+  `python3 -I tests/uor/vectors/check.py`: every address, every piece table
+  from its own chunk and parent compressions, and each file's label from its
+  own reading of canonical forms 2 and 3;
+- `uor-label`, which is upstream uor-addr, given to the same script: each file
+  minted again to the same label and the same tensor rows.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/index.rs (index_hk_62):
+    HK-62 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| one chaining value of the 3 MiB blob's piece table changed | `piece table of 3145733 bytes`, by both the JavaScript and the Python check |
+
+## HK-58: the guide a tool gets names the runner
+
+`curl gethologram.ai` printed only `HF_ENDPOINT=https://gethologram.ai`, the
+path on which a large file is a redirect and nothing is checked. The guide,
+which the kernel's model holds and `app/tools/gen_kernel.py` writes to
+`web/agent.txt`, now ends with the runner built from main. A LexLean string
+holds no backslash, and a screen is JSON, so no quote either; the command is
+two lines joined by a variable, each under 100 columns (HK-33). The kernel's
+screen and its acceptance vectors change with it, and Lean proves the kernel
+again in CI.
+
+| Defect | Rejected with |
+| --- | --- |
+| the `docker run` line removed from `web/agent.txt` | `the guide a tool gets at gethologram.ai must give the runner: ...`, and HK-33: `web/agent.txt must be the model's guide exactly` |
+
+## HK-63: the address index grows by a sweep, kept between deploys
+
+`manifests/uor.txt` named 25 releases, and every deploy streamed every file of
+every one again: GGUF and safetensors rows were never reused. The Phase 1
+list (2026-12-01) adds the 55 most-downloaded repositories that are not gated,
+hold GGUF or safetensors weights and come to under 50 GB, and the Ornith-1.5-9B
+and Qwen3.8-27B drill sets (the release, its MLX 4-bit and NVFP4 builds, and
+the GGUF repository's Q4_K_M file only): under about 730 GB, more than a
+deploy can stream.
+
+So the minter now keeps a GGUF or safetensors row unread while the signed
+record names the revision, size and SHA-256 it was minted from, and checks a
+streamed file against that SHA-256 before minting it; a deploy streams at most
+20 GB and names the rest as waiting for the sweep; `uor-sweep.yml` shares the
+list among runners by bytes, mints each share, merges every row through the
+minter itself with a budget of nothing, and leaves the result under the cache
+key the deploy restores. The index now holds every model the list names.
+
+`tests/uor/reuse.mjs`, against two models from the published index: a budget
+of 0 streamed nothing and left 6 weight files waiting; a full run minted 8
+files (199,501,664 bytes); a second run kept all 8 unread, streamed nothing
+and published the same shards; `--only` minted one model's share.
+
+Registered first and failing:
+
+    panicked at crates/conformance/tests/index.rs (index_hk_63):
+    HK-63 is registered and not built: assert what its scenario states
+
+| Defect | Rejected with |
+| --- | --- |
+| the budget ignored, `if (false) {` | `tools/uor-index.mjs must hold: if (streamed + file.size > budget) {`, and the reuse test's budget-of-0 case |
