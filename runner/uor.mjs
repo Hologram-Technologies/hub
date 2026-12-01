@@ -20,9 +20,14 @@
 // re-hashing the bytes itself, so a model that matches them was not merely
 // delivered intact, it is the model this repository witnessed.
 import { createHash } from "node:crypto";
-import { open } from "node:fs/promises";
+import { open, readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { Blake3 } from "../try/vendor/prism-code/src/blake3.mjs";
+import { instantiate } from "../web/piece-hash.mjs";
+import { streamHasher } from "../web/pieces.mjs";
 import { verifyBundle } from "../web/sigstore.mjs";
+
+const pieceHasher = await instantiate(await readFile(fileURLToPath(new URL("../web/piece-hash.wasm", import.meta.url))));
 
 const hex = (bytes) => Buffer.from(bytes).toString("hex");
 
@@ -117,7 +122,10 @@ export async function checkTensorsOfFile(manifest, path, filePath, { chunk = 4 <
       }
       const begin = dataStart + entry.data_offsets[0];
       const end = dataStart + entry.data_offsets[1];
-      const hash = new Blake3();
+      // The piece hasher, as the runner hashes whole files: about 1 GB/s, where
+      // the pure-JavaScript hasher reached about 30 MB/s and kept a client
+      // waiting 17 seconds for a cached 548 MB file (docs/benchmark.md).
+      const hash = streamHasher(pieceHasher);
       for (let at = begin; at < end; at += chunk) {
         const { bytesRead } = await handle.read(buffer, 0, Math.min(chunk, end - at), at);
         if (bytesRead <= 0) break;
