@@ -102,6 +102,8 @@ model does not sanction.
 | `HK-58` | `build` | The local runner starts with one command that builds it from main, keeps its verified cache across restarts and comes back after a reboot, and the image holds every file the runner loads, so checking every byte is the default for anyone who points HF_ENDPOINT at it |
 | `HK-60` | `build` | Each adversarial case the plan names is refused before a client holds the bytes, by a check the refusal names: a corrupted, truncated or reordered file, a tensor under another tensor's name, an older revision's bytes, a hostile header, and a forged index signature; and no header length a source sends is trusted with more memory than the file it came in |
 
+| `HK-61` | `build` | An index root is accepted only when the transparency log took its signature no earlier than that of the newest index root this runner already accepted, kept across restarts, so a source cannot replay an older, validly signed index |
+
 ## spaces
 
 | ID | Level | Statement |

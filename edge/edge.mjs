@@ -52,13 +52,22 @@ const METHOD_NO = { GET: 1, HEAD: 2, POST: 3 };
 // The Sigstore policy screen 3 pins, kept so a runner beside this one checks a
 // witnessed manifest against the same roots.
 let trust = null;
+// When the transparency log took the signature of the newest index root this
+// process accepted, in seconds (HK-61). A root signed earlier is refused, so a
+// host cannot hand back an older index whose signature is still valid. A
+// runner passes in what it accepted before a restart, and is told each time
+// a newer root is accepted.
+let indexFloor = 0;
+let onIndexAccepted = () => {};
 const cache = new Map();
 const health = new Map(SOURCES.map((s) => [s, { failures: 0, until: 0, drained: false }]));
 const quarantined = new Set();
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
-export async function start({ holo, index: indexUrl, huggingFace = true, drain = [] }) {
+export async function start({ holo, index: indexUrl, huggingFace = true, drain = [], indexSignedAfter = 0, indexAccepted = () => {} }) {
   useHuggingFace = huggingFace;
+  indexFloor = indexSignedAfter;
+  onIndexAccepted = indexAccepted;
   for (const s of drain) if (health.has(s)) health.get(s).drained = true;
   kernel = await load(holo);
   if (!kernel.identities.verified) throw new Error("the kernel's holo failed its identity check");
@@ -144,6 +153,11 @@ async function openIndex(base, policy) {
   const facts = await verifyBundle(bundle, rootBytes, { ...policy, predicateType: policy.indexPredicateType });
   const failed = ["chain", "time", "log", "signature", "identity", "subject", "predicate"].filter((k) => !facts[k]);
   if (failed.length) throw new Error(`signature check failed: ${failed.join(", ")}`);
+  if (!(facts.signedAt >= indexFloor)) {
+    throw new Error(`the index root was signed at ${facts.signedAt}, before the one already accepted (${indexFloor})`);
+  }
+  indexFloor = facts.signedAt;
+  onIndexAccepted(indexFloor);
   const root = JSON.parse(new TextDecoder().decode(rootBytes));
   return { base, root, records: new Map(root.records.map((r) => [r.repo.toLowerCase(), r])), loaded: new Map(), opened: Date.now() };
 }

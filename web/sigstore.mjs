@@ -135,6 +135,10 @@ export async function verifyBundle(bundle, bytes, policy) {
       && body.spec?.signatures?.some((s) => s.signature === envelope.signatures[0].sig);
     facts.log = logId === policy.rekorLogId && bound
       && await ecdsa(rekorKey, spkiCurve(rekorKey), "SHA-256", b64(entry.inclusionPromise.signedEntryTimestamp), te.encode(set));
+    // When the log took the signature, in seconds. The log's own signature
+    // covers it, so it is given only when that signature holds; a reader can
+    // then order two signed roots without trusting either host.
+    if (facts.log) facts.signedAt = integrated;
 
     const type = envelope.payloadType;
     const pae = te.encode(`DSSEv1 ${te.encode(type).length} ${type} ${payload.length} `);

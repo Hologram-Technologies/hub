@@ -75,6 +75,9 @@ jobs:
       - name: Every adversarial case is refused, by a check the refusal names (HK-60)
         shell: bash
         run: node tests/runner/adversarial.mjs https://hologram-technologies.github.io/hub/app/app.holo
+      - name: An older, validly signed index is refused (HK-61)
+        shell: bash
+        run: node tests/runner/index-floor.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: Install the Hugging Face client
         shell: bash
         run: |
