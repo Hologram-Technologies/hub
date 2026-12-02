@@ -40,3 +40,12 @@ Feature: publish
     And the page holds the sign-in page, which shows what is asked, and the passkey signs it
     And an answer for another statement, or one whose signature does not hold, is refused and nothing is written
     And what is written is a release the hub's checks accept as published by that account, and a claim they accept for it
+
+  @HK-71 @build
+  Scenario: The hub's ledger records a namespace claim or a signed release only when the hub's own checks accept it, with the ledger's owners, the namespaces Hugging Face lists and the keys the registry has revoked, refusing when a source cannot be asked, and records a release only after every file under the IPFS directory it names is the size and BLAKE3 its signed root names, then keeps those bytes; the ledger is served whole, each entry with its signature
+    Given a ledger over a real IPFS node, a software passkey, and stand-ins for Hugging Face's list and the registry's revocations
+    When claims and signed releases are submitted, each with its IPFS directory
+    Then a claim is recorded once when free and unlisted, and refused when held by another account, listed on Hugging Face, unsigned by the account it names, or when Hugging Face cannot be asked
+    And a release is refused in an unclaimed namespace, by a non-owner, by a revoked key, past the size the hub holds, or when its directory's bytes differ or hold more, and nothing of it is kept
+    And the owner's release whose every file is on IPFS as signed is recorded once and its bytes are pinned
+    And the ledger is served whole, each entry with its signature, in the order recorded

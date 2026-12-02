@@ -98,6 +98,9 @@ jobs:
       - name: A release is published only by its namespace's owner, signed with a live passkey (HK-65 to HK-67)
         shell: bash
         run: node tests/publish/release.mjs
+      - name: The ledger records only checked claims and releases whose bytes are on IPFS as signed (HK-71)
+        shell: bash
+        run: node tests/publish/ledger.mjs
       - name: Install the Hugging Face client
         shell: bash
         run: |

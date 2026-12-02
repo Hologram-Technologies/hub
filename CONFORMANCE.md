@@ -104,6 +104,7 @@ model does not sanction.
 | `HK-67` | `build` | An account owns a namespace only by a claim its PrismID passkey signs, and the first claim recorded wins; a namespace Hugging Face lists cannot be claimed, so no one takes a name they do not hold |
 | `HK-68` | `build` | The PrismID sign-in page signs, in its sign mode, only a release or a namespace claim an app asks for, shows the visitor what it signs and for which site, and answers with the assertion and the key records that lead to the account; a session, a binding or a revocation asked for in that mode is ignored |
 | `HK-69` | `build` | A publisher addresses a local model and signs its release, and claims its namespace, with a Prism passkey from one command, which checks the answer with the hub's own checks before it writes anything, so what it writes any client accepts as signed by that account |
+| `HK-71` | `build` | The hub's ledger records a namespace claim or a signed release only when the hub's own checks accept it, with the ledger's owners, the namespaces Hugging Face lists and the keys the registry has revoked, refusing when a source cannot be asked, and records a release only after every file under the IPFS directory it names is the size and BLAKE3 its signed root names, then keeps those bytes; the ledger is served whole, each entry with its signature |
 
 ## runner
 
