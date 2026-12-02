@@ -185,3 +185,64 @@ fn publish_hk_67() {
         assert!(release.contains(needed), "web/release.mjs must {why}");
     }
 }
+
+/// `HK-68`: The PrismID sign-in page signs, in its sign mode, only a release or a namespace claim an app asks for, shows the visitor what it signs and for which site, and answers with the assertion and the key records that lead to the account; a session, a binding or a revocation asked for in that mode is ignored
+#[test]
+fn publish_hk_68() {
+    let page = read("identity/id.mjs");
+    for (needed, why) in [
+        (
+            r#"const RELEASE = /^prism\/identity\/release\/1\n([A-Za-z0-9][\w.-]{0,95})\/([A-Za-z0-9][\w.-]{0,95})\n([0-9a-f]{64})$/;"#,
+            "take, as a release, only a whole release statement",
+        ),
+        (
+            r#"const CLAIM = /^prism\/identity\/claim\/1\n([A-Za-z0-9][\w.-]{0,95})\n([\w-]{43})$/;"#,
+            "take, as a claim, only a whole claim statement",
+        ),
+        (
+            r#"const validSign = (r) => r?.type === `${SPEC}/request` && r.mode === "sign" && typeof r.message === "string" && (RELEASE.test(r.message) || CLAIM.test(r.message));"#,
+            "sign in its sign mode nothing but a release or a claim",
+        ),
+        (
+            "if (!valid(data) && !validSign(data)) return;",
+            "ignore any other request",
+        ),
+        (
+            r#"$("asked").textContent = signing ? asked(request.message, app) : "";"#,
+            "show the visitor what is asked, and by which site",
+        ),
+        (
+            r#"send({ type: "signed", message: request.message, assertion: signed, records });"#,
+            "answer with the assertion and the key records to the account",
+        ),
+        (
+            r#"return fail("No Prism passkey answered. Sign with the device that holds your account.");"#,
+            "never offer a new account for a statement an app asked for",
+        ),
+    ] {
+        assert!(page.contains(needed), "identity/id.mjs must {why}");
+    }
+    // The release statement is the one web/release.mjs checks.
+    assert!(
+        read("web/release.mjs").contains(
+            "export const releaseMessage = (repo, name) => `prism/identity/release/1\\n${repo}\\n${name}`;"
+        ),
+        "the page must sign the statement the hub checks"
+    );
+    assert!(
+        read("identity/PROTOCOL.md").contains("\n## Sign\n"),
+        "identity/PROTOCOL.md must specify the sign mode"
+    );
+    let tests = read("identity/test.mjs");
+    for case in [
+        "a sign request names what it signs, and the passkey signs exactly that",
+        "a claim is asked in plain words and signed for the account",
+        "sign mode signs nothing that acts as the account: a session, a binding or a revocation is ignored",
+    ] {
+        assert!(tests.contains(case), "identity/test.mjs must test: {case}");
+    }
+    assert!(
+        read(".github/workflows/try-page.yml").contains("run: npm run test:identity"),
+        "the sign-in page's tests must run on every change"
+    );
+}

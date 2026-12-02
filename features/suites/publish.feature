@@ -23,3 +23,11 @@ Feature: publish
     Then a free, unlisted namespace is claimed by the account that signed the claim, and its owner may claim it again
     And another account's claim on a held namespace, a claim on a listed one, and one signed by another account or a revoked key are refused
     And the answer is the kernel's claimDecision, which Lean proves accepts only a holding claim on a free, unlisted namespace
+
+  @HK-68 @build
+  Scenario: The PrismID sign-in page signs, in its sign mode, only a release or a namespace claim an app asks for, shows the visitor what it signs and for which site, and answers with the assertion and the key records that lead to the account; a session, a binding or a revocation asked for in that mode is ignored
+    Given the sign-in page, an app holding it in an iframe, and a virtual passkey
+    When the app sends a sign request with a release, a claim, or another statement
+    Then for a release or a claim the page names what is asked and by which site, and the passkey signs exactly that statement
+    And the answer carries the assertion and the key records, and the frame's checks accept it for that statement and refuse it for any other
+    And a session, binding or revocation statement, or a release with anything after it, is ignored: no button wakes and nothing is signed

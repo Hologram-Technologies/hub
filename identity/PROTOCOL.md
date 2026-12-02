@@ -44,6 +44,8 @@ verifier rebuilds the message, then checks, in order and failing closed:
 | Session | `prism/identity/session/1\n<app origin>\n<nonce>\n<session key>\n<expires>` |
 | Bind a device | `prism/identity/bind/1\n<account>\n<new key ID>` |
 | Revoke a device | `prism/identity/revoke/1\n<account>\n<key ID>` |
+| Publish a release | `prism/identity/release/1\n<namespace>/<name>\n<release name, 64 lowercase hex>` |
+| Claim a namespace | `prism/identity/claim/1\n<namespace>\n<account>` |
 
 `<nonce>` is 32 random bytes in b64u, made by the app and used once.
 `<session key>` is the app's session public key, raw P-256 point in b64u.
@@ -122,3 +124,39 @@ naming it. The signed session is the delegation: anyone can check that the
 account's passkey let this browser key act for it, on this app's origin, until
 `expires`. The private session key cannot be read out by script. No token is
 ever kept in `localStorage`. A session lasts 7 days; sign-out deletes it.
+
+## Sign
+
+An app asks the passkey to sign one statement with a request of mode `sign`:
+
+```json
+{ "type": "prism/identity/1/request", "mode": "sign", "message": "<statement>" }
+```
+
+The page takes the request only when `message` is, in full, one of two
+statements, each of which names what it does and cannot be used to act as the
+account:
+
+- `prism/identity/release/1\n<namespace>/<name>\n<64 lowercase hex>`: publish
+  one release of a repository (the hub's `docs/releases.md` defines the name).
+- `prism/identity/claim/1\n<namespace>\n<account>`: claim one namespace.
+
+A namespace and a repository name are each 1 to 96 of `[A-Za-z0-9_.-]`,
+starting with a letter or digit. Any other message, a session, a binding or a
+revocation among them, is ignored as a malformed request: the page wakes no
+button and asks nothing, so no app obtains from this mode a signature that
+signs in, adds a device or revokes one.
+
+The page shows the visitor what is asked, naming the app's host and the
+repository and release, or the namespace, and signs with a WebAuthn assertion
+whose challenge is `b64u(H(message))`, as every signed message. It answers the
+app that asked:
+
+```json
+{ "type": "prism/identity/1/signed", "message": "<statement>", "assertion": { "credential", "clientDataJSON", "authenticatorData", "signature" }, "records": [ ... ] }
+```
+
+`records` are the key records from the signing key to its account, as a session
+carries them. The app checks the assertion itself with the six checks above; the
+page vouches for nothing. A device with no Prism passkey is told so and is never
+offered a new account for a statement an app asked for.

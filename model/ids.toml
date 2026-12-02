@@ -417,3 +417,9 @@ id = "HK-67"
 level = "build"
 suite = "publish"
 statement = "An account owns a namespace only by a claim its PrismID passkey signs, and the first claim recorded wins; a namespace Hugging Face lists cannot be claimed, so no one takes a name they do not hold"
+
+[[id]]
+id = "HK-68"
+level = "build"
+suite = "publish"
+statement = "The PrismID sign-in page signs, in its sign mode, only a release or a namespace claim an app asks for, shows the visitor what it signs and for which site, and answers with the assertion and the key records that lead to the account; a session, a binding or a revocation asked for in that mode is ignored"

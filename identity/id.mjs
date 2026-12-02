@@ -42,13 +42,35 @@ const valid = (r) =>
   r.expires <= Date.now() + WEEK &&
   (r.mode === "signin" || (/^[\w-]{43}$/.test(r.account) && /^[\w-]+$/.test(r.credential)));
 
+// A sign request asks the passkey to sign one statement an app cannot use to
+// act as the account: publishing one release of a repository, or claiming
+// one namespace (prism/identity/release/1, prism/identity/claim/1). Nothing
+// else is signed in this mode, so no app can obtain a session, a binding or
+// a revocation from it, whatever message it sends.
+const RELEASE = /^prism\/identity\/release\/1\n([A-Za-z0-9][\w.-]{0,95})\/([A-Za-z0-9][\w.-]{0,95})\n([0-9a-f]{64})$/;
+const CLAIM = /^prism\/identity\/claim\/1\n([A-Za-z0-9][\w.-]{0,95})\n([\w-]{43})$/;
+const validSign = (r) => r?.type === `${SPEC}/request` && r.mode === "sign" && typeof r.message === "string" && (RELEASE.test(r.message) || CLAIM.test(r.message));
+
+// What a sign request asks, in the visitor's words.
+function asked(message, origin) {
+  const host = new URL(origin).host;
+  const release = RELEASE.exec(message);
+  if (release) return `${host} asks you to publish ${release[1]}/${release[2]}, release ${release[3].slice(0, 12)}…, under your account.`;
+  const claim = CLAIM.exec(message);
+  if (claim) return `${host} asks you to claim the namespace ${claim[1]} for your account.`;
+  // Not reached: validSign takes nothing else. Said in full rather than
+  // failing, so that check, and nothing by accident, is what keeps any other
+  // statement from being signed.
+  return `${host} asks you to sign: ${message}`;
+}
+
 // Results go only to the app that asked; "ready" carries nothing and goes to whoever opened the page.
 const send = (message) => peer?.postMessage({ ...message, type: `${SPEC}/${message.type}` }, message.type === "ready" ? "*" : relayed ? location.origin : app);
 
 addEventListener("message", (event) => {
   if (event.source !== peer) return;
   const data = event.data;
-  if (!valid(data)) return;
+  if (!valid(data) && !validSign(data)) return;
   // A popup this page's iframe opened takes the app's origin from that
   // iframe, which took it from the browser. Anyone else is the app.
   relayed = popup && event.origin === location.origin;
@@ -119,9 +141,12 @@ if (DEVICE && window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAv
 // Adding a device is the same button, relabelled.
 let fresh = false;
 function paint() {
-  const label = request.mode === "add" ? "Add device" : fresh ? "Create account" : `Continue with ${device ?? "a passkey"}`;
+  const signing = request.mode === "sign";
+  const label = request.mode === "add" ? "Add device" : signing ? `Sign with ${device ?? "a passkey"}` : fresh ? "Create account" : `Continue with ${device ?? "a passkey"}`;
   $("go-label").textContent = label;
-  $("fresh").hidden = !fresh || request.mode === "add";
+  $("asked").textContent = signing ? asked(request.message, app) : "";
+  $("asked").hidden = !signing;
+  $("fresh").hidden = !fresh || request.mode !== "signin";
   $("go").disabled = false;
   size();
 }
@@ -193,6 +218,15 @@ async function session(allow = []) {
   const records = await chain(signed.credential);
   remember(signed.credential);
   send({ type: "session", assertion: signed, records });
+}
+
+// One statement, signed as asked: the assertion and the key records that
+// lead from its key to the account, as a session carries them.
+async function statement() {
+  const signed = await sign(request.message, remembered ? [remembered] : []);
+  const records = await chain(signed.credential);
+  remember(signed.credential);
+  send({ type: "signed", message: request.message, assertion: signed, records });
 }
 
 // A new passkey. A first one starts an account; another joins the account
@@ -268,6 +302,16 @@ async function run(task) {
     // which. Either way, offer a new account, one tap away, and keep sign-in
     // a tap away too. Nothing else to read.
     if (error?.name === "NotAllowedError" || error?.name === "AbortError") {
+      // Signing needs an account's passkey: a device with none is told so,
+      // and is never offered a new account for a statement an app asked for.
+      if (request.mode === "sign") {
+        if (remembered) {
+          remember(null);
+          paint();
+          return;
+        }
+        return fail("No Prism passkey answered. Sign with the device that holds your account.");
+      }
       // The remembered passkey did not answer (removed, or the prompt was
       // closed): forget it, and the next tap asks for any passkey.
       if (request.mode === "signin" && !fresh && remembered) {
@@ -289,7 +333,7 @@ async function run(task) {
   }
 }
 
-$("go").addEventListener("click", () => run(() => (request.mode === "add" || fresh ? create() : session(remembered ? [remembered] : []))));
+$("go").addEventListener("click", () => run(() => (request.mode === "sign" ? statement() : request.mode === "add" || fresh ? create() : session(remembered ? [remembered] : []))));
 $("again").addEventListener("click", () => {
   fresh = false;
   paint();
