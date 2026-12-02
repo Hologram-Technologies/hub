@@ -423,3 +423,9 @@ id = "HK-68"
 level = "build"
 suite = "publish"
 statement = "The PrismID sign-in page signs, in its sign mode, only a release or a namespace claim an app asks for, shows the visitor what it signs and for which site, and answers with the assertion and the key records that lead to the account; a session, a binding or a revocation asked for in that mode is ignored"
+
+[[id]]
+id = "HK-69"
+level = "build"
+suite = "publish"
+statement = "A publisher addresses a local model and signs its release, and claims its namespace, with a Prism passkey from one command, which checks the answer with the hub's own checks before it writes anything, so what it writes any client accepts as signed by that account"

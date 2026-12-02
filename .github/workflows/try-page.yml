@@ -36,6 +36,8 @@ jobs:
         run: npm run test:try
       - name: Prism accounts - every signature check refuses, and the passkey flow signs in
         run: npm run test:identity
+      - name: A publisher signs a release and a claim from one command, end to end (HK-69)
+        run: node tests/publish/release-cli.mjs
       - name: Build the canonical frame every Prism app loads
         run: node frame/publish.mjs "$RUNNER_TEMP/frame" "$GITHUB_SHA"
       - name: Build the sign-in page for id.uor.foundation, pinned by hash

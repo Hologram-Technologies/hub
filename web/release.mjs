@@ -110,6 +110,15 @@ export async function verifyRelease(signed, { origins, hash, owners = new Map(),
   return { answer: publishDecision(holds, live, owner), name, repo, account: record?.account ?? null, key: record?.key ?? null };
 }
 
+// Who signed a release, when the signature holds, before anything is known
+// of who owns its namespace: what a publisher's own tool checks before it
+// hands a signed release on. Null when the signature does not hold.
+export async function releaseSigner(signed, { origins, hash }) {
+  const name = await releaseName(signed?.root, hash);
+  const record = await signer(signed.assertion, signed.records, releaseMessage(signed.root.repo, name), origins);
+  return record ? { name, account: record.account, key: record.key } : null;
+}
+
 // claim: { namespace, account, assertion, records }. listed: namespaces
 // (lowercase) Hugging Face lists. A claim holds only when a live key of the
 // account it names signed it.

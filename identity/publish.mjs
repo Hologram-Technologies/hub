@@ -28,5 +28,5 @@ for (const [name, source] of Object.entries(files)) {
 const bytes = Buffer.from(page, "utf8");
 const sha256 = createHash("sha256").update(bytes).digest("hex");
 await writeFile(join(out, "index.html"), bytes);
-await writeFile(join(out, "current.json"), JSON.stringify({ spec: "prism/identity-page/1", sha256, source: { repository: "UOR-Foundation/template", commit } }, null, 2) + "\n");
+await writeFile(join(out, "current.json"), JSON.stringify({ spec: "prism/identity-page/1", sha256, source: { repository: "Hologram-Technologies/hub", commit } }, null, 2) + "\n");
 console.log(`identity: ${sha256} -> ${out}/index.html`);

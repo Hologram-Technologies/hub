@@ -246,3 +246,56 @@ fn publish_hk_68() {
         "the sign-in page's tests must run on every change"
     );
 }
+
+/// `HK-69`: A publisher addresses a local model and signs its release, and claims its namespace, with a Prism passkey from one command, which checks the answer with the hub's own checks before it writes anything, so what it writes any client accepts as signed by that account
+#[test]
+fn publish_hk_69() {
+    let tool = read("tools/release.mjs");
+    for (needed, why) in [
+        (
+            r#"if (entry.isDirectory() && (entry.name === ".git" || entry.name === ".hologram")) continue;"#,
+            "address the model's files and not the repository's bookkeeping",
+        ),
+        (
+            "for await (const chunk of createReadStream(path)) h.update(chunk);",
+            "name each file by the BLAKE3 of its own bytes, read whole",
+        ),
+        (
+            r#"if (answer.message !== message) throw new Error("the page signed another statement");"#,
+            "refuse an answer for any other statement",
+        ),
+        (
+            "const written = await check(answer);\n          await writeFile(out,",
+            "write only what its check accepted",
+        ),
+        (
+            "const who = await releaseSigner(signed, { origins, hash });\n      if (!who) throw new Error(\"the signature does not hold\");",
+            "check a release with the hub's own checks",
+        ),
+        (
+            "if (record.account !== account) throw new Error(`signed by account ${record.account}, not ${account}`);",
+            "write a claim only when the account it names signed it",
+        ),
+        (
+            r#"server.listen(port, "127.0.0.1","#,
+            "serve its signing page on this machine only",
+        ),
+    ] {
+        assert!(tool.contains(needed), "tools/release.mjs must {why}");
+    }
+    let release = read("web/release.mjs");
+    assert!(
+        release.contains("export async function releaseSigner(signed, { origins, hash }) {")
+            && release.contains("const record = await signer(signed.assertion, signed.records, releaseMessage(signed.root.repo, name), origins);"),
+        "web/release.mjs must name a release's signer with the same checks it publishes by"
+    );
+    assert!(
+        read(".github/workflows/try-page.yml").contains("run: node tests/publish/release-cli.mjs"),
+        "the end-to-end publish must run on every change"
+    );
+    assert!(
+        read("identity/publish.mjs")
+            .contains(r#"source: { repository: "Hologram-Technologies/hub", commit }"#),
+        "the sign-in page must name the repository it is built from"
+    );
+}
