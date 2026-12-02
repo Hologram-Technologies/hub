@@ -286,4 +286,75 @@ describe("the flow in Chromium, with a virtual passkey", () => {
     await ceremony().locator("#go:enabled").click();
     await ceremony().locator("#go-label", { hasText: "Create account" }).waitFor({ timeout: 10000 });
   });
+
+  // Sign mode: an app asks the passkey to sign one release or one claim, and
+  // nothing else. The app here is a bare page holding the sign-in page in an
+  // iframe, as the hub's publish page will.
+  const asking = async (message) => {
+    await page.evaluate(async ({ accounts, message }) => {
+      document.querySelector("#sign-test")?.remove();
+      const frame = Object.assign(document.createElement("iframe"), { id: "sign-test", src: `${accounts}/`, allow: "publickey-credentials-get *" });
+      document.body.append(frame);
+      window.signed = null;
+      addEventListener("message", (event) => {
+        if (event.source === frame.contentWindow && event.data?.type === "prism/identity/1/signed") window.signed = event.data;
+      });
+      await new Promise((ready) => addEventListener("message", function once(event) {
+        if (event.source === frame.contentWindow && event.data?.type === "prism/identity/1/ready") { removeEventListener("message", once); ready(); }
+      }));
+      frame.contentWindow.postMessage({ type: "prism/identity/1/request", mode: "sign", message }, new URL(accounts).origin);
+    }, { accounts: running.accounts, message });
+    return page.frameLocator("#sign-test");
+  };
+
+  test("a sign request names what it signs, and the passkey signs exactly that", async () => {
+    // A passkey on this device again: the test before cleared it.
+    await ceremony().locator("#go:enabled").click();
+    await page.locator("#account.signed-in").waitFor({ timeout: 10000 });
+    const account = (await signIn(page)).id;
+    await page.keyboard.press("Escape");
+
+    const message = `prism/identity/release/1\nacme/tiny\n${"ab".repeat(32)}`;
+    const card = await asking(message);
+    await card.locator("#asked", { hasText: "asks you to publish acme/tiny, release abababababab…, under your account." }).waitFor({ timeout: 10000 });
+    assert.equal(await card.locator("#go-label").textContent(), "Sign with Windows Hello");
+    await card.locator("#go:enabled").click();
+    await page.waitForFunction(() => window.signed, null, { timeout: 10000 });
+    const checked = await page.evaluate(async ({ accounts, message }) => {
+      const { acceptRecord, verifySigned, originsOf } = await import("/panels.mjs");
+      const origins = originsOf(accounts);
+      const record = await acceptRecord(window.signed.assertion.credential, window.signed.records, origins);
+      await verifySigned(record, window.signed.assertion, message, origins);
+      let other = "accepted";
+      await verifySigned(record, window.signed.assertion, message.replace("acme/tiny", "acme/other"), origins).catch((e) => (other = e.code));
+      return { account: record.account, message: window.signed.message, other };
+    }, { accounts: running.accounts, message });
+    assert.deepEqual(checked, { account, message, other: "challenge" });
+  });
+
+  test("a claim is asked in plain words and signed for the account", async () => {
+    const account = (await signIn(page)).id;
+    const card = await asking(`prism/identity/claim/1\nacme\n${account}`);
+    await card.locator("#asked", { hasText: "asks you to claim the namespace acme for your account." }).waitFor({ timeout: 10000 });
+    await card.locator("#go:enabled").click();
+    await page.waitForFunction(() => window.signed, null, { timeout: 10000 });
+    assert.equal(await page.evaluate(() => window.signed.message), `prism/identity/claim/1\nacme\n${account}`);
+  });
+
+  test("sign mode signs nothing that acts as the account: a session, a binding or a revocation is ignored", async () => {
+    const account = (await signIn(page)).id;
+    for (const message of [
+      `prism/identity/bind/1\n${account}\n${"A".repeat(43)}`,
+      `prism/identity/revoke/1\n${account}\n${account}`,
+      `prism/identity/session/1\nhttps://evil.example\n${"A".repeat(43)}\n${"A".repeat(87)}\n${Date.now() + 60000}`,
+      `prism/identity/release/1\nacme/tiny\n${"ab".repeat(32)}\nextra`,
+    ]) {
+      const card = await asking(message);
+      // The request is not taken: the button never wakes and nothing is asked.
+      await page.waitForTimeout(1500);
+      assert.equal(await card.locator("#go").isDisabled(), true, message);
+      assert.equal(await card.locator("#asked").isHidden(), true, message);
+      assert.equal(await page.evaluate(() => window.signed), null, message);
+    }
+  });
 });

@@ -3851,3 +3851,17 @@ WebAuthn assertions: 14 cases.
 | --- | --- |
 | the model's `publishDecision` publishing without the owner check, `(publishAccept)` | `just app`: `LLV7002 Lean rejected HologramHubKernel.Proofs.PublishOwner: omega could not prove the goal`; `lexlean check` alone passed it, so only the proof run is the gate; restored, the proof holds |
 | the copied `publishDecision` ignoring the owner, `ANSWER.accept` | `tests/publish/release.mjs`: another account's signature answered `50`, expected `52`; and `publish_hk_66`: `web/release.mjs must carry out the kernel's publishDecision`; restored, all 14 cases pass |
+
+## HK-68: the sign-in page's sign mode signs only a release or a claim
+
+The PrismID sign-in page (identity/, which builds the page id.uor.foundation
+serves byte for byte) takes a request of mode `sign` only when its message is,
+in full, a release statement or a namespace claim, shows the visitor what is
+asked and by which site, and answers with the assertion and its key records.
+`identity/test.mjs` runs it in Chromium with a virtual passkey: a release and a
+claim are signed and checked by the frame's checks, and a session, binding,
+revocation or a release with anything after it is ignored. 24 cases.
+
+| Defect | Rejected with |
+| --- | --- |
+| sign mode taking any message, `r.message.length > 0` | first run: passed, because the page's wording crashed on an unknown statement and the button never woke, so the gate was an accident; `asked` now words any statement, and the same defect fails `sign mode signs nothing that acts as the account: a session, a binding or a revocation is ignored`; restored, 24 of 24 pass |
