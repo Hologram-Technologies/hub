@@ -955,7 +955,7 @@ INVARIANTS += [
 # Proof modules written by hand rather than by this generator: the piece rule
 # (app/src/Pieces.lex.tex, HK-39 to HK-42). They are entrypoints all the same,
 # so the list printed below names them, and pasting it never drops them.
-HAND_WRITTEN = ["PieceCached", "PiecePersists", "PieceReused", "PieceVerified"]
+HAND_WRITTEN = ["PieceCached", "PiecePersists", "PieceReused", "PieceVerified", "PublishOwner", "ClaimFirst"]
 
 CLASSICAL = {"Complete", "Concur", "Delivery", "Etag", "Healthy", "Servable", "Sound", "Trust",
              "IdentityVerified", "IdentityDecides"}

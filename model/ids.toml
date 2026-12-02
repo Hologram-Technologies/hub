@@ -399,3 +399,21 @@ id = "HK-64"
 level = "build"
 suite = "apex"
 statement = "Serving gethologram.ai takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from gethologram.ai"
+
+[[id]]
+id = "HK-65"
+level = "build"
+suite = "publish"
+statement = "A release is named by the BLAKE3 of its canonical root, which lists the repository, the revision and every file's path, size and BLAKE3, so a change to any of them changes the name and the order they are given in does not"
+
+[[id]]
+id = "HK-66"
+level = "build"
+suite = "publish"
+statement = "A release counts as published by an account only when that account's PrismID passkey signs the release's name for its repository under every check of prism/identity/1, the signing key is not revoked, and the account owns the repository's namespace; the kernel decides, and Lean proves acceptance needs all three"
+
+[[id]]
+id = "HK-67"
+level = "build"
+suite = "publish"
+statement = "An account owns a namespace only by a claim its PrismID passkey signs, and the first claim recorded wins; a namespace Hugging Face lists cannot be claimed, so no one takes a name they do not hold"

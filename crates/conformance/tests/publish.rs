@@ -1,0 +1,187 @@
+//! The `publish` suite: one test per scenario in `features/suites/publish.feature`.
+//!
+//! Lean checks the proofs when `just vv` proves `app/`. These tests hold fixed
+//! what each proof is about: the condition no input may meet, the theorem
+//! saying none does, the decision it is about, and the JavaScript that carries
+//! that decision out, line for line.
+
+use std::path::PathBuf;
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("crates/conformance is two below the root")
+        .to_path_buf()
+}
+
+fn read(path: &str) -> String {
+    std::fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+/// The body of the top-level declaration named `name`, up to its closing brace.
+fn declaration<'a>(model: &'a str, name: &str) -> &'a str {
+    let start = model
+        .find(&format!("\n  name: {name},\n"))
+        .unwrap_or_else(|| panic!("{name} is not declared"));
+    let end = model[start..]
+        .find("\n}\n")
+        .unwrap_or_else(|| panic!("{name} is not closed"));
+    &model[start..start + end]
+}
+
+/// The condition no input may meet, and the theorem that says none does.
+fn pinned(
+    module: &str,
+    breaks: &str,
+    condition: &str,
+    theorem: &str,
+    arguments: &str,
+    axioms: &str,
+) {
+    let path = format!("app/src/Proofs/{module}.lex.tex");
+    let model = read(&path);
+    assert!(
+        declaration(&model, breaks).ends_with(&format!("  body: {condition}")),
+        "the condition of {breaks} in {path} changed"
+    );
+    let holds = declaration(&model, theorem);
+    assert!(
+        holds.contains(&format!("statement: (({breaks} {arguments}) = false),"))
+            && holds.contains("proof: linear_arithmetic")
+            && holds.contains(&format!("axioms: [{axioms}]")),
+        "{theorem} must state, for every input, that none meets {breaks}, on exactly {axioms}"
+    );
+    assert!(
+        read("app/lexlean.toml").contains(&format!("\"src/Proofs/{module}.lex.tex\"")),
+        "{path} must be a build entrypoint, or Lean never checks {theorem}"
+    );
+}
+
+/// `HK-65`: A release is named by the BLAKE3 of its canonical root, which lists the repository, the revision and every file's path, size and BLAKE3, so a change to any of them changes the name and the order they are given in does not
+#[test]
+fn publish_hk_65() {
+    let release = read("web/release.mjs");
+    for (needed, why) in [
+        (
+            r#"export const FORMAT = "hologram.hub.release/1";"#,
+            "name the root's format",
+        ),
+        (
+            "return { path, size: f.size, blake3: f.blake3 };",
+            "list each file by path, size and BLAKE3, and nothing else",
+        ),
+        (
+            "listed.sort((a, b) => byBytes(a.path, b.path));",
+            "order the files by the UTF-8 bytes of their paths",
+        ),
+        (
+            "return enc.encode(JSON.stringify({ format: FORMAT, repo, revision, files: listed }));",
+            "write the root in one fixed key order with no whitespace",
+        ),
+        (
+            "return hash(canonicalRoot(root));",
+            "name a release by the hash of its canonical root",
+        ),
+        (
+            r#"if (seen.has(path)) malformed("path", `${path} is listed twice`);"#,
+            "refuse a root that lists a file twice",
+        ),
+    ] {
+        assert!(release.contains(needed), "web/release.mjs must {why}");
+    }
+    assert!(
+        read("docs/releases.md").contains("`hologram.hub.release/1`"),
+        "docs/releases.md must specify the root"
+    );
+    assert!(
+        read(".github/workflows/runner.yml").contains("node tests/publish/release.mjs"),
+        "the release checks must run on every change"
+    );
+}
+
+/// `HK-66`: A release counts as published by an account only when that account's PrismID passkey signs the release's name for its repository under every check of prism/identity/1, the signing key is not revoked, and the account owns the repository's namespace; the kernel decides, and Lean proves acceptance needs all three
+#[test]
+fn publish_hk_66() {
+    pinned(
+        "PublishOwner",
+        "breaksPublishOwner",
+        "(((Publish::publishDecision signed) =? (Publish::publishAccept)) && (not ((((project signed holds) =? 1) && ((project signed live) =? 1)) && ((project signed owner) =? 1))))",
+        "publishOwnerHolds",
+        "signed",
+        "Classical.choice, Quot.sound, propext",
+    );
+    let model = read("app/src/Publish.lex.tex");
+    assert!(
+        declaration(&model, "publishDecision").ends_with("  body: (if ((project signed holds) =? 1) then (if ((project signed live) =? 1) then (if ((project signed owner) =? 1) then (publishAccept) else (publishNotOwner)) else (publishRevoked)) else (publishForged))"),
+        "publishDecision changed"
+    );
+    let release = read("web/release.mjs");
+    for (needed, why) in [
+        (
+            "export const publishDecision = (holds, live, owner) => (holds === 1 ? (live === 1 ? (owner === 1 ? ANSWER.accept : ANSWER.notOwner) : ANSWER.revoked) : ANSWER.forged);",
+            "carry out the kernel's publishDecision",
+        ),
+        (
+            "accept: 50, forged: 51, notOwner: 52, revoked: 53,",
+            "answer with the kernel's codes",
+        ),
+        (
+            r#"import { IdentityError, acceptRecord, verifySigned } from "../frame/panels.mjs";"#,
+            "check signatures with the frame's prism/identity/1 checks, not its own",
+        ),
+        (
+            "export const releaseMessage = (repo, name) => `prism/identity/release/1\\n${repo}\\n${name}`;",
+            "have the passkey sign the repository and the release's name",
+        ),
+        (
+            "return { answer: publishDecision(holds, live, owner), name, repo,",
+            "answer only what the kernel's rule decides",
+        ),
+    ] {
+        assert!(release.contains(needed), "web/release.mjs must {why}");
+    }
+}
+
+/// `HK-67`: An account owns a namespace only by a claim its PrismID passkey signs, and the first claim recorded wins; a namespace Hugging Face lists cannot be claimed, so no one takes a name they do not hold
+#[test]
+fn publish_hk_67() {
+    pinned(
+        "ClaimFirst",
+        "breaksClaimFirst",
+        "(((Publish::claimDecision claim) =? (Publish::claimAccept)) && (not ((((project claim holds) =? 1) && ((project claim taken) =? 0)) && ((project claim listed) =? 0))))",
+        "claimFirstHolds",
+        "claim",
+        "Classical.choice, Quot.sound, propext",
+    );
+    let model = read("app/src/Publish.lex.tex");
+    assert!(
+        declaration(&model, "claimDecision").ends_with("  body: (if ((project claim holds) =? 1) then (if ((project claim taken) =? 0) then (if ((project claim listed) =? 0) then (claimAccept) else (claimReserved)) else (claimTaken)) else (publishForged))"),
+        "claimDecision changed"
+    );
+    let release = read("web/release.mjs");
+    for (needed, why) in [
+        (
+            "export const claimDecision = (holds, taken, listed) => (holds === 1 ? (taken === 0 ? (listed === 0 ? ANSWER.claimAccept : ANSWER.claimReserved) : ANSWER.claimTaken) : ANSWER.forged);",
+            "carry out the kernel's claimDecision",
+        ),
+        (
+            "export const claimMessage = (namespace, account) => `prism/identity/claim/1\\n${namespace}\\n${account}`;",
+            "have the passkey sign the namespace and the account claiming it",
+        ),
+        (
+            "const holds = record && record.account === account && !revoked.has(record.key) ? 1 : 0;",
+            "count a claim only when a live key of the account it names signed it",
+        ),
+        (
+            "const taken = owners.has(key) && owners.get(key) !== account ? 1 : 0;",
+            "refuse a namespace another account already holds",
+        ),
+        (
+            "return { answer: claimDecision(holds, taken, listed.has(key) ? 1 : 0),",
+            "refuse a namespace Hugging Face lists",
+        ),
+    ] {
+        assert!(release.contains(needed), "web/release.mjs must {why}");
+    }
+}

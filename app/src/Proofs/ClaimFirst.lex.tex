@@ -1,0 +1,33 @@
+\begin{lexlean}{Proofs.ClaimFirst}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Kernel}
+\importmodule{Publish}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksClaimFirst,
+  parameters: [claim : Publish::Claim],
+  result: Bool,
+  body: (((Publish::claimDecision claim) =? (Publish::claimAccept)) && (not ((((project claim holds) =? 1) && ((project claim taken) =? 0)) && ((project claim listed) =? 0))))
+}
+
+theorem{
+  name: claimFirstHolds,
+  parameters: [claim : Publish::Claim],
+  statement: ((breaksClaimFirst claim) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      Publish::claimAccept,
+      Publish::claimDecision,
+      Publish::claimReserved,
+      Publish::claimTaken,
+      Publish::publishForged,
+      breaksClaimFirst
+    ]
+  },
+  axioms: [Classical.choice, Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
