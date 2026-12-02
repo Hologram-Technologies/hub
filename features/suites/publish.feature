@@ -31,3 +31,12 @@ Feature: publish
     Then for a release or a claim the page names what is asked and by which site, and the passkey signs exactly that statement
     And the answer carries the assertion and the key records, and the frame's checks accept it for that statement and refuse it for any other
     And a session, binding or revocation statement, or a release with anything after it, is ignored: no button wakes and nothing is signed
+
+  @HK-69 @build
+  Scenario: A publisher addresses a local model and signs its release, and claims its namespace, with a Prism passkey from one command, which checks the answer with the hub's own checks before it writes anything, so what it writes any client accepts as signed by that account
+    Given a local model directory, the sign-in page with a registry holding the publisher's passkey record, and a virtual passkey
+    When the publisher runs tools/release.mjs root, then sign, then claim, and opens the signing page it serves on 127.0.0.1
+    Then root lists every file of the model by path, size and BLAKE3, leaving out the repository's bookkeeping
+    And the page holds the sign-in page, which shows what is asked, and the passkey signs it
+    And an answer for another statement, or one whose signature does not hold, is refused and nothing is written
+    And what is written is a release the hub's checks accept as published by that account, and a claim they accept for it

@@ -3865,3 +3865,17 @@ revocation or a release with anything after it is ignored. 24 cases.
 | Defect | Rejected with |
 | --- | --- |
 | sign mode taking any message, `r.message.length > 0` | first run: passed, because the page's wording crashed on an unknown statement and the button never woke, so the gate was an accident; `asked` now words any statement, and the same defect fails `sign mode signs nothing that acts as the account: a session, a binding or a revocation is ignored`; restored, 24 of 24 pass |
+
+## HK-69: a publisher signs a release and a claim from one command
+
+`tools/release.mjs root` addresses a local model; `sign` and `claim` serve a
+page on 127.0.0.1 that holds the PrismID sign-in page in its sign mode, and
+check the answer with the hub's own checks (`releaseSigner`, the frame's
+`acceptRecord` and `verifySigned`) before writing it. `tests/publish/release-cli.mjs`
+runs it end to end in Chromium: the sign-in page from `identity/dev.mjs`, a
+virtual passkey whose record its registry holds. 5 cases; the release written
+is one `verifyRelease` accepts as published by the passkey's account.
+
+| Defect | Rejected with |
+| --- | --- |
+| the command writing whatever comes back, `const written = answer;` | `tests/publish/release-cli.mjs`: an answer whose signature does not hold got `200`, expected `400`; restored, all 5 cases pass |
