@@ -95,6 +95,14 @@ model does not sanction.
 | --- | --- | --- |
 | `HK-43` | `build` | A model's bytes are fetched in pieces from any host, and a piece is used only when the fetcher's decision, the kernel's piece rule, answers reuse or deliver; that decision keeps HK-39 to HK-42 on every input, and the committed hasher is what its source builds |
 
+## publish
+
+| ID | Level | Statement |
+| --- | --- | --- |
+| `HK-65` | `build` | A release is named by the BLAKE3 of its canonical root, which lists the repository, the revision and every file's path, size and BLAKE3, so a change to any of them changes the name and the order they are given in does not |
+| `HK-66` | `build` | A release counts as published by an account only when that account's PrismID passkey signs the release's name for its repository under every check of prism/identity/1, the signing key is not revoked, and the account owns the repository's namespace; the kernel decides, and Lean proves acceptance needs all three |
+| `HK-67` | `build` | An account owns a namespace only by a claim its PrismID passkey signs, and the first claim recorded wins; a namespace Hugging Face lists cannot be claimed, so no one takes a name they do not hold |
+
 ## runner
 
 | ID | Level | Statement |

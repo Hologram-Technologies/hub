@@ -3835,3 +3835,19 @@ node runs, with only the Sigstore check stood in for: ten cases, all passing.
 | --- | --- |
 | the unlisted-file check removed, `if (false) refuse(` | `tests/publish/publish.mjs`: `actual: 'published', expected: 'refused'` for a root holding `extra.js`; and `the publish service must refuse a file the list does not name`; restored, all ten cases pass |
 | the edge's IPFS index source dropped from `deploy/edge/docker-compose.yml` | `apex_hk_64`: `the deployed edge must load INDEX_URL: http://hub-ipfs:8080/ipns/k51qzi5u.../data/index/`; restored, it passes |
+
+## HK-65 to HK-67: releases signed by their publisher, and namespace claims
+
+Phase 2, item 1. A release is named by the BLAKE3 of its canonical root, its
+publisher's PrismID passkey signs that name, and only the account that claimed
+the namespace first may publish under it; a namespace Hugging Face lists cannot
+be claimed. Whether a release or a claim is accepted is `app/src/Publish.lex.tex`,
+which `web/release.mjs` copies, checking signatures with `frame/panels.mjs`.
+
+`tests/publish/release.mjs` runs every check with a software passkey making real
+WebAuthn assertions: 14 cases.
+
+| Defect | Rejected with |
+| --- | --- |
+| the model's `publishDecision` publishing without the owner check, `(publishAccept)` | `just app`: `LLV7002 Lean rejected HologramHubKernel.Proofs.PublishOwner: omega could not prove the goal`; `lexlean check` alone passed it, so only the proof run is the gate; restored, the proof holds |
+| the copied `publishDecision` ignoring the owner, `ANSWER.accept` | `tests/publish/release.mjs`: another account's signature answered `50`, expected `52`; and `publish_hk_66`: `web/release.mjs must carry out the kernel's publishDecision`; restored, all 14 cases pass |

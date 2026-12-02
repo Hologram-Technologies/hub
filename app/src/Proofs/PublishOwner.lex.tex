@@ -1,0 +1,33 @@
+\begin{lexlean}{Proofs.PublishOwner}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Kernel}
+\importmodule{Publish}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: breaksPublishOwner,
+  parameters: [signed : Publish::Signed],
+  result: Bool,
+  body: (((Publish::publishDecision signed) =? (Publish::publishAccept)) && (not ((((project signed holds) =? 1) && ((project signed live) =? 1)) && ((project signed owner) =? 1))))
+}
+
+theorem{
+  name: publishOwnerHolds,
+  parameters: [signed : Publish::Signed],
+  statement: ((breaksPublishOwner signed) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      Publish::publishAccept,
+      Publish::publishDecision,
+      Publish::publishForged,
+      Publish::publishNotOwner,
+      Publish::publishRevoked,
+      breaksPublishOwner
+    ]
+  },
+  axioms: [Classical.choice, Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

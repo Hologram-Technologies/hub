@@ -95,6 +95,9 @@ jobs:
       - name: gethologram.ai publishes only a newer signed root whose every file is listed (HK-57)
         shell: bash
         run: node tests/publish/publish.mjs
+      - name: A release is published only by its namespace's owner, signed with a live passkey (HK-65 to HK-67)
+        shell: bash
+        run: node tests/publish/release.mjs
       - name: Install the Hugging Face client
         shell: bash
         run: |

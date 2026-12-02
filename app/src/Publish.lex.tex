@@ -1,0 +1,50 @@
+\begin{lexlean}{Publish}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Kernel}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: publishAccept, parameters: [], result: Nat, body: 50}
+
+definition{name: publishForged, parameters: [], result: Nat, body: 51}
+
+definition{name: publishNotOwner, parameters: [], result: Nat, body: 52}
+
+definition{name: publishRevoked, parameters: [], result: Nat, body: 53}
+
+definition{name: claimAccept, parameters: [], result: Nat, body: 54}
+
+definition{name: claimTaken, parameters: [], result: Nat, body: 55}
+
+definition{name: claimReserved, parameters: [], result: Nat, body: 56}
+
+structure{
+  name: Signed,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: holds, type: Nat}, {name: live, type: Nat}, {name: owner, type: Nat}]
+}
+
+structure{
+  name: Claim,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: holds, type: Nat}, {name: taken, type: Nat}, {name: listed, type: Nat}]
+}
+
+definition{
+  name: publishDecision,
+  parameters: [signed : Signed],
+  result: Nat,
+  body: (if ((project signed holds) =? 1) then (if ((project signed live) =? 1) then (if ((project signed owner) =? 1) then (publishAccept) else (publishNotOwner)) else (publishRevoked)) else (publishForged))
+}
+
+definition{
+  name: claimDecision,
+  parameters: [claim : Claim],
+  result: Nat,
+  body: (if ((project claim holds) =? 1) then (if ((project claim taken) =? 0) then (if ((project claim listed) =? 0) then (claimAccept) else (claimReserved)) else (claimTaken)) else (publishForged))
+}
+\end{semanticmodule}
+\end{lexlean}
