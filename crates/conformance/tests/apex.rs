@@ -367,7 +367,7 @@ fn apex_hk_57() {
             "sign it as a site root",
         ),
         (
-            r#"node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish"#,
+            r#"node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://hub.uor.foundation/_hologram/publish"#,
             "ask the domain's publish service",
         ),
         (
