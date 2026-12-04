@@ -29,7 +29,7 @@ uor-addr = "=0.4.0"
 # hashing the skeleton reproduces the label `uor-addr` returned, and that each
 # tensor-info entry names the tensor the file calls it. Neither is a second
 # source for the address; both are ways of refusing a skeleton we misread.
-blake3 = "=1.8.7"
+blake3 = "=1.8.9"
 # The tensor's piece table: BLAKE3's tree cut at 1 MiB, the same chaining
 # values and parent rule the browser's fetcher checks a byte range with
 # (`web/piece-hash.wasm` is built from this crate).
