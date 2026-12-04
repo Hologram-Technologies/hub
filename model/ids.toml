@@ -429,3 +429,9 @@ id = "HK-69"
 level = "build"
 suite = "publish"
 statement = "A publisher addresses a local model and signs its release, and claims its namespace, with a Prism passkey from one command, which checks the answer with the hub's own checks before it writes anything, so what it writes any client accepts as signed by that account"
+
+[[id]]
+id = "HK-70"
+level = "build"
+suite = "index"
+statement = "A unified-space record (uor/plato-record/1) is named in the signed index root only when every file it names, fetched from its holders, is the BLAKE3 the record states, and its map, applied in integers, carries every concept onto its own counterpart in the shared space; a changed address, a map that breaks the mapping, a holder with nothing and another spec are each refused for that reason."
