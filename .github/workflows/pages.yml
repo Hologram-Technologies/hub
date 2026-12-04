@@ -464,7 +464,7 @@ jobs:
         run: |
           set -euo pipefail
           ( while true; do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 || true; sleep 20; done ) &
-          node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish
+          node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://hub.uor.foundation/_hologram/publish
       - name: Leave the address index out of the Pages mirror, and keep it within GitHub's limit
         shell: bash
         # The address index is served from IPFS only: with it the site is past
