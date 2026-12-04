@@ -3879,3 +3879,18 @@ is one `verifyRelease` accepts as published by the passkey's account.
 | Defect | Rejected with |
 | --- | --- |
 | the command writing whatever comes back, `const written = answer;` | `tests/publish/release-cli.mjs`: an answer whose signature does not hold got `200`, expected `400`; restored, all 5 cases pass |
+
+## HK-70: unified-space records are verified before the root names them
+
+`tools/plato.mjs` reads each record listed in `manifests/plato.txt` (`uor/plato-record/1`). It fetches every file the record names from the record's holders and refuses the record unless each file is the BLAKE3 the record states, hashing with `tools/blake3.mjs`, the hasher every reader of this hub uses. For a record with a map, it carries the model's concepts into the shared space in integers (BigInt), exactly as the record's operator applies the map. It refuses the record unless every concept lands nearest its own counterpart. The verified records are written beside the index, and `tools/index.mjs` names them in `root.json` by SHA-256 and BLAKE3, so the root's Sigstore signature covers them. The first two records are UOR MNIST's models A and B from humuhumu33/platos-key: 15 and 14 files hold their addresses, and B's 10 concepts all land on A's.
+
+`tests/plato/check.mjs` runs before them in `pages.yml`. It accepts both committed records and refuses four planted cases, each for its own reason:
+
+- a changed map address;
+- a random map that holds its own address but breaks the mapping;
+- a holder that serves nothing;
+- another spec.
+
+| Defect | Rejected with |
+| --- | --- |
+| the address check skipped, `if (false && have !== want)` | `tests/plato/check.mjs`: `FAIL a changed map address: accepted (14 files), expected a refusal matching /^research\/phase0i\/map-rotation.bin is blake3:/`; restored, every case passes |

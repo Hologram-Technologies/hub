@@ -1,0 +1,12 @@
+# Unified-space records (`uor/plato-record/1`) this build verifies and names in the signed index root.
+#
+# A record says, by BLAKE3, which model it is, which shared space it maps into, the map that takes the model's
+# states there, its concepts, the certified operator and the kernel verdicts that judged the mapping. `holders`
+# are only places to fetch from: `tools/plato.mjs` fetches every file a record names, refuses the record unless
+# each file is the BLAKE3 it states, recomputes the map's effect in integers, and refuses it unless every concept
+# carried into the space lands nearest its counterpart (HK-70). Records come from humuhumu33/platos-key, where the
+# rules were sealed before each run and Lean's kernel computed the verdicts.
+#
+# One record file per line, relative to manifests/.
+plato/uor-mnist-a.json
+plato/uor-mnist-b.json
