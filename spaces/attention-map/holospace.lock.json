@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "attention-map",
-  "root": "sha256:a41381a8a6e2dd444bd640e15e63bb5c197a67b26ab7aafc928c10556c61778f",
+  "root": "sha256:780570fc6d13bc48a9119eb9096bb10f351d6e32258992a9f77a5287273b3b60",
   "manifest": "manifest.json",
   "ipfs": {
     "recipe": "unixfs-v1-2025",
@@ -21,7 +21,7 @@
       "mediaType": "text/javascript"
     },
     "assets/worker-DQfxrBqi.js": {
-      "sha256": "bed0b047aaecc8dafce159e10e38ef094a3b6dc06ce91eefdc16134da69841a7",
+      "sha256": "1177e3ee8a182daf65b2c111661ded59a5f7c6e4704f6e7195fdbda142d00acc",
       "bytes": 808402,
       "cid": "bafkreif62cyepkxmzdnpzykz4ehdr3yjji5w3qdm5epo7xawcng2ngcbu4",
       "mediaType": "text/javascript"
@@ -45,7 +45,7 @@
       "mediaType": "image/svg+xml"
     },
     "index.html": {
-      "sha256": "9c374a8e6b39c1b338b2b5509457c2b69005f66f169e01409ff2821a4ba29756",
+      "sha256": "0d36b72e6d89697ea04fd76c38ec30f8f6836043e71615f1c1916d140ce09816",
       "bytes": 1205,
       "cid": "bafkreie4g5fi42zzygztrmvvkckfpqvwsac7m3ywtyaubh7sqinexiuxky",
       "mediaType": "text/html"
@@ -57,7 +57,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"

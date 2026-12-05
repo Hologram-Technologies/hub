@@ -13,17 +13,17 @@ run `python app/tools/gen_kernel.py`.
 # on a HEAD and redirect with headers. Every command, link and endpoint a
 # tool is given names API_HOST.
 #
-# It is the apex. Decided 2026-11-16 (`docs/cutover.md`): gethologram.ai stays
+# It is the apex. Decided 2026-11-16 (`docs/cutover.md`): holohub.io stays
 # one name on the VPS, whose Caddy answers tools and serves this site to
 # browsers from the same host, so the name a reader sees in the address bar
 # is the name every command gives a tool, and the names already published
-# (`HF_ENDPOINT=https://gethologram.ai`) keep working. Since the cutover the
+# (`HF_ENDPOINT=https://holohub.io`) keep working. Since the cutover the
 # apex answers only from this repository, so OCI and Ollama, which speak
 # /v2/, are no longer offered (HK-30). The plan this replaces put the site on Pages at the apex and
-# the hub on `api.gethologram.ai`, a name that was never given a DNS record:
+# the hub on `api.holohub.io`, a name that was never given a DNS record:
 # measured 2026-11-16, nslookup answers "Non-existent domain", so every
 # command this site printed was dead.
-API_HOST = "gethologram.ai"
+API_HOST = "holohub.io"
 API = f"https://{API_HOST}"
 
 # The object the Buckets page offers to check: a Space's manifest, whose address is that Space's root. It is read
@@ -370,11 +370,11 @@ SCREENS = {
         # The shortest command that works: a tool asking the apex for its bare name gets `guide` as plain text
         # (HK-33). It reads the same in every shell, where an unquoted `?` is a glob to zsh, and it fits a phone.
         "command": f"curl {API_HOST}",
-        # What `curl gethologram.ai` prints. The generator writes it to web/agent.txt and Pages serves it as a
+        # What `curl holohub.io` prints. The generator writes it to web/agent.txt and Pages serves it as a
         # static file, so answering a tool costs no server. Every curl here reaches a route the apex answers,
         # and no line is wider than 100 columns, so it reads whole in a terminal.
         "guide": [
-            "gethologram.ai",
+            "holohub.io",
             "",
             "A drop-in Hugging Face Hub. No account, no key, every read anonymous.",
             "Every file is named by the hash of its bytes, so check the bytes, not us.",

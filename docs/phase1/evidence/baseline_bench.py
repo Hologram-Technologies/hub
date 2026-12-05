@@ -1,5 +1,5 @@
 import subprocess, statistics, json, sys
-HOSTS = {"hf": "https://huggingface.co", "holo": "https://gethologram.ai"}
+HOSTS = {"hf": "https://huggingface.co", "holo": "https://holohub.io"}
 REPO = "openai-community/gpt2"
 CASES = [
  ("HEAD resolve config.json", "-I", "/{r}/resolve/main/config.json"),

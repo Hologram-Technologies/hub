@@ -78,7 +78,7 @@ fn buckets_hk_28() {
     );
 
     // The page reads the store at /api/v1/objects/<address>, which the deployment answers from it.
-    let caddy = code("deploy/caddy/gethologram.ai.caddy");
+    let caddy = code("deploy/caddy/holohub.io.caddy");
     assert!(
         caddy.contains("/api/v1/objects/sha256:")
             && caddy.contains("rewrite * /objects/sha256/{re.object.1}"),

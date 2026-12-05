@@ -198,7 +198,7 @@ availability, what hardware a model runs on. These are measurements of
 Hugging Face's own traffic and estimate, not properties of the bytes. A
 decentralized hub cannot re-derive them and must not restate them as its own.
 The hub shows downloads, likes and a trending order today, copied from
-gethologram.ai without saying so on the page, and signs two of them into the
+holohub.io without saying so on the page, and signs two of them into the
 release record; that is the one honesty gap this inventory found, and
 `docs/models-brief.md` asks for a decision on it.
 

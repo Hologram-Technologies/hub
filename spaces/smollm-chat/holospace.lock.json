@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "smollm-chat",
-  "root": "sha256:88491b1139c90fb233c9cc2d9154adcf6a24d8c7640ce4e6f3592a13fdfefa2d",
+  "root": "sha256:e73e3fda8475d0ac92a81d64898bbd67e6125fc5ca1dd94b4ec67863886b096d",
   "manifest": "manifest.json",
   "files": {
     "assets/index-DB1xiIWM.css": {
@@ -59,7 +59,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"

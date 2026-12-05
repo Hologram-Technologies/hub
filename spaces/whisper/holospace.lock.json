@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "whisper",
-  "root": "sha256:f31a1b781e267f8a4c051c890966b2b16e18d4e686e9c78efbea5ac8ea304c6d",
+  "root": "sha256:a636bee2368fe646b2794fa4b636b1da42e2c88a46059c7a313a9eea535950c7",
   "manifest": "manifest.json",
   "ipfs": {
     "recipe": "unixfs-v1-2025",
@@ -21,13 +21,13 @@
       "mediaType": "text/css"
     },
     "assets/worker-8c8208dc.js": {
-      "sha256": "9ad26db7e4136bc6585a2e1e0a53b38d269aceaa6b42a1c9ea522aafc5e17fb9",
+      "sha256": "e2b3b7fba63c975fad00ffe27ca4c78491d3d68d26e588f5713c3d468feae764",
       "bytes": 786222,
       "cid": "bafkreie22jw3pzatnpdfqwrodyffhm4ne2nm5ktlikq4t2ssfkx4lyl7xe",
       "mediaType": "text/javascript"
     },
     "holospace.json": {
-      "sha256": "bafa74fad57f623e88cef3b8bc8cac8c1903874e8202420b15bf3df2373dc2ba",
+      "sha256": "c9632bc312e2f95cbc720be1cac65185355005e737b61da3047a69a6bcec0669",
       "bytes": 57686,
       "cid": "bafkreif27j2pvvl7mi7irtxtxc6izlemdebyotucajbawfn7hxzdopocxi",
       "mediaType": "application/json"
@@ -39,7 +39,7 @@
       "mediaType": "image/svg+xml"
     },
     "index.html": {
-      "sha256": "7a05f9a6bc920d4c938b6037cb75351b5439535f96502684a866cf7d3ff5482d",
+      "sha256": "177700aca16543a27e65b0cdcfb934c5c8292a387c9437bfcf3422f69aac7ab0",
       "bytes": 1198,
       "cid": "bafkreid2ax42npesbvgjhc3ag7fxkni3kq4vgx4wkatijkdgz56t75kifu",
       "mediaType": "text/html"
@@ -51,7 +51,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"

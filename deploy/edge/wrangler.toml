@@ -5,5 +5,5 @@ workers_dev = false
 
 # Every request to the apex passes through; only the site's own static content is kept at the edge (worker.js).
 routes = [
-  { pattern = "gethologram.ai/*", zone_name = "gethologram.ai" },
+  { pattern = "holohub.io/*", zone_name = "holohub.io" },
 ]

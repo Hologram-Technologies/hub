@@ -1,21 +1,21 @@
-# How this repository's work reaches gethologram.ai
+# How this repository's work reaches holohub.io
 
 Written 2026-11-14. Measurements are dated; everything else is read from code
 or from a page, and said to be.
 
 ## Since 2026-11-16
 
-The edge answers gethologram.ai's Hugging Face dialect: Caddy on the VPS sends
-`/{repo}/resolve/…` and `/api/models…` to it (`deploy/caddy/gethologram.ai.caddy`),
+The edge answers holohub.io's Hugging Face dialect: Caddy on the VPS sends
+`/{repo}/resolve/…` and `/api/models…` to it (`deploy/caddy/holohub.io.caddy`),
 and every other path still reaches hologram-live. A Hugging Face client sees
 no difference on the public name (`tests/edge/observe.py`, 14 of 14). The
 domain stays one name; `docs/cutover.md` has the decision and the order for
 the rest. The measurements below are from before that.
 
-## What gethologram.ai is today
+## What holohub.io is today
 
 A running service on one Contabo VPS, not a static site and not GitHub Pages.
-Measured 2026-11-14: `gethologram.ai` resolves to `217.216.66.62`, whose
+Measured 2026-11-14: `holohub.io` resolves to `217.216.66.62`, whose
 reverse name is `vmi3460776.contaboserver.net` and whose RIPE range is held by
 Contabo GmbH; `www` is a CNAME to the same name; the response headers at `/`
 carry `Server: Caddy` and `Via: 1.1 Caddy` and no CDN header of any kind.
@@ -68,7 +68,7 @@ operator's and not this repository's.
 Cut on 2026-11-14:
 
 - The list of models to index. `tools/index.mjs` asked
-  `gethologram.ai/api/models?limit=500`, which made this hub's index a copy of
+  `holohub.io/api/models?limit=500`, which made this hub's index a copy of
   the hub it means to replace. It now asks Hugging Face
   (`sort=trendingScore&direction=-1&full=true`). Measured the same day: the two
   lists agree on 367 of 500 ids and on the head of the order, and Hugging Face
@@ -79,7 +79,7 @@ Cut on 2026-11-14:
 - The search used to place a witnessed model outside the trending list. It is
   now asked of Hugging Face by name, which was already the fallback.
 - The edge's run-time call for source records. `holders()` fetched
-  `gethologram.ai/data/files/{repo}.json` for a repository the index did not
+  `holohub.io/data/files/{repo}.json` for a repository the index did not
   hold, and fed an unsigned answer from a third host to the kernel. It now
   reads the signed index and nothing else. Measured: `/via/ipfs/` and
   `/via/modelscope.cn/` on an indexed model still redirect to Filebase and
@@ -93,7 +93,7 @@ Cut on 2026-11-14:
 
 Left, and why:
 
-- `gethologram.ai/data/files/{repo}.json` at build time, in `tools/index.mjs`.
+- `holohub.io/data/files/{repo}.json` at build time, in `tools/index.mjs`.
   It says which other sources hold a release's bytes, and nothing here
   re-derives it: a claim that ModelScope or IPFS holds the same bytes has to
   come from whoever hashed them. A release it does not answer for is indexed
@@ -111,10 +111,10 @@ Left, and why:
   defect. What it does not cost is the download: the Hugging Face slot is
   filled from the file's presence in the tree, so a record with an empty
   `sources[]` still resolves.
-- `gethologram.ai/registry/data/images.json` and `/spaces/spaces.json`, in
+- `holohub.io/registry/data/images.json` and `/spaces/spaces.json`, in
   `tools/web-data.mjs`. The Registry and Apps screens are copies of the live
   hub's own product surfaces and this repository has no replacement for them.
-- `gethologram.ai/api/v1/objects/{address}`, called by the Buckets screen in
+- `holohub.io/api/v1/objects/{address}`, called by the Buckets screen in
   the browser. Buckets is account storage behind a publisher token; there is no
   account system here, and the screen already says so.
 

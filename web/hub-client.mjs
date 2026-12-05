@@ -4,7 +4,7 @@
 // and a record only as trustworthy as the root that names the record. This is
 // the smallest piece a page needs to hold all three to account: the root to
 // its signature, a record to the root by BLAKE3, a file to its record by
-// BLAKE3. Nothing here asks gethologram.ai to vouch for anything.
+// BLAKE3. Nothing here asks holohub.io to vouch for anything.
 //
 // How the root is signed. There is no long-lived signing key. pages.yml signs
 // `data/index/root.json` with Sigstore keyless signing (GitHub's OIDC token,
@@ -110,7 +110,7 @@ async function bytesOf(fetchImpl, url, code, what) {
   return new Uint8Array(await response.arrayBuffer());
 }
 
-// The signed root at `base` (e.g. https://gethologram.ai/data/index/), or a
+// The signed root at `base` (e.g. https://holohub.io/data/index/), or a
 // RootUnverified error naming every check that failed.
 export async function openIndex(base, policy, { fetch: fetchImpl = globalThis.fetch, hash } = {}) {
   const rootBytes = await bytesOf(fetchImpl, new URL("root.json", base), CODES.RootUnreachable, "root.json");

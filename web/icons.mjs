@@ -1,4 +1,4 @@
-// The house icon set (gethologram.ai src/render.mjs): 1.5 strokes on a 24 grid; size comes from CSS.
+// The house icon set (holohub.io src/render.mjs): 1.5 strokes on a 24 grid; size comes from CSS.
 const I = (d) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 export const ICON = {
   heart: I('<path d="M19.5 12.6 12 20l-7.5-7.4A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 7.5 6Z"/>'),
@@ -37,7 +37,7 @@ export const ICON = {
 };
 
 
-// The mesh behind every catalogue card (gethologram.ai src/card-art.mjs): a faceted surface seeded by
+// The mesh behind every catalogue card (holohub.io src/card-art.mjs): a faceted surface seeded by
 // the entry's own address, 260x200 px to match .art in hub.css, so the same entry draws the same surface.
 export const ART_W = 260, ART_H = 200;
 const COLS = 9, ROWS = 6; // 32.5 x 40 px cells

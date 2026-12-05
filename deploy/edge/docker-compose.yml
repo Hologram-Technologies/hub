@@ -1,4 +1,4 @@
-# The edge runner as gethologram.ai runs it, at /root/hub-edge on the VPS.
+# The edge runner as holohub.io runs it, at /root/hub-edge on the VPS.
 # Caddy reaches it on the twenty_default network as hub-edge:8787; no host port is published.
 # The image is built from an exact commit of this repository by deploy.sh, which writes EDGE_IMAGE to .env.
 name: hub-edge

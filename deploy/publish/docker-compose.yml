@@ -1,4 +1,4 @@
-# The publish service as gethologram.ai runs it, at /root/hub-publish on the VPS (HK-57).
+# The publish service as holohub.io runs it, at /root/hub-publish on the VPS (HK-57).
 # Caddy reaches it on the twenty_default network as hub-publish:8790, for /_hologram/publish only; no host port is
 # published. It reaches the IPFS node's API as hub-ipfs:5001 on the same network. /disk is the node's repository,
 # read only, so the service can see how much disk a publish would leave.

@@ -309,7 +309,7 @@ fn runner_hk_58() {
         "the README must give the one command, the endpoint it serves, and a client timeout long enough for a whole file to be checked"
     );
 
-    // And `curl gethologram.ai` gives it too, as the model's guide holds it:
+    // And `curl holohub.io` gives it too, as the model's guide holds it:
     // built from main, on loopback, with its cache in the named volume.
     let guide = std::fs::read_to_string(repo_model::repo_root().join("web/agent.txt"))
         .expect("web/agent.txt");
@@ -320,7 +320,7 @@ fn runner_hk_58() {
     ] {
         assert!(
             guide.lines().any(|l| l == line),
-            "the guide a tool gets at gethologram.ai must give the runner: {line}"
+            "the guide a tool gets at holohub.io must give the runner: {line}"
         );
     }
 

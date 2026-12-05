@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "musicgen",
-  "root": "sha256:84f2f0d27bae79f6e5eb3ad446d799edf495054f2dc6ca444fa80e0d67d4a686",
+  "root": "sha256:b938440b5d9e4787baddb95e41cffc57f78723b8a277115d3ecffaf83b73aace",
   "manifest": "manifest.json",
   "ipfs": {
     "recipe": "unixfs-v1-2025",
@@ -33,7 +33,7 @@
       "mediaType": "image/svg+xml"
     },
     "index.html": {
-      "sha256": "6231c7952db4edc6233be11a24e476589a3b341c9a9782a48835671d8f79d142",
+      "sha256": "6cea7096ea29f83f002ddd0bec33275ab8534f134e3cbe634b1acb210b9872e3",
       "bytes": 10577,
       "cid": "bafkreidcghdzklnu5xdcgo7bdisoi5syti5tihe2s6bkjcbvm4oy66orii",
       "mediaType": "text/html"
@@ -45,7 +45,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"

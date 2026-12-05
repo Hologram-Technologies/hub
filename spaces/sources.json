@@ -159,28 +159,28 @@
   {
    "id": "kokoro-tts",
    "was": "sha256:2fe30a8f8a5b577e18bffa9e98f3786921e1093b12536d06236f103e5e34d88e",
-   "is": "sha256:2bb82cc243632dc7525c4095f698b74b174e18de872af7d8cefedc2c965da2b0",
+   "is": "sha256:bc4cb962e2d2ae938f05f1d74fe2d6fa990aa13891b2fd808211022e49ccf977",
    "file": "runtime/holo-spaces-hf-fetch.mjs",
    "sealed": "4c587387766446847db97380972f3f8c7bc3b9156f61b4beec0417e5a52f1d1d",
-   "now": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+   "now": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
    "why": "The sealed bytes of this file exist in no source (hologram-live history, its registry, IPFS); gethologram.ai served the shared runtime instead. Re-sealed with the file the Space runs; the IPFS root is dropped because that tree is no longer this artifact."
   },
   {
    "id": "remove-background",
    "was": "sha256:c357b95f103f587e7f5b8efeba9cc94d0865db691ad76fed05241ebfe9866307",
-   "is": "sha256:11e7f7d43e22842ee6098c6957566b4f39569b43955ab7a6da999c20fb5fa7ea",
+   "is": "sha256:32189e561aa689cd252e9dff4bb0718df1341cb18cd4a7811b9b7a8e07efb4e4",
    "file": "runtime/holo-spaces-hf-fetch.mjs",
    "sealed": "4c587387766446847db97380972f3f8c7bc3b9156f61b4beec0417e5a52f1d1d",
-   "now": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+   "now": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
    "why": "The sealed bytes of this file exist in no source (hologram-live history, its registry, IPFS); gethologram.ai served the shared runtime instead. Re-sealed with the file the Space runs; the IPFS root is dropped because that tree is no longer this artifact."
   },
   {
    "id": "smollm-chat",
    "was": "sha256:f36335960618128cde809fc2057c088a44c9d942a802099b8e8a4a201f20df4b",
-   "is": "sha256:88491b1139c90fb233c9cc2d9154adcf6a24d8c7640ce4e6f3592a13fdfefa2d",
+   "is": "sha256:e73e3fda8475d0ac92a81d64898bbd67e6125fc5ca1dd94b4ec67863886b096d",
    "file": "runtime/holo-spaces-hf-fetch.mjs",
    "sealed": "4c587387766446847db97380972f3f8c7bc3b9156f61b4beec0417e5a52f1d1d",
-   "now": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+   "now": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
    "why": "The sealed bytes of this file exist in no source (hologram-live history, its registry, IPFS); gethologram.ai served the shared runtime instead. Re-sealed with the file the Space runs; the IPFS root is dropped because that tree is no longer this artifact."
   }
  ]

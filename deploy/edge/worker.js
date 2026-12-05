@@ -1,10 +1,10 @@
-// gethologram.ai at Cloudflare's edge. The site's files are published on IPFS (docs/holospace.md); every file of one
+// holohub.io at Cloudflare's edge. The site's files are published on IPFS (docs/holospace.md); every file of one
 // build is named by the build's IPFS root and its path, so the edge keeps each under exactly that key: one lookup,
 // and a key never names other bytes. A deploy publishes a new root, the next lookups use new keys, and nothing stale
 // is ever served. Everything that is not the site's own static content (the edge's API, model files, the Spaces,
 // the guide a tool gets at /) goes to the server untouched, as it did before this Worker.
 
-const ORIGIN = "https://gethologram.ai";
+const ORIGIN = "https://holohub.io";
 // The site's static files, by extension, and its pages that are the same for every reader.
 const STATIC = /\.(?:mjs|js|css|json|holo|wasm|woff2?|svg|png|jpe?g|webp|ico|md)$/;
 const PAGES = /^\/(?:models|docs|buckets|app)\/(?:[^?#]*\/)?$/;

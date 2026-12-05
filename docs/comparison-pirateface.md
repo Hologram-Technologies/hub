@@ -54,7 +54,7 @@ creators": no account system, no publisher identity database, and
 `manifests/models.txt` lists three models, all mirrored from Hugging Face and
 carrying witness signatures, not publisher ones. "Skills and artifacts": the
 catalog is models; the Registry and Apps screens are dated copies of
-gethologram.ai's lists, not this hub's own. "Models adapted and signed for
+holohub.io's lists, not this hub's own. "Models adapted and signed for
 their inference substrate": nothing here adapts a model for anything.
 
 ## What each one is actually for

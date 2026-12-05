@@ -6,7 +6,7 @@ You are a principal systems architect with working knowledge of the Hugging Face
 
 ## Mission
 
-Turn the Hologram Model Hub (live at https://gethologram.ai) into a Prism application: a decentralized Hugging Face whose decisions are a LexLean kernel proved in Lean and shipped as a `.holo` through the standard `npx prism-code@latest setup` toolchain, and whose byte movement runs on Hologram (https://github.com/Hologram-Technologies/hologram).
+Turn the Hologram Model Hub (live at https://holohub.io) into a Prism application: a decentralized Hugging Face whose decisions are a LexLean kernel proved in Lean and shipped as a `.holo` through the standard `npx prism-code@latest setup` toolchain, and whose byte movement runs on Hologram (https://github.com/Hologram-Technologies/hologram).
 
 The product, in one sentence: any model, stored anywhere, named by the content address of every tensor, signed by whoever vouches for it, and reached by every Hugging Face tool through one setting, `HF_ENDPOINT`, with no felt difference and lower latency.
 
@@ -19,7 +19,7 @@ Four properties, in priority order:
 
 ## The repository decision (made, verify it holds)
 
-Do not rebuild from `Hologram-Technologies/hologram-website`. Its README says it is "Formerly the source of gethologram.ai"; it now only hosts `public/benches/`. The live hub is `Hologram-Technologies/hologram-live` at `apps/model-hub` (Apache-2.0).
+Do not rebuild from `Hologram-Technologies/hologram-website`. Its README says it is "Formerly the source of holohub.io"; it now only hosts `public/benches/`. The live hub is `Hologram-Technologies/hologram-live` at `apps/model-hub` (Apache-2.0).
 
 Do not put the app inside `Hologram-Technologies/hologram`. The engine stays a dependency with its own release cadence (crate `uor-hologram` 0.13.1, MIT OR Apache-2.0).
 
@@ -70,7 +70,7 @@ The Hugging Face wire contract (verified live and in source on 2026-11-12; re-ve
 3. Read `UOR-Foundation/template` (`AGENTS.md`, `README.md`, `app/src/Contract.lex.tex`, `prism.toml`, workflows) and the `prism` skill. Run `npx prism-code@latest setup --dry-run`. Confirm the request and response caps and whether a stateless decision kernel of the shape below fits the template.
 4. Record real client transcripts. With a recording proxy, run each client against huggingface.co and save every request and response (headers and bodies, minus tokens): `hf download`, `snapshot_download` with `allow_patterns`, transformers `from_pretrained` for one text model and one sharded model, diffusers with a `variant`, sentence-transformers, `datasets.load_dataset` on a parquet dataset, `HfApi.list_models`/`model_info`/`list_repo_tree`/`get_paths_info`, `hf upload`, llama.cpp `-hf`, vLLM model load. These transcripts are the conformance suite. Record the client versions.
 5. Settle three facts that decide the trust design. Does `huggingface_hub` verify SHA-256 after a plain HTTP download, or only trust the ETag? Does `hf_xet` verify chunk hashes on reconstruction? Do redirects to arbitrary hosts (an IPFS gateway, an S3 bucket, a peer's HTTP-CAS) work for every client in the matrix, including with `Range`?
-6. Measure the baseline from at least two regions: huggingface.co `HEAD` resolve p50/p99, `/api/models/{repo}` p50/p99, cold `hf download` throughput for a 1 GB and a 15 GB model, warm cache re-check time, and the same against gethologram.ai today.
+6. Measure the baseline from at least two regions: huggingface.co `HEAD` resolve p50/p99, `/api/models/{repo}` p50/p99, cold `hf download` throughput for a 1 GB and a 15 GB model, warm cache re-check time, and the same against holohub.io today.
 
 ## Phase 2 — Design
 
@@ -85,12 +85,12 @@ Answer each with a decision and evidence. Where a recommendation is given below,
 5. Coverage that is total. A request for a model not yet indexed must still work. Recommendation to test: on a miss, answer from the Hugging Face origin (redirect plus metadata passthrough), and let whichever runner downloads the bytes hash them in-stream and offer a witness record, so the index grows from use. Make contribution opt-in and say what it reveals about the user's downloads.
 6. Three runners, one kernel. Static hosting cannot answer `HF_ENDPOINT`: it cannot set `X-Repo-Commit` on a `HEAD` or redirect with custom headers. So "serverless" means no stateful server, not no HTTP. Recommendation to test:
    - Local runner: one Rust binary on Hologram (`hologram hub`, or a `hub` binary), serving the HF dialect on `127.0.0.1`, store in redb, peers over DHT and QUIC, every byte verified against the manifest before it enters the shared HF cache. It is the only runner that can guarantee integrity for every client, because it proxies the bytes. Lowest latency after first use.
-   - Edge runner: a stateless worker anyone can deploy (Cloudflare Workers or equivalent), reading κ-addressed catalog shards and redirecting to verified sources. Zero install, used by `HF_ENDPOINT=https://gethologram.ai`. Integrity depends on source reputation and client-side checks; say so in the UI.
+   - Edge runner: a stateless worker anyone can deploy (Cloudflare Workers or equivalent), reading κ-addressed catalog shards and redirecting to verified sources. Zero install, used by `HF_ENDPOINT=https://holohub.io`. Integrity depends on source reputation and client-side checks; say so in the UI.
    - Browser runner: a service worker over OPFS for the web UI, transformers.js and browser verification, loading the kernel holo with `prism-code/browser` `load()`, which checks it and replays its vectors at boot.
    Decide whether the edge can run the holo itself (WebAssembly in the worker), or must run a generated, conformance-checked port of the kernel. Measure it.
 7. Throughput. Match or beat `hf_xet`. Options: parallel multi-source `Range` reads verified per Bao piece (Ollama already does 16 parallel ranges against the hub), Xet compatibility by emitting `X-Xet-Hash` and serving `/v2/reconstructions` whose terms point at tensor-aligned ranges on any source, or both. Decide with measurement. Note that Xet chunks are content-defined and tensors are not, so state exactly what dedup each gives across fine-tunes of one base model.
 8. Upload and publish. `hf upload` and `HfApi.create_commit` to the hub: `repos/create`, `preupload`, LFS batch or Xet write path, NDJSON `commit`, all producing a signed manifest. Decide what an account is (a signer identity) and where uploaded bytes go (the publisher's own storage, a pinning provider, peers).
-9. What is out of scope, honestly. Private and gated repositories (gated mirrors are refused today), Spaces, Inference Providers (hardcoded router), discussions, likes, collections, webhooks. Keep every JSON key clients read; fill counts truthfully or with zero. Name every tool that cannot be reached through `HF_ENDPOINT` and the one line that reaches it instead (for Ollama, `ollama pull gethologram.ai/<org>/<name>:<quant>`).
+9. What is out of scope, honestly. Private and gated repositories (gated mirrors are refused today), Spaces, Inference Providers (hardcoded router), discussions, likes, collections, webhooks. Keep every JSON key clients read; fill counts truthfully or with zero. Name every tool that cannot be reached through `HF_ENDPOINT` and the one line that reaches it instead (for Ollama, `ollama pull holohub.io/<org>/<name>:<quant>`).
 
 Generate at least three materially different architectures, for example: (A) keep the Node hub and its dialects, add the kernel as a checked library; (B) stateless kernel plus three thin runners on Hologram, as above; (C) native Xet CAS reimplementation with tensor-aligned xorbs and the kernel only for admission. Kill all but one with evidence. For the survivor give the component diagram, the request and fact encodings, the sequence for `from_pretrained` of a sharded model on a cold machine and on a warm one, and the exact files that change in each repository.
 
@@ -123,8 +123,8 @@ The runners' hashing and signature checking stay audited, not proved, until `PP2
 2. Decision record: three architectures, why two died, the winner, trade-offs after the recommendation.
 3. Specifications: the manifest schema, the signature statements, the source record, the catalog and search shards, the HF dialect contract as response tables per endpoint.
 4. The kernel: LexLean modules through the `lexlean` MCP (`lexlean_profiles` with `prism-app`, `lexlean_draft_assemble`, `lexlean_check`, `lexlean_verify`), built from the template by `npx prism-code build --remote github`, with every proved theorem listed.
-5. The conformance suite from the recorded transcripts, run against huggingface.co, today's gethologram.ai and each runner. A runner ships only when it matches huggingface.co on every transcript.
-6. Benchmarks against the Phase 1 baseline, per region, published at `gethologram.ai/benches/`.
+5. The conformance suite from the recorded transcripts, run against huggingface.co, today's holohub.io and each runner. A runner ships only when it matches huggingface.co on every transcript.
+6. Benchmarks against the Phase 1 baseline, per region, published at `holohub.io/benches/`.
 7. Upstream changes, ordered, with the issue each is filed under: Hologram (HTTP-CAS `Range` and CORS, Bao verified streaming, provider records on the DHT, bootstrap nodes, wasm bindings for the store), PrismPM (`PP2011` effects for fetch, store, digest and sign), the template (in-holo provenance so `check` reaches P1 and P2).
 8. Milestones that each end in something a user can run, the first in two weeks: (1) kernel v0 with `resolve`, `revision` and `accept` proved, loaded by the existing hub, conformance suite green for `hf download` and `from_pretrained`; (2) local runner with verified multi-source download into the shared HF cache; (3) signed manifests, publisher and witness signatures, verified badge in the UI; (4) lazy total coverage and opt-in witness contribution; (5) edge runner and static search shards replacing the VPS; (6) `hf upload` publishing; (7) Xet-compatible reconstruction if measurement justifies it.
 9. Risks with the experiment that settles each and its cost in days. At least: the 64 KiB request cap on huge repositories; the edge cannot run the holo; clients reject cross-host redirects for some sources; tensor-level dedup is worse than Xet chunk dedup on fine-tunes; nobody runs sources, so Hugging Face stays the only real source; namespace squatting.

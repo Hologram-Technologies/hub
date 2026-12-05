@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Deploy the publish service at one exact commit of this repository, on the gethologram.ai VPS (HK-57).
+# Deploy the publish service at one exact commit of this repository, on the holohub.io VPS (HK-57).
 #
 #   deploy/publish/deploy.sh <commit or ref>        run on the VPS, from /root/hub-publish
 #
 # The image is built from that commit's deploy/publish/Dockerfile and tagged with the commit, so the running service
 # names the source it came from. The new container must answer what it publishes before the old one is forgotten;
-# otherwise the previous image is put back. Routing is deploy/caddy/gethologram.ai.caddy.
+# otherwise the previous image is put back. Routing is deploy/caddy/holohub.io.caddy.
 set -euo pipefail
 REF=${1:?usage: deploy.sh <commit or ref>}
 DIR=${PUBLISH_DIR:-/root/hub-publish}

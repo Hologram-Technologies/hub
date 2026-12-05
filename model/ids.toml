@@ -206,7 +206,7 @@ statement = "Every command the model page gives a tool is one whose requests the
 id = "HK-33"
 level = "build"
 suite = "apex"
-statement = "A tool that asks the apex for its bare name, curl gethologram.ai over http or https, gets a plain-text guide published as a static file and written from the home screen's model, every curl in it reaches a route the apex answers, and the home page prints that command"
+statement = "A tool that asks the apex for its bare name, curl holohub.io over http or https, gets a plain-text guide published as a static file and written from the home screen's model, every curl in it reaches a route the apex answers, and the home page prints that command"
 
 [[id]]
 id = "HK-34"
@@ -356,7 +356,7 @@ statement = "The holders record is written by this repository's own tool, which 
 id = "HK-57"
 level = "build"
 suite = "apex"
-statement = "gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS"
+statement = "holohub.io is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS"
 
 [[id]]
 id = "HK-58"
@@ -398,7 +398,7 @@ statement = "A weight file the address index holds is kept unread while the sign
 id = "HK-64"
 level = "build"
 suite = "apex"
-statement = "Serving gethologram.ai takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from gethologram.ai"
+statement = "Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io"
 
 [[id]]
 id = "HK-65"

@@ -488,7 +488,7 @@ many rows a filter could not speak for, rather than to quietly drop them.
 Everything above marked measured was obtained with `curl` and `node` against
 these endpoints on 2026-11-14:
 `/api/models`, `/api/models/{repo}`, `/api/datasets`,
-`/api/datasets/{repo}/commits/main`, and `https://gethologram.ai/archive.json`.
+`/api/datasets/{repo}/commits/main`, and `https://holohub.io/archive.json`.
 The anonymous rate ceiling is from `docs/brief.md`. The three-million figure in
 `docs/brief.md` came from a secondary source on 2026-08-22 and is corroborated
 here by measurement.

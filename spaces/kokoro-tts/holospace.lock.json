@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "kokoro-tts",
-  "root": "sha256:2bb82cc243632dc7525c4095f698b74b174e18de872af7d8cefedc2c965da2b0",
+  "root": "sha256:bc4cb962e2d2ae938f05f1d74fe2d6fa990aa13891b2fd808211022e49ccf977",
   "manifest": "manifest.json",
   "files": {
     "assets/index-DQNH7Ttg.js": {
@@ -53,7 +53,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
+      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"

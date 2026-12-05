@@ -408,16 +408,16 @@ jobs:
               writeFileSync(process.argv[2], JSON.stringify(bundle));
             ' "$SWARM_BUNDLE" "$RUNNER_TEMP/pages/data/swarm/swarm.sigstore.json"
           fi
-      - name: List every file of the site with its SHA-256, the list gethologram.ai is published from (HK-57)
+      - name: List every file of the site with its SHA-256, the list holohub.io is published from (HK-57)
         run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA"
-      # ---- gethologram.ai, published over IPFS from this build (HK-57)
+      # ---- holohub.io, published over IPFS from this build (HK-57)
       # The domain is served from IPFS, so the site goes there without passing
       # through any web host: this build adds it to an IPFS node of its own,
       # signs its root, and asks the server's publish service to take it. The
       # service checks the signature and fetches every block from this node,
       # then checks every file against site-manifest.json before it moves the
       # site's IPNS name. Pages below is a mirror for this repository's own
-      # checks, and gethologram.ai reads nothing from it.
+      # checks, and holohub.io reads nothing from it.
       - name: Add the whole site to an IPFS node of this build's own
         id: site
         shell: bash
@@ -453,7 +453,7 @@ jobs:
           predicate-type: https://hologram.foundation/hub/site/v1
           predicate: '{"tool":"ipfs add -r --cid-version=1 --raw-leaves, kubo 0.43.1","list":"site-manifest.json"}'
           show-summary: false
-      - name: Ask gethologram.ai to publish the signed site root, and wait for its answer
+      - name: Ask holohub.io to publish the signed site root, and wait for its answer
         shell: bash
         # The server's node trims connections past its limit once their first
         # minute is up, so this one is made again every 20 seconds until the
@@ -464,7 +464,7 @@ jobs:
         run: |
           set -euo pipefail
           ( while true; do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 || true; sleep 20; done ) &
-          node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish
+          node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://holohub.io/_hologram/publish
       - name: Leave the address index out of the Pages mirror, and keep it within GitHub's limit
         shell: bash
         # The address index is served from IPFS only: with it the site is past

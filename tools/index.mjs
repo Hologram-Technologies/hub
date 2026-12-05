@@ -56,11 +56,11 @@ if (!Number.isInteger(limit) || limit < 1 || limit > 1000) {
   process.exit(64);
 }
 // The models to index: Hugging Face's own trending list, asked of Hugging
-// Face. It used to be asked of gethologram.ai, which reports the same list,
+// Face. It used to be asked of holohub.io, which reports the same list,
 // and that made this hub's index a copy of the hub it means to replace.
 // Measured 2026-11-14: the two lists agree on 367 of 500 ids and on the whole
 // head of the order, and Hugging Face carries `sha` on all 500 rows against
-// gethologram.ai's 399, so the seed is a longer one as well as a first-hand
+// holohub.io's 399, so the seed is a longer one as well as a first-hand
 // one. `full=true` is what carries `sha`; without it no row does.
 const CATALOG = `${HF}/api/models?sort=trendingScore&direction=-1&limit=${limit}&full=true`;
 // Which other sources hold a release's bytes. A claim that ModelScope or IPFS

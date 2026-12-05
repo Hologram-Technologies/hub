@@ -112,7 +112,7 @@ for (const [w, h] of [[320, 568], [360, 740], [375, 812], [390, 844], [412, 915]
   await page.close();
 }
 
-// What `curl gethologram.ai` prints is this file as Pages publishes it (HK-33): plain text, byte for byte the model's.
+// What `curl holohub.io` prints is this file as Pages publishes it (HK-33): plain text, byte for byte the model's.
 {
   const url = new URL("agent.txt", base).href;
   const response = await fetch(url);

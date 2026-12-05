@@ -2,7 +2,7 @@
 // link, facet, sort and command comes from the proved kernel, which serves each
 // screen from `app/src/Site.lex.tex`. This file loads that kernel's holo,
 // checks it, asks it for screens, reads the catalog, and draws. The markup and
-// classes are gethologram.ai's, so the two sites look and behave alike.
+// classes are holohub.io's, so the two sites look and behave alike.
 
 import { load } from "./app/vendor/prism-code/src/browser.mjs";
 import { blake3Hex } from "./app/vendor/prism-code/src/blake3.mjs";
