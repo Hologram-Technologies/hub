@@ -28,6 +28,7 @@ model does not sanction.
 | `HK-57` | `build` | holohub.io is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS |
 | `HK-64` | `build` | Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io |
 | `HK-72` | `build` | Every read huggingface.co answers a client with no token for users, organizations, collections, papers, daily papers, documentation and its search, kernels, buckets, containers, job hardware, provider mappings, agent harnesses and tasks, raw file reads, and the documentation and papers as Markdown and llms.txt, holohub.io answers with huggingface.co's own answer, unchanged |
+| `HK-73` | `build` | holohub.io/mcp answers an MCP client as huggingface.co/mcp does: over streamable HTTP, initialize opens a session whose mcp-session-id the edge carries both ways, and tools/list in that session lists huggingface.co's tools with their input schemas unchanged |
 
 ## buckets
 

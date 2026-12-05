@@ -84,6 +84,9 @@ jobs:
       - name: Every public read huggingface.co answers with no token is answered as it answers it (HK-72)
         shell: bash
         run: node tests/edge/public-reads.mjs http://127.0.0.1:8790/app.holo https://hologram-technologies.github.io/hub/data/index/
+      - name: An MCP client sees huggingface.co's server through the edge, its session carried both ways (HK-73)
+        shell: bash
+        run: node tests/edge/mcp.mjs http://127.0.0.1:8790/app.holo https://hologram-technologies.github.io/hub/data/index/
       - name: A deploy under a running edge leaves no model refused, and bytes no root names are still refused
         shell: bash
         run: node tests/edge/reopen.mjs http://127.0.0.1:8790/app.holo https://hologram-technologies.github.io/hub/data/index/

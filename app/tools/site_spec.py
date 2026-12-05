@@ -217,6 +217,7 @@ SURFACE = [
     (("GET",), "/papers/{paperId}.md", (), "relay", False, "A paper as Markdown, as read_paper reads it"),
     (("GET",), "/docs/{path}", (), "relay", False, "The documentation as text: llms.txt and Markdown pages"),
     (("GET",), "/{prefix}{namespace}/{repo}/raw/{rev}/{path}", ALL, "relay", False, "One file, its bytes in the answer"),
+    (("POST", "GET"), "/mcp", (), "relay", False, "The MCP server, over streamable HTTP, its session carried both ways (HK-73)"),
 ]
 # Request `08 method kind operation`: the method's number here, the kind's
 # number (0 for a row that names no repository type), the row's index.

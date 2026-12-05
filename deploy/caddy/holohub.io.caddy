@@ -54,7 +54,7 @@ holohub.io, hub.uor.foundation {
 	# Raw file reads, and the text agents read (documentation as Markdown and llms.txt, papers as Markdown), are the
 	# edge's too (HK-72); a docs page asked for as HTML stays the hub's own site.
 	@edge {
-		path_regexp edge ^(/api/|/(datasets/|spaces/)?([^/]+/)?[^/]+/(resolve|raw)/|/(datasets/)?[^/]+/[^/]+/user-access-report$|/docs/.+\.md$|/docs/[^/]+/llms(-full)?(/[^/]+)?\.txt$|/papers/[^/]+\.md$)
+		path_regexp edge ^(/api/|/(datasets/|spaces/)?([^/]+/)?[^/]+/(resolve|raw)/|/(datasets/)?[^/]+/[^/]+/user-access-report$|/docs/.+\.md$|/docs/[^/]+/llms(-full)?(/[^/]+)?\.txt$|/papers/[^/]+\.md$|/mcp$)
 		not path /via/*
 		not path /api/v1/objects/sha256:*
 	}
