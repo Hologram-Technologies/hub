@@ -466,8 +466,11 @@ jobs:
           # whatever volume it is given. The container holds only this node and
           # the site, read only.
           docker run -d --name ipfs --user 0:0 --entrypoint sh -v "$RUNNER_TEMP/pages:/site:ro" "$KUBO" -c 'ipfs init --profile=server >/dev/null && exec ipfs daemon' >/dev/null
-          for _ in $(seq 1 60); do docker exec ipfs ipfs id >/dev/null 2>&1 && break; sleep 1; done
-          docker exec ipfs ipfs id >/dev/null 2>&1 || { docker logs ipfs 2>&1 | tail -20; exit 1; }
+          # Readiness is read from the daemon's own log: `ipfs id` asked before the API is up opens the repository
+          # itself, and if it holds repo.lock as the daemon starts, the daemon exits ("someone else has the lock",
+          # 2026-12-05).
+          for _ in $(seq 1 120); do docker logs ipfs 2>&1 | grep -q "Daemon is ready" && break; sleep 1; done
+          docker logs ipfs 2>&1 | grep -q "Daemon is ready" || { docker logs ipfs 2>&1 | tail -20; exit 1; }
           root=$(docker exec ipfs ipfs add -r -Q --cid-version=1 --raw-leaves=true /site)
           # Kept connected to the server's node, which fetches the site from here.
           docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
