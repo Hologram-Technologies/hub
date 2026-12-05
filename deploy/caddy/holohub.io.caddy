@@ -20,6 +20,13 @@ holohub.io, hub.uor.foundation {
 
 	# The publish service (deploy/publish/, HK-57): a build of main asks here to publish a site root it holds on IPFS.
 	# The service checks the root's signature and every byte under it itself, so nothing about the asker is trusted.
+	# The ledger of namespace claims and signed releases (deploy/publish/ledger.mjs, HK-71), from the same service.
+	handle /_hologram/ledger* {
+		request_header -Authorization
+		request_header -Cookie
+		reverse_proxy hub-publish:8790
+	}
+
 	handle /_hologram/publish* {
 		request_header -Authorization
 		request_header -Cookie

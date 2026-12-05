@@ -3879,3 +3879,19 @@ is one `verifyRelease` accepts as published by the passkey's account.
 | Defect | Rejected with |
 | --- | --- |
 | the command writing whatever comes back, `const written = answer;` | `tests/publish/release-cli.mjs`: an answer whose signature does not hold got `200`, expected `400`; restored, all 5 cases pass |
+
+## HK-71: the ledger of namespace claims and signed releases
+
+`deploy/publish/ledger.mjs`, served by the publish service at
+`/_hologram/ledger`, records a claim or a signed release only when the hub's own
+checks accept it (`verifyClaim`, `verifyRelease`, the kernel's decisions) with
+the ledger's owners, whether Hugging Face lists the namespace and the registry's
+revocations, refusing when a source cannot be asked; a release only once every
+file under its IPFS directory is the size and BLAKE3 its signed root names.
+`tests/publish/ledger.mjs` runs it against the server's kubo image with a
+software passkey: 11 cases. The live lookups answer `openai-community` and
+`Qwen` listed, a random name not, and no revocations for an unknown account.
+
+| Defect | Rejected with |
+| --- | --- |
+| the per-file byte check removed, `if (false) refuse(` | `tests/publish/ledger.mjs`: `Missing expected rejection` for a directory whose `model.safetensors` differs; and `publish_hk_71`: `must check every file's bytes against the signed root`; restored, all 11 cases pass |

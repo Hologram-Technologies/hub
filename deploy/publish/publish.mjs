@@ -209,6 +209,20 @@ async function main() {
     freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
   });
   const send = (res, code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body) + "\n");
+  // The ledger of claims and signed releases (deploy/publish/ledger.mjs, HK-71).
+  const { ACCOUNTS, createLedger, huggingFaceLists, ledgerRoute, registryRevoked } = await import("./ledger.mjs");
+  const { blake3Stream } = await import("../../tools/blake3.mjs");
+  const { originsOf } = await import("../../frame/panels.mjs");
+  const ledger = createLedger({
+    api: process.env.IPFS_API ?? "http://hub-ipfs:5001",
+    statePath: process.env.LEDGER ?? "/state/ledger.json",
+    origins: originsOf(process.env.ACCOUNTS ?? ACCOUNTS),
+    hash: async (bytes) => { const h = blake3Stream(); h.update(bytes); return h.finish().blake3; },
+    stream: blake3Stream,
+    listed: (namespace) => huggingFaceLists(namespace),
+    revokedOf: (account) => registryRevoked(account),
+    freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
+  });
   createServer(async (req, res) => {
     try {
       const path = new URL(req.url, "http://x").pathname.replace(/\/$/, "");
@@ -227,6 +241,7 @@ async function main() {
         const { code, body: answer } = await publisher.request(String(statement), bundle);
         return send(res, code, answer);
       }
+      if (await ledgerRoute(ledger, req, (code, body) => send(res, code, body))) return;
       send(res, 404, { status: "unknown" });
     } catch (error) {
       send(res, error instanceof Refused ? 403 : 400, { status: "refused", reason: error instanceof Refused ? error.message : "the request is not {statement, bundle}" });

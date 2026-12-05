@@ -429,3 +429,9 @@ id = "HK-69"
 level = "build"
 suite = "publish"
 statement = "A publisher addresses a local model and signs its release, and claims its namespace, with a Prism passkey from one command, which checks the answer with the hub's own checks before it writes anything, so what it writes any client accepts as signed by that account"
+
+[[id]]
+id = "HK-71"
+level = "build"
+suite = "publish"
+statement = "The hub's ledger records a namespace claim or a signed release only when the hub's own checks accept it, with the ledger's owners, the namespaces Hugging Face lists and the keys the registry has revoked, refusing when a source cannot be asked, and records a release only after every file under the IPFS directory it names is the size and BLAKE3 its signed root names, then keeps those bytes; the ledger is served whole, each entry with its signature"

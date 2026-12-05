@@ -79,6 +79,31 @@ Lean proves that a release is published only when all three conditions hold
 (`publishOwnerHolds`) and a claim is accepted only when it holds, is free and
 is not listed (`claimFirstHolds`), for every input.
 
+## The ledger
+
+The hub records claims and signed releases in its ledger
+(`deploy/publish/ledger.mjs`, HK-71), served at `https://holohub.io/_hologram/ledger`:
+
+| Route | Takes |
+| --- | --- |
+| `POST /_hologram/ledger/claim` | a signed claim, as `tools/release.mjs claim` writes it |
+| `POST /_hologram/ledger/release` | a signed release, as `tools/release.mjs sign` writes it, and `cid`: the CIDv1 of an IPFS directory holding the release's files at their paths |
+| `GET /_hologram/ledger` | the whole ledger: every claim and release, each with its signature and records |
+
+A claim is recorded only when the kernel accepts it with the owners the ledger
+holds, whether Hugging Face lists the namespace (a user, an organization, or a
+model under it) and the keys the PrismID registry has revoked; if either source
+cannot be asked, the claim is refused. A release is recorded only when the
+kernel accepts it with the ledger's owners and the registry's revocations, it
+is within the size the hub holds for a publisher (2 GB), and every file under
+the IPFS directory is the size and BLAKE3 its signed root names, with nothing
+else there. The hub then pins those bytes, so the release stays loadable when
+the publisher is offline.
+
+What the ledger cannot prove is its own order: who claimed a namespace first
+is the order this server recorded. Every entry can be checked again by anyone;
+that nothing was left out cannot be.
+
 ## Not yet
 
 - Signing: a sign mode on the identity page and a command that addresses a

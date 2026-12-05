@@ -299,3 +299,75 @@ fn publish_hk_69() {
         "the sign-in page must name the repository it is built from"
     );
 }
+
+/// `HK-71`: The hub's ledger records a namespace claim or a signed release only when the hub's own checks accept it, with the ledger's owners, the namespaces Hugging Face lists and the keys the registry has revoked, refusing when a source cannot be asked, and records a release only after every file under the IPFS directory it names is the size and BLAKE3 its signed root names, then keeps those bytes; the ledger is served whole, each entry with its signature
+#[test]
+fn publish_hk_71() {
+    let ledger = read("deploy/publish/ledger.mjs");
+    for (needed, why) in [
+        (
+            r#"import { ANSWER, namespaceOf, verifyClaim, verifyRelease } from "../../web/release.mjs";"#,
+            "check claims and releases with the code a client runs",
+        ),
+        (
+            "if (v.answer !== ANSWER.claimAccept) refuse(",
+            "record a claim only when the kernel's claimDecision accepts it",
+        ),
+        (
+            "if (v.answer !== ANSWER.accept) refuse(",
+            "record a release only when the kernel's publishDecision accepts it",
+        ),
+        (
+            "try { return await source(); } catch (error) { refuse(`${what} could not be checked:",
+            "refuse when Hugging Face or the registry cannot be asked",
+        ),
+        (
+            "if (!account) refuse(\"no account has claimed the namespace\");",
+            "refuse a release in an unclaimed namespace",
+        ),
+        (
+            "if (seen.length !== f.size || seen.blake3 !== f.blake3) refuse(`${f.path} is not the bytes the release names`);",
+            "check every file's bytes against the signed root",
+        ),
+        (
+            "for (const path of under.keys()) if (!named.has(path)) refuse(`${path} is in the directory but not in the release`);",
+            "refuse a directory that holds more than the release",
+        ),
+        (
+            "await call(\"pin/rm\", { arg: cid }).catch(() => {});\n        throw error;",
+            "keep nothing of a refused release",
+        ),
+        (
+            "let queue = Promise.resolve();\n  const serial = (work) => (queue = queue.then(work, work));",
+            "record one entry at a time, so claims are ordered",
+        ),
+        (
+            "ledger.releases.push({ name: v.name, repo: v.repo, account: v.account, cid, at: Date.now(), root: signed.root, assertion: signed.assertion, records: signed.records });",
+            "keep each release with its signature, to be checked again",
+        ),
+    ] {
+        assert!(ledger.contains(needed), "deploy/publish/ledger.mjs must {why}");
+    }
+    let service = read("deploy/publish/publish.mjs");
+    assert!(
+        service.contains(
+            "if (await ledgerRoute(ledger, req, (code, body) => send(res, code, body))) return;"
+        ) && service.contains("listed: (namespace) => huggingFaceLists(namespace),")
+            && service.contains("revokedOf: (account) => registryRevoked(account),"),
+        "the publish service must serve the ledger with the real sources"
+    );
+    assert!(
+        read("deploy/caddy/holohub.io.caddy").contains("handle /_hologram/ledger* {"),
+        "the route record must route the ledger to the service"
+    );
+    assert!(
+        read("deploy/publish/Dockerfile").contains(
+            "COPY web/release.mjs web/pieces.mjs web/piece-hash.mjs web/piece-hash.wasm web/"
+        ),
+        "the service's image must hold the checks the ledger runs"
+    );
+    assert!(
+        read(".github/workflows/runner.yml").contains("run: node tests/publish/ledger.mjs"),
+        "the ledger's behaviour must be exercised on every change"
+    );
+}
