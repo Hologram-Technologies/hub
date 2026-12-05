@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "remove-background",
-  "root": "sha256:32189e561aa689cd252e9dff4bb0718df1341cb18cd4a7811b9b7a8e07efb4e4",
+  "root": "sha256:11e7f7d43e22842ee6098c6957566b4f39569b43955ab7a6da999c20fb5fa7ea",
   "manifest": "manifest.json",
   "files": {
     "assets/index-17_Va4sS.js": {
@@ -53,7 +53,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
+      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"

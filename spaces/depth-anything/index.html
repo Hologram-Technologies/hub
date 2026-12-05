@@ -4,11 +4,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://holohub.io https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' https://holohub.io 'unsafe-inline'; font-src 'self' https://holohub.io">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval' 'unsafe-inline'; worker-src 'self' blob:; connect-src 'self' https://gethologram.ai https://huggingface.co https://*.huggingface.co https://*.hf.co; img-src 'self' blob: data:; media-src 'self' blob: data:; style-src 'self' https://gethologram.ai 'unsafe-inline'; font-src 'self' https://gethologram.ai">
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://holohub.io/kit/hologram-warm.css">
-<link rel="stylesheet" href="https://holohub.io/kit/hologram-gap-tokens.css">
-<link rel="stylesheet" href="https://holohub.io/tokens.css">
+<link rel="stylesheet" href="https://gethologram.ai/kit/hologram-warm.css">
+<link rel="stylesheet" href="https://gethologram.ai/kit/hologram-gap-tokens.css">
+<link rel="stylesheet" href="https://gethologram.ai/tokens.css">
 <script type="module">// ── Hologram Spaces prelude: every model byte is verified against a digest sealed with this Space before
 // the runtime sees it, then kept in this Space's own store by digest. Hosts are locations, never identity.
 import { installVerifiedFetch } from "./runtime/holo-spaces-hf-fetch.mjs";
@@ -20,7 +20,7 @@ const __holoSay = (e) => { try { __holoChan && __holoChan.postMessage(e); } catc
 self.addEventListener("error", (ev) => __holoSay({ kind: "error", error: String((ev && ev.message) || ev) }));
 self.addEventListener("unhandledrejection", (ev) => __holoSay({ kind: "error", error: String((ev && ev.reason && (ev.reason.message || ev.reason)) || ev) }));
 installVerifiedFetch({
-  hosts: ["https://holohub.io","https://huggingface.co"], altHosts: ["https://holohub.io","https://huggingface.co"], models: ["Xenova/depth-anything-small-hf"],
+  hosts: ["https://gethologram.ai","https://huggingface.co"], altHosts: ["https://gethologram.ai","https://huggingface.co"], models: ["Xenova/depth-anything-small-hf"],
   pinned: {"Xenova/depth-anything-small-hf":{".gitattributes":{"axis":"gitsha1","hex":"a6344aac8c09253b3b630fb776ae94478aa0275b","size":1519},"README.md":{"axis":"gitsha1","hex":"e38a8948e243dc37e0c0db22e0d8542fc9360cb2","size":1809},"config.json":{"axis":"gitsha1","hex":"bf2dc2d186bd9860b3f81fabb971dcbf0692a8ac","size":1020},"onnx/model.onnx":{"axis":"sha256","hex":"c222151fa1a941b7a075efdee44a85bb22e1bc07dce3659a03cb3f4eb53dd213","size":99170955},"onnx/model_bnb4.onnx":{"axis":"sha256","hex":"2392aba77bd34e7183ae58d3395b9d5dbfaf9eba8da7fc1f71afdcb59b211f65","size":26236495},"onnx/model_fp16.onnx":{"axis":"sha256","hex":"59f445f985c1a46155904f902c253da6c84108a2aa72e0d9a2d2d63e04204570","size":49861035},"onnx/model_q4.onnx":{"axis":"sha256","hex":"dfa44107860895b9aa7ac074f55b74427772302a86812f513e8820ffab192bec","size":27563143},"onnx/model_q4f16.onnx":{"axis":"sha256","hex":"dd2f330c2cf62fd056a0cbf9032f860d62f31f3074826f0d23de3ffa7d3516e4","size":20336189},"onnx/model_quantized.onnx":{"axis":"sha256","hex":"e4e2ffe9b0396ebd4a0c09b855762b186aab338e79f76531b09777aafc91db84","size":27524771},"onnx/model_uint8.onnx":{"axis":"sha256","hex":"4c307cbb44117199ec1672d860d845bce111301a0dcbcf05f334f88599480cfd","size":27256285},"preprocessor_config.json":{"axis":"gitsha1","hex":"4b48811870a9d567ee23549c08249fe943e57916","size":437},"quantize_config.json":{"axis":"gitsha1","hex":"f3d2ce7b5af3b10bea7c693651ead310809db3df","size":948}}},
   store: { getByKey: async (a, h) => { const st = await __holoStoreP; return st ? st.getByKey(a, h) : null; },
            putVerified: async (a, h, b) => { const st = await __holoStoreP; if (st) await st.putVerified(a, h, b); } },

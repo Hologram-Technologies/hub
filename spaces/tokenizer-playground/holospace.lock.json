@@ -1,7 +1,7 @@
 {
   "format": "hologram.space.lock/v1",
   "id": "tokenizer-playground",
-  "root": "sha256:ec2a595734aa57196830d4099d5889a177d25ebc5496ffc258f79a05d603b0f9",
+  "root": "sha256:09b8bcaa052e769c5599a27818069f8869d30d346084b34fdeab382c0af89621",
   "manifest": "manifest.json",
   "ipfs": {
     "recipe": "unixfs-v1-2025",
@@ -21,7 +21,7 @@
       "mediaType": "text/css"
     },
     "assets/worker-BY3sBfmC.js": {
-      "sha256": "7ee4227643220d35cac5ba8b394ec13660a4ecee92a69a494f3c6c8557071391",
+      "sha256": "05a14776222deb6fc2431217e03c95ea8c271f4f9526fd9664f0a86e4b9ecb5c",
       "bytes": 752017,
       "cid": "bafkreiafufdxmirn5nx4eqysc7qdzfpkrqtr6t4ve36zmzhqvbxexhwllq",
       "mediaType": "text/javascript"
@@ -39,7 +39,7 @@
       "mediaType": "image/svg+xml"
     },
     "index.html": {
-      "sha256": "86510e0f5421edc0dfc08639eb07c861a06439461d70bafe58cf55501dae810f",
+      "sha256": "e7205e8a511345bcdfe977e21cab0a190d35c29302fe9476a4d1393bf4b2a20c",
       "bytes": 1220,
       "cid": "bafkreihhebpiuuitiw6n72lx4iokwcqzbu24feyc72khnjgrhe57jmvcbq",
       "mediaType": "text/html"
@@ -51,7 +51,7 @@
       "mediaType": "text/javascript"
     },
     "runtime/holo-spaces-hf-fetch.mjs": {
-      "sha256": "b99efb2a215cc7ba6731d12d06a2bbe607aa1950877eac25debb4ab0201104f9",
+      "sha256": "41c210d503c17357559a3885488a7d36d6be5db40582b26fd2e7f218f06bd9a3",
       "bytes": 12888,
       "cid": "bafkreicbyiinka6bonlvlgryqveiu7jw227f3nafqkzg7uxh6impa26zum",
       "mediaType": "text/javascript"
