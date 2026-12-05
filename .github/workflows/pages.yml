@@ -561,7 +561,7 @@ jobs:
     name: a Hugging Face client works with Hugging Face switched off
     needs: deploy
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -573,6 +573,21 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: 22
+      - name: Wait until holohub.io serves what was just published
+        # The server's node fetches a new site root from IPFS after it is published, and until it holds the holo its
+        # gateway answers 504 (2026-12-05, twice in four merges). A bounded wait, so a site that never comes up still fails.
+        shell: bash
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 60); do
+            holo=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 https://holohub.io/app/app.holo || true)
+            index=$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 https://holohub.io/data/index/root.json || true)
+            [ "$holo" = 200 ] && [ "$index" = 200 ] && { echo "holohub.io serves the site after $i tries"; exit 0; }
+            echo "try $i: app.holo $holo, root.json $index"
+            sleep 10
+          done
+          echo "::error::holohub.io did not serve the published holo and index within 10 minutes"
+          exit 1
       - name: The edge answers from the signed index alone, with Hugging Face drained
         shell: bash
         run: |
