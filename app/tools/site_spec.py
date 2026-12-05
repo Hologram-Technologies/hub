@@ -275,7 +275,7 @@ SCREENS = {
         # taken from the head of the list below, so the order the panel draws
         # them in - Foundry's own - and the one the site opens on are two
         # decisions rather than one accident of position.
-        "wallpaper": "Q1p7bh3SHj8",
+        "wallpaper": "t7EL2iG3jMc",
         "wallpapers": [
             {"file": 'E0AHdsENmDg', "id": 'E0AHdsENmDg', "alt": 'The Milky Way in blue and violet',
 
