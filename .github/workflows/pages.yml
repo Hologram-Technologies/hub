@@ -71,7 +71,18 @@ jobs:
           node bootstrap/brand-sync.mjs --check
           python3 -I bootstrap/brand-fonts.py --check
           node bootstrap/frame-sync.mjs --check
-      - name: Build and verify the holo through the locked SDK
+      - name: Take the kernel an earlier run built from the same inputs
+        # The holo is a function of app/, the SDK image prismpm.lock pins, the Justfile and the Rust toolchain, so a build
+        # is named by the hash of exactly those files. Every consumer loads it through the kernel, which checks its digests
+        # and replays every example, so an entry that is not what its key says fails loudly. Main's runs fill the cache
+        # every pull request reads.
+        id: kernel_restore
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: app/.prism/build
+          key: kernel-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('app/**', '!app/.prism/**', 'prismpm.lock', 'Justfile', 'rust-toolchain.toml') }}
+      - name: Build the kernel through the locked SDK
+        if: steps.kernel_restore.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -96,6 +107,27 @@ jobs:
             --env HOME=/tmp/prismpm-home \
             --env PRISMPM_EPHEMERAL_HOME=1 \
             "$image" just app
+      - name: Keep the kernel for every later run with the same inputs
+        if: steps.kernel_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: app/.prism/build
+          key: ${{ steps.kernel_restore.outputs.cache-primary-key }}
+      - name: Place the holo
+        id: place
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          holos=(app/.prism/build/*/*.holo)
+          if [[ ${#holos[@]} -ne 1 ]]; then
+            printf 'expected one holo, found %d\n' "${#holos[@]}" >&2
+            exit 64
+          fi
+          mkdir -p "$RUNNER_TEMP/kernel"
+          cp "${holos[0]}" "$RUNNER_TEMP/kernel/app.holo"
+          echo "path=$RUNNER_TEMP/kernel/app.holo" >> "$GITHUB_OUTPUT"
+          echo "kernel: ${{ steps.kernel_restore.outputs.cache-hit == 'true' && 'reused from an earlier build of the same inputs' || 'built' }}, $(sha256sum < "${holos[0]}" | cut -c1-16)"
       - name: Find the holo
         id: holo
         shell: bash
@@ -434,8 +466,11 @@ jobs:
           # whatever volume it is given. The container holds only this node and
           # the site, read only.
           docker run -d --name ipfs --user 0:0 --entrypoint sh -v "$RUNNER_TEMP/pages:/site:ro" "$KUBO" -c 'ipfs init --profile=server >/dev/null && exec ipfs daemon' >/dev/null
-          for _ in $(seq 1 60); do docker exec ipfs ipfs id >/dev/null 2>&1 && break; sleep 1; done
-          docker exec ipfs ipfs id >/dev/null 2>&1 || { docker logs ipfs 2>&1 | tail -20; exit 1; }
+          # Readiness is read from the daemon's own log: `ipfs id` asked before the API is up opens the repository
+          # itself, and if it holds repo.lock as the daemon starts, the daemon exits ("someone else has the lock",
+          # 2026-12-05).
+          for _ in $(seq 1 120); do docker logs ipfs 2>&1 | grep -q "Daemon is ready" && break; sleep 1; done
+          docker logs ipfs 2>&1 | grep -q "Daemon is ready" || { docker logs ipfs 2>&1 | tail -20; exit 1; }
           root=$(docker exec ipfs ipfs add -r -Q --cid-version=1 --raw-leaves=true /site)
           # Kept connected to the server's node, which fetches the site from here.
           docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null

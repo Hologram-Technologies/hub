@@ -3895,3 +3895,21 @@ software passkey: 11 cases. The live lookups answer `openai-community` and
 | Defect | Rejected with |
 | --- | --- |
 | the per-file byte check removed, `if (false) refuse(` | `tests/publish/ledger.mjs`: `Missing expected rejection` for a directory whose `model.safetensors` differs; and `publish_hk_71`: `must check every file's bytes against the signed root`; restored, all 11 cases pass |
+
+## CI: the kernel is built once per distinct input
+
+Measured 2026-12-05 over recent pull requests: the two Hugging Face client jobs
+took 23 and 22 minutes, of which building the kernel through the SDK was 16 to
+23, twice per pull request, on inputs most pull requests do not touch.
+The kernel steps in those workflows name the build by the hash of exactly its inputs
+(`app/**` but `app/.prism`, `prismpm.lock`, `Justfile`, `rust-toolchain.toml`),
+builds it only when no earlier run built those inputs, and is used by `edge`,
+`runner` and `pages`; main's deploys fill the cache pull requests read.
+
+A cached holo is never trusted for being cached: every consumer loads it
+through the kernel, which checks its identity and replays its examples.
+
+| Defect | Rejected with |
+| --- | --- |
+| the published holo with one bit flipped at byte 20,000, then at 168,000 | `start()` in `edge/edge.mjs`: `the kernel's holo failed its identity check`, both |
+| one bit flipped at byte 200, 84,484 and 140,000 | refused before identity: `section 7 overruns the archive body`, `model document is not JSON`, `guest does not compile`; the intact holo starts and replays 99 examples |

@@ -15,14 +15,21 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  # A new push to a pull request supersedes the run of the last one.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   runner:
     name: a Hugging Face client sees no difference, and every byte is checked
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -107,10 +114,18 @@ jobs:
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/hf"
           "$RUNNER_TEMP/hf/bin/pip" install --quiet huggingface_hub==2.4.0 hf_xet==1.8.0
-      - name: Build this revision's kernel through the locked SDK
-        # The surface the edge routes by, and how each request is answered, are
-        # the kernel's (HK-31, HK-32), so the runner, which answers through the edge, is tested against the kernel
-        # this revision builds rather than the one Pages last published.
+      - name: Take the kernel an earlier run built from the same inputs
+        # The holo is a function of app/, the SDK image prismpm.lock pins, the Justfile and the Rust toolchain, so a build
+        # is named by the hash of exactly those files. Every consumer loads it through the kernel, which checks its digests
+        # and replays every example, so an entry that is not what its key says fails loudly. Main's runs fill the cache
+        # every pull request reads.
+        id: kernel_restore
+        uses: actions/cache/restore@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: app/.prism/build
+          key: kernel-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('app/**', '!app/.prism/**', 'prismpm.lock', 'Justfile', 'rust-toolchain.toml') }}
+      - name: Build the kernel through the locked SDK
+        if: steps.kernel_restore.outputs.cache-hit != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -135,6 +150,17 @@ jobs:
             --env HOME=/tmp/prismpm-home \
             --env PRISMPM_EPHEMERAL_HOME=1 \
             "$image" just app
+      - name: Keep the kernel for every later run with the same inputs
+        if: steps.kernel_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: app/.prism/build
+          key: ${{ steps.kernel_restore.outputs.cache-primary-key }}
+      - name: Place the holo
+        id: place
+        shell: bash
+        run: |
+          set -euo pipefail
           shopt -s nullglob
           holos=(app/.prism/build/*/*.holo)
           if [[ ${#holos[@]} -ne 1 ]]; then
@@ -143,6 +169,11 @@ jobs:
           fi
           mkdir -p "$RUNNER_TEMP/kernel"
           cp "${holos[0]}" "$RUNNER_TEMP/kernel/app.holo"
+          echo "path=$RUNNER_TEMP/kernel/app.holo" >> "$GITHUB_OUTPUT"
+          echo "kernel: ${{ steps.kernel_restore.outputs.cache-hit == 'true' && 'reused from an earlier build of the same inputs' || 'built' }}, $(sha256sum < "${holos[0]}" | cut -c1-16)"
+      - name: Serve the kernel to the steps below
+        shell: bash
+        run: |
           (cd "$RUNNER_TEMP/kernel" && python3 -m http.server 8790 --bind 127.0.0.1 > /dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8790/app.holo && break; sleep 1; done
       - name: The client sees what huggingface.co would have shown it
