@@ -3901,7 +3901,7 @@ software passkey: 11 cases. The live lookups answer `openai-community` and
 Measured 2026-12-05 over recent pull requests: the two Hugging Face client jobs
 took 23 and 22 minutes, of which building the kernel through the SDK was 16 to
 23, twice per pull request, on inputs most pull requests do not touch.
-`.github/actions/kernel` names the build by the hash of exactly its inputs
+The kernel steps in those workflows name the build by the hash of exactly its inputs
 (`app/**` but `app/.prism`, `prismpm.lock`, `Justfile`, `rust-toolchain.toml`),
 builds it only when no earlier run built those inputs, and is used by `edge`,
 `runner` and `pages`; main's deploys fill the cache pull requests read.
