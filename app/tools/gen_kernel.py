@@ -263,8 +263,18 @@ def read_answer():
         kinds = sorted({k2 for j, k2, _, _ in PUBLIC_ROWS if j == i})
         return chain([("(kind =? %d)" % kk, by_method(i, kk)) for kk in kinds], "0")
 
+    # The operations are split in halves by `op <? m` until at most eight are
+    # left, then tested one by one, so the depth grows with the logarithm of
+    # the surface and not with its length: a chain over 85 operations is too
+    # large for the SDK's exporter to parse (measured 2026-12-05: TooLarge).
+    def by_op(ops):
+        if len(ops) <= 8:
+            return chain([("(op =? %d)" % i, by_kind(i)) for i in ops], "0")
+        half = len(ops) // 2
+        return "(if (op <? %d) then %s else %s)" % (ops[half], by_op(ops[:half]), by_op(ops[half:]))
+
     ops = sorted({j for j, _, _, _ in PUBLIC_ROWS})
-    return defn("readAnswer", ROUTE_PARAMS, "Nat", chain([("(op =? %d)" % i, by_kind(i)) for i in ops], "0"))
+    return defn("readAnswer", ROUTE_PARAMS, "Nat", by_op(ops))
 
 
 def ref_route(method, kind, op):

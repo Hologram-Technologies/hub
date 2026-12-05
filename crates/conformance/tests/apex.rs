@@ -75,7 +75,7 @@ fn apex_hk_30() {
     // The Hugging Face dialect is the one a tool speaks to the apex, and the record sends it to this repository's edge.
     assert!(
         routes.contains(
-            "path_regexp edge ^(/api/|/(datasets/|spaces/)?([^/]+/)?[^/]+/resolve/|/(datasets/)?[^/]+/[^/]+/user-access-report$)"
+            r"path_regexp edge ^(/api/|/(datasets/|spaces/)?([^/]+/)?[^/]+/(resolve|raw)/|/(datasets/)?[^/]+/[^/]+/user-access-report$|/docs/.+\.md$|/docs/[^/]+/llms(-full)?(/[^/]+)?\.txt$|/papers/[^/]+\.md$)"
         )
             && routes.contains("reverse_proxy hub-edge:8787"),
         "the route record must send the Hugging Face dialect to this repository's edge"
@@ -510,4 +510,73 @@ fn apex_hk_64() {
             "the route record must proxy nothing to GitHub: {line}"
         );
     }
+}
+
+/// `HK-72`: Every read huggingface.co answers a client with no token for users, organizations, collections, papers, daily papers, documentation and its search, kernels, buckets, containers, job hardware, provider mappings, agent harnesses and tasks, raw file reads, and the documentation and papers as Markdown and llms.txt, holohub.io answers with huggingface.co's own answer, unchanged
+#[test]
+fn apex_hk_72() {
+    // The kernel's surface names each read, relayed unchanged; appended, so no
+    // earlier row's operation number moved.
+    let spec = read("app/tools/site_spec.py");
+    for path in [
+        "/api/agent-harnesses",
+        "/api/users/{username}/overview",
+        "/api/users/{username}/likes",
+        "/api/organizations/{name}/members",
+        "/api/organizations/{name}/overview",
+        "/api/collections",
+        "/api/collections/{namespace}/{slug}",
+        "/api/papers/search",
+        "/api/papers/{paperId}",
+        "/api/daily_papers",
+        "/api/docs/search",
+        "/api/kernels",
+        "/api/jobs/hardware",
+        "/api/tasks",
+        "/api/arxiv/{paperId}/repos",
+        "/papers/{paperId}.md",
+        "/docs/{path}",
+    ] {
+        assert!(
+            spec.contains(&format!("((\"GET\",), \"{path}\", (), \"relay\", ")),
+            "the kernel's surface must relay GET {path}"
+        );
+    }
+    assert!(
+        spec.contains(
+            "((\"GET\",), \"/{prefix}{namespace}/{repo}/raw/{rev}/{path}\", ALL, \"relay\", False,"
+        ),
+        "the kernel's surface must relay raw file reads for models, datasets and Spaces"
+    );
+    let first = spec
+        .find("\"/api/agent-harnesses\"")
+        .expect("the agent harnesses row");
+    let earlier = spec
+        .find("\"/api/{type}/{name}/refs\"")
+        .expect("the last row before HK-72");
+    assert!(
+        earlier < first,
+        "the reads are appended after every earlier row, so no operation number moves"
+    );
+    // The route record sends raw reads and the text agents read to the edge,
+    // and never a documentation page asked for as HTML.
+    let routes = routes();
+    for needed in [
+        "[^/]+/(resolve|raw)/",
+        r"|/docs/.+\.md$",
+        r"|/docs/[^/]+/llms(-full)?(/[^/]+)?\.txt$",
+        r"|/papers/[^/]+\.md$",
+    ] {
+        assert!(
+            routes.contains(needed),
+            "the route record must send {needed} to the edge"
+        );
+    }
+    // The behaviour: each read asked of huggingface.co and of the edge on
+    // this revision's kernel, compared, on every change.
+    assert!(
+        read(".github/workflows/edge.yml")
+            .contains("node tests/edge/public-reads.mjs http://127.0.0.1:8790/app.holo"),
+        "the edge workflow must compare the public reads with huggingface.co"
+    );
 }
