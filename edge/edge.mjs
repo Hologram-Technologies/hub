@@ -368,7 +368,7 @@ function resolveRequest({ repo, revisionKind, refFound, requested, commit, entry
 // ---------------------------------------------------------------- HTTP
 const CORS = {
   "access-control-allow-origin": "*",
-  "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, x-hub-source, x-hub-partial, link, accept-ranges, content-range, x-xet-cas-url, x-xet-access-token, x-xet-token-expiration",
+  "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, x-hub-source, x-hub-partial, link, accept-ranges, content-range, x-xet-cas-url, x-xet-access-token, x-xet-token-expiration, mcp-session-id, mcp-protocol-version, www-authenticate",
 };
 function refuse(answer, method) {
   const d = dialect.get(answer) ?? dialect.get("other");
@@ -675,6 +675,12 @@ function quicksearch(url) {
 async function passthrough(request, url, upstreamPath) {
   const target = `${HF}${upstreamPath}${url.search}`;
   const init = { method: request.method, headers: { accept: request.headers.get("accept") ?? "application/json" } };
+  // MCP over streamable HTTP (HK-73) carries its session, protocol version and
+  // stream resume point in headers; the session is Hugging Face's, so they pass
+  // through both ways unchanged.
+  for (const h of ["mcp-session-id", "mcp-protocol-version", "last-event-id"]) {
+    if (request.headers.get(h)) init.headers[h] = request.headers.get(h);
+  }
   if (request.method === "POST") {
     init.body = await request.text();
     init.headers["content-type"] = request.headers.get("content-type") ?? "application/x-www-form-urlencoded";
@@ -686,11 +692,16 @@ async function passthrough(request, url, upstreamPath) {
   const headers = { ...CORS, "content-type": r.headers.get("content-type") ?? "application/json", "cache-control": "no-store" };
   const location = r.headers.get("location");
   if (location) headers.location = location.startsWith(HF) ? url.origin + location.slice(HF.length) : location;
+  // An MCP session begins on an answer that may be a stream, so its headers are
+  // taken before a stream is passed on.
+  for (const h of ["mcp-session-id", "mcp-protocol-version", "www-authenticate"]) {
+    if (r.headers.get(h)) headers[h] = r.headers.get(h);
+  }
   // Events and metrics are streams that do not end; they are passed on as they arrive.
   if (headers["content-type"].includes("text/event-stream")) {
     return new Response(request.method === "HEAD" ? null : r.body, { status: r.status, headers });
   }
-  for (const h of ["x-error-code", "x-error-message", "x-total-count", "x-xet-cas-url", "x-xet-access-token", "x-xet-token-expiration"]) {
+  for (const h of ["x-error-code", "x-error-message", "x-total-count", "x-xet-cas-url", "x-xet-access-token", "x-xet-token-expiration", "mcp-session-id", "mcp-protocol-version", "www-authenticate"]) {
     if (r.headers.get(h)) headers[h] = r.headers.get(h);
   }
   const link = r.headers.get("link");
