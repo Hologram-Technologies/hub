@@ -43,3 +43,11 @@ Feature: apex
     Then the edge loads the kernel and the signed index from the site IPNS name through the server own IPFS node
     And the runner and the edge read them from holohub.io by default, naming no GitHub host
     And the route record proxies nothing to GitHub
+
+  @HK-72 @build
+  Scenario: Every read huggingface.co answers a client with no token for users, organizations, collections, papers, daily papers, documentation and its search, kernels, buckets, containers, job hardware, provider mappings, agent harnesses and tasks, raw file reads, and the documentation and papers as Markdown and llms.txt, holohub.io answers with huggingface.co's own answer, unchanged
+    Given the edge running this revision's kernel, and huggingface.co
+    When each public read is asked of both: users, organizations, collections, papers and their search, daily papers, documentation and its search, kernels, job hardware, tasks, raw file reads, and the documentation and papers as Markdown and llms.txt
+    Then the edge answers every one with huggingface.co's own status and the same shape, and refuses none as an owner's read
+    And the kernel's surface relays each read, appended after every earlier row so no operation number moves
+    And the route record sends raw reads and that text to the edge, and never a documentation page asked for as HTML
