@@ -71,31 +71,9 @@ jobs:
           node bootstrap/brand-sync.mjs --check
           python3 -I bootstrap/brand-fonts.py --check
           node bootstrap/frame-sync.mjs --check
-      - name: Build and verify the holo through the locked SDK
-        shell: bash
-        run: |
-          set -euo pipefail
-          image=$(sed -n 's/.*"sdk_image":"\([^"]*\)".*/\1/p' prismpm.lock)
-          if [[ ! $image =~ ^[a-z0-9.-]+(:[0-9]{1,5})?/[a-z0-9./_-]+@sha256:[0-9a-f]{64}$ ]]; then
-            printf '%s\n' 'prismpm.lock does not select an immutable SDK image' >&2
-            exit 64
-          fi
-          docker_config=$(mktemp -d)
-          trap 'rm -rf "$docker_config"' EXIT
-          printf '{}\n' >"$docker_config/config.json"
-          docker run --rm \
-            --user "$(id -u):$(id -g)" \
-            --group-add "$(stat -c '%g' /var/run/docker.sock)" \
-            --tmpfs /tmp:rw,exec,nosuid,size=2g \
-            --volume "$PWD:$PWD" \
-            --volume /var/run/docker.sock:/var/run/docker.sock \
-            --volume "$docker_config:/tmp/prismpm-home/.docker:ro" \
-            --workdir "$PWD" \
-            --env DOCKER_CONFIG=/tmp/prismpm-home/.docker \
-            --env BUILDX_CONFIG=/tmp/prismpm-buildx \
-            --env HOME=/tmp/prismpm-home \
-            --env PRISMPM_EPHEMERAL_HOME=1 \
-            "$image" just app
+      - name: Build and verify the holo through the locked SDK, or take it from an earlier build of the same inputs
+        # Main's builds fill the cache every pull request reads (.github/actions/kernel).
+        uses: ./.github/actions/kernel
       - name: Find the holo
         id: holo
         shell: bash
