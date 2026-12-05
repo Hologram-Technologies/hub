@@ -82,7 +82,7 @@ is not listed (`claimFirstHolds`), for every input.
 ## The ledger
 
 The hub records claims and signed releases in its ledger
-(`deploy/publish/ledger.mjs`, HK-71), served at `https://gethologram.ai/_hologram/ledger`:
+(`deploy/publish/ledger.mjs`, HK-71), served at `https://holohub.io/_hologram/ledger`:
 
 | Route | Takes |
 | --- | --- |

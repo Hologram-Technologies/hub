@@ -357,7 +357,7 @@ fn publish_hk_71() {
         "the publish service must serve the ledger with the real sources"
     );
     assert!(
-        read("deploy/caddy/gethologram.ai.caddy").contains("handle /_hologram/ledger* {"),
+        read("deploy/caddy/holohub.io.caddy").contains("handle /_hologram/ledger* {"),
         "the route record must route the ledger to the service"
     );
     assert!(
