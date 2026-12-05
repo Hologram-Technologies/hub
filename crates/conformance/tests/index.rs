@@ -1152,3 +1152,82 @@ fn index_hk_63() {
         "tools/uor-sweep.mjs must plan the repositories manifests/onnx.txt lists"
     );
 }
+
+/// `HK-70`: A unified-space record (uor/plato-record/1) is named in the signed index root only when every file it names, fetched from its holders, is the BLAKE3 the record states, and its map, applied in integers, carries every concept onto its own counterpart in the shared space; a changed address, a map that breaks the mapping, a holder with nothing and another spec are each refused for that reason.
+#[test]
+fn index_hk_70() {
+    let tool = without_comments("tools/plato.mjs");
+    let check = without_comments("tests/plato/check.mjs");
+    let index = without_comments("tools/index.mjs");
+    let pages = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.github/workflows/pages.yml"),
+    )
+    .expect("pages.yml reads");
+
+    // A file is accepted only as the bytes its address names, and the mapping only when every concept lands
+    // on its own counterpart; both refusals stop the record.
+    for (needed, why) in [
+        (
+            "if (have !== want) throw new Error(",
+            "refuse a file that is not the BLAKE3 the record names",
+        ),
+        (
+            "if (!own.every(Boolean)) throw new Error(",
+            "refuse a map that carries a concept nearest another",
+        ),
+        (
+            "throw new Error(`no holder serves ${path}`);",
+            "refuse a record whose files no holder serves",
+        ),
+        (
+            "let acc = 0n;",
+            "carry concepts in integers, as the operator that produced the verdict does",
+        ),
+    ] {
+        assert!(
+            tool.contains(needed),
+            "tools/plato.mjs must {why}: `{needed}`"
+        );
+    }
+    assert!(
+        !tool.contains("parseFloat") && !tool.contains("Math."),
+        "tools/plato.mjs must not compute the mapping in floating point"
+    );
+    // Each planted case is refused for its own reason, and the committed records pass.
+    for case in [
+        "a changed map address",
+        "a random map",
+        "a holder with nothing",
+        "another spec",
+    ] {
+        assert!(
+            check.contains(&format!("await expect(\"{case}\"")),
+            "tests/plato/check.mjs must plant `{case}`"
+        );
+    }
+    // The root names the verified records, so its signature covers them.
+    assert!(
+        index.contains("join(out, \"plato.json\")")
+            && index.contains(
+                "  plato,
+};"
+            ),
+        "tools/index.mjs must name the verified records in the signed root"
+    );
+    // The build checks, then verifies, then indexes, then signs: in that order.
+    let at = |s: &str| {
+        pages
+            .find(s)
+            .unwrap_or_else(|| panic!("pages.yml must run `{s}`"))
+    };
+    let (checked, verified, indexed, signed) = (
+        at("node tests/plato/check.mjs"),
+        at("node tools/plato.mjs manifests/plato.txt \"$RUNNER_TEMP/index\""),
+        at("node tools/index.mjs \"$RUNNER_TEMP/index\""),
+        at("subject-path: ${{ runner.temp }}/index/root.json"),
+    );
+    assert!(
+        checked < verified && verified < indexed && indexed < signed,
+        "pages.yml must check the planted cases, verify the records, index them and only then sign the root"
+    );
+}

@@ -118,3 +118,9 @@ Feature: index
     Then a budget of nothing streams nothing and names every weight file as waiting for the sweep
     And a second full run keeps every file unread and publishes the same shards, and --only mints one share
     And the sweep keeps its rows under the cache key the deploy restores, and the deploy streams at most its budget
+
+  @HK-70 @build
+  Scenario: A unified-space record (uor/plato-record/1) is named in the signed index root only when every file it names, fetched from its holders, is the BLAKE3 the record states, and its map, applied in integers, carries every concept onto its own counterpart in the shared space; a changed address, a map that breaks the mapping, a holder with nothing and another spec are each refused for that reason.
+    Given the fixture HK-70 needs
+    When the suite exercises HK-70
+    Then A unified-space record (uor/plato-record/1) is named in the signed index root only when every file it names, fetched from its holders, is the BLAKE3 the record states, and its map, applied in integers, carries every concept onto its own counterpart in the shared space; a changed address, a map that breaks the mapping, a holder with nothing and another spec are each refused for that reason.

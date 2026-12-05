@@ -204,6 +204,15 @@ jobs:
           path: ${{ runner.temp }}/index
           key: index-${{ hashFiles('tools/index.mjs', 'manifests/models.txt', 'manifests/owners.txt', 'manifests/onnx.txt', 'tools/blake3.mjs', 'web/piece-hash.wasm', 'web/piece-hash.mjs', 'web/pieces.mjs') }}-${{ github.run_id }}
           restore-keys: index-${{ hashFiles('tools/index.mjs', 'manifests/models.txt', 'manifests/owners.txt', 'manifests/onnx.txt', 'tools/blake3.mjs', 'web/piece-hash.wasm', 'web/piece-hash.mjs', 'web/pieces.mjs') }}-
+      - name: Unified-space records hold their bytes and their mapping
+        # HK-70: each record's files are fetched from its holders and must be the BLAKE3 it names, and its map
+        # must carry every concept onto its own; the planted cases must each be refused. Then the verified
+        # records are listed for tools/index.mjs to name in the signed root.
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/plato/check.mjs
+          node tools/plato.mjs manifests/plato.txt "$RUNNER_TEMP/index"
       - name: Index the catalog's models
         shell: bash
         run: |

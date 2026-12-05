@@ -32,6 +32,7 @@
 // allows anonymous clients 500 calls per 5 minutes; this makes at most one a
 // second.
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { blake3Hex, blake3Stream } from "./blake3.mjs";
@@ -358,6 +359,9 @@ for (let i = 0; i * SHARD_ROWS < ordered.length; i++) {
   browse.push({ path: `browse/${i}.json`, rows: page.length, sha256: sha256(bytes), blake3: blake3Hex(bytes) });
 }
 
+// Unified-space records (HK-70): tools/plato.mjs verifies each and lists it in plato.json before this runs. The
+// root names them by both hashes, so the signature over the root covers them as it covers every release record.
+const plato = existsSync(join(out, "plato.json")) ? JSON.parse(await readFile(join(out, "plato.json"), "utf8")) : [];
 const root = {
   format: "hologram.hub.index/v2",
   catalog: sha256(catalog),
@@ -366,6 +370,7 @@ const root = {
   rules: rulesVersion,
   browse,
   records,
+  plato,
 };
 await writeFile(join(out, "root.json"), JSON.stringify(root));
 // The kernel calls a record complete when it holds all ten fields; the build
