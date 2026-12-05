@@ -75,7 +75,7 @@ fn apex_hk_30() {
     // The Hugging Face dialect is the one a tool speaks to the apex, and the record sends it to this repository's edge.
     assert!(
         routes.contains(
-            r"path_regexp edge ^(/api/|/(datasets/|spaces/)?([^/]+/)?[^/]+/(resolve|raw)/|/(datasets/)?[^/]+/[^/]+/user-access-report$|/docs/.+\.md$|/docs/[^/]+/llms(-full)?(/[^/]+)?\.txt$|/papers/[^/]+\.md$)"
+            r"path_regexp edge ^(/api/|/(datasets/|spaces/)?([^/]+/)?[^/]+/(resolve|raw)/|/(datasets/)?[^/]+/[^/]+/user-access-report$|/docs/.+\.md$|/docs/[^/]+/llms(-full)?(/[^/]+)?\.txt$|/papers/[^/]+\.md$|/mcp$)"
         )
             && routes.contains("reverse_proxy hub-edge:8787"),
         "the route record must send the Hugging Face dialect to this repository's edge"
@@ -578,5 +578,55 @@ fn apex_hk_72() {
         read(".github/workflows/edge.yml")
             .contains("node tests/edge/public-reads.mjs http://127.0.0.1:8790/app.holo"),
         "the edge workflow must compare the public reads with huggingface.co"
+    );
+}
+
+/// `HK-73`: holohub.io/mcp answers an MCP client as huggingface.co/mcp does: over streamable HTTP, initialize opens a session whose mcp-session-id the edge carries both ways, and tools/list in that session lists huggingface.co's tools with their input schemas unchanged
+#[test]
+fn apex_hk_73() {
+    // The kernel's surface relays /mcp for the two methods streamable HTTP uses.
+    assert!(
+        read("app/tools/site_spec.py")
+            .contains("((\"POST\", \"GET\"), \"/mcp\", (), \"relay\", False,"),
+        "the kernel's surface must relay POST and GET /mcp"
+    );
+    assert!(
+        routes().contains(r"|/mcp$)"),
+        "the route record must send /mcp to the edge"
+    );
+    // The edge carries the session both ways, also on an answer that is a stream.
+    let edge = read("edge/edge.mjs");
+    for (needed, why) in [
+        (
+            r#"for (const h of ["mcp-session-id", "mcp-protocol-version", "last-event-id"]) {"#,
+            "send the client's session, version and resume point upstream",
+        ),
+        (
+            r#"for (const h of ["mcp-session-id", "mcp-protocol-version", "www-authenticate"]) {"#,
+            "return the session before a stream is passed on",
+        ),
+        (
+            "mcp-session-id, mcp-protocol-version, www-authenticate\"",
+            "let a browser client read the session header",
+        ),
+    ] {
+        assert!(edge.contains(needed), "edge/edge.mjs must {why}");
+    }
+    let session = edge
+        .find(
+            r#"for (const h of ["mcp-session-id", "mcp-protocol-version", "www-authenticate"]) {"#,
+        )
+        .unwrap();
+    let stream = edge
+        .find("if (headers[\"content-type\"].includes(\"text/event-stream\")) {")
+        .unwrap();
+    assert!(
+        session < stream,
+        "the session header must be taken before a stream answer returns"
+    );
+    assert!(
+        read(".github/workflows/edge.yml")
+            .contains("node tests/edge/mcp.mjs http://127.0.0.1:8790/app.holo"),
+        "the edge workflow must speak MCP to the edge and to huggingface.co"
     );
 }
