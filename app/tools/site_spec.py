@@ -255,7 +255,7 @@ SCREENS = {
         "docsRoute": ROUTE["docs"],
     },
     "chrome": {
-        "brand": "Hologram",
+        "brand": "HoloHub",
         "api": API,
         "nav": [dict(n, route=ROUTE[n["route"]]) if "route" in n else n for n in NAV],
         "theme": "Theme",
@@ -417,7 +417,7 @@ SCREENS = {
             ["FLUX", "black-forest-labs"], ["BGE", "BAAI"],
             ["Sentence Transformers", "sentence-transformers"],
         ],
-        "familyTitle": "{label}: {n} models on Hologram",
+        "familyTitle": "{label}: {n} models on HoloHub",
         "stars": "{n} stars",
     },
     "models": {

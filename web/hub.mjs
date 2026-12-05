@@ -652,7 +652,7 @@ function drawChrome() {
     return `<a data-in data-section="${esc(to.replace(/\/$/, ""))}" href="${href(to)}">${esc(n.label)}${icon}</a>`;
   }).join("");
   const modes = chrome.themes.map(([key, label, ic]) => `<button type="button" class="mode" role="radio" aria-checked="false" data-theme-mode="${esc(key)}">${ICON[ic]}<span>${esc(label)}</span></button>`).join("");
-  const lockup = (tone, cls) => `<img class="mark ${cls}" src="logos/Hologram_Logomark_${tone}.svg" alt="" width="32" height="32" /><img class="word ${cls}" src="logos/Hologram_Wordmark_${tone}.svg" alt="${esc(chrome.brand)}" width="172" height="16" />`;
+  const lockup = (tone, cls) => `<img class="mark ${cls}" src="logos/Hologram_Logomark_${tone}.svg" alt="" width="32" height="32" /><img class="word ${cls}" src="logos/HoloHub_Wordmark_${tone}.svg" alt="${esc(chrome.brand)}" width="171" height="16" />`;
   const p = chrome.photos;
   const s = chrome.search;
   // The chip says what this visitor would actually press.
