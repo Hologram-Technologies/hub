@@ -1,7 +1,7 @@
 //! The `apex` suite: one test per scenario in `features/suites/apex.feature`.
 //!
-//! gethologram.ai answers only from this repository: the edge, the Spaces and
-//! their object store by the routes in `deploy/caddy/gethologram.ai.caddy`, and
+//! holohub.io answers only from this repository: the edge, the Spaces and
+//! their object store by the routes in `deploy/caddy/holohub.io.caddy`, and
 //! everything else from this repository's site. A command the site prints is a
 //! promise about what the apex answers, so this reads every command in the
 //! site's model as generated and the route record that serves it.
@@ -14,7 +14,7 @@ fn read(path: &str) -> String {
 /// The route record with its `#` comments removed, so a route named only in a
 /// comment cannot satisfy the test.
 fn routes() -> String {
-    read("deploy/caddy/gethologram.ai.caddy")
+    read("deploy/caddy/holohub.io.caddy")
         .lines()
         .filter(|line| !line.trim_start().starts_with('#'))
         .collect::<Vec<_>>()
@@ -60,7 +60,7 @@ fn apex_path(command: &str) -> Option<String> {
     let url = url
         .trim_start_matches("https://")
         .trim_start_matches("http://");
-    let rest = url.strip_prefix("gethologram.ai")?;
+    let rest = url.strip_prefix("holohub.io")?;
     Some(if rest.is_empty() {
         "/".to_string()
     } else {
@@ -135,8 +135,8 @@ fn answered(path: &str, routes: &str) -> bool {
         || (path == "/" && block(routes, HTTPS).contains(&tool_route()))
 }
 
-const HTTPS: &str = "gethologram.ai, hub.uor.foundation {";
-const HTTP: &str = "http://gethologram.ai, http://hub.uor.foundation {";
+const HTTPS: &str = "holohub.io, hub.uor.foundation {";
+const HTTP: &str = "http://holohub.io, http://hub.uor.foundation {";
 
 /// One site block of the record, every line trimmed, from its address line to
 /// the next site block's or the end. A block that is absent is empty.
@@ -198,7 +198,7 @@ fn guide(site: &str) -> Vec<String> {
         .collect()
 }
 
-/// `HK-33`: A tool that asks the apex for its bare name, curl gethologram.ai over http or https, gets a plain-text guide published as a static file and written from the home screen's model, every curl in it reaches a route the apex answers, and the home page prints that command
+/// `HK-33`: A tool that asks the apex for its bare name, curl holohub.io over http or https, gets a plain-text guide published as a static file and written from the home screen's model, every curl in it reaches a route the apex answers, and the home page prints that command
 #[test]
 fn apex_hk_33() {
     let site = read("app/src/Site.lex.tex");
@@ -209,8 +209,8 @@ fn apex_hk_33() {
         .expect("the model has a home screen")
         .replace("\\\"", "\"");
     assert!(
-        home.contains("\"command\":\"curl gethologram.ai\""),
-        "the home screen must print curl gethologram.ai"
+        home.contains("\"command\":\"curl holohub.io\""),
+        "the home screen must print curl holohub.io"
     );
 
     let lines = guide(&home);
@@ -315,7 +315,7 @@ fn apex_hk_34() {
     );
 }
 
-/// `HK-57`: gethologram.ai is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS
+/// `HK-57`: holohub.io is published only from this repository: every build of main lists each file of the site with its SHA-256, adds the site to IPFS and signs its root as main's workflow, and the server publishes under the site IPNS name only a root signed later than the one it serves whose every file is the bytes that list names, fetched over IPFS
 #[test]
 fn apex_hk_57() {
     // The build lists the site it uploads, and only main's build deploys.
@@ -367,7 +367,7 @@ fn apex_hk_57() {
             "sign it as a site root",
         ),
         (
-            r#"node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://gethologram.ai/_hologram/publish"#,
+            r#"node tools/site-publish.mjs "$RUNNER_TEMP/site-root.json" "$SITE_BUNDLE" https://holohub.io/_hologram/publish"#,
             "ask the domain's publish service",
         ),
         (
@@ -452,7 +452,7 @@ fn apex_hk_57() {
         "the service must publish under the gethologram key, reachable as hub-publish"
     );
     assert!(
-        read("deploy/caddy/gethologram.ai.caddy").contains("handle /_hologram/publish* {"),
+        read("deploy/caddy/holohub.io.caddy").contains("handle /_hologram/publish* {"),
         "the route record must route the publish requests to the service"
     );
     assert!(
@@ -467,12 +467,12 @@ fn apex_hk_57() {
         "the route record must serve the site's IPNS name"
     );
     assert!(
-        read("deploy/caddy/gethologram.ai.caddy").contains("deploy/publish/"),
+        read("deploy/caddy/holohub.io.caddy").contains("deploy/publish/"),
         "the route record must name what publishes the site"
     );
 }
 
-/// `HK-64`: Serving gethologram.ai takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from gethologram.ai
+/// `HK-64`: Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io
 #[test]
 fn apex_hk_64() {
     // The name the route record serves the site under.
@@ -494,8 +494,8 @@ fn apex_hk_64() {
     for path in ["edge/serve.mjs", "runner/serve.mjs", "runner/pull.mjs"] {
         let source = read(path);
         assert!(
-            source.contains("const SITE = \"https://gethologram.ai\";"),
-            "{path} must read the kernel and the index from gethologram.ai by default"
+            source.contains("const SITE = \"https://holohub.io\";"),
+            "{path} must read the kernel and the index from holohub.io by default"
         );
         assert!(
             !source.contains("github.io") && !source.contains("github.com"),
@@ -503,7 +503,7 @@ fn apex_hk_64() {
         );
     }
     // Nothing the domain answers is proxied to GitHub.
-    let record = read("deploy/caddy/gethologram.ai.caddy");
+    let record = read("deploy/caddy/holohub.io.caddy");
     for line in record.lines().filter(|l| l.contains("reverse_proxy")) {
         assert!(
             !line.contains("github"),

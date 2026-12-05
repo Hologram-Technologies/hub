@@ -1,4 +1,4 @@
-// Publishes gethologram.ai from a signed IPFS root (HK-57).
+// Publishes holohub.io from a signed IPFS root (HK-57).
 //
 //   node deploy/publish/publish.mjs        on the server, beside its IPFS node
 //

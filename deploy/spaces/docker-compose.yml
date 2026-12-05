@@ -1,4 +1,4 @@
-# The Spaces as gethologram.ai serves them, at /root/hub-spaces on the VPS: a static file server over the directory
+# The Spaces as holohub.io serves them, at /root/hub-spaces on the VPS: a static file server over the directory
 # deploy.sh assembles and checks (HK-27). Caddy reaches it on the twenty_default network as hub-spaces:8080; no host
 # port is published. They are not on Pages because the ONNX Runtime they load is about 178 MB, past what the Pages
 # site has left of its budget.

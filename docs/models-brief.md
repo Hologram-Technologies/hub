@@ -155,7 +155,7 @@ capability starts as a registered ID, a scenario and a failing test.
    one HTTP status and one `X-Error-Code`.
 6. **Make it usable by an agent without a browser.** Three things, each
    tested: the root answers a plain-text description of the endpoints when a
-   client asks for `text/plain` (gethologram.ai already does this; read it
+   client asks for `text/plain` (holohub.io already does this; read it
    before designing yours), an OpenAPI document that matches the kernel's own
    route table, and an MCP endpoint whose tools are the kernel's operations
    (search, get model, resolve file). All three generated from the kernel, so

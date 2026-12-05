@@ -13,6 +13,14 @@ That plan was sound about Pages (below), but it changed every published name
 at once. Any client still configured with the old name would have broken on
 the day the record changed. Here no client has to change anything.
 
+
+**2026-12-05: the hub moved to holohub.io.** gethologram.ai no longer serves
+the hub (its DNS was pointed elsewhere on 2026-12-04) and is no longer used.
+The server answers the hub at `holohub.io` and `hub.uor.foundation`, and
+`www.holohub.io` redirects to `holohub.io`. Every name the code, the model and
+the Spaces used was moved to holohub.io; the record below is the cutover as it
+happened, under the name it had then.
+
 ## Why Pages cannot be the apex
 
 Measured 2026-11-14 with `huggingface_hub` 1.17.0 against a host that serves
@@ -38,7 +46,7 @@ then only kept for whoever copied a command in between.
 ## Where each path is answered
 
 Since the cutover of 2026-11-16, every path is answered by this repository.
-`deploy/caddy/gethologram.ai.caddy` is the site block exactly as it runs, and
+`deploy/caddy/holohub.io.caddy` is the site block exactly as it runs, and
 HK-30 checks that it proxies only to this repository's edge, Spaces and site,
 and that every command the site prints reaches one of them.
 

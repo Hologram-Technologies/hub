@@ -1,4 +1,4 @@
-// Asks gethologram.ai to publish a site root this build holds on IPFS (HK-57),
+// Asks holohub.io to publish a site root this build holds on IPFS (HK-57),
 // and waits for the answer.
 //
 //   node tools/site-publish.mjs <site-root.json> <sigstore bundle> <endpoint>
@@ -57,6 +57,6 @@ while ((code === 200 || code === 202) && answer.status !== "published" && answer
 if (answer.status === "published") {
   console.log(`site-publish: ${root} is published`);
 } else {
-  console.error(`::error::gethologram.ai did not publish ${root}: ${answer.reason ?? answer.status ?? `HTTP ${code}`}`);
+  console.error(`::error::holohub.io did not publish ${root}: ${answer.reason ?? answer.status ?? `HTTP ${code}`}`);
   process.exit(1);
 }

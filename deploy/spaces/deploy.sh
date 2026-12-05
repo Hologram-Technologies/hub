@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Publish the Spaces at one exact commit of this repository, on the gethologram.ai VPS.
+# Publish the Spaces at one exact commit of this repository, on the holohub.io VPS.
 #
 #   deploy/spaces/deploy.sh <commit or ref>        run on the VPS, from /root/hub-spaces
 #
 # tools/spaces.mjs assembles every Space the catalog names and refuses to finish unless each is the artifact its root
 # names (HK-27), so a site that fails the check is never swapped in: the server keeps answering from the previous one.
-# Nothing here touches Caddy; routing is deploy/caddy/gethologram.ai.caddy.
+# Nothing here touches Caddy; routing is deploy/caddy/holohub.io.caddy.
 set -euo pipefail
 REF=${1:?usage: deploy.sh <commit or ref>}
 DIR=${SPACES_DIR:-/root/hub-spaces}

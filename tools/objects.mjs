@@ -7,7 +7,7 @@
 // manifest among them (its address is the Space's root). An object's name is computed here from its bytes and nothing
 // else, so the store cannot hold bytes under an address they do not have. The store is <release>/objects/sha256/<hex>,
 // hard links to the published files, so it costs no second copy on disk; Caddy answers /api/v1/objects/sha256:<hex>
-// from it (deploy/caddy/gethologram.ai.caddy).
+// from it (deploy/caddy/holohub.io.caddy).
 import { createHash } from "node:crypto";
 import { copyFile, link, mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";

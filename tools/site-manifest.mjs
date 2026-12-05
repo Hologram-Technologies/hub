@@ -3,7 +3,7 @@
 //
 //   node tools/site-manifest.mjs <site dir> <revision>
 //
-// The server publishes gethologram.ai from this list and from nothing else:
+// The server publishes holohub.io from this list and from nothing else:
 // it takes each file from the Pages site main deploys and refuses any whose
 // bytes are not the ones listed here, so what the domain serves is exactly
 // what one build of this repository made.

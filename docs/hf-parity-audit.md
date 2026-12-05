@@ -1,6 +1,6 @@
 # Hugging Face parity and self-verification audit
 
-Measured 2026-11-30 against https://gethologram.ai with `huggingface_hub` 1.17.0,
+Measured 2026-11-30 against https://holohub.io with `huggingface_hub` 1.17.0,
 transformers 5.12.1, Node 22.21.0, from one Windows machine. Every line below is
 an observation with its command, not a claim this repository registers;
 `CONFORMANCE.md` stays the only source for those (R1, R2).
@@ -22,7 +22,7 @@ was never on Hugging Face be published, signed and found.
 | Per-tensor self-verification | gpt2 `model.safetensors`: 160 of 160 tensors match | `python -I web/uor-verify.py openai-community/gpt2 <snapshot> --fast` |
 | Tamper detection | one flipped byte at offset 5,014,291: tensor `h.1.attn.c_attn.weight` named, file refused, exit 1 | same verifier on the altered copy |
 | Local runner | torrent 10, uor 9, discover 5, kernel 9, check 11, snapshot 5, serve 14 checks pass | `node tests/runner/<t>.mjs [app.holo]` |
-| transformers load | Qwen3-0.6B loads and generates "The capital of France is Paris." | `speed.py` with `HF_ENDPOINT=https://gethologram.ai` |
+| transformers load | Qwen3-0.6B loads and generates "The capital of France is Paris." | `speed.py` with `HF_ENDPOINT=https://holohub.io` |
 | Throughput | no gain: both endpoints deliver the 1.5 GB file from huggingface.co (5 MB/s direct; the run through the edge was slower, about 2 MB/s, which is network variance on the same origin) | `speed.py`, cold cache each |
 
 The UOR index (`data/uor/root.json`, format `hologram.hub.uor/v3`): addresser

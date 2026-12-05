@@ -7,10 +7,10 @@ Prism application whose rules Lean proves. A user sets `HF_ENDPOINT` and
 `huggingface_hub`, transformers, vLLM and llama.cpp keep working unchanged.
 
 What exists today: the hub kernel, the hub's interface, the edge runner and
-the Spaces, below, and gethologram.ai answers every path from them: the edge
+the Spaces, below, and holohub.io answers every path from them: the edge
 answers `HF_ENDPOINT`, the Spaces and their object store run from
 `deploy/spaces/`, and everything else is this repository's site
-(`deploy/caddy/gethologram.ai.caddy`, HK-30). What this repository builds
+(`deploy/caddy/holohub.io.caddy`, HK-30). What this repository builds
 itself from is Hugging Face: which models to index, and every fact in a release
 record, are Hugging Face's own answers, and the edge calls no hub but this
 repository's signed index. Which other sources hold a release's bytes is read
@@ -33,7 +33,7 @@ export HF_ENDPOINT=http://127.0.0.1:8788 HF_HUB_DOWNLOAD_TIMEOUT=3600
 Every Hugging Face tool then downloads through it, and it hands on a file
 only when its bytes match the address in the hub's signed index, checking
 every tensor the index addresses as well (HK-58). Through
-`HF_ENDPOINT=https://gethologram.ai` alone, a large file is a redirect to
+`HF_ENDPOINT=https://holohub.io` alone, a large file is a redirect to
 another host, and checking it is left to the client. The runner checks a
 whole file before it sends the first byte, so a client must wait as long as
 the fetch takes: `HF_HUB_DOWNLOAD_TIMEOUT` raises the Hugging Face client's
@@ -94,7 +94,7 @@ hand: a changed claim fails them until a person agrees to it.
 ## The hub interface
 
 `web/` is the hub's site, published at the root of this repository's Pages
-site, with the proof page under `app/`. Its look is gethologram.ai's own: the
+site, with the proof page under `app/`. Its look is holohub.io's own: the
 shell, header, controls, landing, catalogue and model page in `web/hub.css` are
 that site's `chrome.css` and `styles.css`, trimmed to what this hub draws, and
 `web/icons.mjs` carries its icon set and the mesh behind every card. Every
@@ -483,7 +483,7 @@ measurements, the costs and what is not addressed yet.
 `app/tools/site_spec.py` is the authoring input for the site; the generator
 writes it into `Site.lex.tex`. `web/` holds the renderer (`hub.mjs`), the stylesheet (`hub.css`), a `sw.js` that retires the worker the proof page left at the root, the
 full brand fonts (SIL OFL, from hologram-brand-kit at
-`caa064a`) and the Alpine wallpaper from gethologram.ai.
+`caa064a`) and the Alpine wallpaper from holohub.io.
 
 # Template reference
 

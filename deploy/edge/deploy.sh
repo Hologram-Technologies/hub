@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Deploy the edge runner at one exact commit of this repository, on the gethologram.ai VPS.
+# Deploy the edge runner at one exact commit of this repository, on the holohub.io VPS.
 #
 #   deploy/edge/deploy.sh <commit or ref>        run on the VPS, from /root/hub-edge
 #
 # The image is built from that commit's edge/Dockerfile and tagged with the commit, so the running edge always names
 # the source it came from. The new container is checked through the Caddy container before the old one is forgotten:
 # health, a resolve that must redirect with Hugging Face's headers, and a tree whose oid is a git blob SHA-1. Any
-# failure puts the previous image back. Nothing here touches Caddy; routing is deploy/caddy/gethologram.ai.caddy.
+# failure puts the previous image back. Nothing here touches Caddy; routing is deploy/caddy/holohub.io.caddy.
 set -euo pipefail
 REF=${1:?usage: deploy.sh <commit or ref>}
 DIR=${EDGE_DIR:-/root/hub-edge}

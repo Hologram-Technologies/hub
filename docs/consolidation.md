@@ -1,7 +1,7 @@
-# One repository for gethologram.ai
+# One repository for holohub.io
 
 Decided 2026-11-30: `Hologram-Technologies/hub` is the single repository behind
-gethologram.ai. It already answers every path (`docs/cutover.md`).
+holohub.io. It already answers every path (`docs/cutover.md`).
 
 | Repository | State | What it held | Where it went |
 | --- | --- | --- | --- |

@@ -6,7 +6,7 @@
 //
 // The model pages are the ones this hub's own signed index holds, read from
 // <site dir>/data/index/root.json, which is the same set the browse page draws
-// and the edge answers for. It used to be whatever gethologram.ai's catalog
+// and the edge answers for. It used to be whatever holohub.io's catalog
 // listed, which meant the pages and the index could disagree. A model the
 // index does not hold still opens, through 404.html.
 import { mkdir, readFile, writeFile } from "node:fs/promises";

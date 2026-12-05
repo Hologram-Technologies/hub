@@ -453,7 +453,7 @@ fn index_hk_29() {
     // The builder asks no other hub: it names none, and takes holders from the
     // record this repository carries.
     let source = builder();
-    for host in ["gethologram.ai", "/data/files", "hub.uor.foundation"] {
+    for host in ["holohub.io", "/data/files", "hub.uor.foundation"] {
         assert!(
             !source.contains(host),
             "tools/index.mjs must not ask another hub for holders (it names {host})"
@@ -949,7 +949,7 @@ fn index_hk_56() {
 
     // No retired or other hub is asked: the hosts are the ones that hold bytes.
     for host in [
-        "gethologram.ai",
+        "holohub.io",
         "/data/files",
         "hologram-live",
         "hub.uor.foundation",

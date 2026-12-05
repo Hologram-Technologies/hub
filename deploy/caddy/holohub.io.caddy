@@ -1,4 +1,4 @@
-# The gethologram.ai site block in the VPS's front Caddyfile (/root/twenty/Caddyfile), exactly as it runs. Every path
+# The holohub.io site block in the VPS's front Caddyfile (/root/twenty/Caddyfile), exactly as it runs. Every path
 # the apex answers comes from this repository: the edge (deploy/edge/), the Spaces and their object store
 # (deploy/spaces/), and everything else from this repository's site on IPFS, which deploy/publish/ publishes from
 # main's signed build (HK-57). Applied 2026-11-16, replacing the
@@ -6,8 +6,8 @@
 #
 # Rollback: restore the Caddyfile backup the apply wrote, `caddy reload`, and start hologram-live's services.
 
-gethologram.ai, hub.uor.foundation {
-	# Every path is answered by Hologram-Technologies/hub (deploy/caddy/gethologram.ai.caddy). hologram-live's
+holohub.io, hub.uor.foundation {
+	# Every path is answered by Hologram-Technologies/hub (deploy/caddy/holohub.io.caddy). hologram-live's
 	# services are stopped, not deleted: restoring the previous Caddyfile and starting them is the rollback.
 	encode zstd gzip
 
@@ -96,7 +96,7 @@ gethologram.ai, hub.uor.foundation {
 	}
 	redir @hfpage /models/{re.hfpage.1}/{re.hfpage.2}/ 302
 
-	# A tool asking for the apex's bare name, `curl gethologram.ai`, gets the plain-text guide (HK-33): a static file
+	# A tool asking for the apex's bare name, `curl holohub.io`, gets the plain-text guide (HK-33): a static file
 	# Pages publishes, written from the home screen's model, so answering it costs no server. A browser gets the site.
 	# The answer depends on the client, so a cache must key on it.
 	@tool {
@@ -145,7 +145,7 @@ gethologram.ai, hub.uor.foundation {
 # Plain http. A tool's bare request gets the same guide, since curl does not follow a redirect unless told to and an
 # empty 308 is all it would print; everything else moves to https, as Caddy's automatic redirect did before this block
 # replaced it.
-http://gethologram.ai, http://hub.uor.foundation {
+http://holohub.io, http://hub.uor.foundation {
 	@tool {
 		path /
 		header_regexp tool User-Agent ^(curl|Wget|HTTPie|xh)/

@@ -23,7 +23,7 @@ is signed by the hub's workflow; its SHA-256 is printed so it can be checked
 with `gh attestation verify`.
 
 Usage:
-    python3 uor-verify.py REPO DIR [--hub https://gethologram.ai] [--index DIR] [--fast]
+    python3 uor-verify.py REPO DIR [--hub https://holohub.io] [--index DIR] [--fast]
 
 BLAKE3 is not in the standard library, so by default it is computed by the
 pure-Python port of BLAKE3's reference implementation below: correct, and
@@ -54,7 +54,7 @@ import struct
 import sys
 import urllib.request
 
-HUB = "https://gethologram.ai"
+HUB = "https://holohub.io"
 
 
 # ----------------------------------------------------------------- BLAKE3

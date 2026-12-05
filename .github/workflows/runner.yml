@@ -92,7 +92,7 @@ jobs:
       - name: An older, validly signed index is refused (HK-61)
         shell: bash
         run: node tests/runner/index-floor.mjs https://hologram-technologies.github.io/hub/app/app.holo
-      - name: gethologram.ai publishes only a newer signed root whose every file is listed (HK-57)
+      - name: holohub.io publishes only a newer signed root whose every file is listed (HK-57)
         shell: bash
         run: node tests/publish/publish.mjs
       - name: A release is published only by its namespace's owner, signed with a live passkey (HK-65 to HK-67)

@@ -6,7 +6,7 @@ below rests on an observation, cited; anything not run is marked as such.
 
 ## Where it stands
 
-Read through gethologram.ai, the hub is a faithful drop-in: 32 of 32 client
+Read through holohub.io, the hub is a faithful drop-in: 32 of 32 client
 observations equal huggingface.co (`docs/hf-parity-audit.md`). Where a file is
 addressed, every tensor checks itself: 160 of 160 gpt2 tensors match, and one
 flipped byte is named and refused. The kernel's delivery rule is a Lean
@@ -18,7 +18,7 @@ Hugging Face uploader can publish.
 
 | # | Gap | Evidence |
 | --- | --- | --- |
-| G1 | Verification is not on the path most users take. Through `HF_ENDPOINT=https://gethologram.ai` a large file is a `302` to huggingface.co and nothing is checked. The runner checks everything, but holds a whole file before its first byte, so a stock client gives up after 10 s. | audit gap 1; gpt2 `model.safetensors` through the runner: `ReadTimeout` at the default, SHA-256 equal to Hugging Face's with `HF_HUB_DOWNLOAD_TIMEOUT=3600` (12 min 45 s), 2026-11-30 |
+| G1 | Verification is not on the path most users take. Through `HF_ENDPOINT=https://holohub.io` a large file is a `302` to huggingface.co and nothing is checked. The runner checks everything, but holds a whole file before its first byte, so a stock client gives up after 10 s. | audit gap 1; gpt2 `model.safetensors` through the runner: `ReadTimeout` at the default, SHA-256 equal to Hugging Face's with `HF_HUB_DOWNLOAD_TIMEOUT=3600` (12 min 45 s), 2026-11-30 |
 | G2 | Ten models are addressed. 459 releases are in the signed index; the rest are trusted only by Hugging Face's own hashes, the same root Pirate Face has. None of the four shutdown-drill families is addressed. | audit gap 2; `grep` of `manifests/` for Ornith, Qwen3.8-27B, DeepSeek-V4, GLM-5.3: 0 each |
 | G3 | The addressing spec is not yet the prompt's. A tensor's address is the BLAKE3 of its data region only; dtype, shape and byte order are bound by the file's canonical skeleton, not by the tensor's name. Ranged checks use per-tensor piece tables over 1 MiB, not Bao 1 KiB chunks. Byte-exact rebuilding of a file from tensor addresses, Xet and BitTorrent aliases, and a dedup ratio are not established. | `docs/uor-addresses.md`; audit, UOR index note |
 | G4 | No one can publish or sign their own release. Writes answer `401`. Signatures are this repository's workflow witnessing Hugging Face's bytes, not a publisher's. | audit gap 4 |
@@ -47,7 +47,7 @@ people actually load.
    and must say what a client holds if a later piece fails. It removes the
    timeout in G1 and the memory cost of large files.
 2. **Ship the runner as the default.** #74 (HK-58, one command) merged; the
-   `curl gethologram.ai` guide names the runner, which is a model change under
+   `curl holohub.io` guide names the runner, which is a model change under
    HK-30 and HK-33.
 3. **Address the models people load.** Every file the signed index lists, then
    the 100 most-downloaded models, the four drill families and their GGUF, MLX

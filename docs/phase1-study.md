@@ -108,7 +108,7 @@ Licences that a Hologram dependency would add beyond today's allow-list: BSD-2-C
 
 Thirty requests on one warm connection per case, `openai-community/gpt2`.
 
-| Case | huggingface.co p50 / p99 | gethologram.ai p50 / p99 |
+| Case | huggingface.co p50 / p99 | holohub.io p50 / p99 |
 |---|---|---|
 | `HEAD` resolve, small file | 110 / 129 ms | 91 / 104 ms |
 | `HEAD` resolve, weights | 105 / 178 ms | 93 / 122 ms |
