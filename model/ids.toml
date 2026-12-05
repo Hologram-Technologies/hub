@@ -441,3 +441,9 @@ id = "HK-72"
 level = "build"
 suite = "apex"
 statement = "Every read huggingface.co answers a client with no token for users, organizations, collections, papers, daily papers, documentation and its search, kernels, buckets, containers, job hardware, provider mappings, agent harnesses and tasks, raw file reads, and the documentation and papers as Markdown and llms.txt, holohub.io answers with huggingface.co's own answer, unchanged"
+
+[[id]]
+id = "HK-73"
+level = "build"
+suite = "apex"
+statement = "holohub.io/mcp answers an MCP client as huggingface.co/mcp does: over streamable HTTP, initialize opens a session whose mcp-session-id the edge carries both ways, and tools/list in that session lists huggingface.co's tools with their input schemas unchanged"

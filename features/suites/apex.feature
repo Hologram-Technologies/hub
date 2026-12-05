@@ -51,3 +51,11 @@ Feature: apex
     Then the edge answers every one with huggingface.co's own status and the same shape, and refuses none as an owner's read
     And the kernel's surface relays each read, appended after every earlier row so no operation number moves
     And the route record sends raw reads and that text to the edge, and never a documentation page asked for as HTML
+
+  @HK-73 @build
+  Scenario: holohub.io/mcp answers an MCP client as huggingface.co/mcp does: over streamable HTTP, initialize opens a session whose mcp-session-id the edge carries both ways, and tools/list in that session lists huggingface.co's tools with their input schemas unchanged
+    Given the edge running this revision's kernel, and huggingface.co's MCP server
+    When an MCP client sends initialize, then notifications/initialized and tools/list with the session it was given, to each
+    Then both answer initialize with 200 and the same protocol version, and the edge passes the session id on
+    And tools/list in that session lists the same tools with the same input schemas through the edge as from huggingface.co
+    And a method MCP does not use is refused as huggingface.co refuses a client with no token
