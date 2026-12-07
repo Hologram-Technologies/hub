@@ -2,7 +2,7 @@
  "format": "hologram.hub.holders/1",
  "read": {
   "from": "each host directly: ModelScope's model API and its X-Linked-Etag per LFS file, its bytes per small file; IPFS pins carried from the previous record for the same revision",
-  "written": "2026-11-30T14:40:43Z",
+  "written": "2026-12-07T06:19:28Z",
   "by": "tools/holders.mjs"
  },
  "kept": "Only what tools/index.mjs uses: each source with a resolve base, its kind and the files it lacks; sha256 is of what this run observed for the release.",
@@ -13,7 +13,7 @@
    "sha256": "8f624b63abf45a8a74517a149351534e5da84b6676aa84a9dedcf106729fc709"
   },
   "0ppxnhximxr/snapref-v2a": {
-   "revision": "e6d6a21e4d56faae4454a1cc9bfd065d87358bf2",
+   "revision": "51312bf2e33cc4a7691892a8c61de94ecd9921f2",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -23,7 +23,7 @@
      ]
     }
    ],
-   "sha256": "fea569cb77f51dec80204fef1374b77ae158d048f23fcc64c5ac34f407a886fb"
+   "sha256": "a1b6a052c6c9ed4fb169961f048de8f97ba774868bd0fa5f8590c6772a7e5e14"
   },
   "ACE-Step/Ace-Step1.5": {
    "revision": "19671f406d603126926c1b7e2adc169acbcade22",
@@ -142,7 +142,8 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/BAAI/bge-m3/resolve/master/",
      "missing": [
-      "imgs/.DS_Store"
+      "imgs/.DS_Store",
+      "onnx/tokenizer.json"
      ]
     },
     {
@@ -151,7 +152,7 @@
      "missing": []
     }
    ],
-   "sha256": "fdbfab23619e33ff978cc3ecb61367fa3250afc5e9e9cc92789cbf5e5ab52345"
+   "sha256": "bbf8793e2da5e0e052bf1c9ccae4a1b98d6a8f38ff911bf31becded63b96d5eb"
   },
   "BAAI/bge-small-en-v1.5": {
    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
@@ -192,39 +193,26 @@
      "resolve": "https://modelscope.cn/models/Cactus-Compute/cactus/resolve/master/",
      "missing": [
       ".gitattributes",
-      "releases/4.2.2/LICENSE",
       "releases/4.2.2/android-arm64/cactus",
-      "releases/4.2.2/android-arm64/cactus.h",
       "releases/4.2.2/android-arm64/libcactus.a",
       "releases/4.2.2/android-armv7/cactus",
-      "releases/4.2.2/android-armv7/cactus.h",
       "releases/4.2.2/android-armv7/libcactus.a",
       "releases/4.2.2/android-riscv64/cactus",
-      "releases/4.2.2/android-riscv64/cactus.h",
       "releases/4.2.2/android-riscv64/libcactus.a",
-      "releases/4.2.2/ios-arm64/cactus.h",
       "releases/4.2.2/ios-arm64/libcactus.a",
-      "releases/4.2.2/ios-sim-arm64/cactus.h",
       "releases/4.2.2/ios-sim-arm64/libcactus.a",
       "releases/4.2.2/linux-arm64/cactus",
-      "releases/4.2.2/linux-arm64/cactus.h",
       "releases/4.2.2/linux-arm64/libcactus.a",
       "releases/4.2.2/linux-armv7/cactus",
-      "releases/4.2.2/linux-armv7/cactus.h",
       "releases/4.2.2/linux-armv7/libcactus.a",
       "releases/4.2.2/linux-mipsel/cactus",
-      "releases/4.2.2/linux-mipsel/cactus.h",
       "releases/4.2.2/linux-mipsel/libcactus.a",
       "releases/4.2.2/linux-riscv64/cactus",
-      "releases/4.2.2/linux-riscv64/cactus.h",
       "releases/4.2.2/linux-riscv64/libcactus.a",
       "releases/4.2.2/linux-x86_64/cactus",
-      "releases/4.2.2/linux-x86_64/cactus.h",
       "releases/4.2.2/linux-x86_64/libcactus.a",
       "releases/4.2.2/macos-arm64/cactus",
-      "releases/4.2.2/macos-arm64/cactus.h",
       "releases/4.2.2/macos-arm64/libcactus.a",
-      "releases/4.2.2/manifest.json",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-macosx_11_0_arm64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-macosx_11_0_x86_64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-manylinux2014_aarch64.whl",
@@ -233,25 +221,18 @@
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-musllinux_1_2_x86_64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-win_amd64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-win_arm64.whl",
-      "releases/4.2.2/tvos-arm64/cactus.h",
       "releases/4.2.2/tvos-arm64/libcactus.a",
       "releases/4.2.2/wasm-component/cactus.component.wasm",
-      "releases/4.2.2/wasm-component/cactus.wit",
-      "releases/4.2.2/wasm/cactus.h",
-      "releases/4.2.2/wasm/cactus.js",
       "releases/4.2.2/wasm/cactus.wasm",
-      "releases/4.2.2/watchos-arm64/cactus.h",
       "releases/4.2.2/watchos-arm64/libcactus.a",
       "releases/4.2.2/windows-arm64/cactus.exe",
-      "releases/4.2.2/windows-arm64/cactus.h",
       "releases/4.2.2/windows-arm64/libcactus.a",
       "releases/4.2.2/windows-x86_64/cactus.exe",
-      "releases/4.2.2/windows-x86_64/cactus.h",
       "releases/4.2.2/windows-x86_64/libcactus.a"
      ]
     }
    ],
-   "sha256": "58fe16faf854f39962ee6fd2879e93f4bb46a08b0760b3ebd4003cf5e20a44b0"
+   "sha256": "0caf7ce8ac763c5a6951649ee0970b554a9d1d4a137e9ecb09bb5a2c479e803c"
   },
   "Cactus-Compute/mirage": {
    "revision": "3d03cee88c0acbe4e71b94b567ab14e6e55f40c9",
@@ -483,9 +464,9 @@
    "sha256": "deb3283aa7d6dd6aa7e566fff77b66ed27ba09344e523774f2877a048bab3b2a"
   },
   "ContinuousIntelligence/ci-proto": {
-   "revision": "ee3031351a151e3f6febf8c62b53e6ea1008bef6",
+   "revision": "6e348e9dfa343723b655ca892d1d495598b30409",
    "sources": [],
-   "sha256": "a0df7ab76ceb0efcb79a1633fa8289ee40a7f30a4ae4a9da61c0db041d85a764"
+   "sha256": "3a58d562b07d5379ac799326a495c5cbb8c281f17f0a2a816a0a63a14f36de35"
   },
   "ConwayResearch/Underdog-Saluki-27B-1.0": {
    "revision": "442e28ec9d89d9e732ddea2f0b9e017db20730a8",
@@ -596,7 +577,7 @@
    "sha256": "ab0e7eaef51c7cad6f56d404431c83854a26bb5b2d1dbf55b3994ebd88ef3ab1"
   },
   "Edge0/Edge0-120B-NVFP4": {
-   "revision": "b0628ee6f3655c40a1afde343d6e265387eea094",
+   "revision": "3f46ac1802cd7b57c96f0e7bd8b67e3875a52d80",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -606,7 +587,7 @@
      ]
     }
    ],
-   "sha256": "b744a71a892a5494636529a1cc5150bae57ac654be287e03812e881e180b3874"
+   "sha256": "33a10d410fd79f9c59609a87da274f7b56e8a3040f8315ed5221dc00f4fdbeca"
   },
   "Edge0/Edge0-120B-q3k": {
    "revision": "7afdd5ccf388f1d21e4c77778cbca5b03cd7a62c",
@@ -622,7 +603,7 @@
    "sha256": "0e6a0c6bf689994649a2c37bf042b4c18a8e517b68a94935d21486f8cf5b417e"
   },
   "Edge0/Edge0-145B-NVFP4": {
-   "revision": "f7a465395af029f3f59a624caefb0fc273988faa",
+   "revision": "8109172f603900ab820f0c7a553083393de5ec73",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -632,7 +613,7 @@
      ]
     }
    ],
-   "sha256": "a30254da979d8ef36af11f867f8d736dda9a47e9e4c809dd29aacbf2a7b7b86d"
+   "sha256": "3a85c82caa482f3615554127c3eda574f86c514907f680d42420bee7c6875aca"
   },
   "Edge0/Edge0-145B-q3k": {
    "revision": "f9112004b0c8ef94fea5ca18e9852a9032d0af1e",
@@ -704,11 +685,177 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/FunAILab/Open-Vision-Banana/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing0/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing0/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing0/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing0/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing12p5/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing12p5/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing12p5/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing12p5/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing50/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing50/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing50/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/editing50/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation0/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation0/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation0/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation0/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation30/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation30/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation30/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation30/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation7p5/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation7p5/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation7p5/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_fraction/generation7p5/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_editing/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_editing/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_editing/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_editing/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_generation/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_generation/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_generation/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/creative_task_removal/no_image_generation/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r10_total_replay_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r10_total_replay_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r10_total_replay_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r10_total_replay_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r1_total_replay_1pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r1_total_replay_1pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r1_total_replay_1pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r1_total_replay_1pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r5_total_replay_5pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r5_total_replay_5pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r5_total_replay_5pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/cross_task/replay_fraction/r5_total_replay_5pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a1_last2_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a1_last2_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a1_last2_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a1_last2_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a2_last4_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a2_last4_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a2_last4_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a2_last4_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a3_last8_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a3_last8_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a3_last8_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a3_last8_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a4_last12_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a4_last12_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a4_last12_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a4_last12_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a5_last24_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a5_last24_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a5_last24_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a5_last24_single_outputs_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a6_almost_full_input_frozen_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a6_almost_full_input_frozen_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a6_almost_full_input_frozen_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a6_almost_full_input_frozen_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a7_literal_full_transformer_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a7_literal_full_transformer_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a7_literal_full_transformer_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/adaptation_scope/a7_literal_full_transformer_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/complete_candidate_seed42/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/complete_candidate_seed42/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/complete_candidate_seed42/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/complete_candidate_seed42/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20_eroded8/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20_eroded8/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20_eroded8/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/combined_recipe/depth10_normals20_eroded8/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth10_normals20/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth10_normals20/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth10_normals20/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth10_normals20/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth15_normals15/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth15_normals15/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth15_normals15/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/depth_normal_allocation/depth15_normals15/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin4/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin4/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin4/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin4/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin8/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin8/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin8/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/mask_margin/mask_margin8/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_10pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_30pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_30pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_30pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/perception_data_quantity/d1_perception_unique_30pct_s42/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_concise_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_concise_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_concise_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_concise_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_pixel_explicit_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_pixel_explicit_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_pixel_explicit_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_pixel_explicit_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_inverse/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_metric_rgb/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_metric_rgb/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_metric_rgb/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/depth_scene_preserving_metric_rgb/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_concise/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_concise/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_concise/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_concise/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_pixel_explicit/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_pixel_explicit/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_pixel_explicit/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_pixel_explicit/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_scene_preserving/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_scene_preserving/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_scene_preserving/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/prompt_representation/normals_scene_preserving/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/resolution/resolution1024/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/resolution/resolution1024/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/resolution/resolution1024/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/resolution/resolution1024/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed123/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed123/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed123/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed123/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed456/checkpoint-50000/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed456/checkpoint-50000/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed456/checkpoint-50000/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/seed_replication/complete_candidate_seed456/checkpoint-50000/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_hypersim/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_hypersim/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_hypersim/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_hypersim/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_matterport3d/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_matterport3d/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_matterport3d/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_matterport3d/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_replica/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_replica/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_replica/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_replica/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_synscapes/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_synscapes/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_synscapes/checkpoint-37500/transformer/diffusion_pytorch_model-00003-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_synscapes/checkpoint-37500/transformer/diffusion_pytorch_model-00004-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_taskonomy/checkpoint-37500/transformer/diffusion_pytorch_model-00001-of-00004.safetensors",
+      "ablation_models/additional_studies/geometry/source_contribution/without_taskonomy/checkpoint-37500/transformer/diffusion_pytorch_model-00002-of-00004.safetensors"
      ]
     }
    ],
-   "sha256": "852c81840d879ec41a985ed8b08d25f56d96e0a3771977e46ee741294db6ce54"
+   "sha256": "06dca3382de6bbe97a2e9c8cb450afa7be13735e29bf4fe9d80315d0c35ca60b"
   },
   "GrootTeam/Groot-19B-A3B-261023-GGUF": {
    "revision": "2fa1ec958e3bbf7312cf0af97802ff26bfdc5260",
@@ -756,7 +903,7 @@
    "sha256": "b68edcdfe984e1302f29b75538ba9a7036c7ef2e13e28fe0aaa7e58877ccab49"
   },
   "IFM/PAN2": {
-   "revision": "82f54c6cea3e20a9c451b61d7360016e5970503d",
+   "revision": "1f05a63ff668ba1489e94e8969fa3c9d848a5313",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -766,7 +913,7 @@
      ]
     }
    ],
-   "sha256": "f0fe025d7dabb3c83abe784dc9db16c43dc0b7e909f4f22a1e2c163b67911827"
+   "sha256": "fcf408a1bc77dd1ca8df61fa1b496e2fe432a1396eaaecff720970660fb40911"
   },
   "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF": {
    "revision": "54229d38d588a66d1c6cff08af7b281b9326c656",
@@ -911,17 +1058,18 @@
    "sha256": "2cb4a8630729f793e7f1ed0b09f70ff7c5185dd1464ea78ea436b3eb177a24f1"
   },
   "KRAFTON/Raon-1-nano-litert-lm": {
-   "revision": "bb9aade43f75c20750d19566d8f519e48276e9bb",
+   "revision": "3fd884cfb1aab4de8660f57d7a152973320c70e6",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/KRAFTON/Raon-1-nano-litert-lm/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "model.litertlm"
      ]
     }
    ],
-   "sha256": "c8f6abab8d0e6bc164df7f6c726c6361a92ada9d1388581e8936f90e9835da53"
+   "sha256": "9e3704b335ad9f89092e01e7d8765a0d296f069504b4c2bdf59dd8fd10f6e08e"
   },
   "KRAFTON/Raon-1-nano-mlx": {
    "revision": "c9631d8119519004fe72f66a3414df0765c44f78",
@@ -961,11 +1109,12 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/Kijai/MiniMax-H3-experimental/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "minimax_h3_mt_video_vae_int8_convrot.safetensors"
      ]
     }
    ],
-   "sha256": "34f7fdedde0bbe2b23b6f3417856841d0adc25f8be5a6cac714ef47dd673d869"
+   "sha256": "82978ab2bf19f21ebcb4bba42574c01afde7a7d4359b9b9f1503ea70da866822"
   },
   "KittenML/kitten-tts-2-mini": {
    "revision": "8e89ae2a718ee4bb893c67d67657e520e6112faf",
@@ -1012,7 +1161,7 @@
    "sha256": "6423f78596c7d2086435e1a006692e60fb121917d9c3a4be19de23fd3392a7dc"
   },
   "LiquidAI/LFM3-1.7B": {
-   "revision": "1da06bec6a819da10b54c67e5c90972b46d81871",
+   "revision": "f382538cba9c99c6706a608e91c567c7b530b751",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1022,7 +1171,7 @@
      ]
     }
    ],
-   "sha256": "82e624c846272e3ad49de56b233e38e1531ffc8338e6b49b73c2fed2e6422c1e"
+   "sha256": "b9437d1d2b6ba260ca2bfb3e5e95cad3f2b3a83d2ed08e70d4f346ed005e8f4c"
   },
   "LiquidAI/LFM3-1.7B-GGUF": {
    "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
@@ -1038,7 +1187,7 @@
    "sha256": "78a8320878483d9bb34da9c55667535d984842f3bbf04b82f3a18a065b6f78b0"
   },
   "LiquidAI/LFM3-Audio-2B": {
-   "revision": "2d6c1f99c129b3ef07a8d168bc0ff08e2bdb93f1",
+   "revision": "58b8831d765fdb2e68e67595b0ff638616c7f8ce",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1048,10 +1197,10 @@
      ]
     }
    ],
-   "sha256": "de237224c72e8f046e9ee7d690dd46376afd213fff4ed8cf1492fb8047cc7da2"
+   "sha256": "98a2c151492c25b08fe409c8cd3e3ea6f1b40c95995ddd05cd3032fc67d2cf22"
   },
   "LiquidAI/LFM3-Omni-2B": {
-   "revision": "c01718a568e53ae936e6b5e1ff5ab2de7d7f388b",
+   "revision": "8a1db8d1217a2d50931d2b2e65038c9b362e2a83",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1061,7 +1210,7 @@
      ]
     }
    ],
-   "sha256": "d3924820e9310d176f35da45570096e01957d4959d20e48e3c687609aae4146a"
+   "sha256": "8648e9b6dd53ae2a4fd611ebb71d499d1327b2c9674f019ed7b805fb562c59c0"
   },
   "LiquidAI/LFM3-Omni-2B-GGUF": {
    "revision": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
@@ -1077,7 +1226,7 @@
    "sha256": "be1333354eb78905b7365d0b01ec2eba6427a2125bdd64297874943b12302370"
   },
   "LiquidAI/LFM3-VL-2B": {
-   "revision": "23387beda43c60310348e83e25f78f33c3140d3a",
+   "revision": "2c4698d322e04fd09df81e41d9a21dbe88b438ea",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1087,7 +1236,7 @@
      ]
     }
    ],
-   "sha256": "67aa035eafcb65f915712985baceda5b6ff1eb4caf2e07a4dd69922f087f63ce"
+   "sha256": "71218480f52fcc9cd3a3051535d9ea59bb7775f63348e19cb355b0ab09467cb0"
   },
   "LiquidAI/Liquid-Codec": {
    "revision": "b5abfac46ef92275f191a52c41013315f237301d",
@@ -1103,7 +1252,7 @@
    "sha256": "51876230d65b7c4a0d1ca9d5358bb46d59c74949b4f3cf38727e81695b5cb864"
   },
   "LiquidAI/d1-2B": {
-   "revision": "a6bce774e6dde338dcc3036ceb5d91f78bf4c19e",
+   "revision": "8d1a2371d74692795ed438fef5c425f2978c80f0",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1113,7 +1262,7 @@
      ]
     }
    ],
-   "sha256": "b4afc33a5c2b72686c445d310264bf66990a7b7b841936fe89e0b1297aa0201a"
+   "sha256": "e866b012410ddc3e7a15b48960be896c0d531e32f42fb84345cf3806df2ddf9b"
   },
   "MicksHF/Qwen-Image-2.1-Anime-Fusal": {
    "revision": "1ede9cf0a801d2d8e38f84538328caf8ec4876cd",
@@ -1251,11 +1400,17 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/PedroMarinhoDev/ReCaVSR-ComfyUI/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "assets/banner-light.png",
+      "assets/compare-precision-portrait.webp",
+      "assets/compare-precision-street.webp",
+      "assets/hero-portrait.mp4",
+      "assets/hero-street.mp4",
+      "recavsr/transformer_int8_convrot.safetensors"
      ]
     }
    ],
-   "sha256": "e9004799cd62e3d909ed845e9cde13a599614435343c96a36fa278dfd89716cf"
+   "sha256": "bac6fe3d1813250a6e5fdd73c16c837e02d20086374e675529f3465636d79021"
   },
   "Pika-Labs/Pika-H3-Flex": {
    "revision": "ca45d99f9b1d1859ffb9dc1cd6bfaaa994257f56",
@@ -1748,9 +1903,9 @@
    "sha256": "b4aca138fb5ad4e7157fe65cc746c1a29973927e781467594023b6b7d2843731"
   },
   "Respair/Nichijou_TTS": {
-   "revision": "127ccbebc9cf55085a7a05af634caeb8a84117f4",
+   "revision": "c30f5aa0c3587def182125b6cb72f9b66eff9ba3",
    "sources": [],
-   "sha256": "8b1b932ec7620b000d4e7e5b084f978670eae21e5a2eb1ae031e547107bfaef3"
+   "sha256": "9a9bb6c794135c13a2154e7f9f5bc49cc88a51903e239d7405c73906d698f198"
   },
   "RikiyaT/Qwen3.5-0.8B-weight-space-programming": {
    "revision": "d1671a178705bcab7644806d23c535517f35723b",
@@ -1801,29 +1956,13 @@
   },
   "ScarletKc/ScarletKc-2.0": {
    "revision": "ddebd3b2d5f6a91e1d9491c3dc2982551ffb3340",
-   "sources": [
-    {
-     "kind": "modelscope.cn",
-     "resolve": "https://modelscope.cn/models/ScarletKc/ScarletKc-2.0/resolve/master/",
-     "missing": [
-      ".gitattributes"
-     ]
-    }
-   ],
-   "sha256": "c8be9b4c9166b2051dde600623e34fae0468f12c57cdb409814f23ddd4ae9a6f"
+   "sources": [],
+   "sha256": "3f3e108d99a7b9d050969c15c01fbff068bb59c2177ca90b65fcce3c8599a794"
   },
   "ScarletKc/ScarletKc-2.0-GGUF": {
    "revision": "d1b46d09985f2dc7e1d5d3f7a128ce96f0a8f40f",
-   "sources": [
-    {
-     "kind": "modelscope.cn",
-     "resolve": "https://modelscope.cn/models/ScarletKc/ScarletKc-2.0-GGUF/resolve/master/",
-     "missing": [
-      ".gitattributes"
-     ]
-    }
-   ],
-   "sha256": "cd313c7ff531080e82e6a7f109bea8e764c18d1923350077803a9ce408aa841c"
+   "sources": [],
+   "sha256": "6db1eac6f453e3a6efbc4a15898ae7c1dc31930393795eb08f2914ee20706f52"
   },
   "Semub/Seedance-2-AI-Video-Generator-free": {
    "revision": "17eaa083081ed429de0ed24023af71aae2c031c9",
@@ -1872,17 +2011,24 @@
    "sha256": "b06fd22464f34f9256cb1123e49abdbdea42c7ade07ad2847b30700ec279e59e"
   },
   "TenStrip/10Eros-Max": {
-   "revision": "a1da02c55bcc1985735d33f8f2ea72beffb831e6",
+   "revision": "e2411fbe43e7a4629e271aba9aad68fe3a5c0137",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/TenStrip/10Eros-Max/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "10Eros_Max_8stepTurbo_v1.0_hybrid-int8_HQ.safetensors",
+      "10Eros_Max_8stepTurbo_v1.0_hybrid.safetensors",
+      "10Eros_Max_8stepTurbo_v1.0_ref2va-native_int8_mseclip_local_HQ.safetensors",
+      "10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix.safetensors",
+      "10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors",
+      "10Eros_Max_raw_v1.0_ref2va.safetensors",
+      "10Eros_Max_raw_v1.0_ref2va_int8.safetensors"
      ]
     }
    ],
-   "sha256": "a0c5f6a0670b225523e4dc9262e7d6a633db4d46a1a50836ef2735a23b526d96"
+   "sha256": "fb7261fc25ebf219c366c0c326849cd6f5a03b7c5ea88a9c68d0d49b027fe26c"
   },
   "TheDrummer/Artemis-31B-v1.2": {
    "revision": "6f8871c5772bcd29a179e26e895d78b10f6fde6b",
@@ -1924,9 +2070,9 @@
    "sha256": "9faa61b380228b4d6a5518bfdb81ad1e55a87fdc3980b64e80c7c8db5de6e2a6"
   },
   "TontaubeAI/TontaubeV1.1-int4": {
-   "revision": "1c46dd146fb9c37dd895d35af0b344931458d9cd",
+   "revision": "579ed1f5bd45357aeffdf4a76629a593a053cb2f",
    "sources": [],
-   "sha256": "c5b7af7091cff3a99d4a71fc71731495cd7b941c5cab40220bf573db6d8966bd"
+   "sha256": "e3075d49234291fdbb3244079cc59253cfcc2de6329e647d1331da1b38b358a4"
   },
   "Ultralytics/YOLO26": {
    "revision": "070ac3c51435984d992ba92eb3f234daf4e4500d",
@@ -2028,12 +2174,11 @@
      "missing": [
       ".gitattributes",
       "README.md",
-      "Wan2.1_VAE.pth",
       "configuration.json"
      ]
     }
    ],
-   "sha256": "c802a64d1f027e160cf07449562badbcc389c4c9047b3be720a9fff59f90adbb"
+   "sha256": "b8a2c8da67ae8589e7c700dc4d599a261fd6c245a5465133a1ef328cd391883c"
   },
   "Wan-AI/Wan2.2-TI2V-5B": {
    "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
@@ -2067,32 +2212,35 @@
    "sha256": "d4fc548a85cd280ac9eb264397580bf278ad9674673ef31a09493811260b057b"
   },
   "XHToken/Spark-X2.6-4B": {
-   "revision": "64ca8f2a295b8ceb2757b9d4749a6558c4759e5b",
+   "revision": "3460bfa88f2098db7c802d3c6b367950e81bd664",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/XHToken/Spark-X2.6-4B/resolve/master/",
      "missing": [
-      "README.md"
+      "README.md",
+      "images/benchmark_spark26_4b.svg"
      ]
     }
    ],
-   "sha256": "b12792b7b6add630ff3a8d26a6c2b2b8bfb348d3b5a850fc63d8f36b08b986fd"
+   "sha256": "7885984b6f0ceb9b36cf14664f04b2063ba3444b869cf5cf3a3d78099c5f245a"
   },
   "XHToken/Spark-X2.6-4B-GGUF": {
-   "revision": "9d716770ac7477776de5f891f70cdf98b003a5cd",
+   "revision": "8e2c9cdc73d22834e739bae141d527e360a66846",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/XHToken/Spark-X2.6-4B-GGUF/resolve/master/",
      "missing": [
       ".gitattributes",
+      "FAQ.md",
       "LICENSE",
-      "README.md"
+      "README.md",
+      "lmstudio/model.yaml"
      ]
     }
    ],
-   "sha256": "e8a8e22b99b9fc6516cb6d48de04e5d325ae0e7c16a089de03165f27b25659d9"
+   "sha256": "a4aec8ca98c811b7b2f77b10d44a736719bb5286b077571d07b5f3e997e51bbf"
   },
   "Xenova/all-MiniLM-L6-v2": {
    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
@@ -2163,28 +2311,33 @@
    "sha256": "2d898ae2769b355de1efd2d7a38aedb9871fdc516a13e929881ff39f0066ff1f"
   },
   "adventists-ai/Sophon-Realtime-v1": {
-   "revision": "d925b0da61f4be5d9055805288ee336a672e225c",
+   "revision": "f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff",
    "sources": [],
-   "sha256": "3c6612b737eb99eb98c610b7fff0816d5bdbc109e0e8d507ff3a1b3433bd284a"
+   "sha256": "526edc406400564aed9bdb6b343f9e011da1a6a999f15d0a048cd151f1dd5b26"
   },
   "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF": {
-   "revision": "72bbf63b508cfefb60faa90cc4be523d4fd4b133",
+   "revision": "fb2330c27fa946dceee90ed146ce02fac5f18790",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF/resolve/master/",
      "missing": [
       ".gitattributes",
-      "README.md"
+      "Qwen3.8-Flash-Next-Gyro-M-TQ2_0-noPLE.gguf",
+      "Qwen3.8-Flash-Next-Gyro-M-TQ2_0.gguf",
+      "Qwen3.8-Flash-Next-Gyro-S-TQ1_0-noPLE.gguf",
+      "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+      "README.md",
+      "gyro-header.png"
      ]
     }
    ],
-   "sha256": "c004ff1081ece21340e4689ecf9d837225e30138558b31867449a8bfec9957a9"
+   "sha256": "4a8596adf036420c95a3b654250942fda577c9946d681f42c669931e58f77a6d"
   },
   "agentionai/Qwen3.8-Flash-Next-Gyro-abliterated-Huihui-GGUF": {
-   "revision": "3ed83d4d98a144d34edb3ca564bcecb41f5066dd",
+   "revision": "f184ca4a172dcb79a9ad4decd19881a9a9605f4c",
    "sources": [],
-   "sha256": "cd5593c57431f103b59e3786df59aa12ea3c7395c5bbb7be3cdced64b5855494"
+   "sha256": "48da6cd81d049d08de6d7417dc0e624102bd474ea1962584d2bda7eeadda03c2"
   },
   "agents-course/notebooks": {
    "revision": "cecf8edffb02101c90634b84076bd93b1a20c713",
@@ -2231,17 +2384,55 @@
    "sha256": "4ddc73caf38f2d173cfa2fabfbfd70cbe620b539c5672786a8b43fc9dbee3901"
   },
   "audio-cpp/audio.cpp-gguf": {
-   "revision": "260c7cdefe0c7508190235869deae079782dd5e4",
+   "revision": "680397a54fcb7164b8bbcbb6c124b15f225f0806",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/audio-cpp/audio.cpp-gguf/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "BS-RoFormer-SW-GGUF/bs-roformer-sw-f32.gguf",
+      "BS-RoFormer-SW-GGUF/bs-roformer-sw-q8_0.gguf",
+      "Dettato-GGUF/dettato-f16.gguf",
+      "GigaAM-ASR-GGUF/gigaam-multilingual-v2-rnnt-f16.gguf",
+      "GigaAM-ASR-GGUF/gigaam-multilingual-v2-rnnt-q8_0.gguf",
+      "Gradium-Phonon-GGUF/40m-fr/phonon-40m-fr-q8_0.gguf",
+      "Gradium-Phonon-GGUF/40m-multilingual/phonon-40m-multilingual-q8_0.gguf",
+      "KittenTTS-GGUF/kitten-tts-2-mini-f32.gguf",
+      "Libra-TTS-GGUF/libra-tts-bf16.gguf",
+      "Libra-TTS-GGUF/libra-tts-f16.gguf",
+      "Libra-TTS-GGUF/libra-tts-q8_0.gguf",
+      "Parakeet-TDT-0.6B-v3-GGUF/parakeet-tdt-0.6b-v3-f16.gguf",
+      "Parakeet-TDT-0.6B-v3-GGUF/parakeet-tdt-0.6b-v3-q8_0.gguf",
+      "PocketTTS-GGUF/greek/embeddings/athina.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/eleni.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/giorgos.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/katerina.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/kostas.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/nikos.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/sophia.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/spyros.safetensors",
+      "PocketTTS-GGUF/greek/pocket-tts-greek-bf16.gguf",
+      "PocketTTS-GGUF/greek/pocket-tts-greek-q8_0.gguf",
+      "Rumble-2-Flash-GGUF/rumble-2-flash-f32.gguf",
+      "VoxMel-TTS-GGUF/voxmel-tts-0.6b-f16.gguf",
+      "VoxMel-TTS-GGUF/voxmel-tts-0.6b-q8_0.gguf",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-en/melody.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-en/output.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-en/reference.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-zh/output.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-en/melody.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-en/output.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-zh/melody.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-zh/output.wav",
+      "YingMusic-Singer-Plus-GGUF/yingmusic-singer-plus-f16.gguf",
+      "YingMusic-Singer-Plus-GGUF/yingmusic-singer-plus-q8_0.gguf",
+      "kale-tts-1-GGUF/kale-tts-1-nano-f32.gguf",
+      "kale-tts-1-GGUF/kale-tts-1-tiny-f32.gguf"
      ]
     }
    ],
-   "sha256": "e29a9ae81061ba4adfeaa5dae2bff3de082be6eac354d324a343d1e83d04cbee"
+   "sha256": "4ad582264fa48387d5fa41c97b9d8b0a8091dd0e3c56bc5bd4cce71701c25ae3"
   },
   "autotrust/AutoTrust-Decider-Pro-Vision-27B-v1.1": {
    "revision": "ae156900e9f338e423042b89e25d0fd8093064d4",
@@ -2296,7 +2487,7 @@
    "sha256": "46bd097cb68f5910d2642555ca35a724387072388c752b3ab070238898fe1fe1"
   },
   "baidu/Unlimited-OCR": {
-   "revision": "8249d20b2822a7d8a4c22c8d8c9069b5ac36bda3",
+   "revision": "17613a82366d5139300f00cf8984aef90dbfe57f",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -2306,7 +2497,7 @@
      ]
     }
    ],
-   "sha256": "19a4778803f381960b63d78262fdc42957a32f39c037e49666b0b69a96ceb36d"
+   "sha256": "7b0cbf662dcb25de053002123cb783cb196bb574a9ced52ad93bd24514655798"
   },
   "baidu/Unlimited-OCR-2": {
    "revision": "cb16b920ec2249c4b280f3aa67942e00b5099122",
@@ -2454,41 +2645,42 @@
    "sha256": "96fb3b24f7396dae83af89e1ceb5b7e578cb66312af6ae7da5571c3f0091ebc6"
   },
   "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1": {
-   "revision": "04651bc83877565575c7da47e470696c3d5f43fa",
+   "revision": "63a5339deed64c829baef5600c8c199c64d18a58",
    "sources": [],
-   "sha256": "79e2a789bb1d9b6439cc8d0f13e9319667628d6a6375044c6dae6a3562a8918c"
+   "sha256": "5a36a0abe75b2f8dfd2e427be21a2b1531fca4f602af1d8653aa1f0eb8569fe5"
   },
   "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized": {
-   "revision": "af0343c259513913de8056af85819c70f627d681",
+   "revision": "79d823a994650dd1d9ba3222f2950a4cc088570a",
    "sources": [],
-   "sha256": "fc551aec4b049ed6c6d21a9070ae0b85000320eb144ffa94471ac28a4fe7a4eb"
+   "sha256": "0b24bbbd18a66ac07469e911cd96e6898f5d294c0fd3c4e5aa9bed2800c73376"
   },
   "circlestone-labs/Anima": {
-   "revision": "6e0b2da2112573380abfb6a1435a60a994b254f2",
+   "revision": "1bb9a04f43992ebb2ad28bcdb79bf14fc6ddf101",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/circlestone-labs/Anima/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "split_files/diffusion_models/anima-turbo-v1.2.safetensors",
+      "split_files/diffusion_models/anima-turbo-v1.2b.safetensors"
      ]
     }
    ],
-   "sha256": "0e69ecb11f948ba4d0c21d19233b89523547e4395d695ec564b0640782b6f90b"
+   "sha256": "209f42b58e4b5c86ae8c88a06bb2b913f0ce411bf81bf0b9abac0b322c1d7438"
   },
   "convaiinnovations/laya": {
-   "revision": "e0b4d1828fa6b06c18f5d8cf62bc2803bc09d670",
+   "revision": "ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/convaiinnovations/laya/resolve/master/",
      "missing": [
-      ".gitattributes",
-      "README.md"
+      ".gitattributes"
      ]
     }
    ],
-   "sha256": "bed9f5ce864e1eba4948fc2b2cd8b7c27fc6dee8d8c4cc205b57b47a4d8c10c4"
+   "sha256": "f16e60a60574c92195e03faacee70596e937309fc6fe3c880df92a2c728d6b9b"
   },
   "data-archetype/moss_image_base_dmd2": {
    "revision": "f36d91fc11a3135cf499504e57f2bc9a17a0c1dc",
@@ -2496,17 +2688,35 @@
    "sha256": "a1b1125c916d4068590a2828163c7c0b41316bd57491facedac48cfee7700162"
   },
   "datalab-to/indra-ocr": {
-   "revision": "a04fa100e778192aa54d040a983983c6d3ee4ce5",
+   "revision": "ae5a0df08d4c57303cc3dee2d52d29f9a24b788a",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/datalab-to/indra-ocr/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "hw.onnx",
+      "lm.npz",
+      "math_dec_init.onnx",
+      "math_dec_step_kv.onnx",
+      "math_enc.onnx",
+      "math_span.onnx",
+      "math_span_img.onnx",
+      "mathcls.onnx",
+      "order.onnx",
+      "rec.onnx",
+      "rec_cjk.onnx",
+      "rec_hw.onnx",
+      "rec_rtl.onnx",
+      "rec_world.onnx",
+      "rotcls.onnx",
+      "tsr_refine.onnx",
+      "tsr_rel.onnx",
+      "tsr_split.onnx"
      ]
     }
    ],
-   "sha256": "e81713406a553a39e8ea77fbe69afb281c31ace1f80f248a4caca35bca83628a"
+   "sha256": "6f840062a034f8e6f46a0c92c23dd1346a4aad1ab7d36663fa5580f37132c180"
   },
   "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8": {
    "revision": "c19ca5ca4eaeb79d29fdf08aea8327da95b1116a",
@@ -2629,9 +2839,9 @@
    "sha256": "6e6fb46389c06b81bf63572d5c48426a749008e992c54a90eef151563bd925a8"
   },
   "fafsaf1/flowhmr-0.46B": {
-   "revision": "a6b069c6529a07259b290f5fff05de674fe20474",
+   "revision": "f5d1888cfd890f1facd0d9530ff9901e619af785",
    "sources": [],
-   "sha256": "ed38a26db48e72aad0e910a94ed5298ba0a9dcf6c62fd8f8fdc438c2e1d4d114"
+   "sha256": "830abb43846992b739476ec41e57e602401f8e4bb2aba70d1433672b2e39e378"
   },
   "fal/MiniMax-H3-Realism-People-LoRA": {
    "revision": "039cc8579d7aa357a882d7f4111b25da4f72dccc",
@@ -2848,9 +3058,9 @@
    "sha256": "99eeb30e464f58904795ffd2c5ab7d8c047aecfd0b7974b7da6744675df8432b"
   },
   "huawei-csl/Qwen3.6-35B-A3B-MACaQ-R-GGUF": {
-   "revision": "8f8d8fdd67a1c4d1773bae87b849324c820c6b2e",
+   "revision": "18885533c2d4a785b1f35a8341c7f3934b808729",
    "sources": [],
-   "sha256": "52792a22569f8fb39b326255449351033e66de0a5042f090da96ea8e4647afdd"
+   "sha256": "b01afe26592cc206d62c360786089994b6d5c992f4cb8e169d6a5b7259bff062"
   },
   "huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF": {
    "revision": "73fa239749dfc09e847ea5e1149626d064224d92",
@@ -2888,17 +3098,19 @@
    "sha256": "1fc21fc04eca67a08c59f03601015b546613d95e0aa037e6796eff2ce2906c14"
   },
   "iapp/OpenThai2.0-OCR-Markdown": {
-   "revision": "a9357989091e4d70310d6fb29de5527b9febe825",
+   "revision": "5218d5b17b49f07422d548703ccb77d2f06c76a3",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/iapp/OpenThai2.0-OCR-Markdown/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "dewarp/dewarp_mask.onnx",
+      "model.safetensors"
      ]
     }
    ],
-   "sha256": "02b742fcb121fea211a13960eeb3303075e4e1311f02b39622fcd62f9fd18b3f"
+   "sha256": "93c0b6fbf6421c8090798a89d0c0dc2e7dd1503607e8e916b99775d5385a6adf"
   },
   "iapp/OpenThai2.0-OCR-Text": {
    "revision": "81237a7e44cee9588ca31bea0f0abdf0653adcb1",
@@ -2907,11 +3119,13 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/iapp/OpenThai2.0-OCR-Text/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "dewarp/dewarp_mask.onnx",
+      "judge9.onnx"
      ]
     }
    ],
-   "sha256": "d024025a536cf286c08335b3d6627e6d951ccb022be217b13546acf7ce4671de"
+   "sha256": "fb05097cf9ba929807ab49921908c8d9cef5c289fd1389d38ccb0a2d7fb3a872"
   },
   "ibm-granite/granite-4.1-3b-llmon-preview": {
    "revision": "55a14cac002854bb64c7f465c30da29209b170c8",
@@ -2946,11 +3160,13 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/inclusionAI/LemonDecider/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "model-00001-of-00002.safetensors",
+      "model-00002-of-00002.safetensors"
      ]
     }
    ],
-   "sha256": "b8741344b376e83c9a951dbf4afe7a4132e9e8c5b2cc81a4b35f06c206ad837f"
+   "sha256": "89d1e7309aa283c42f5a3f8f9fcdfa057489a4e0d0e9d479f7cc55338df59e9d"
   },
   "inclusionAI/Ming-3.0-tts-0.5B": {
    "revision": "ffd36ab5764c39c7e5565dfed66a3aeeced58ab9",
@@ -2978,11 +3194,24 @@
      "resolve": "https://modelscope.cn/models/jesdga/Qwen3.8-Flash-Next-Basalt/resolve/master/",
      "missing": [
       ".gitattributes",
-      "assets/basalt-banner.png"
+      "Qwen3.8-FN-NVFP4-DQ6_K.basalt",
+      "Qwen3.8-FN-NVFP4-DQ8.basalt",
+      "Qwen3.8-FN-Q8_0.basalt",
+      "Qwen3.8-FN-UD-IQ1_M.basalt",
+      "Qwen3.8-FN-UD-IQ1_S.basalt",
+      "Qwen3.8-FN-UD-IQ2_XS.basalt",
+      "Qwen3.8-FN-UD-IQ3_XXS.basalt",
+      "Qwen3.8-FN-UD-IQ4_XS.basalt",
+      "Qwen3.8-FN-UD-Q4_K_XL.basalt",
+      "Qwen3.8-FN-UD-Q5_K_XL.basalt",
+      "Qwen3.8-FN-UD-Q6_K_XL.basalt",
+      "assets/basalt-banner.png",
+      "convert/gguf-sources.tar",
+      "convert/mtp/rt/dense.bin"
      ]
     }
    ],
-   "sha256": "1ca349bcc72a8b6f58fa7cff733eac115aa50c769557e646c90bd3b1d2a15269"
+   "sha256": "f0b47d39d20e88e2bb1ac10374b5e3582680173a2eb93115f1fa5c436bcc2d0b"
   },
   "jgkwak/solv3r": {
    "revision": "994c4de5008241dab7839c5d3c3b0c5a61918038",
@@ -3103,11 +3332,15 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/litert-community/gemma-4-E2B-it-litert-lm/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "gemma-4-E2B-it_w4a16_w48a16_Google_Tensor_G5.pb",
+      "gemma-4-E2B-it_w4a16_w48a16_Google_Tensor_G6.pb",
+      "gemma-4-E2B-it_w8a16_Google_Tensor_G5.pb",
+      "gemma-4-E2B-it_w8a16_Google_Tensor_G6.pb"
      ]
     }
    ],
-   "sha256": "a67b84ad68c512dbca108275b4635f242e515b89730ab77821186415c80241f0"
+   "sha256": "0b117ffc618ad6772d9bd5b517c522c2d0184747fbabc3ddbfa10f335d93b005"
   },
   "llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF": {
    "revision": "93619707525a1c3d95ca011b4058ac0907043be5",
@@ -3333,7 +3566,7 @@
    "sha256": "c6cb7bb54c5fb70da12a838665d2a46f1f9a475fb3a8324d8f9fc1ace900e394"
   },
   "moonshotai/Kimi-K3": {
-   "revision": "c7945ea0e737dcaddd22c68ddb7639b1407c081c",
+   "revision": "0352df43ab9ad7b90c37b473adbcdda2d4a7a66b",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -3343,7 +3576,7 @@
      ]
     }
    ],
-   "sha256": "f630c7da4b9114cbf5617a667aae480fbe70c849af1a21b229f6c515a1e647d2"
+   "sha256": "5b25bf460cde883b2db7118d0c77ab5843ca558580d662269ad9f2c8dfcefd76"
   },
   "moonshotai/Kimi-K3.1-Pro": {
    "revision": "80aff651e9b2d2f5b9f70f92a0a7a77054418e16",
@@ -3480,9 +3713,9 @@
    "sha256": "8a06880d978f990e8747678cb9cfe3b223d07c304fe72514ddd30a231e6c5782"
   },
   "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB": {
-   "revision": "0e5d71fc20036486786f71befa103d23a97b79b1",
+   "revision": "f42033d1f1cbbb6c01610ee05d33644e7a611f49",
    "sources": [],
-   "sha256": "d33e8227f905b5ad619d87e08f282d63a0723d38d5924698aafb22941453824a"
+   "sha256": "80ca3b29008f6030e56fbfb30ccdc77701f6ff90eda7b566799d3850bd19f46f"
   },
   "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4": {
    "revision": "ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
@@ -3490,9 +3723,9 @@
    "sha256": "8e4c60628e097e6d6b04aca471e9e82bf1ab26fbdd394bf7938df7217931b67b"
   },
   "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B": {
-   "revision": "c17667641642c4265ff2b7037dd101b7d4567634",
+   "revision": "c889ab03f31f12d73b74227bc56f3d3b22ac1fa6",
    "sources": [],
-   "sha256": "123e4c389b40a4ccf8debd4d07de65384d63e1b42819927541bf856a1347e45e"
+   "sha256": "d08663be5f07f41b6b303eb9d479b93ddfe3675113d2a891982d6a39c61db524"
   },
   "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16": {
    "revision": "ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
@@ -3510,9 +3743,9 @@
    "sha256": "49eec45e8ce74d69077ec26bc82d110409cd332a5201ac17eda0ad70d4bdbe79"
   },
   "nvidia/Nemotron-3.5-Parse": {
-   "revision": "ea2e1fe486bea3e7d0d505df9bafa4ad562407a0",
+   "revision": "b2df0e5fcedd292f502e92255d5d3db5b8070685",
    "sources": [],
-   "sha256": "db8fbe5315df63abbb0016dab6c096e8056bcc113fd0bb1f45a8e09088bd4f57"
+   "sha256": "d48afbfeefd45b85dbc8a56b51bf729fd40e5938463cf136224e32c787fbdc7b"
   },
   "nvidia/Qwen3.8-27B-NVFP4": {
    "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
@@ -3692,9 +3925,9 @@
    "sha256": "f68175b6ef61a1ce03a497d7cda54d80eb746b2f8bf2fb4e393f7b45bf219941"
   },
   "orcarouter/Qwen3.8-27B-Uncensored-MLX": {
-   "revision": "a92a9d3492320048ca96924262d158f75ab5ce8b",
+   "revision": "734ed5ef13fb484834b5b326e8020d5a50937e9e",
    "sources": [],
-   "sha256": "459a795207375285d5f8d207ceb2674aa9571cf6aacd476c82978a76c5a9facf"
+   "sha256": "80d8db11d6d39380a8f7eeaded599d7cc9dda5e063cf3737c42354d63b408155"
   },
   "ornith-ai/Ornith-1.5-35B-A3B": {
    "revision": "10fbf86fed7ecee4a061f8b499a618f46001cac1",
@@ -3797,17 +4030,20 @@
    "sha256": "690a518919c7d2769d1138f2bbaae998dd8244e232bb9c68e814b8c083941256"
   },
   "peonist-ai/halogen-qwen3.8-flash-next": {
-   "revision": "3842e1096091b74d1e62c1651bc6cf88dd6e063b",
+   "revision": "3cd2e5fd0d894bcbaa1986a1d7068e7b9064ef29",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/peonist-ai/halogen-qwen3.8-flash-next/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "README.md",
+      "qwen38-flash-next-drafter-r2-ht4.hgn",
+      "qwen38-flash-next-drafter-r2.hgn"
      ]
     }
    ],
-   "sha256": "45a67748b8704e5d60f98f32d872c632b2837ce5bf4a767294135e231e6012f7"
+   "sha256": "4962967d4cadba3076105b7214e77cba6d46c41ad35c284ad2dd922c09bf5149"
   },
   "perplexity-ai/pplx-decider-flash-v1.3": {
    "revision": "3df8d577c17facbdc995536bfb65785f1582a1e6",
