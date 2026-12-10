@@ -37,4 +37,4 @@ piece-hash = { path = "../piece-hash", version = "=0.1.0" }
 # A safetensors header is JSON, read only for each tensor's name and byte range,
 # which the canonical skeleton does not carry. It is read after `uor-addr` has
 # admitted the file, so it is never the source of an address.
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
