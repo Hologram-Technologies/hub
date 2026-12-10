@@ -120,6 +120,9 @@ jobs:
       - name: Only checked blocks are delivered, from holders and plain hosts alike (HK-75)
         shell: bash
         run: node tests/containers/read.mjs
+      - name: A tensor is read by name, in layer order, with the next ones fetched ahead (HK-78)
+        shell: bash
+        run: node tests/containers/tensors.mjs
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"

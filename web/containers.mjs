@@ -186,3 +186,56 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
 }
 
 export const memoryCache = () => { const m = new Map(); return { get: async (c) => m.get(c) ?? null, put: async (c, b) => { m.set(c, b); } }; };
+
+// ---------------------------------------------------------------- tensors by name (HK-78)
+// A model's tensors across every safetensors file of a revision, each read as exactly the bytes the tensor index
+// names, every block checked against its CID under the descriptor. `layerOrder` is the order an engine meets them:
+// embeddings, then layers 0, 1, ... (by the number after "layers.", "h.", "blocks." or "layer."), then the rest.
+const LAYER = /(?:^|\.)(?:layers|h|blocks|layer)\.(\d+)\./;
+const EMBED = /embed|wte|wpe|tok_embeddings/;
+export function layerRank(name) {
+  const m = LAYER.exec(name);
+  if (m) return 1 + Number(m[1]);
+  return EMBED.test(name) ? 0 : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * openTensors(reader, revision) for a revision openReader has opened. Answers:
+ *   names: every tensor name, in layer order; info(name): { dtype, shape, file, start, end };
+ *   tensor(name): Promise<Uint8Array> of its bytes;
+ *   inOrder(names = names, { ahead = 4 }): async iterator of [name, bytes] in the given order, fetching up to `ahead`
+ *   tensors beyond the one being used.
+ * A name the index does not hold is refused as "tensor.unknown".
+ */
+export function openTensors(reader, revision) {
+  const at = new Map();
+  for (const file of revision.files) {
+    for (const [name, [dtype, shape, start, end]] of Object.entries(file.tensors ?? {})) {
+      if (at.has(name)) refuse("tensor.twice", `${name} is in ${at.get(name).file.path} and ${file.path}`);
+      if (!(Number.isSafeInteger(start) && Number.isSafeInteger(end) && start <= end && end <= file.size)) refuse("revision.shape", `${name} lies outside ${file.path}`);
+      at.set(name, { dtype, shape, file, start, end });
+    }
+  }
+  const names = [...at.keys()].sort((a, b) => layerRank(a) - layerRank(b) || (a < b ? -1 : a > b ? 1 : 0));
+  const info = (name) => at.get(name) ?? refuse("tensor.unknown", `the revision holds no tensor ${name}`);
+  async function tensor(name) {
+    const t = info(name), out = new Uint8Array(t.end - t.start); let o = 0;
+    for await (const piece of reader.bytes(t.file, t.start, t.end)) { out.set(piece, o); o += piece.length; }
+    return out;
+  }
+  async function* inOrder(order = names, { ahead = 4 } = {}) {
+    order.forEach(info);
+    // While tensor i is in use, exactly tensors i + 1 to i + ahead are in flight.
+    const pending = [], lead = Math.max(0, ahead);
+    const start = (i) => { const p = tensor(order[i]); p.catch(() => {}); pending[i] = p; };
+    let next = 0;
+    for (; next < Math.min(order.length, lead); next++) start(next);
+    for (let i = 0; i < order.length; i++) {
+      if (!pending[i]) start(next++);
+      const bytes = await pending[i]; pending[i] = null;
+      if (next < order.length) start(next++);
+      yield [order[i], bytes];
+    }
+  }
+  return { names, info, tensor, inOrder };
+}

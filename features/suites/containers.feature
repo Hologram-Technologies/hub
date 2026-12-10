@@ -31,3 +31,11 @@ Feature: containers
     Then the plan takes repositories smallest first while the budget lasts and names each one left out as RecordMismatch, pack.size or sweep.budget
     And the run writes each packed revision's descriptor and blocks and names it in pins.json by its chain CID
     And a planned repository that could not be packed is named in skipped.json with its code
+
+  @HK-78 @build
+  Scenario: A tensor is read by its name from a revision descriptor, across every safetensors file of the revision, as exactly the bytes the tensor index names, each block checked; reading in layer order, embeddings first, then each numbered layer, then the rest, fetches the next tensors ahead while one is used, and a name the index does not hold is refused
+    Given a revision of two safetensors shards whose layers are split across them and out of order, a block holder that alters blocks and an honest one
+    When web/containers.mjs openTensors reads each tensor by name, reads them all with inOrder, and is asked for a name the index does not hold
+    Then the names cover both shards in layer order: embeddings, layers by number, then the rest
+    And each tensor is exactly the bytes its index names, an altered block refused and asked of the next holder
+    And while one tensor is in use exactly the next ones asked for are being fetched, and an unknown name is refused as tensor.unknown

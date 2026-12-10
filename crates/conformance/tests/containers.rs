@@ -180,3 +180,30 @@ fn containers_hk_77() {
     );
     runs_on_every_change("node tests/containers/sweep.mjs");
 }
+
+/// `HK-78`: A tensor is read by its name from a revision descriptor, across every safetensors file of the revision, as exactly the bytes the tensor index names, each block checked; reading in layer order, embeddings first, then each numbered layer, then the rest, fetches the next tensors ahead while one is used, and a name the index does not hold is refused
+#[test]
+fn containers_hk_78() {
+    holds(
+        "web/containers.mjs",
+        &[
+            (
+                "const names = [...at.keys()].sort((a, b) => layerRank(a) - layerRank(b) ||",
+                "list tensors in layer order",
+            ),
+            (
+                "for await (const piece of reader.bytes(t.file, t.start, t.end)) {",
+                "read a tensor through the checked reader, only the bytes its index names",
+            ),
+            (
+                "const info = (name) => at.get(name) ?? refuse(\"tensor.unknown\",",
+                "refuse a name the index does not hold",
+            ),
+            (
+                "for (; next < Math.min(order.length, lead); next++) start(next);",
+                "fetch exactly the next tensors ahead",
+            ),
+        ],
+    );
+    runs_on_every_change("node tests/containers/tensors.mjs");
+}

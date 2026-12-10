@@ -24,7 +24,7 @@ export const FILES = {
   "empty.txt": Buffer.alloc(0),
 };
 const gitBlob = (b) => createHash("sha1").update(`blob ${b.length}\0`).update(b).digest("hex");
-const LFS = new Set(["model.safetensors"]);
+const LFS = { has: (path) => path.endsWith(".safetensors") };
 export const pointerOf = (b) => Buffer.from(`version https://git-lfs.github.com/spec/v1\noid sha256:${createHash("sha256").update(b).digest("hex")}\nsize ${b.length}\n`);
 
 const listen = (server) => new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${server.address().port}`)));
@@ -80,3 +80,19 @@ export async function holder(blocks, mode = "honest") {
 }
 
 export const ok = (what) => console.log(`  ok  ${what}`);
+
+// A model in two safetensors shards of F16 tensors, the layers split across them and out of order, with its index.
+function shard(tensors, seed) {
+  let at = 0; const head = {};
+  for (const [name, n] of tensors) { head[name] = { dtype: "F16", shape: [n], data_offsets: [at, at + 2 * n] }; at += 2 * n; }
+  const json = Buffer.from(JSON.stringify(head)), len = Buffer.alloc(8); len.writeBigUInt64LE(BigInt(json.length));
+  const data = Buffer.alloc(at); for (let i = 0; i < at; i++) data[i] = ((i + seed) * 2654435761) >>> 11 & 255;
+  return Buffer.concat([len, json, data]);
+}
+export function shardedFiles() {
+  return {
+    "config.json": Buffer.from(JSON.stringify({ architectures: ["TinyForCausalLM"], model_type: "tiny" })),
+    "model-00001-of-00002.safetensors": shard([["model.embed_tokens.weight", 300_000], ["model.layers.0.mlp.weight", 100_000], ["model.layers.10.mlp.weight", 100_000]], 1),
+    "model-00002-of-00002.safetensors": shard([["model.layers.2.mlp.weight", 150_000], ["model.layers.1.mlp.weight", 100_000], ["model.norm.weight", 1_000], ["lm_head.weight", 200_000]], 2),
+  };
+}
