@@ -1,0 +1,207 @@
+\begin{lexlean}{HolospaceHubSourceProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubSource}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubSourceBreaksInv001,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHolder)))
+}
+
+theorem{
+  name: hubSourceInv001Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      hubSourceBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv002,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
+}
+
+theorem{
+  name: hubSourceInv002Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      hubSourceBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv003,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: (((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheNone))) && ((project request holder) =? (HolospaceHubSource::hubSourceHolderReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
+}
+
+theorem{
+  name: hubSourceInv003Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      hubSourceBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv004,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request holder) =? (HolospaceHubSource::hubSourceHolderReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+}
+
+theorem{
+  name: hubSourceInv004Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      hubSourceBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv005,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request host) =? (HolospaceHubSource::hubSourceHostReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+}
+
+theorem{
+  name: hubSourceInv005Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      hubSourceBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv006,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && (not ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerCache))))
+}
+
+theorem{
+  name: hubSourceInv006Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      hubSourceBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+\end{semanticmodule}
+\end{lexlean}

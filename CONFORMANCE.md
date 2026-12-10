@@ -45,6 +45,11 @@ model does not sanction.
 | `HK-76` | `build` | The containers runner answers an unchanged Hugging Face client from a revision descriptor: model info, tree and resolve with ranges carry Hugging Face's commit, ETag and size, so huggingface_hub pointed at it with HF_ENDPOINT downloads every file byte-exact from block providers while huggingface.co is not asked |
 | `HK-77` | `build` | The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason |
 | `HK-78` | `build` | A tensor is read by its name from a revision descriptor, across every safetensors file of the revision, as exactly the bytes the tensor index names, each block checked; reading in layer order, embeddings first, then each numbered layer, then the rest, fetches the next tensors ahead while one is used, and a name the index does not hold is refused |
+| `HK-79` | `build` | A block of a file is delivered only when it is the BLAKE3 dag-cbor CID the block list names, a canonical block, and its next link and size are the list's; otherwise it is asked of another provider while one is left, and refused when none is |
+| `HK-80` | `build` | A whole file is released only when every block is in and its bytes are the BLAKE3 the descriptor names, and refused when they are not; a byte range is released once every block it covers is in, each checked against its CID |
+| `HK-81` | `build` | A revision descriptor is used only when it is a hologram.hub.revision/1 whose every file entry is well formed, describing the repository and commit it was pinned for |
+| `HK-82` | `build` | A file read with no Range header, or one that is not a bytes range, is answered whole; a bytes range that starts inside the file and ends after it starts is answered with that part, and any other bytes range as unsatisfiable |
+| `HK-83` | `build` | Blocks a reader does not hold are asked first of its own cache, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left |
 
 ## index
 

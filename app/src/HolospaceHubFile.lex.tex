@@ -1,0 +1,175 @@
+\begin{lexlean}{HolospaceHubFile}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: hubFileReadWhole, parameters: [], result: Nat, body: 0}
+
+definition{name: hubFileReadPart, parameters: [], result: Nat, body: 1}
+
+definition{name: hubFileBlocksAll, parameters: [], result: Nat, body: 0}
+
+definition{name: hubFileBlocksMissing, parameters: [], result: Nat, body: 1}
+
+definition{name: hubFileKappaMatch, parameters: [], result: Nat, body: 0}
+
+definition{name: hubFileKappaDiffer, parameters: [], result: Nat, body: 1}
+
+definition{name: hubFileKappaUnknown, parameters: [], result: Nat, body: 2}
+
+definition{name: hubFileAnswerRelease, parameters: [], result: Nat, body: 0}
+
+definition{name: hubFileAnswerHold, parameters: [], result: Nat, body: 1}
+
+definition{name: hubFileAnswerRefuse, parameters: [], result: Nat, body: 2}
+
+structure{
+  name: HubFileRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: read, type: Nat},
+    {name: blocks, type: Nat},
+    {name: kappa, type: Nat}
+  ]
+}
+
+definition{
+  name: hubFileByteAt,
+  parameters: [s : Bytes, i : Nat],
+  result: (Option Nat),
+  body: (match (prim index s i : (Option UInt8))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some b => (ctor Option.some [Nat] (prim to_nat b : Nat))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileParseRead,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x77686f6c65 : Bool) then (ctor Option.some [Nat] (hubFileReadWhole)) else (if (prim equal value 0x70617274 : Bool) then (ctor Option.some [Nat] (hubFileReadPart)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubFileParseBlocks,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x616c6c : Bool) then (ctor Option.some [Nat] (hubFileBlocksAll)) else (if (prim equal value 0x6d697373696e67 : Bool) then (ctor Option.some [Nat] (hubFileBlocksMissing)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubFileParseKappa,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6d61746368 : Bool) then (ctor Option.some [Nat] (hubFileKappaMatch)) else (if (prim equal value 0x646966666572 : Bool) then (ctor Option.some [Nat] (hubFileKappaDiffer)) else (if (prim equal value 0x756e6b6e6f776e : Bool) then (ctor Option.some [Nat] (hubFileKappaUnknown)) else (ctor Option.none [Nat]))))
+}
+
+definition{
+  name: hubFileSliceOf,
+  parameters: [s : Bytes, start : Nat, count : Nat],
+  result: Bytes,
+  body: (match (prim slice s start count : (Option Bytes))
+    | Option.none => 0x
+    | Option.some part => part)
+}
+
+definition{
+  name: hubFileFieldEnd,
+  parameters: [s : Bytes, i : Nat, fuel : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => i
+    | Nat.succ rest => (match (hubFileByteAt s i)
+      | Option.none => i
+      | Option.some d => (if (d =? 32) then i else (hubFileFieldEnd s (i + 1) rest)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: hubFileDecodeField3,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  result: (Option HubFileRequest),
+  body: (let e : Nat := (hubFileFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubFileParseKappa (hubFileSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubFileRequest])
+    | Option.some v3 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubFileRequest] (record HubFileRequest {read := v1, blocks := v2, kappa := v3})) else (ctor Option.none [HubFileRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileDecodeField2,
+  parameters: [s : Bytes, start : Nat, v1 : Nat],
+  result: (Option HubFileRequest),
+  body: (let e : Nat := (hubFileFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubFileParseBlocks (hubFileSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubFileRequest])
+    | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubFileDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubFileRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileDecodeField1,
+  parameters: [s : Bytes, start : Nat],
+  result: (Option HubFileRequest),
+  body: (let e : Nat := (hubFileFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubFileParseRead (hubFileSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubFileRequest])
+    | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubFileDecodeField2 s (e + 1) v1) else (ctor Option.none [HubFileRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileRule1,
+  parameters: [request : HubFileRequest],
+  result: Bool,
+  body: ((project request blocks) =? (hubFileBlocksMissing))
+}
+
+definition{
+  name: hubFileRule2,
+  parameters: [request : HubFileRequest],
+  result: Bool,
+  body: ((project request read) =? (hubFileReadPart))
+}
+
+definition{
+  name: hubFileRule3,
+  parameters: [request : HubFileRequest],
+  result: Bool,
+  body: ((project request kappa) =? (hubFileKappaMatch))
+}
+
+definition{
+  name: hubFileRule4,
+  parameters: [request : HubFileRequest],
+  result: Bool,
+  body: ((project request kappa) =? (hubFileKappaDiffer))
+}
+
+definition{
+  name: hubFileJudge,
+  parameters: [request : HubFileRequest],
+  result: Nat,
+  body: (if (hubFileRule1 request) then (hubFileAnswerHold) else (if (hubFileRule2 request) then (hubFileAnswerRelease) else (if (hubFileRule3 request) then (hubFileAnswerRelease) else (if (hubFileRule4 request) then (hubFileAnswerRefuse) else (hubFileAnswerHold)))))
+}
+
+definition{
+  name: hubFileEncodeAnswer,
+  parameters: [code : Nat],
+  result: Bytes,
+  body: (if (code =? (hubFileAnswerRelease)) then 0x72656c65617365 else (if (code =? (hubFileAnswerHold)) then 0x686f6c64 else (if (code =? (hubFileAnswerRefuse)) then 0x726566757365 else 0x696e76616c6964)))
+}
+
+definition{
+  name: hubFileDispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (112 <? (Foundation.Bytes::byteLength value)) then 0x696e76616c6964 else (match (hubFileDecodeField1 value 0)
+    | Option.none => 0x696e76616c6964
+    | Option.some request => (hubFileEncodeAnswer (hubFileJudge request)))),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

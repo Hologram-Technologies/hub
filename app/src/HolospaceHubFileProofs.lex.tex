@@ -1,0 +1,213 @@
+\begin{lexlean}{HolospaceHubFileProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubFile}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubFileBreaksInv001,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  result: Bool,
+  body: ((((((project request read) <? 2) && ((project request blocks) <? 2)) && ((project request kappa) <? 3)) && ((project request blocks) =? (HolospaceHubFile::hubFileBlocksMissing))) && ((HolospaceHubFile::hubFileJudge request) =? (HolospaceHubFile::hubFileAnswerRelease)))
+}
+
+theorem{
+  name: hubFileInv001Holds,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  statement: ((hubFileBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubFile::hubFileAnswerHold,
+      HolospaceHubFile::hubFileAnswerRefuse,
+      HolospaceHubFile::hubFileAnswerRelease,
+      HolospaceHubFile::hubFileBlocksAll,
+      HolospaceHubFile::hubFileBlocksMissing,
+      HolospaceHubFile::hubFileJudge,
+      HolospaceHubFile::hubFileKappaDiffer,
+      HolospaceHubFile::hubFileKappaMatch,
+      HolospaceHubFile::hubFileKappaUnknown,
+      HolospaceHubFile::hubFileReadPart,
+      HolospaceHubFile::hubFileReadWhole,
+      HolospaceHubFile::hubFileRule1,
+      HolospaceHubFile::hubFileRule2,
+      HolospaceHubFile::hubFileRule3,
+      HolospaceHubFile::hubFileRule4,
+      hubFileBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileBreaksInv002,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  result: Bool,
+  body: (((((((project request read) <? 2) && ((project request blocks) <? 2)) && ((project request kappa) <? 3)) && ((project request read) =? (HolospaceHubFile::hubFileReadWhole))) && ((project request kappa) =? (HolospaceHubFile::hubFileKappaDiffer))) && ((HolospaceHubFile::hubFileJudge request) =? (HolospaceHubFile::hubFileAnswerRelease)))
+}
+
+theorem{
+  name: hubFileInv002Holds,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  statement: ((hubFileBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubFile::hubFileAnswerHold,
+      HolospaceHubFile::hubFileAnswerRefuse,
+      HolospaceHubFile::hubFileAnswerRelease,
+      HolospaceHubFile::hubFileBlocksAll,
+      HolospaceHubFile::hubFileBlocksMissing,
+      HolospaceHubFile::hubFileJudge,
+      HolospaceHubFile::hubFileKappaDiffer,
+      HolospaceHubFile::hubFileKappaMatch,
+      HolospaceHubFile::hubFileKappaUnknown,
+      HolospaceHubFile::hubFileReadPart,
+      HolospaceHubFile::hubFileReadWhole,
+      HolospaceHubFile::hubFileRule1,
+      HolospaceHubFile::hubFileRule2,
+      HolospaceHubFile::hubFileRule3,
+      HolospaceHubFile::hubFileRule4,
+      hubFileBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileBreaksInv003,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  result: Bool,
+  body: (((((((project request read) <? 2) && ((project request blocks) <? 2)) && ((project request kappa) <? 3)) && ((project request read) =? (HolospaceHubFile::hubFileReadWhole))) && ((project request kappa) =? (HolospaceHubFile::hubFileKappaUnknown))) && ((HolospaceHubFile::hubFileJudge request) =? (HolospaceHubFile::hubFileAnswerRelease)))
+}
+
+theorem{
+  name: hubFileInv003Holds,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  statement: ((hubFileBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubFile::hubFileAnswerHold,
+      HolospaceHubFile::hubFileAnswerRefuse,
+      HolospaceHubFile::hubFileAnswerRelease,
+      HolospaceHubFile::hubFileBlocksAll,
+      HolospaceHubFile::hubFileBlocksMissing,
+      HolospaceHubFile::hubFileJudge,
+      HolospaceHubFile::hubFileKappaDiffer,
+      HolospaceHubFile::hubFileKappaMatch,
+      HolospaceHubFile::hubFileKappaUnknown,
+      HolospaceHubFile::hubFileReadPart,
+      HolospaceHubFile::hubFileReadWhole,
+      HolospaceHubFile::hubFileRule1,
+      HolospaceHubFile::hubFileRule2,
+      HolospaceHubFile::hubFileRule3,
+      HolospaceHubFile::hubFileRule4,
+      hubFileBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileBreaksInv004,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  result: Bool,
+  body: ((((((((project request read) <? 2) && ((project request blocks) <? 2)) && ((project request kappa) <? 3)) && ((project request read) =? (HolospaceHubFile::hubFileReadWhole))) && ((project request blocks) =? (HolospaceHubFile::hubFileBlocksAll))) && ((project request kappa) =? (HolospaceHubFile::hubFileKappaDiffer))) && (not ((HolospaceHubFile::hubFileJudge request) =? (HolospaceHubFile::hubFileAnswerRefuse))))
+}
+
+theorem{
+  name: hubFileInv004Holds,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  statement: ((hubFileBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubFile::hubFileAnswerHold,
+      HolospaceHubFile::hubFileAnswerRefuse,
+      HolospaceHubFile::hubFileAnswerRelease,
+      HolospaceHubFile::hubFileBlocksAll,
+      HolospaceHubFile::hubFileBlocksMissing,
+      HolospaceHubFile::hubFileJudge,
+      HolospaceHubFile::hubFileKappaDiffer,
+      HolospaceHubFile::hubFileKappaMatch,
+      HolospaceHubFile::hubFileKappaUnknown,
+      HolospaceHubFile::hubFileReadPart,
+      HolospaceHubFile::hubFileReadWhole,
+      HolospaceHubFile::hubFileRule1,
+      HolospaceHubFile::hubFileRule2,
+      HolospaceHubFile::hubFileRule3,
+      HolospaceHubFile::hubFileRule4,
+      hubFileBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileBreaksInv005,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  result: Bool,
+  body: ((((((((project request read) <? 2) && ((project request blocks) <? 2)) && ((project request kappa) <? 3)) && ((project request read) =? (HolospaceHubFile::hubFileReadWhole))) && ((project request blocks) =? (HolospaceHubFile::hubFileBlocksAll))) && ((project request kappa) =? (HolospaceHubFile::hubFileKappaMatch))) && (not ((HolospaceHubFile::hubFileJudge request) =? (HolospaceHubFile::hubFileAnswerRelease))))
+}
+
+theorem{
+  name: hubFileInv005Holds,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  statement: ((hubFileBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubFile::hubFileAnswerHold,
+      HolospaceHubFile::hubFileAnswerRefuse,
+      HolospaceHubFile::hubFileAnswerRelease,
+      HolospaceHubFile::hubFileBlocksAll,
+      HolospaceHubFile::hubFileBlocksMissing,
+      HolospaceHubFile::hubFileJudge,
+      HolospaceHubFile::hubFileKappaDiffer,
+      HolospaceHubFile::hubFileKappaMatch,
+      HolospaceHubFile::hubFileKappaUnknown,
+      HolospaceHubFile::hubFileReadPart,
+      HolospaceHubFile::hubFileReadWhole,
+      HolospaceHubFile::hubFileRule1,
+      HolospaceHubFile::hubFileRule2,
+      HolospaceHubFile::hubFileRule3,
+      HolospaceHubFile::hubFileRule4,
+      hubFileBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubFileBreaksInv006,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  result: Bool,
+  body: (((((((project request read) <? 2) && ((project request blocks) <? 2)) && ((project request kappa) <? 3)) && ((project request read) =? (HolospaceHubFile::hubFileReadPart))) && ((project request blocks) =? (HolospaceHubFile::hubFileBlocksAll))) && (not ((HolospaceHubFile::hubFileJudge request) =? (HolospaceHubFile::hubFileAnswerRelease))))
+}
+
+theorem{
+  name: hubFileInv006Holds,
+  parameters: [request : HolospaceHubFile::HubFileRequest],
+  statement: ((hubFileBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubFile::hubFileAnswerHold,
+      HolospaceHubFile::hubFileAnswerRefuse,
+      HolospaceHubFile::hubFileAnswerRelease,
+      HolospaceHubFile::hubFileBlocksAll,
+      HolospaceHubFile::hubFileBlocksMissing,
+      HolospaceHubFile::hubFileJudge,
+      HolospaceHubFile::hubFileKappaDiffer,
+      HolospaceHubFile::hubFileKappaMatch,
+      HolospaceHubFile::hubFileKappaUnknown,
+      HolospaceHubFile::hubFileReadPart,
+      HolospaceHubFile::hubFileReadWhole,
+      HolospaceHubFile::hubFileRule1,
+      HolospaceHubFile::hubFileRule2,
+      HolospaceHubFile::hubFileRule3,
+      HolospaceHubFile::hubFileRule4,
+      hubFileBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+\end{semanticmodule}
+\end{lexlean}

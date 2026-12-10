@@ -98,6 +98,52 @@ export function rangeProvider(name, urlOf, fetchImpl = fetch) {
   };
 }
 
+// ---------------------------------------------------------------- the kernel's containers words (HK-79 to HK-83)
+// Each is its word's rule table, app/tools/specs/<word>.json, transcribed: the first rule that matches answers, else the
+// table's otherwise. The kernel's HolospaceHub<Word> module is that table rendered and proved; tests/containers/kernel.mjs
+// holds each function here to its table on every request. Inputs and answers are the table's own labels.
+export function blockDecision({ cid, shape, link, size, sources }) {
+  const again = sources === "left" ? "retry" : "refuse";
+  if (cid === "differ" || shape === "other" || link === "differ" || size === "differ") return again;
+  return "deliver";
+}
+export function fileDecision({ read, blocks, kappa }) {
+  if (blocks === "missing") return "hold";
+  if (read === "part") return "release";
+  if (kappa === "match") return "release";
+  if (kappa === "differ") return "refuse";
+  return "hold";
+}
+export function descriptorDecision({ kind, files, repo, commit }) {
+  return kind === "other" || files === "malformed" || repo === "other" || commit === "other" ? "refuse" : "accept";
+}
+export function rangeDecision({ header, start, order }) {
+  if (header === "none" || header === "other") return "whole";
+  if (start === "past" || order === "reversed") return "unsatisfiable";
+  return "part";
+}
+export function sourceDecision({ cache, holder, host }) {
+  if (cache === "holds") return "cache";
+  if (holder === "ready") return "holder";
+  if (host === "ready") return "host";
+  return "none";
+}
+
+/** The facts hubBlock judges a block by, against the block-list entry it was asked for, and its payload when they hold. */
+export function blockFacts(bytes, e) {
+  const cid = cidOfBlock(bytes) === e.cid ? "match" : "differ";
+  const fast = payloadOf(bytes, e.next, e.size);
+  if (fast) return { cid, shape: "canonical", link: "match", size: "match", payload: fast };
+  let v = null;
+  try { v = decode(bytes); } catch { v = null; }
+  const keys = v && typeof v === "object" ? Object.keys(v) : [];
+  const canonical = v !== null && v.data instanceof Uint8Array && keys.every((k) => k === "data" || k === "next")
+    && (v.next === undefined || v.next instanceof Link) && equalBytes(encode(v), bytes);
+  if (!canonical) return { cid, shape: "other", link: "differ", size: "differ", payload: null };
+  return { cid, shape: "canonical", link: (v.next?.cid ?? null) === e.next ? "match" : "differ", size: v.data.length === e.size ? "match" : "differ", payload: v.data };
+}
+const equalBytes = (x, y) => x.length === y.length && x.every((b, i) => b === y[i]);
+
 // ---------------------------------------------------------------- the reader
 export function openReader({ providers, cache, runBlocks = 128, parallel = 6, rounds = 3, log = () => {} }) {
   const stats = new Map(providers.map((p) => [p.name, { bytes: 0, ms: 0, refused: 0, failed: 0 }]));
@@ -119,10 +165,15 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
   const mustGet = async (cid) => (await getBlock(cid)) ?? refuse("blocks.missing", `no provider holds ${cid}`);
 
   /** The descriptor a trusted CID names; every block of it is checked against its CID on the way. */
-  async function revision(cid) {
+  // pin: { repo, commit } it must describe, or none. The kernel's hubDescriptor decides (HK-81).
+  async function revision(cid, pin = null) {
     const rev = decode(await fromBlocks(cid, mustGet));
-    if (rev?.kind !== REVISION || typeof rev.repo !== "string" || typeof rev.commit !== "string" || !Array.isArray(rev.files)) refuse("revision.shape", `${cid} is not a ${REVISION}`);
-    for (const f of rev.files) if (!(f.kappa instanceof Link) || !(f.blocks instanceof Link) || !Number.isSafeInteger(f.size)) refuse("revision.shape", `file ${f.path} is not a file entry`);
+    const kind = rev?.kind === REVISION && typeof rev.repo === "string" && typeof rev.commit === "string" && Array.isArray(rev.files) ? "revision" : "other";
+    const files = kind === "revision" && rev.files.every((f) => typeof f.path === "string" && f.kappa instanceof Link && f.blocks instanceof Link && Number.isSafeInteger(f.size)) ? "wellformed" : "malformed";
+    const repo = !pin || rev?.repo === pin.repo ? "pinned" : "other", commit = !pin || rev?.commit === pin.commit ? "pinned" : "other";
+    if (descriptorDecision({ kind, files, repo, commit }) !== "accept") {
+      refuse(kind === "other" || files === "malformed" ? "revision.shape" : "revision.pin", `${cid} is not the ${REVISION} pinned for ${pin ? `${pin.repo}@${pin.commit}` : "it"}`);
+    }
     return rev;
   }
   /** A file's blocks in order, [{ cid, offset, size, next }], from its block list (SI's blocksOf checks shape, sizes and chain). */
@@ -135,13 +186,31 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
     }
     return lists.get(key);
   }
-  const fits = (e, b) => (cidOfBlock(b) === e.cid ? payloadOf(b, e.next, e.size) : null);
+  // The kernel's hubSource decides where to ask (HK-83): the cache, then block holders, then plain hosts, each round;
+  // its hubBlock decides each block (HK-79).
+  function sourcesOf() {
+    const order = [];
+    for (let r = 0; r < rounds; r++) {
+      const ranked = rank(), holders = ranked.filter((p) => p.kind === "blocks"), hosts = ranked.filter((p) => p.kind === "range");
+      for (;;) {
+        const d = sourceDecision({ cache: "none", holder: holders.length ? "ready" : "none", host: hosts.length ? "ready" : "none" });
+        if (d === "none") break;
+        order.push(d === "holder" ? holders.shift() : hosts.shift());
+      }
+    }
+    return order;
+  }
 
   async function run(file, entries) {
     const have = new Array(entries.length).fill(null);
-    for (let k = 0; k < entries.length; k++) { const b = await cache.get(entries[k].cid); if (b) have[k] = fits(entries[k], b); }
-    const order = []; for (let r = 0; r < rounds; r++) order.push(...rank());
-    for (const p of order) {
+    for (let k = 0; k < entries.length; k++) {
+      const b = await cache.get(entries[k].cid); if (!b) continue;
+      const facts = blockFacts(b, entries[k]);
+      if (sourceDecision({ cache: "holds", holder: "none", host: "none" }) === "cache" && blockDecision({ ...facts, sources: "left" }) === "deliver") have[k] = facts.payload;
+    }
+    const order = sourcesOf();
+    for (let o = 0; o < order.length; o++) {
+      const p = order[o], sources = o + 1 < order.length ? "left" : "none";
       const missing = []; have.forEach((d, k) => { if (!d) missing.push(k); }); if (!missing.length) break;
       const span = entries.slice(missing[0], missing[missing.length - 1] + 1);
       const t0 = performance.now();
@@ -149,11 +218,15 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
         const got = await p.many(file, span); const s = stats.get(p.name); s.ms += performance.now() - t0;
         for (let k = 0; k < span.length; k++) {
           const at = missing[0] + k; if (have[at] || !got[k]) continue;
-          const data = fits(entries[at], got[k]);
-          if (!data) { s.refused += 1; log(`refused block ${entries[at].cid} of ${file.path} from ${p.name}`); continue; }
-          s.bytes += got[k].length; have[at] = data; await cache.put(entries[at].cid, got[k]);
+          const facts = blockFacts(got[k], entries[at]), d = blockDecision({ ...facts, sources });
+          if (d !== "deliver") {
+            s.refused += 1; log(`refused block ${entries[at].cid} of ${file.path} from ${p.name}`);
+            if (d === "refuse") refuse("blocks.unavailable", `block ${entries[at].cid} of ${file.path}: no provider sent the right bytes`);
+            continue;
+          }
+          s.bytes += got[k].length; have[at] = facts.payload; await cache.put(entries[at].cid, got[k]);
         }
-      } catch (e) { stats.get(p.name).failed += 1; log(`${p.name}: ${e.message}`); }
+      } catch (e) { if (e.code === "blocks.unavailable") throw e; stats.get(p.name).failed += 1; log(`${p.name}: ${e.message}`); }
     }
     have.forEach((d, k) => { if (!d) refuse("blocks.unavailable", `block ${entries[k].cid} of ${file.path}: no provider sent the right bytes`); });
     return have;
@@ -161,7 +234,9 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
 
   /** Bytes [a, b) of a file in order. Only the blocks the range covers are fetched; a whole file's last piece is held until the file is its κ. */
   async function* bytes(file, a = 0, b = file.size) {
-    if (file.size === 0) { if (kappaOf(new Uint8Array(0)) !== file.kappa.cid) refuse("file.kappa", `${file.path} is not its κ`); return; }
+    // The kernel's hubFile decides what is released (HK-80).
+    const released = (read, kappa) => fileDecision({ read, blocks: "all", kappa }) === "release";
+    if (file.size === 0) { if (!released("whole", kappaOf(new Uint8Array(0)) === file.kappa.cid ? "match" : "differ")) refuse("file.kappa", `${file.path} is not its κ`); return; }
     const list = await listOf(file);
     const wanted = list.filter((e) => e.offset < b && e.offset + e.size > a);
     const runs = []; for (let i = 0; i < wanted.length; i += runBlocks) runs.push(wanted.slice(i, i + runBlocks));
@@ -176,8 +251,8 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
         if (kept) kept.push(piece);
         if (kept && r === runs.length - 1 && k === datas.length - 1) {
           const all = new Uint8Array(file.size); let at = 0; for (const h of kept) { all.set(h, at); at += h.length; }
-          if (kappaOf(all) !== file.kappa.cid) refuse("file.kappa", `${file.path} is not its κ`);
-        }
+          if (!released("whole", kappaOf(all) === file.kappa.cid ? "match" : "differ")) refuse("file.kappa", `${file.path} is not its κ`);
+        } else if (!kept && !released("part", "unknown")) refuse("file.kappa", `${file.path}: a range is released only when its blocks are in`);
         yield piece;
       }
     }

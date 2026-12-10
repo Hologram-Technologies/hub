@@ -1,0 +1,175 @@
+\begin{lexlean}{HolospaceHubRange}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: hubRangeHeaderNone, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRangeHeaderBytes, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRangeHeaderOther, parameters: [], result: Nat, body: 2}
+
+definition{name: hubRangeStartInside, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRangeStartPast, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRangeOrderForward, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRangeOrderReversed, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRangeAnswerWhole, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRangeAnswerPart, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRangeAnswerUnsatisfiable, parameters: [], result: Nat, body: 2}
+
+structure{
+  name: HubRangeRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: header, type: Nat},
+    {name: start, type: Nat},
+    {name: order, type: Nat}
+  ]
+}
+
+definition{
+  name: hubRangeByteAt,
+  parameters: [s : Bytes, i : Nat],
+  result: (Option Nat),
+  body: (match (prim index s i : (Option UInt8))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some b => (ctor Option.some [Nat] (prim to_nat b : Nat))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeParseHeader,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6e6f6e65 : Bool) then (ctor Option.some [Nat] (hubRangeHeaderNone)) else (if (prim equal value 0x6279746573 : Bool) then (ctor Option.some [Nat] (hubRangeHeaderBytes)) else (if (prim equal value 0x6f74686572 : Bool) then (ctor Option.some [Nat] (hubRangeHeaderOther)) else (ctor Option.none [Nat]))))
+}
+
+definition{
+  name: hubRangeParseStart,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x696e73696465 : Bool) then (ctor Option.some [Nat] (hubRangeStartInside)) else (if (prim equal value 0x70617374 : Bool) then (ctor Option.some [Nat] (hubRangeStartPast)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubRangeParseOrder,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x666f7277617264 : Bool) then (ctor Option.some [Nat] (hubRangeOrderForward)) else (if (prim equal value 0x7265766572736564 : Bool) then (ctor Option.some [Nat] (hubRangeOrderReversed)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubRangeSliceOf,
+  parameters: [s : Bytes, start : Nat, count : Nat],
+  result: Bytes,
+  body: (match (prim slice s start count : (Option Bytes))
+    | Option.none => 0x
+    | Option.some part => part)
+}
+
+definition{
+  name: hubRangeFieldEnd,
+  parameters: [s : Bytes, i : Nat, fuel : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => i
+    | Nat.succ rest => (match (hubRangeByteAt s i)
+      | Option.none => i
+      | Option.some d => (if (d =? 32) then i else (hubRangeFieldEnd s (i + 1) rest)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: hubRangeDecodeField3,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  result: (Option HubRangeRequest),
+  body: (let e : Nat := (hubRangeFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRangeParseOrder (hubRangeSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubRangeRequest])
+    | Option.some v3 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubRangeRequest] (record HubRangeRequest {header := v1, start := v2, order := v3})) else (ctor Option.none [HubRangeRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeDecodeField2,
+  parameters: [s : Bytes, start : Nat, v1 : Nat],
+  result: (Option HubRangeRequest),
+  body: (let e : Nat := (hubRangeFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRangeParseStart (hubRangeSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubRangeRequest])
+    | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubRangeDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubRangeRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeDecodeField1,
+  parameters: [s : Bytes, start : Nat],
+  result: (Option HubRangeRequest),
+  body: (let e : Nat := (hubRangeFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRangeParseHeader (hubRangeSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubRangeRequest])
+    | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubRangeDecodeField2 s (e + 1) v1) else (ctor Option.none [HubRangeRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeRule1,
+  parameters: [request : HubRangeRequest],
+  result: Bool,
+  body: ((project request header) =? (hubRangeHeaderNone))
+}
+
+definition{
+  name: hubRangeRule2,
+  parameters: [request : HubRangeRequest],
+  result: Bool,
+  body: ((project request header) =? (hubRangeHeaderOther))
+}
+
+definition{
+  name: hubRangeRule3,
+  parameters: [request : HubRangeRequest],
+  result: Bool,
+  body: ((project request start) =? (hubRangeStartPast))
+}
+
+definition{
+  name: hubRangeRule4,
+  parameters: [request : HubRangeRequest],
+  result: Bool,
+  body: ((project request order) =? (hubRangeOrderReversed))
+}
+
+definition{
+  name: hubRangeJudge,
+  parameters: [request : HubRangeRequest],
+  result: Nat,
+  body: (if (hubRangeRule1 request) then (hubRangeAnswerWhole) else (if (hubRangeRule2 request) then (hubRangeAnswerWhole) else (if (hubRangeRule3 request) then (hubRangeAnswerUnsatisfiable) else (if (hubRangeRule4 request) then (hubRangeAnswerUnsatisfiable) else (hubRangeAnswerPart)))))
+}
+
+definition{
+  name: hubRangeEncodeAnswer,
+  parameters: [code : Nat],
+  result: Bytes,
+  body: (if (code =? (hubRangeAnswerWhole)) then 0x77686f6c65 else (if (code =? (hubRangeAnswerPart)) then 0x70617274 else (if (code =? (hubRangeAnswerUnsatisfiable)) then 0x756e7361746973666961626c65 else 0x696e76616c6964)))
+}
+
+definition{
+  name: hubRangeDispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (112 <? (Foundation.Bytes::byteLength value)) then 0x696e76616c6964 else (match (hubRangeDecodeField1 value 0)
+    | Option.none => 0x696e76616c6964
+    | Option.some request => (hubRangeEncodeAnswer (hubRangeJudge request)))),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
