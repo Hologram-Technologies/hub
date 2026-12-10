@@ -36,6 +36,15 @@ model does not sanction.
 | --- | --- | --- |
 | `HK-28` | `build` | The object store holds each object only under the SHA-256 of its bytes, every file a published Space is made of is in it, and the address the Buckets page offers as its example is one the store holds |
 
+## containers
+
+| ID | Level | Statement |
+| --- | --- | --- |
+| `HK-74` | `build` | Every file of an indexed revision is written as a UOR Containers block chain with a block list over it, and the revision as a hologram.hub.revision/1 descriptor stored as a chain and named by its chain CID; the packer refuses bytes that are not the LFS SHA-256 or git blob the revision names, and the descriptor keeps each file's BLAKE3, git blob id and SHA-256 apart from its chain |
+| `HK-75` | `build` | A file of a revision descriptor is read from untrusted block providers and plain HTTPS hosts alike: a block is delivered only when its CID, its canonical shape, the next link the block list names and its size hold, a block that fails is asked of the next provider, a whole file is released only when it is the BLAKE3 the descriptor names, and a byte range fetches only the blocks it covers |
+| `HK-76` | `build` | The containers runner answers an unchanged Hugging Face client from a revision descriptor: model info, tree and resolve with ranges carry Hugging Face's commit, ETag and size, so huggingface_hub pointed at it with HF_ENDPOINT downloads every file byte-exact from block providers while huggingface.co is not asked |
+| `HK-77` | `build` | The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason |
+
 ## index
 
 | ID | Level | Statement |

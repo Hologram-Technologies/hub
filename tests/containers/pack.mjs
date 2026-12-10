@@ -1,0 +1,106 @@
+// A revision is packed as UOR Containers blocks under a hologram.hub.revision/1 descriptor, from bytes that are
+// Hugging Face's own, and its four facts are kept apart (HK-74).
+//
+//   node tests/containers/pack.mjs
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { packRevision, tensorsOf } from "../../tools/containers-pack.mjs";
+import { blockOf, cidOfBlock, ContainersError, decode, encode, kappaOf, Link, REVISION } from "../../web/containers.mjs";
+import { fromBlocks, PAYLOAD } from "../../web/kappa/kappa-blocks.mjs";
+import { blocksOf, fromTree } from "../../web/kappa/kappa-tree.mjs";
+import { COMMIT, FILES, REPO, fakeHub, ok } from "./fixture.mjs";
+
+// The κ code is SI's, unchanged: each copy is the bytes SOURCE.md names.
+const source = await readFile(new URL("../../web/kappa/SOURCE.md", import.meta.url), "utf8");
+for (const [, file, sha] of source.matchAll(/^\| `(kappa-[a-z]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
+  const got = createHash("sha256").update(await readFile(new URL(`../../web/kappa/${file}`, import.meta.url))).digest("hex");
+  assert.equal(got, sha, `web/kappa/${file} is not the copy SOURCE.md names`);
+}
+assert.equal((source.match(/^\| `kappa-/gm) ?? []).length, 3, "SOURCE.md names the three copies");
+ok("web/kappa/ holds SI's κ code unchanged, by the SHA-256 SOURCE.md names");
+
+// The fast block writer is byte for byte SI's encoder, with and without a next link and at every length form.
+const next = cidOfBlock(encode({ data: new Uint8Array([1, 2, 3]) }));
+for (const n of [0, 1, 23, 24, 255, 256, 65535, 65536, PAYLOAD]) {
+  const data = new Uint8Array(n).map((_, i) => i * 7);
+  assert.deepEqual(blockOf(data), encode({ data }));
+  assert.deepEqual(blockOf(data, next), encode({ data, next: new Link(next) }));
+}
+ok("blockOf writes exactly the canonical block kappa-blocks.mjs encodes");
+
+const hub = await fakeHub();
+const store = new Map();
+const put = async (cid, b) => { assert.equal(cidOfBlock(b), cid, "every block is stored under its own CID"); store.set(cid, b); };
+try {
+  const done = await packRevision({ repo: REPO, hub: hub.url, put });
+  assert.equal(done.commit, COMMIT);
+  assert.equal(done.files, Object.keys(FILES).length);
+  const get = async (cid) => store.get(cid) ?? assert.fail(`missing ${cid}`);
+  const rev = decode(await fromBlocks(done.revision, get));
+  assert.equal(rev.kind, REVISION); assert.equal(rev.repo, REPO); assert.equal(rev.commit, COMMIT);
+  assert.deepEqual(rev.files.map((f) => f.path), Object.keys(FILES).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b))));
+  ok("the descriptor is a chain named by its chain CID, files in UTF-8 path order");
+
+  for (const f of rev.files) {
+    const bytes = FILES[f.path];
+    assert.equal(f.size, bytes.length);
+    assert.equal(f.kappa.cid, kappaOf(bytes), `${f.path}: κ is the raw BLAKE3 CID of the plain bytes`);
+    assert.ok(f.kappa.cid.startsWith("bafkr4i") && f.blocks.cid.startsWith("bafyr4i"));
+    assert.notEqual(f.kappa.cid, f.blocks.cid, "κ is not the chain");
+    const list = await blocksOf(f.blocks.cid, get);
+    assert.equal(list.size, bytes.length);
+    assert.ok(list.blocks.every((e) => e.size <= PAYLOAD));
+    assert.deepEqual(Buffer.from(await fromTree(f.blocks.cid, get)), bytes, `${f.path}: the chain is the file`);
+    if (f.path === "model.safetensors") {
+      assert.equal(f.sha256, createHash("sha256").update(bytes).digest("hex"));
+      assert.notEqual(f.gitOid, createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex"), "an LFS file's git id is its pointer's, not its bytes'");
+      assert.ok(list.blocks.length > 10);
+      for (const [name, [dtype, shape, s, e]] of Object.entries(f.tensors)) {
+        assert.equal(dtype, "U8"); assert.equal(e - s, shape[0], name);
+      }
+      assert.deepEqual(f.tensors, tensorsOf(new Uint8Array(bytes)));
+    } else {
+      assert.equal(f.sha256, undefined, `${f.path}: a file Hugging Face keeps in git has no SHA-256 fact`);
+      assert.equal(f.gitOid, createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex"));
+    }
+  }
+  ok("each file keeps κ, its chain, its git blob id and its SHA-256 as separate facts; tensors name their byte spans");
+} finally { await hub.close(); }
+
+// Bytes that are not Hugging Face's are refused, for a git file and for an LFS file, and nothing describes them.
+for (const path of ["config.json", "model.safetensors"]) {
+  const wrong = Buffer.from(FILES[path]); wrong[wrong.length >> 1] ^= 1;
+  const bad = await fakeHub({ served: { ...FILES, [path]: wrong } });
+  let wrote = 0;
+  try {
+    await assert.rejects(packRevision({ repo: REPO, hub: bad.url, put: async () => { wrote += 1; } }),
+      (e) => e instanceof ContainersError && e.code === "pack.bytes" && e.message.includes(path));
+    // The descriptor is written last, so a refused revision leaves no descriptor: at most the blocks of files before it.
+    const before = Object.keys(FILES).sort().filter((p) => p < path).reduce((n, p) => n + Math.max(1, Math.ceil(FILES[p].length / PAYLOAD)) + 1, 0);
+    assert.ok(wrote <= before, `${path}: only blocks of files checked before it were written`);
+  } finally { await bad.close(); }
+}
+ok("bytes that are not the LFS SHA-256 or git blob Hugging Face names are refused, naming the file");
+
+// A file over the size a file is packed in is refused before anything is read.
+const big = await fakeHub();
+try {
+  await assert.rejects(packRevision({ repo: REPO, hub: big.url, put, mostFile: 1_000_000 }), (e) => e.code === "pack.size" && e.message.includes("model.safetensors"));
+  assert.ok(!big.asked.some((p) => p.includes("/resolve/")), "no file is read for a revision that is refused for size");
+} finally { await big.close(); }
+ok("a file over the packed size is refused before any byte is read");
+
+// --lists-only writes the descriptor and the list nodes, not the data blocks.
+const lean = await fakeHub(); const lists = new Map();
+try {
+  const done = await packRevision({ repo: REPO, hub: lean.url, put: async (c, b) => lists.set(c, b), listsOnly: true });
+  const rev = decode(await fromBlocks(done.revision, async (c) => lists.get(c)));
+  for (const f of rev.files) {
+    const list = await blocksOf(f.blocks.cid, async (c) => lists.get(c));
+    for (const e of list.blocks) assert.ok(!lists.has(e.cid), `${f.path}: data block ${e.cid} was written`);
+  }
+  assert.ok(lists.size < store.size);
+} finally { await lean.close(); }
+ok("--lists-only writes the descriptor and every block list, and no data block");
+console.log("HK-74: passed");

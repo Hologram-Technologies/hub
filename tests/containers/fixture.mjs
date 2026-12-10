@@ -1,0 +1,82 @@
+// What the containers tests run against, on this machine only: a stand-in for Hugging Face's read routes serving one
+// revision, and block holders that answer honestly, hold half the blocks, or alter what they send.
+import { createHash } from "node:crypto";
+import { createServer } from "node:http";
+import { carHeader, carSection } from "../../web/containers.mjs";
+
+export const REPO = "test-org/tiny-model";
+export const COMMIT = "0123456789abcdef0123456789abcdef01234567";
+
+// A safetensors file of three tensors, about 3 MB, so its chain is many blocks and a range can fall inside one.
+function safetensors() {
+  const sizes = { "a.weight": 1_000_000, "b.weight": 2_000_000, "c.bias": 4_096 };
+  let at = 0; const head = {};
+  for (const [name, n] of Object.entries(sizes)) { head[name] = { dtype: "U8", shape: [n], data_offsets: [at, at + n] }; at += n; }
+  head.__metadata__ = { format: "pt" };
+  const json = Buffer.from(JSON.stringify(head)), len = Buffer.alloc(8); len.writeBigUInt64LE(BigInt(json.length));
+  const data = Buffer.alloc(at); for (let i = 0; i < at; i++) data[i] = (i * 2654435761) >>> 13 & 255;
+  return Buffer.concat([len, json, data]);
+}
+export const FILES = {
+  "config.json": Buffer.from(JSON.stringify({ model_type: "tiny", hidden_size: 8 })),
+  "model.safetensors": safetensors(),
+  "nested/tokenizer.json": Buffer.from(JSON.stringify({ vocab: Object.fromEntries([...Array(5000)].map((_, i) => [`t${i}`, i])) })),
+  "empty.txt": Buffer.alloc(0),
+};
+const gitBlob = (b) => createHash("sha1").update(`blob ${b.length}\0`).update(b).digest("hex");
+const LFS = new Set(["model.safetensors"]);
+export const pointerOf = (b) => Buffer.from(`version https://git-lfs.github.com/spec/v1\noid sha256:${createHash("sha256").update(b).digest("hex")}\nsize ${b.length}\n`);
+
+const listen = (server) => new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${server.address().port}`)));
+
+/** Hugging Face's revision info and file routes for one revision; `files` may differ from what the info names. */
+export async function fakeHub({ files = FILES, served = files } = {}) {
+  const asked = [];
+  const siblings = Object.entries(files).map(([path, b]) => LFS.has(path)
+    ? { rfilename: path, size: b.length, blobId: gitBlob(pointerOf(b)), lfs: { sha256: createHash("sha256").update(b).digest("hex"), size: b.length, pointerSize: 134 } }
+    : { rfilename: path, size: b.length, blobId: gitBlob(b) });
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, "http://hub"), path = decodeURIComponent(url.pathname); asked.push(path);
+    if (path === `/api/models/${REPO}/revision/main` || path === `/api/models/${REPO}/revision/${COMMIT}`) {
+      res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ id: REPO, sha: COMMIT, siblings }));
+    }
+    const m = path.match(new RegExp(`^/${REPO}/resolve/${COMMIT}/(.+)$`));
+    const b = m && served[m[1]];
+    if (!b) { res.writeHead(404); return res.end(); }
+    const r = req.headers.range?.match(/^bytes=(\d+)-(\d+)$/);
+    if (r) { const a = Number(r[1]), z = Math.min(Number(r[2]), b.length - 1); res.writeHead(206, { "content-range": `bytes ${a}-${z}/${b.length}` }); return res.end(b.subarray(a, z + 1)); }
+    res.writeHead(200); res.end(b);
+  });
+  return { url: await listen(server), asked, close: () => new Promise((ok) => server.close(ok)) };
+}
+
+/**
+ * A block holder over `blocks` (Map cid -> bytes). `mode`: honest; half and otherhalf hold disjoint halves; hostile
+ * flips a byte in every third block it sends; forge alters every block.
+ */
+export async function holder(blocks, mode = "honest") {
+  const asked = { one: 0, car: 0, blocks: 0 };
+  const holds = (cid) => mode === "half" ? cid.charCodeAt(cid.length - 1) % 2 === 0 : mode === "otherhalf" ? cid.charCodeAt(cid.length - 1) % 2 === 1 : true;
+  let n = 0;
+  const give = (cid) => {
+    if (!holds(cid) || !blocks.has(cid)) return null;
+    const b = Uint8Array.from(blocks.get(cid)); n += 1; asked.blocks += 1;
+    if (mode === "forge" || (mode === "hostile" && n % 3 === 0)) b[b.length >> 1] ^= 1;
+    return b;
+  };
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://holder");
+    const m = url.pathname.match(/^\/ipfs\/([a-z2-7]+)$/);
+    if (m) { asked.one += 1; const b = give(m[1]); if (!b) { res.writeHead(404); return res.end(); } res.writeHead(200); return res.end(b); }
+    if (url.pathname === "/_car" && req.method === "POST") {
+      asked.car += 1; let body = ""; for await (const c of req) body += c;
+      const cids = JSON.parse(body); res.writeHead(200); res.write(carHeader(cids.slice(0, 1)));
+      for (const cid of cids) { const b = give(cid); if (b) for (const p of carSection(cid, b)) res.write(p); }
+      return res.end();
+    }
+    res.writeHead(404); res.end();
+  });
+  return { url: await listen(server), asked, close: () => new Promise((ok) => server.close(ok)) };
+}
+
+export const ok = (what) => console.log(`  ok  ${what}`);

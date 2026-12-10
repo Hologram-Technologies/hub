@@ -447,3 +447,27 @@ id = "HK-73"
 level = "build"
 suite = "apex"
 statement = "holohub.io/mcp answers an MCP client as huggingface.co/mcp does: over streamable HTTP, initialize opens a session whose mcp-session-id the edge carries both ways, and tools/list in that session lists huggingface.co's tools with their input schemas unchanged"
+
+[[id]]
+id = "HK-74"
+level = "build"
+suite = "containers"
+statement = "Every file of an indexed revision is written as a UOR Containers block chain with a block list over it, and the revision as a hologram.hub.revision/1 descriptor stored as a chain and named by its chain CID; the packer refuses bytes that are not the LFS SHA-256 or git blob the revision names, and the descriptor keeps each file's BLAKE3, git blob id and SHA-256 apart from its chain"
+
+[[id]]
+id = "HK-75"
+level = "build"
+suite = "containers"
+statement = "A file of a revision descriptor is read from untrusted block providers and plain HTTPS hosts alike: a block is delivered only when its CID, its canonical shape, the next link the block list names and its size hold, a block that fails is asked of the next provider, a whole file is released only when it is the BLAKE3 the descriptor names, and a byte range fetches only the blocks it covers"
+
+[[id]]
+id = "HK-76"
+level = "build"
+suite = "containers"
+statement = "The containers runner answers an unchanged Hugging Face client from a revision descriptor: model info, tree and resolve with ranges carry Hugging Face's commit, ETag and size, so huggingface_hub pointed at it with HF_ENDPOINT downloads every file byte-exact from block providers while huggingface.co is not asked"
+
+[[id]]
+id = "HK-77"
+level = "build"
+suite = "containers"
+statement = "The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason"

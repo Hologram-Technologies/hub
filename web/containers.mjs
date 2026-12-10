@@ -1,0 +1,188 @@
+// A model revision as UOR Containers blocks, and reading it back from many untrusted providers (HK-74, HK-75).
+// Runs in Node and in a browser: fetch, WebAssembly and typed arrays only.
+//
+// The block form is SI's code, copied unchanged into web/kappa/ (SOURCE.md): each file is a chain of canonical
+// DAG-CBOR { data, next? } blocks, payloads of at most 262144 bytes cut from the end, named by its first block's CID,
+// with a block list over it ({ size, chain, blocks | nodes }) that gives parallel and range reads. The descriptor is
+// the hub's own kind, agreed with SI:
+//   { kind: "hologram.hub.revision/1", repo, commit, files: [file...] in UTF-8 path order }, stored as a chain and
+//   named by its chain CID, as the containers specification names a revision.
+//   file: { path, size, kappa: raw BLAKE3 CID of the plain bytes, gitOid, sha256 (LFS files), blocks: the block
+//   list's top node, tensors?: { name: [dtype, shape, start, end] } for safetensors }.
+// κ, the chain, the git blob id and the SHA-256 are four facts, kept apart: none is derived from another.
+import { cidOf } from "./kappa/kappa-cid.mjs";
+import { decode, encode, fromBlocks, Link, PAYLOAD } from "./kappa/kappa-blocks.mjs";
+import { blocksOf, toTree } from "./kappa/kappa-tree.mjs";
+import { blake3, toHex } from "./kappa/hash.mjs";
+
+export { decode, encode, Link, toTree, PAYLOAD };
+export const REVISION = "hologram.hub.revision/1";
+export const cidOfBlock = (bytes) => cidOf(`blake3:${toHex(blake3(bytes))}`, "dag-cbor");
+export const kappaOf = (bytes) => cidOf(`blake3:${toHex(blake3(bytes))}`, "raw");
+
+export class ContainersError extends Error {
+  constructor(code, message) { super(message); this.code = code; }
+}
+const refuse = (code, message) => { throw new ContainersError(code, message); };
+
+// ---------------------------------------------------------------- one block, fast
+// A block made from a payload and the next link the list names, written straight into one buffer. It is byte for
+// byte what kappa-blocks.mjs encode({ data, next }) writes (tests/containers/pack.mjs holds the two together); SI's
+// encoder copies a payload byte by byte, which is too slow for blocks cut from every range a host sends.
+const B32 = "abcdefghijklmnopqrstuvwxyz234567";
+const DATA = [0x64, 0x64, 0x61, 0x74, 0x61], NEXT = [0x64, 0x6e, 0x65, 0x78, 0x74];
+function cidBin(cid) { const out = []; let bits = 0, v = 0; for (const c of cid.slice(1)) { v = (v << 5) | B32.indexOf(c); bits += 5; if (bits >= 8) { out.push((v >>> (bits - 8)) & 0xff); bits -= 8; } } return out; }
+function cidText(bytes) { let out = "b", bits = 0, v = 0; for (const b of bytes) { v = (v << 8) | b; bits += 8; while (bits >= 5) { out += B32[(v >>> (bits - 5)) & 31]; bits -= 5; } } if (bits > 0) out += B32[(v << (5 - bits)) & 31]; return out; }
+const head = (major, n) => n < 24 ? [(major << 5) | n] : n < 0x100 ? [(major << 5) | 24, n] : n < 0x10000 ? [(major << 5) | 25, n >> 8, n & 0xff] : [(major << 5) | 26, (n >>> 24) & 0xff, (n >>> 16) & 0xff, (n >>> 8) & 0xff, n & 0xff];
+export function blockOf(data, next = null) {
+  const pre = [next ? 0xa2 : 0xa1, ...DATA, ...head(2, data.length)];
+  const post = next ? (() => { const c = [0, ...cidBin(next)]; return [...NEXT, 0xd8, 42, ...head(2, c.length), ...c]; })() : [];
+  const out = new Uint8Array(pre.length + data.length + post.length);
+  out.set(pre, 0); out.set(data, pre.length); out.set(post, pre.length + data.length);
+  return out;
+}
+/** The payload of a block, when its bytes are exactly the canonical block the list says: its next link and its size. */
+export function payloadOf(bytes, next, size) {
+  const pre = [next ? 0xa2 : 0xa1, ...DATA, ...head(2, size)];
+  // The empty block's bytes after its one-byte length are exactly what follows any payload: the next link, or nothing.
+  const post = blockOf(new Uint8Array(0), next).subarray(1 + DATA.length + 1);
+  if (bytes.length !== pre.length + size + post.length) return null;
+  for (let i = 0; i < pre.length; i++) if (bytes[i] !== pre[i]) return null;
+  for (let i = 0; i < post.length; i++) if (bytes[pre.length + size + i] !== post[i]) return null;
+  return bytes.subarray(pre.length, pre.length + size);
+}
+
+// ---------------------------------------------------------------- CAR v1
+const varint = (n) => { const o = []; while (n >= 0x80) { o.push((n & 0x7f) | 0x80); n = Math.floor(n / 128); } o.push(n); return o; };
+export function carHeader(roots) { const h = encode({ roots: roots.map((c) => new Link(c)), version: 1 }); return Uint8Array.from([...varint(h.length), ...h]); }
+export function carSection(cid, block) { const c = cidBin(cid); return [Uint8Array.from(varint(c.length + block.length)), Uint8Array.from(c), block]; }
+/** [cid, block] pairs of a CAR, as the sender names them; the reader checks every one. */
+export function* carBlocks(bytes) {
+  let at = 0; const rv = () => { let n = 0, m = 1; for (;;) { if (at >= bytes.length) refuse("car.short", "the CAR ends early"); const b = bytes[at++]; n += (b & 0x7f) * m; if (b < 0x80) return n; m *= 128; } };
+  const headLen = rv(); at += headLen;
+  while (at < bytes.length) { const len = rv(), end = at + len; if (end > bytes.length || len < 36) refuse("car.short", "a CAR section ends early"); yield [cidText(bytes.subarray(at, at + 36)), bytes.subarray(at + 36, end)]; at = end; }
+}
+
+// ---------------------------------------------------------------- providers: none is trusted
+// "blocks": a trustless-gateway-shaped holder: GET /ipfs/{cid}?format=raw, and POST /_car with a JSON list of CIDs (the
+// hub's batch form, so a run of blocks is one request). "range": any HTTPS host with the file's plain bytes; one range
+// read is cut into blocks, each rebuilt with the next link the list names, so it is checked like any other block.
+export function blocksProvider(name, base, fetchImpl = fetch) {
+  return {
+    name, kind: "blocks",
+    async one(cid) {
+      const r = await fetchImpl(`${base}/ipfs/${cid}?format=raw`, { headers: { accept: "application/vnd.ipld.raw" } });
+      if (r.status === 404) return null;
+      if (!r.ok) refuse("provider.status", `${name} answered ${r.status}`);
+      return new Uint8Array(await r.arrayBuffer());
+    },
+    async many(file, entries) {
+      const r = await fetchImpl(`${base}/_car`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(entries.map((e) => e.cid)) });
+      if (!r.ok) refuse("provider.status", `${name} answered ${r.status}`);
+      const got = new Map(); for (const [cid, b] of carBlocks(new Uint8Array(await r.arrayBuffer()))) got.set(cid, b);
+      return entries.map((e) => got.get(e.cid) ?? null);
+    },
+  };
+}
+export function rangeProvider(name, urlOf, fetchImpl = fetch) {
+  return {
+    name, kind: "range",
+    async many(file, entries) {
+      const a = entries[0].offset, last = entries[entries.length - 1], b = last.offset + last.size;
+      const r = await fetchImpl(urlOf(file), { headers: { range: `bytes=${a}-${b - 1}` }, redirect: "follow" });
+      if (r.status !== 206 && !(r.status === 200 && a === 0 && b === file.size)) refuse("provider.status", `${name} answered ${r.status}`);
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      if (bytes.length !== b - a) refuse("provider.short", `${name} sent ${bytes.length} of ${b - a} bytes`);
+      return entries.map((e) => blockOf(bytes.subarray(e.offset - a, e.offset - a + e.size), e.next));
+    },
+  };
+}
+
+// ---------------------------------------------------------------- the reader
+export function openReader({ providers, cache, runBlocks = 128, parallel = 6, rounds = 3, log = () => {} }) {
+  const stats = new Map(providers.map((p) => [p.name, { bytes: 0, ms: 0, refused: 0, failed: 0 }]));
+  // Fewest refusals and failures first, then the fastest measured: a provider that sent a wrong block sinks.
+  const rank = () => [...providers].sort((x, y) => { const a = stats.get(x.name), b = stats.get(y.name); return (a.refused + a.failed) - (b.refused + b.failed) || (b.bytes / (b.ms || 1)) - (a.bytes / (a.ms || 1)); });
+  const lists = new Map();
+
+  async function getBlock(cid) {
+    const held = await cache.get(cid); if (held && cidOfBlock(held) === cid) return held;
+    for (const p of rank().filter((x) => x.kind === "blocks")) {
+      try {
+        const b = await p.one(cid); if (!b) continue;
+        if (cidOfBlock(b) === cid) { await cache.put(cid, b); return b; }
+        stats.get(p.name).refused += 1; log(`refused ${cid} from ${p.name}`);
+      } catch { stats.get(p.name).failed += 1; }
+    }
+    return null;
+  }
+  const mustGet = async (cid) => (await getBlock(cid)) ?? refuse("blocks.missing", `no provider holds ${cid}`);
+
+  /** The descriptor a trusted CID names; every block of it is checked against its CID on the way. */
+  async function revision(cid) {
+    const rev = decode(await fromBlocks(cid, mustGet));
+    if (rev?.kind !== REVISION || typeof rev.repo !== "string" || typeof rev.commit !== "string" || !Array.isArray(rev.files)) refuse("revision.shape", `${cid} is not a ${REVISION}`);
+    for (const f of rev.files) if (!(f.kappa instanceof Link) || !(f.blocks instanceof Link) || !Number.isSafeInteger(f.size)) refuse("revision.shape", `file ${f.path} is not a file entry`);
+    return rev;
+  }
+  /** A file's blocks in order, [{ cid, offset, size, next }], from its block list (SI's blocksOf checks shape, sizes and chain). */
+  function listOf(file) {
+    const key = file.blocks.cid;
+    if (!lists.has(key)) {
+      const p = blocksOf(key, mustGet).then((l) => (l.size === file.size ? l.blocks : refuse("list.size", `the block list of ${file.path} holds ${l.size} bytes, not ${file.size}`)));
+      p.catch(() => lists.delete(key));
+      lists.set(key, p);
+    }
+    return lists.get(key);
+  }
+  const fits = (e, b) => (cidOfBlock(b) === e.cid ? payloadOf(b, e.next, e.size) : null);
+
+  async function run(file, entries) {
+    const have = new Array(entries.length).fill(null);
+    for (let k = 0; k < entries.length; k++) { const b = await cache.get(entries[k].cid); if (b) have[k] = fits(entries[k], b); }
+    const order = []; for (let r = 0; r < rounds; r++) order.push(...rank());
+    for (const p of order) {
+      const missing = []; have.forEach((d, k) => { if (!d) missing.push(k); }); if (!missing.length) break;
+      const span = entries.slice(missing[0], missing[missing.length - 1] + 1);
+      const t0 = performance.now();
+      try {
+        const got = await p.many(file, span); const s = stats.get(p.name); s.ms += performance.now() - t0;
+        for (let k = 0; k < span.length; k++) {
+          const at = missing[0] + k; if (have[at] || !got[k]) continue;
+          const data = fits(entries[at], got[k]);
+          if (!data) { s.refused += 1; log(`refused block ${entries[at].cid} of ${file.path} from ${p.name}`); continue; }
+          s.bytes += got[k].length; have[at] = data; await cache.put(entries[at].cid, got[k]);
+        }
+      } catch (e) { stats.get(p.name).failed += 1; log(`${p.name}: ${e.message}`); }
+    }
+    have.forEach((d, k) => { if (!d) refuse("blocks.unavailable", `block ${entries[k].cid} of ${file.path}: no provider sent the right bytes`); });
+    return have;
+  }
+
+  /** Bytes [a, b) of a file in order. Only the blocks the range covers are fetched; a whole file's last piece is held until the file is its κ. */
+  async function* bytes(file, a = 0, b = file.size) {
+    if (file.size === 0) { if (kappaOf(new Uint8Array(0)) !== file.kappa.cid) refuse("file.kappa", `${file.path} is not its κ`); return; }
+    const list = await listOf(file);
+    const wanted = list.filter((e) => e.offset < b && e.offset + e.size > a);
+    const runs = []; for (let i = 0; i < wanted.length; i += runBlocks) runs.push(wanted.slice(i, i + runBlocks));
+    const whole = a === 0 && b === file.size, kept = whole ? [] : null;
+    const pending = []; let next = 0;
+    const start = (r) => { pending[r] = run(file, runs[r]); pending[r].catch(() => {}); };
+    for (; next < Math.min(parallel, runs.length); next++) start(next);
+    for (let r = 0; r < runs.length; r++) {
+      const datas = await pending[r]; if (next < runs.length) start(next++);
+      for (let k = 0; k < datas.length; k++) {
+        const e = runs[r][k], piece = datas[k].subarray(Math.max(a, e.offset) - e.offset, Math.min(b, e.offset + e.size) - e.offset);
+        if (kept) kept.push(piece);
+        if (kept && r === runs.length - 1 && k === datas.length - 1) {
+          const all = new Uint8Array(file.size); let at = 0; for (const h of kept) { all.set(h, at); at += h.length; }
+          if (kappaOf(all) !== file.kappa.cid) refuse("file.kappa", `${file.path} is not its κ`);
+        }
+        yield piece;
+      }
+    }
+  }
+  return { revision, listOf, bytes, stats };
+}
+
+export const memoryCache = () => { const m = new Map(); return { get: async (c) => m.get(c) ?? null, put: async (c, b) => { m.set(c, b); } }; };
