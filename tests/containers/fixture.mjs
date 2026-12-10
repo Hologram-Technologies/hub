@@ -30,7 +30,7 @@ export const pointerOf = (b) => Buffer.from(`version https://git-lfs.github.com/
 const listen = (server) => new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(`http://127.0.0.1:${server.address().port}`)));
 
 /** Hugging Face's revision info and file routes for one revision; `files` may differ from what the info names. */
-export async function fakeHub({ files = FILES, served = files } = {}) {
+export async function fakeHub({ files = FILES, served = files, ranges = served } = {}) {
   const asked = [];
   const siblings = Object.entries(files).map(([path, b]) => LFS.has(path)
     ? { rfilename: path, size: b.length, blobId: gitBlob(pointerOf(b)), lfs: { sha256: createHash("sha256").update(b).digest("hex"), size: b.length, pointerSize: 134 } }
@@ -41,11 +41,11 @@ export async function fakeHub({ files = FILES, served = files } = {}) {
       res.writeHead(200, { "content-type": "application/json" }); return res.end(JSON.stringify({ id: REPO, sha: COMMIT, siblings }));
     }
     const m = path.match(new RegExp(`^/${REPO}/resolve/${COMMIT}/(.+)$`));
-    const b = m && served[m[1]];
-    if (!b) { res.writeHead(404); return res.end(); }
     const r = req.headers.range?.match(/^bytes=(\d+)-(\d+)$/);
+    const b = m && (r ? ranges : served)[m[1]];
+    if (!b) { res.writeHead(404); return res.end(); }
     if (r) { const a = Number(r[1]), z = Math.min(Number(r[2]), b.length - 1); res.writeHead(206, { "content-range": `bytes ${a}-${z}/${b.length}` }); return res.end(b.subarray(a, z + 1)); }
-    res.writeHead(200); res.end(b);
+    res.writeHead(200, { "content-length": String(b.length) }); res.end(b);
   });
   return { url: await listen(server), asked, close: () => new Promise((ok) => server.close(ok)) };
 }

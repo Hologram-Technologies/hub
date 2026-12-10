@@ -8,6 +8,7 @@
 // next link against the list, and its payload size against the object's size, so what is read through a list is
 // exactly what reading the chain would give.
 import { decode, encode, cidOfBlock, Link, PAYLOAD, toBlocks } from "./kappa-blocks.mjs";
+import { cidOf, labelOfCid } from "./kappa-cid.mjs";
 
 export const FANOUT = 4096;
 const refuse = (code, message) => { throw Object.assign(new Error(message), { code }); };
@@ -108,3 +109,45 @@ export async function fromTree(root, get, { parallel = 64, start = 0, end = Infi
   return out;
 }
 
+
+/**
+ * toTree without holding the object: the same chain, list nodes and root as toTree(bytes), for an object of `size`
+ * bytes read through readRange(start, end) -> Uint8Array (async), end first, `window` blocks per read. Each block is
+ * given to emit(cid, bytes, kind) as soon as it is made (kind "block" for chain blocks, last block first; "node" for
+ * index nodes, after the chain). Memory: one window, plus 32 bytes per block for the index. Gives { root, chain, count }.
+ */
+export async function toTreeStreaming(size, readRange, emit, { fanout = FANOUT, window = 64 } = {}) {
+  if (!(fanout >= 2 && fanout <= FANOUT)) refuse("tree.shape", `fanout is 2 to ${FANOUT}`);
+  if (!Number.isSafeInteger(size) || size < 0) refuse("tree.size", "size is a whole number of bytes");
+  const n = size === 0 ? 1 : Math.ceil(size / PAYLOAD), first = size - PAYLOAD * (n - 1);
+  const offset = (i) => (i === 0 ? 0 : first + PAYLOAD * (i - 1)), length = (i) => (i === 0 ? first : PAYLOAD);
+  const digests = new Uint8Array(32 * n), hexOf = (cid) => labelOfCid(cid).label.slice(7);
+  let next = null;
+  for (let hi = n - 1; hi >= 0; hi -= window) {
+    const lo = Math.max(0, hi - window + 1), from = offset(lo), bytes = await readRange(from, offset(hi) + length(hi));
+    if (bytes.length !== offset(hi) + length(hi) - from) refuse("tree.size", "readRange gave the wrong number of bytes");
+    for (let i = hi; i >= lo; i -= 1) {
+      const at = offset(i) - from, block = encode({ data: bytes.subarray(at, at + length(i)), ...(next ? { next: new Link(next) } : {}) });
+      next = cidOfBlock(block);
+      digests.set(hexOf(next).match(/../g).map((h) => parseInt(h, 16)), 32 * i);
+      await emit(next, block, "block");
+    }
+  }
+  const chain = next, cidAt = (i) => cidOf(`blake3:${[...digests.subarray(32 * i, 32 * i + 32)].map((b) => b.toString(16).padStart(2, "0")).join("")}`, "dag-cbor");
+  const sizeOf = (i, k) => { let s = 0; for (let j = i; j < i + k; j += 1) s += length(j); return s; };
+  let level = [];
+  for (let i = 0; i < n; i += fanout) {
+    const k = Math.min(fanout, n - i), node = encode({ size: sizeOf(i, k), chain: new Link(chain), blocks: Array.from({ length: k }, (_, j) => new Link(cidAt(i + j))) });
+    const cid = cidOfBlock(node); await emit(cid, node, "node"); level.push({ cid, size: sizeOf(i, k) });
+  }
+  while (level.length > 1) {
+    const up = [];
+    for (let i = 0; i < level.length; i += fanout) {
+      const part = level.slice(i, i + fanout), s = part.reduce((m, p) => m + p.size, 0);
+      const node = encode({ size: s, chain: new Link(chain), nodes: part.map((p) => new Link(p.cid)) });
+      const cid = cidOfBlock(node); await emit(cid, node, "node"); up.push({ cid, size: s });
+    }
+    level = up;
+  }
+  return { root: level[0].cid, chain, count: n };
+}

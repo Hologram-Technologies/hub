@@ -40,7 +40,7 @@ const planned = await plan({ index, budget });
 assert.deepEqual(planned.pack.map((r) => r.repo), ["test-org/gone", REPO], "smallest first, within the budget");
 assert.ok(planned.bytes <= budget);
 const why = Object.fromEntries(planned.skipped.map((s) => [s.repo, s.code]));
-assert.deepEqual(why, { "test-org/tampered": "RecordMismatch", "test-org/huge": "pack.size", "test-org/bigger": "sweep.budget" });
+assert.deepEqual(why, { "test-org/tampered": "RecordMismatch", "test-org/bigger": "sweep.budget", "test-org/huge": "sweep.budget" });
 assert.ok(planned.skipped.every((s) => s.reason.length > 0));
 ok("plan takes records the root names, smallest first within the budget, and names each one left out with the reason");
 

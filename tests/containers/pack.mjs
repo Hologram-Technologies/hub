@@ -83,13 +83,35 @@ for (const path of ["config.json", "model.safetensors"]) {
 }
 ok("bytes that are not the LFS SHA-256 or git blob Hugging Face names are refused, naming the file");
 
-// A file over the size a file is packed in is refused before anything is read.
-const big = await fakeHub();
+const strHub = await fakeHub({ served: { ...FILES, "model.safetensors": Buffer.from(FILES["model.safetensors"]).fill(7, 5_000, 5_001) } });
 try {
-  await assert.rejects(packRevision({ repo: REPO, hub: big.url, put, mostFile: 1_000_000 }), (e) => e.code === "pack.size" && e.message.includes("model.safetensors"));
-  assert.ok(!big.asked.some((p) => p.includes("/resolve/")), "no file is read for a revision that is refused for size");
-} finally { await big.close(); }
-ok("a file over the packed size is refused before any byte is read");
+  await assert.rejects(packRevision({ repo: REPO, hub: strHub.url, put: async () => {}, inMemory: 100_000 }), (e) => e.code === "pack.bytes");
+} finally { await strHub.close(); }
+ok("a streamed file that is not Hugging Face's bytes is refused on its first pass");
+
+// A file over the in-memory size is streamed: checked forward, chained from its end in ranges. The descriptor is the
+// same, block for block, as the one packed in memory.
+const streamed = await fakeHub(); const sstore = new Map();
+let first;
+try {
+  first = await packRevision({ repo: REPO, hub: streamed.url, put: async (c, b) => sstore.set(c, b), inMemory: 100_000 });
+  assert.ok(streamed.asked.length > 0);
+} finally { await streamed.close(); }
+const again = await fakeHub(); let inMem;
+try { inMem = await packRevision({ repo: REPO, hub: again.url, put: async () => {}, inMemory: 1e12 }); } finally { await again.close(); }
+assert.equal(first.revision, inMem.revision, "a streamed revision is named exactly as one packed in memory");
+for (const [cid] of store) assert.ok(sstore.has(cid), "every block packed in memory is written when streamed");
+ok("a file over the in-memory size is streamed, and gives the same descriptor and blocks as one held whole");
+
+// A host whose ranged bytes differ from the bytes it served whole: the pieces do not fold to the checked κ, so the
+// file is refused and no descriptor names it.
+const wrongRange = Buffer.from(FILES["model.safetensors"]); wrongRange[wrongRange.length - 10] ^= 1;
+const twofaced = await fakeHub({ ranges: { ...FILES, "model.safetensors": wrongRange } });
+try {
+  await assert.rejects(packRevision({ repo: REPO, hub: twofaced.url, put: async () => {}, inMemory: 100_000 }),
+    (e) => e instanceof ContainersError && e.code === "pack.bytes" && e.message.includes("model.safetensors"));
+} finally { await twofaced.close(); }
+ok("a streamed file whose ranged bytes are not the bytes checked whole is refused as pack.bytes");
 
 // --lists-only writes the descriptor and the list nodes, not the data blocks.
 const lean = await fakeHub(); const lists = new Map();

@@ -11,17 +11,16 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { MOST_FILE, packRevision, folderStore } from "./containers-pack.mjs";
+import { packRevision, folderStore } from "./containers-pack.mjs";
 import { openIndex, readRecord } from "../web/hub-client.mjs";
 
 /** `index` is what openIndex answers: a root its signature proved. */
-export async function plan({ index, budget, mostFile = MOST_FILE }) {
+export async function plan({ index, budget }) {
   const rows = [], skipped = [];
   for (const entry of index.root.records ?? []) {
     let rec;
     try { rec = await readRecord(index, entry.repo); } catch (e) { skipped.push({ repo: entry.repo, code: e.code ?? "sweep.record", reason: e.message }); continue; }
-    const files = rec.files ?? [], total = files.reduce((n, f) => n + (f.size ?? 0), 0), big = files.find((f) => (f.size ?? 0) > mostFile);
-    if (big) { skipped.push({ repo: entry.repo, code: "pack.size", reason: `${big.path} is ${big.size} bytes, over the ${mostFile} a file is packed in` }); continue; }
+    const files = rec.files ?? [], total = files.reduce((n, f) => n + (f.size ?? 0), 0);
     rows.push({ repo: entry.repo, revision: entry.revision ?? rec.revision ?? "main", bytes: total, files: files.length });
   }
   rows.sort((a, b) => a.bytes - b.bytes || (a.repo < b.repo ? -1 : 1));

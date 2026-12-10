@@ -39,12 +39,24 @@ fn containers_hk_74() {
         "tools/containers-pack.mjs",
         &[
             (
-                "const theirs = s.lfs ? s.lfs.sha256 === sha256 && s.lfs.size === bytes.length : s.blobId === gitOid;",
+                "const isTheirs = (s, size, sha256, gitOid) => (s.lfs ? s.lfs.sha256 === sha256 && s.lfs.size === size : s.blobId === gitOid);",
                 "check every file against the hash Hugging Face names for it",
             ),
             (
-                "if (!theirs) throw new ContainersError(\"pack.bytes\",",
-                "refuse a file that is not Hugging Face's bytes",
+                "if (!isTheirs(s, bytes.length, sha256, gitOid)) throw notTheirs(s.rfilename);",
+                "refuse a file held whole that is not Hugging Face's bytes",
+            ),
+            (
+                "if (size !== size0 || !isTheirs(s, size, sha.digest(\"hex\"), git.digest(\"hex\"))) throw notTheirs(s.rfilename);",
+                "refuse a streamed file that is not Hugging Face's bytes",
+            ),
+            (
+                "if (partial.size || cvs.some((c) => !c) || Buffer.from(foldTable(cvs, hasher.parent)).toString(\"hex\") !== kappa) throw notTheirs(s.rfilename);",
+                "bind every byte a streamed chain is cut from to the κ its checked pass gave",
+            ),
+            (
+                "const tree = await toTreeStreaming(size, async (a, b) => {",
+                "chain a file too large to hold with SI's streaming builder",
             ),
             (
                 "const tree = toTree(bytes);",
