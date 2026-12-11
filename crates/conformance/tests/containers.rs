@@ -45,6 +45,11 @@ fn conj(parts: &[String]) -> String {
 /// entrypoint, and `tests/containers/kernel.mjs` (which holds `web/containers.mjs` to the same table on every request)
 /// runs on every change.
 fn word_is_its_table(word: &str, hk: &str) {
+    word_is_its_table_run_by(word, hk, "node tests/containers/kernel.mjs");
+}
+
+/// The same for a word whose reference test is another file.
+fn word_is_its_table_run_by(word: &str, hk: &str, command: &str) {
     let spec: serde_json::Value =
         serde_json::from_str(&read(&format!("app/tools/specs/{word}.json")))
             .expect("a rule table is JSON");
@@ -140,7 +145,7 @@ fn word_is_its_table(word: &str, hk: &str) {
         read("app/lexlean.toml").contains(&format!("\"src/{module}Proofs.lex.tex\"")),
         "{module}'s proofs must be a build entrypoint"
     );
-    runs_on_every_change("node tests/containers/kernel.mjs");
+    runs_on_every_change(command);
 }
 
 fn runs_on_every_change(command: &str) {
@@ -738,5 +743,51 @@ fn containers_hk_97() {
     assert!(
         read(".github/workflows/runner.yml").contains("run: node tests/containers/publish.mjs"),
         "runner.yml must run the publish test on every change"
+    );
+}
+
+/// `HK-102`: A tool running on the person's own machine is used with no setup: when it answers, takes chat requests and has the model, the request goes to it, and a private prompt goes to it only when the prompt stays on the person's own machines; a tool that re-runs a model and gives a receipt is used to check a reply; a tool that does not answer is shown as not running
+#[test]
+fn containers_hk_102() {
+    word_is_its_table_run_by("hubLocal", "HK-102", "node tests/compute/words.mjs");
+    holds(
+        "web/compute.mjs",
+        &[
+            (
+                "if (stays === \"shared\" && prompt === \"private\") return \"skip\";",
+                "never send a private prompt to shared machines",
+            ),
+            (
+                "answers: asked.answers, speaks: local.speaks, stays: local.stays, prompt: \"private\",",
+                "judge what the page shows as for a private prompt",
+            ),
+            (
+                "return { answers: \"silent\", models: [] };",
+                "read any failure to answer as silence",
+            ),
+        ],
+    );
+}
+
+/// `HK-103`: Two providers are ordered by one fact the reader chose: the one whose pages state it comes before one whose pages do not, a missing fact is never read as zero, equal numbers and two missing facts stay level, and otherwise the lower number comes first when the reader wants low and the higher when the reader wants high
+#[test]
+fn containers_hk_103() {
+    word_is_its_table_run_by("hubOrder", "HK-103", "node tests/compute/words.mjs");
+    holds(
+        "web/compute.mjs",
+        &[
+            (
+                "const answer = orderDecision({ first: stated(x), second: stated(y), size, want });",
+                "order two rows only as the kernel's hubOrder says",
+            ),
+            (
+                "const stated = (n) => (n === null ? \"absent\" : \"stated\");",
+                "read a fact that is not stated as absent, never as a number",
+            ),
+            (
+                "if (!Number.isInteger(millionths)) return null;",
+                "write no price where none is stated",
+            ),
+        ],
     );
 }

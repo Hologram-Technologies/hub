@@ -21,3 +21,12 @@ Feature: surface
     When a client asks for a model whose record the deploy changed
     Then the edge reads the root again, checks it as it did at start, and answers from the new record
     And a record whose bytes no root names is still refused, and the refusal is not remembered
+
+  @HK-104 @build
+  Scenario: The Compute page lists every inference provider with the price and specs its own pages state, puts them in the order hubOrder gives for the one fact the reader chose and says which order that is, writes a fact that is not stated in words and never as zero, and asks a tool on the person's own machine nothing until the reader presses the button
+    Given the Compute screen of the site model, web/providers/rows.json and the logos beside it
+    When the page is drawn
+    Then the rows are ordered only by web/compute.mjs, and the line above the table is the chosen order's own
+    And a fact that is not stated is written with the screen's words for that
+    And a tool on this machine is asked only from the button's own press
+    And every logo the screen names is a file with a recorded source, holding no script and no outside reference

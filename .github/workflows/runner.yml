@@ -126,6 +126,9 @@ jobs:
       - name: The reader and runner carry out the kernel's containers words on every request (HK-79 to HK-83)
         shell: bash
         run: node tests/containers/kernel.mjs
+      - name: The Compute page carries out the kernel's compute words on every request (HK-102, HK-103)
+        shell: bash
+        run: node tests/compute/words.mjs
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"
