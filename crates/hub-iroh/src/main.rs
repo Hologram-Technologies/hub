@@ -33,8 +33,76 @@ fn fail(what: &str, e: impl std::fmt::Display) -> ! {
     std::process::exit(1);
 }
 
+/// The bridge (HK-109): `PORT`, `STATE`, `HOLDERS` (comma-separated `id` or `id@ip:port`), `IMPORT` (a directory of
+/// blocks named by CID) and `RELAY` (`off` for direct addresses only) from the environment.
+async fn bridge() {
+    let state = std::path::PathBuf::from(std::env::var("STATE").unwrap_or_else(|_| "state".into()));
+    if let Err(e) = std::fs::create_dir_all(&state) {
+        fail("the state directory could not be made", e);
+    }
+    let holders = std::env::var("HOLDERS")
+        .unwrap_or_default()
+        .split(',')
+        .filter(|s| !s.trim().is_empty())
+        .map(|s| hub_iroh::bridge::holder(s.trim()))
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap_or_else(|e| fail("HOLDERS", e));
+    let store = FsStore::load(state.join("iroh-blobs"))
+        .await
+        .unwrap_or_else(|e| fail("the blob store could not be opened", e));
+    if let Ok(dir) = std::env::var("IMPORT") {
+        match hub_iroh::bridge::import(&store, Path::new(&dir)).await {
+            Ok((added, left)) => {
+                println!("hub-iroh: holds {added} blocks of {dir}, left {left} out")
+            }
+            Err(e) => fail("IMPORT", e),
+        }
+    }
+    // RELAY=off keeps the endpoint to direct addresses: a device on a closed network, and a test with no network.
+    let key = key_at(&state.join("iroh.key"));
+    let bound = if std::env::var("RELAY").as_deref() == Ok("off") {
+        Endpoint::builder(presets::Minimal)
+            .relay_mode(iroh::RelayMode::Disabled)
+            .secret_key(key)
+            .bind()
+            .await
+    } else {
+        Endpoint::builder(presets::N0).secret_key(key).bind().await
+    };
+    let endpoint = bound.unwrap_or_else(|e| fail("the endpoint could not bind", e));
+    let router = Router::builder(endpoint.clone())
+        .accept(iroh_blobs::ALPN, BlobsProtocol::new(&store, None))
+        .spawn();
+    let port: u16 = std::env::var("PORT")
+        .ok()
+        .and_then(|p| p.parse().ok())
+        .unwrap_or(8791);
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
+        .await
+        .unwrap_or_else(|e| fail("the loopback port could not be bound", e));
+    let direct: Vec<String> = endpoint
+        .bound_sockets()
+        .iter()
+        .map(|a| a.to_string())
+        .collect();
+    println!(
+        "hub-iroh: bridge on http://127.0.0.1:{port}, serving as {} at {}, {} holders",
+        endpoint.id(),
+        direct.join(" "),
+        holders.len()
+    );
+    tokio::select! {
+        _ = hub_iroh::bridge::serve(listener, (*store).clone(), endpoint.clone(), holders) => {}
+        _ = tokio::signal::ctrl_c() => {}
+    }
+    router.shutdown().await.ok();
+}
+
 #[tokio::main]
 async fn main() {
+    if std::env::args().nth(1).as_deref() == Some("bridge") {
+        return bridge().await;
+    }
     let state =
         std::path::PathBuf::from(std::env::var("STATE").unwrap_or_else(|_| "/state".into()));
     let node =

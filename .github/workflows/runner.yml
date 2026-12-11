@@ -131,6 +131,12 @@ jobs:
       - name: The site's registry manifests are published as the kernel's hubTag says, and pull as Ollama pulls (HK-107)
         shell: bash
         run: node tests/registry/tree.mjs
+      - name: The unchanged reader gets a revision over iroh through the device's bridge, and the device then holds it (HK-108, HK-109)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked -p hub-iroh
+          node tests/containers/iroh.mjs target/debug/hub-iroh
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"

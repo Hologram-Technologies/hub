@@ -780,3 +780,60 @@ fn containers_hk_108() {
         ],
     );
 }
+
+/// `HK-109`: A device's iroh program answers the runner's block requests on loopback in the holder form the reader already asks, a block by its CID and a run of blocks as one CAR, bringing each from iroh holders as HK-108 says, and serves over iroh every block it holds; a name that is not a hub block's CID is refused, a block no holder gave is answered as not found, and a block a file names is added only when its BLAKE3 is the one its name gives
+#[test]
+fn containers_hk_109() {
+    holds(
+        "crates/hub-iroh/src/bridge.rs",
+        &[
+            (
+                "if let Some(cid) = path.strip_prefix(\"/ipfs/\") {",
+                "answer a block by its CID, as a blocks holder does",
+            ),
+            (
+                "if path == \"/_car\" {",
+                "answer a run of blocks as one CAR, as a blocks holder does",
+            ),
+            (
+                "match fetch_blocks(store, endpoint, holders, cids).await {",
+                "bring blocks from iroh holders as HK-108 says",
+            ),
+            (
+                "None => refusal(404, \"missing\", \"no holder gave this block\"),",
+                "answer a block no holder gave as not found",
+            ),
+            (
+                "if Hash::new(&bytes) != hash {\n            left += 1;\n            continue;\n        }",
+                "add a file's block only when its BLAKE3 is the one its name gives",
+            ),
+        ],
+    );
+    holds(
+        "crates/hub-iroh/src/main.rs",
+        &[(
+            ".accept(iroh_blobs::ALPN, BlobsProtocol::new(&store, None))\n        .spawn();\n    let port: u16",
+            "serve over iroh every block the bridge holds",
+        )],
+    );
+    // The reader that checks every byte is unchanged: the bridge is only one more blocks holder to it.
+    holds(
+        "tests/containers/iroh.mjs",
+        &[
+            (
+                "providers: [`blocks:${device.url}`]",
+                "give the runner the device's bridge as its only source",
+            ),
+            (
+                "providers: [`blocks:${next.url}`]",
+                "read the revision again from the device that read it",
+            ),
+        ],
+    );
+    assert!(
+        read(".github/workflows/runner.yml").contains(
+            "cargo build --locked -p hub-iroh\n          node tests/containers/iroh.mjs target/debug/hub-iroh\n"
+        ),
+        "runner.yml must build the bridge and run the reader through it on every change"
+    );
+}
