@@ -10,6 +10,10 @@ definition{name: hubSourceCacheHolds, parameters: [], result: Nat, body: 0}
 
 definition{name: hubSourceCacheNone, parameters: [], result: Nat, body: 1}
 
+definition{name: hubSourceDhtReady, parameters: [], result: Nat, body: 0}
+
+definition{name: hubSourceDhtNone, parameters: [], result: Nat, body: 1}
+
 definition{name: hubSourceHolderReady, parameters: [], result: Nat, body: 0}
 
 definition{name: hubSourceHolderNone, parameters: [], result: Nat, body: 1}
@@ -20,17 +24,24 @@ definition{name: hubSourceHostNone, parameters: [], result: Nat, body: 1}
 
 definition{name: hubSourceAnswerCache, parameters: [], result: Nat, body: 0}
 
-definition{name: hubSourceAnswerHolder, parameters: [], result: Nat, body: 1}
+definition{name: hubSourceAnswerDht, parameters: [], result: Nat, body: 1}
 
-definition{name: hubSourceAnswerHost, parameters: [], result: Nat, body: 2}
+definition{name: hubSourceAnswerHolder, parameters: [], result: Nat, body: 2}
 
-definition{name: hubSourceAnswerNone, parameters: [], result: Nat, body: 3}
+definition{name: hubSourceAnswerHost, parameters: [], result: Nat, body: 3}
+
+definition{name: hubSourceAnswerNone, parameters: [], result: Nat, body: 4}
 
 structure{
   name: HubSourceRequest,
   type_parameters: [],
   parameters: [],
-  fields: [{name: cache, type: Nat}, {name: holder, type: Nat}, {name: host, type: Nat}]
+  fields: [
+    {name: cache, type: Nat},
+    {name: dht, type: Nat},
+    {name: holder, type: Nat},
+    {name: host, type: Nat}
+  ]
 }
 
 definition{
@@ -48,6 +59,13 @@ definition{
   parameters: [value : Bytes],
   result: (Option Nat),
   body: (if (prim equal value 0x686f6c6473 : Bool) then (ctor Option.some [Nat] (hubSourceCacheHolds)) else (if (prim equal value 0x6e6f6e65 : Bool) then (ctor Option.some [Nat] (hubSourceCacheNone)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubSourceParseDht,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x7265616479 : Bool) then (ctor Option.some [Nat] (hubSourceDhtReady)) else (if (prim equal value 0x6e6f6e65 : Bool) then (ctor Option.some [Nat] (hubSourceDhtNone)) else (ctor Option.none [Nat])))
 }
 
 definition{
@@ -87,12 +105,22 @@ definition{
 }
 
 definition{
-  name: hubSourceDecodeField3,
-  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  name: hubSourceDecodeField4,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat],
   result: (Option HubSourceRequest),
   body: (let e : Nat := (hubSourceFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubSourceParseHost (hubSourceSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubSourceRequest])
-    | Option.some v3 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubSourceRequest] (record HubSourceRequest {cache := v1, holder := v2, host := v3})) else (ctor Option.none [HubSourceRequest])))),
+    | Option.some v4 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubSourceRequest] (record HubSourceRequest {cache := v1, dht := v2, holder := v3, host := v4})) else (ctor Option.none [HubSourceRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceDecodeField3,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  result: (Option HubSourceRequest),
+  body: (let e : Nat := (hubSourceFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubSourceParseHolder (hubSourceSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubSourceRequest])
+    | Option.some v3 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubSourceDecodeField4 s (e + 1) v1 v2 v3) else (ctor Option.none [HubSourceRequest])))),
   axioms: [Quot.sound, propext]
 }
 
@@ -100,7 +128,7 @@ definition{
   name: hubSourceDecodeField2,
   parameters: [s : Bytes, start : Nat, v1 : Nat],
   result: (Option HubSourceRequest),
-  body: (let e : Nat := (hubSourceFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubSourceParseHolder (hubSourceSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubSourceFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubSourceParseDht (hubSourceSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubSourceRequest])
     | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubSourceDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubSourceRequest])))),
   axioms: [Quot.sound, propext]
@@ -127,11 +155,18 @@ definition{
   name: hubSourceRule2,
   parameters: [request : HubSourceRequest],
   result: Bool,
-  body: ((project request holder) =? (hubSourceHolderReady))
+  body: ((project request dht) =? (hubSourceDhtReady))
 }
 
 definition{
   name: hubSourceRule3,
+  parameters: [request : HubSourceRequest],
+  result: Bool,
+  body: ((project request holder) =? (hubSourceHolderReady))
+}
+
+definition{
+  name: hubSourceRule4,
   parameters: [request : HubSourceRequest],
   result: Bool,
   body: ((project request host) =? (hubSourceHostReady))
@@ -141,14 +176,14 @@ definition{
   name: hubSourceJudge,
   parameters: [request : HubSourceRequest],
   result: Nat,
-  body: (if (hubSourceRule1 request) then (hubSourceAnswerCache) else (if (hubSourceRule2 request) then (hubSourceAnswerHolder) else (if (hubSourceRule3 request) then (hubSourceAnswerHost) else (hubSourceAnswerNone))))
+  body: (if (hubSourceRule1 request) then (hubSourceAnswerCache) else (if (hubSourceRule2 request) then (hubSourceAnswerDht) else (if (hubSourceRule3 request) then (hubSourceAnswerHolder) else (if (hubSourceRule4 request) then (hubSourceAnswerHost) else (hubSourceAnswerNone)))))
 }
 
 definition{
   name: hubSourceEncodeAnswer,
   parameters: [code : Nat],
   result: Bytes,
-  body: (if (code =? (hubSourceAnswerCache)) then 0x6361636865 else (if (code =? (hubSourceAnswerHolder)) then 0x686f6c646572 else (if (code =? (hubSourceAnswerHost)) then 0x686f7374 else (if (code =? (hubSourceAnswerNone)) then 0x6e6f6e65 else 0x696e76616c6964))))
+  body: (if (code =? (hubSourceAnswerCache)) then 0x6361636865 else (if (code =? (hubSourceAnswerDht)) then 0x646874 else (if (code =? (hubSourceAnswerHolder)) then 0x686f6c646572 else (if (code =? (hubSourceAnswerHost)) then 0x686f7374 else (if (code =? (hubSourceAnswerNone)) then 0x6e6f6e65 else 0x696e76616c6964)))))
 }
 
 definition{

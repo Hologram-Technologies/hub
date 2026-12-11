@@ -74,3 +74,10 @@ Feature: containers
     When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
     Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
     And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
+  @HK-88 @build
+  Scenario: The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
+    Given the hub kernel this commit built, a packed revision, a holder that alters blocks and an honest one
+    When every request each containers word can be asked is asked of the kernel as operations 10 to 14, and a reader decides by the kernel's answers
+    Then the kernel answers each as the word's table does, a peer the DHT names before a holder, and a request a word cannot read as invalid
+    And the reader reads every file byte-exact and refuses the holder that alters blocks

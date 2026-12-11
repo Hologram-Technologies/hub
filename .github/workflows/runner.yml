@@ -194,6 +194,9 @@ jobs:
         run: |
           (cd "$RUNNER_TEMP/kernel" && python3 -m http.server 8790 --bind 127.0.0.1 > /dev/null 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8790/app.holo && break; sleep 1; done
+      - name: The kernel answers each containers word as its table does, and a reader decides by it (HK-88)
+        shell: bash
+        run: node tests/containers/kernel-words.mjs http://127.0.0.1:8790/app.holo
       - name: The client sees what huggingface.co would have shown it
         shell: bash
         run: |

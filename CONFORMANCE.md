@@ -50,6 +50,7 @@ model does not sanction.
 | `HK-81` | `build` | A revision descriptor is used only when it is a hologram.hub.revision/1 whose every file entry is well formed, describing the repository and commit it was pinned for |
 | `HK-82` | `build` | A file read with no Range header, or one that is not a bytes range, is answered whole; a bytes range that starts inside the file and ends after it starts is answered with that part, and any other bytes range as unsatisfiable |
 | `HK-83` | `build` | Blocks a reader does not hold are asked first of its own cache, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left |
+| `HK-88` | `build` | The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders |
 
 ## index
 
