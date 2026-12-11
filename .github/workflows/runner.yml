@@ -101,7 +101,9 @@ jobs:
         run: node tests/runner/index-floor.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: holohub.io publishes only a newer signed root whose every file is listed (HK-57)
         shell: bash
-        run: node tests/publish/publish.mjs
+        run: |
+          node tests/publish/model.mjs
+          node tests/publish/publish.mjs
       - name: A release is published only by its namespace's owner, signed with a live passkey (HK-65 to HK-67)
         shell: bash
         run: node tests/publish/release.mjs
@@ -129,6 +131,9 @@ jobs:
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"
+      - name: holohub.io keeps a bucket only as its buckets workflow signed it, and a Hugging Face client reads it (HK-89, HK-90)
+        shell: bash
+        run: node tests/containers/buckets.mjs "$RUNNER_TEMP/hf/bin/python"
       - name: The containers sweep packs the most downloaded first, names everything it left out, and carries rounds forward (HK-77, HK-84)
         shell: bash
         run: node tests/containers/sweep.mjs

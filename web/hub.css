@@ -694,9 +694,9 @@ kbd {
 .tag {
   display: inline-flex; align-items: center; max-width: 100%;
   height: var(--hh-tag); padding: 0 var(--space-2);
-  border: 1px solid var(--hh-line); border-radius: var(--radius-sm);
-  background: var(--hh-fill);
-  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1; text-transform: uppercase;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--hh-text-dim);
+  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.02em; line-height: 1; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tag.state.addressed, .tag.new { color: var(--hh-ok); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
@@ -705,7 +705,8 @@ kbd {
 /* A row another host listed and this hub has not checked: neither a pass
    nor a failure, so it is marked rather than coloured like either. */
 .tag.state.listed { color: var(--hh-text-dim); background: transparent; border-color: var(--hh-line-strong); border-style: dashed; }
-.tag.state.skipped { color: var(--hh-bad); border-color: color-mix(in srgb, var(--destructive) 45%, transparent); background: color-mix(in srgb, var(--destructive) 10%, transparent); }
+/* Not yet checked is not a failure, so it is quiet; red is kept for bytes that did not match. */
+.tag.state.skipped { color: var(--hh-text-faint); background: transparent; border-color: var(--hh-line); }
 
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-2); height: var(--space-5); min-width: 0; font-size: var(--text-sm); color: var(--hh-text-dim); white-space: nowrap; overflow: hidden; }
 .meta > span { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -750,7 +751,7 @@ kbd {
 .verdict.bad { color: var(--hh-bad); border-color: color-mix(in srgb, var(--destructive) 45%, transparent); }
 
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-3); align-items: start; }
-@media (min-width: 1024px) { .detail { grid-template-columns: minmax(18.75rem, 23.75rem) minmax(0, 1fr); } }
+@media (min-width: 1024px) { .detail { grid-template-columns: minmax(0, 1fr); } }
 .section-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
 .section-head h2 { font-weight: var(--weight-medium); }
 .facts div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--hh-field); border-bottom: 1px solid var(--hh-line); font-size: var(--text-sm); }
@@ -787,8 +788,6 @@ section.uor h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-
 
 /* ---- themes: Dark (kit .dark), Light (kit :root), Immersive (dark over a photo, glass panels) */
 :root:not(.dark) .tag.state.addressed { background: color-mix(in srgb, var(--success) 6%, transparent); }
-:root:not(.dark) .tag.state.skipped { background: transparent; }
-:root[data-theme="immersive"] .tag.state.skipped { background: color-mix(in srgb, var(--destructive) 10%, var(--card)); }
 /* Immersive browse: the search, the sort, the cards and the pager each carry their own glass. */
 :root[data-theme="immersive"] .bar .search,
 :root[data-theme="immersive"] .sort > button,
@@ -969,3 +968,203 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .photos .none { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--hh-text-dim); }
 .credit { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--hh-text-dim); }
 .credit a { color: var(--hh-text); text-decoration: underline; text-underline-offset: var(--space-1); text-decoration-color: var(--hh-line-focus); }
+
+/* Buckets. Three screens, each one viewport: a hero with one field, a namespace's buckets, and one bucket's files
+   beside its facts, as Hugging Face lays a bucket out. A long list scrolls inside its own frame ([data-fit]), so the
+   page never does; the commands live in a sheet one press away. */
+/* The landing fills the window: the way in on the left, the public buckets on the right, nothing below the fold. */
+.foot { display: none; }
+:root[data-section="buckets"] .shell { padding-bottom: var(--space-6); }
+.logo { flex: none; width: 1.125rem; height: 1.125rem; }
+.bucket-land { display: grid; gap: var(--space-8); align-content: start; padding-top: clamp(var(--space-8), 9vh, 7rem); }
+.bucket-hero { display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
+.bucket-hero h1 { font-family: var(--font-display); font-size: clamp(var(--text-3xl), 5vw, 3.5rem); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: 1.05; }
+.hero-lead { max-width: 30rem; color: var(--hh-text-dim); font-size: var(--text-lg, 1.125rem); text-wrap: balance; }
+.bucket-hero .check { width: min(100%, 34rem); flex-wrap: nowrap; }
+.bucket-hero .check .field { min-width: 0; }
+.works { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); max-width: 52rem; list-style: none; padding: 0; font-size: var(--text-sm); }
+.works li { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--hh-control); padding: 0 var(--space-3); border: 1px solid var(--hh-line); border-radius: var(--hh-control); }
+.works .soon { border-style: dashed; color: var(--hh-text-dim); }
+.works .soon .logo { opacity: 0.55; }
+.works .works-label { order: 1; border: 0; padding: 0; color: var(--hh-text-dim); }
+.works .soon { order: 2; }
+.hero-note { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-5); font-size: var(--text-sm); }
+.hero-note button { color: var(--hh-text-dim); text-decoration: underline; text-decoration-color: var(--hh-line-strong); text-underline-offset: 0.25em; transition: color var(--hh-ease); }
+.hero-note button:hover { color: var(--hh-text); }
+.bucket-browse { display: grid; gap: var(--space-3); min-width: 0; }
+.browse-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--hh-line); }
+.browse-bar h2 { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.browse-bar .meta { color: var(--hh-text-dim); font-family: var(--font-mono); font-size: var(--text-sm); }
+.browse-filter { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--hh-line); border-radius: var(--hh-control); }
+.browse-filter button { height: calc(var(--hh-control) - 8px); padding: 0 var(--space-3); border-radius: var(--hh-control); color: var(--hh-text-dim); font-size: var(--text-sm); transition: background var(--hh-ease), color var(--hh-ease); }
+.browse-filter button:hover { color: var(--hh-text); }
+.browse-filter button[aria-pressed="true"] { background: var(--hh-fill); color: var(--hh-text); }
+.browse-none { grid-column: 1 / -1; padding: var(--space-8) 0; color: var(--hh-text-dim); text-align: center; }
+.browse-row .ns { color: var(--hh-text-dim); }
+.browse-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-2); align-content: start; overflow-y: auto; padding: 1px; }
+.browse-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name go" "icon meta go"; row-gap: var(--space-1); align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--hh-line); border-radius: var(--hh-radius, 0.75rem); color: inherit; text-decoration: none; transition: background var(--hh-ease), border-color var(--hh-ease); }
+.browse-row:hover { border-color: var(--hh-line-strong); }
+.browse-row > .i:last-child { opacity: 0; transition: opacity var(--hh-ease); }
+.browse-row:hover > .i:last-child, .browse-row:focus-visible > .i:last-child { opacity: 1; }
+.browse-row:hover { background: var(--hh-fill); }
+.browse-row strong { overflow: hidden; font-family: var(--font-mono); font-weight: var(--weight-normal); text-overflow: ellipsis; white-space: nowrap; }
+.browse-row .meta { color: var(--hh-text-dim); font-size: var(--text-sm); white-space: nowrap; }
+.browse-row > .i { color: var(--hh-text-dim); }
+.browse-row > .i:first-child { grid-area: icon; }
+.browse-row strong { grid-area: name; }
+.browse-row .meta { grid-area: meta; }
+.browse-row > .i:last-child { grid-area: go; }
+
+.skill-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); padding: var(--space-4) var(--space-5); }
+.skill-card h2 { font-size: var(--text-xl); }
+.skill-card p { max-width: 60rem; color: var(--hh-text-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.skill-kind { color: var(--hh-text-dim); font-family: var(--font-mono); font-size: var(--text-sm); }
+.skill-tabs { margin: var(--space-3); margin-left: var(--space-3); align-self: start; width: max-content; }
+.skill-list { padding: 0 var(--space-3) var(--space-3); grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.skill-list .meta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.bucket-lead { padding: var(--space-6) 0 var(--space-4); }
+.bucket-lead h1 { font-size: var(--text-2xl); }
+.bucket-lead .copy { margin-left: auto; }
+.crumbs { overflow-wrap: anywhere; }
+.crumbs a { color: var(--hh-text-dim); text-decoration: none; transition: color var(--hh-ease); }
+.crumbs a:last-child, .crumbs a:hover { color: var(--hh-text); }
+
+.bucket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-3); align-content: start; overflow-y: auto; padding: 1px; }
+.card.bucket { display: grid; gap: var(--space-2); align-content: start; }
+.card.bucket strong { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-weight: var(--weight-normal); overflow-wrap: anywhere; }
+.card.bucket .i { color: var(--hh-text-dim); }
+
+.bucket-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+@media (min-width: 768px) { .bucket-grid { grid-template-columns: minmax(0, 1fr) 15rem; } }
+.bucket-files { padding: 0; overflow: hidden; }
+.bucket-lead .field { margin-left: auto; width: min(14rem, 40%); }
+.bucket-files .row { display: grid; grid-template-columns: var(--hh-icon) minmax(0, 1fr) 5.5rem 7.5rem calc(2 * var(--hh-control) + var(--space-1)); align-items: center; gap: var(--space-3); min-height: var(--space-10); padding: var(--space-1) var(--space-4); }
+.bucket-bar { border-bottom: 1px solid var(--hh-line); font-size: var(--text-sm); color: var(--hh-text-dim); }
+.bucket-files .size, .bucket-files .when { text-align: right; }
+.bucket-files.undated .when { visibility: hidden; }
+.bucket-tree { display: grid; align-content: start; overflow-y: auto; }
+.bucket-tree > p { padding: var(--space-4); color: var(--hh-text-dim); }
+.bucket-tree .row { border-top: 1px solid var(--hh-line); transition: background var(--hh-ease); }
+.bucket-tree .row:first-child { border-top: 0; }
+.bucket-tree .row:hover { background: var(--hh-wash, var(--hh-fill)); }
+.bucket-tree .row > .i { color: var(--hh-text-dim); }
+.bucket-tree .name { font-family: var(--font-mono); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bucket-tree .size, .bucket-tree .when { font-size: var(--text-sm); color: var(--hh-text-dim); white-space: nowrap; }
+.bucket-tree .acts { display: flex; justify-content: flex-end; gap: var(--space-1); color: var(--hh-text-dim); }
+.bucket-tree .acts .control { border-color: transparent; }
+.bucket-side { display: grid; gap: var(--space-4); align-content: start; }
+.bucket-side .button { width: 100%; justify-content: center; }
+.facts { display: grid; font-size: var(--text-sm); }
+.facts div { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--hh-line); }
+.facts div:first-child { border-top: 0; }
+.facts dt { color: var(--hh-text-dim); }
+@media (max-width: 767px) {
+  .bucket-side { grid-template-columns: 1fr; order: -1; }
+  .facts { grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-3); }
+  .facts div { display: grid; gap: 0; padding: 0; border: 0; }
+  .bucket-files .when { display: none; }
+  .bucket-files .row { grid-template-columns: var(--hh-icon) minmax(0, 1fr) 4rem calc(2 * var(--hh-control) + var(--space-1)); }
+  .bucket-tree a.row { grid-template-columns: var(--hh-icon) minmax(0, 1fr) auto; }
+  .bucket-tree a.row > span:nth-child(3) { display: none; }
+  .bucket-lead .field { display: none; }
+}
+
+.sheet { width: min(40rem, calc(100vw - 2 * var(--hh-gutter))); max-height: calc(100dvh - 2 * var(--space-8)); padding: 0; border: 1px solid var(--hh-line-strong); border-radius: var(--radius-lg); background: var(--hh-popover); color: var(--hh-text); box-shadow: 0 var(--space-6) var(--space-16) var(--hh-shadow, rgba(0, 0, 0, .5)); }
+.sheet::backdrop { background: color-mix(in srgb, var(--background) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-bottom: 1px solid var(--hh-line); }
+.sheet h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); overflow: hidden auto; }
+#sync-lines { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+.sheet-body > p { color: var(--hh-text-dim); font-size: var(--text-sm); }
+.sheet-body .endpoint { display: flex; width: 100%; min-width: 0; height: var(--hh-field); }
+.sheet-body .endpoint .line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.sheet-body .check { flex-wrap: nowrap; }
+.sheet-body .check .field { min-width: 0; }
+.sheet-foot { display: flex; justify-content: space-between; gap: var(--space-3); }
+.source-huggingface { opacity: 0.8; }
+
+/* ---- a list page: two panels side by side, the heading inside the list's own panel. Every measure is a
+   --look-* property the page sets from the site model (chrome.look). */
+.browse.list { margin-top: var(--space-4); gap: var(--space-4); }
+.browse.list > .panel { border-radius: var(--look-panel-radius); }
+.panel.results { display: grid; gap: var(--look-panel-pad); padding: var(--look-panel-pad); min-width: 0; }
+.results .lead { padding: 0; }
+.results .lead h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: 1.17; }
+.results .results-head .bar { margin: 0; }
+.results .bar .search, .results .sort > button { height: var(--look-field); background: transparent; border-radius: var(--look-row-radius); }
+.results .grid { gap: var(--space-2); }
+.results .card { padding: var(--look-row-pad); row-gap: var(--look-row-gap); border-radius: var(--look-row-radius); background: var(--background); border-color: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.results .card:hover { border-color: color-mix(in srgb, var(--foreground) 40%, transparent); }
+.results .card .title { font-size: var(--look-row-title); line-height: 1.2; letter-spacing: -0.02em; }
+.results .card .meta { font-size: var(--look-row-meta); height: auto; }
+.results .card .tags { column-gap: var(--space-1); }
+.filters .chip { background: color-mix(in srgb, var(--foreground) 4%, transparent); color: var(--hh-text-dim); }
+.filters .chip:hover { color: var(--hh-text); }
+.filters .tab { font-size: var(--text-xs); font-weight: var(--weight-medium); }
+
+/* The first screen says one thing in two lines; a model's page uses the list's panel shape. */
+.land-title { font-weight: var(--weight-normal); letter-spacing: -0.03em; }
+.model-head, .detail > .panel { border-radius: var(--look-panel-radius); }
+.model-head { gap: var(--space-4); }
+.hero h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+
+/* ---- every page in the list's shape: panels on the page, rows inside panels, one heading size. */
+.panel { border-radius: var(--look-panel-radius); }
+.lead { padding: var(--space-6) 0 var(--space-4); }
+.lead h1, .panel .lead h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: 1.17; }
+.panel.results.page { margin-top: var(--space-4); }
+.panel .lead { padding: 0; }
+.results .intro { margin: 0; color: var(--hh-text-dim); font-size: var(--text-sm); }
+.results .card.entry { padding: var(--space-4); row-gap: var(--space-2); }
+.results .card.entry .title { font-size: var(--look-row-title); }
+.results .card .desc { font-size: var(--look-row-meta); line-height: 1.5; }
+.results .lead-end .sort > button { height: var(--look-field); }
+.bucket-hero h1 { font-weight: var(--weight-normal); letter-spacing: -0.03em; }
+.bucket-browse.panel { gap: var(--space-3); }
+.bucket-browse .browse-bar { padding-bottom: 0; border-bottom: 0; }
+.bucket-browse .browse-bar h2 { font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.browse-row, .skill-list > * { border-radius: var(--look-row-radius); background: var(--background); border-color: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.browse-row:hover { background: var(--background); border-color: color-mix(in srgb, var(--foreground) 40%, transparent); }
+.browse-row strong { font-size: var(--look-row-title); letter-spacing: -0.02em; }
+.browse-row .meta { font-size: var(--look-row-meta); }
+.doc .lead { margin-bottom: var(--space-3); }
+
+/* ---- one type scale: tag, count, label, tab, row name, section, title. Two families: sans for words, mono for
+   names, tags, counts and commands. Weights are the two the site ships, regular and medium. */
+.tag { font-size: var(--look-tag); height: calc(var(--look-tag) * 2); padding: 0 var(--space-2); }
+.pill { height: auto; padding: 2px var(--space-2); font-size: var(--look-count); background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.facet h2 { font-size: var(--look-label); font-weight: var(--weight-normal); }
+.filters .tab { font-size: var(--look-tab); }
+.filters .chip { font-size: var(--look-label); }
+.doc h2, .body h2, .section-head h2, .panel-head { font-family: var(--font-sans); font-size: var(--look-section); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.head h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.land-title, .bucket-hero h1 { font-family: var(--font-sans); }
+
+/* Words are set in Barlow; names, tags, counts and commands stay in the mono face. */
+:root { --font-sans: "Barlow", "Geist", system-ui, sans-serif; }
+
+/* ---- what "self-verifying" means, on hover or focus: a small panel under the word. */
+.hl-wrap { position: relative; display: inline-block; cursor: help; outline: none; white-space: nowrap; }
+.hl-wrap .hl { text-decoration: underline dotted color-mix(in srgb, var(--foreground) 40%, transparent); text-underline-offset: 0.3em; text-decoration-thickness: 1px; }
+.hl-wrap:focus-visible .hl { text-decoration-color: var(--hh-text); }
+.hl-note {
+  position: absolute; left: 50%; top: 100%; z-index: 30; width: min(22rem, 86vw); margin-top: var(--space-2);
+  display: grid; gap: var(--space-2); padding: var(--space-4); text-align: left; white-space: normal; cursor: default;
+  border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent); border-radius: var(--look-panel-radius);
+  background: var(--background); box-shadow: 0 var(--space-4) var(--space-12) var(--hh-shadow);
+  font-size: var(--text-sm); line-height: 1.5; color: var(--hh-text-dim);
+  opacity: 0; visibility: hidden; transform: translate(-50%, 4px); transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+}
+/* The gap between the word and the panel stays inside the hover, so the links can be reached. */
+.hl-note::before { content: ""; position: absolute; left: 0; right: 0; top: calc(var(--space-2) * -1 - 1px); height: var(--space-2); }
+.hl-wrap:hover .hl-note, .hl-wrap:focus-within .hl-note { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.hl-note strong { color: var(--hh-text); font-size: var(--look-row-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.hl-credit { display: grid; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent); font-size: var(--look-row-meta); }
+.hl-links { display: flex; gap: var(--space-2); }
+.hl-links a { display: inline-flex; align-items: center; gap: var(--space-1); height: 1.75rem; padding: 0 var(--space-2); border: 1px solid color-mix(in srgb, var(--foreground) 20%, transparent); border-radius: var(--look-row-radius); background: color-mix(in srgb, var(--foreground) 4%, transparent); color: var(--hh-text); font-family: var(--font-mono); font-size: var(--look-row-meta); transition: border-color 120ms ease; }
+.hl-links a:hover { border-color: color-mix(in srgb, var(--foreground) 40%, transparent); }
+.hl-links .i { width: 0.75rem; height: 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .hl-note { transition: none; } }
+
+/* Rows on their way: the list keeps its shape from the first frame. */
+.results .card.ghost { height: 100px; pointer-events: none; background: color-mix(in srgb, var(--foreground) 3%, transparent); border-color: color-mix(in srgb, var(--foreground) 8%, transparent); }

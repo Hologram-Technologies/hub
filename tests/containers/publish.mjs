@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { containersRoute, createContainers, Refused } from "../../deploy/publish/containers.mjs";
 import { folderStore, packRevision } from "../../tools/containers-pack.mjs";
 import { carBlocks, cidOfBlock, kappaOf } from "../../web/containers.mjs";
-import { COMMIT, REPO, fakeHub, ok } from "./fixture.mjs";
+import { COMMIT, REPO, fakeHub, fakeNode, ok } from "./fixture.mjs";
 
 const enc = new TextEncoder();
 const FACTS = { chain: true, time: true, log: true, signature: true, identity: true, subject: true, predicate: true };
@@ -29,28 +29,6 @@ try {
 } finally { await hub.close(); }
 const blocks = new Map();
 for (const cid of written) blocks.set(cid, new Uint8Array(await readFile(join(dir, cid))));
-
-function fakeNode(network) {
-  const local = new Map(), pins = [], fetched = [];
-  const server = createServer(async (req, res) => {
-    const url = new URL(req.url, "http://node"), arg = url.searchParams.get("arg");
-    const answer = (b) => { res.writeHead(200); res.end(b); };
-    const fail = (why) => { res.writeHead(500); res.end(why); };
-    if (url.pathname === "/api/v0/cat") return network.has(arg) ? answer(network.get(arg)) : fail("not found");
-    if (url.pathname === "/api/v0/block/get") {
-      if (local.has(arg)) return answer(local.get(arg));
-      if (url.searchParams.get("offline") === "true") return fail("block was not found locally (offline)");
-      if (!network.has(arg)) return fail("not found");
-      fetched.push(arg); local.set(arg, network.get(arg));
-      return answer(network.get(arg));
-    }
-    if (url.pathname === "/api/v0/pin/add") { pins.push({ arg, recursive: url.searchParams.get("recursive") }); return answer("{}"); }
-    fail("unknown");
-  });
-  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok({
-    api: `http://127.0.0.1:${server.address().port}`, local, pins, fetched, close: () => new Promise((d) => server.close(d)),
-  })));
-}
 
 function roundOf(pins, cids) {
   const bytes = enc.encode(JSON.stringify({ format: "hologram.hub.containers-round/1", pins, blocks: cids }));
@@ -74,10 +52,10 @@ const good = roundOf([pin], [...blocks.keys()]);
 const network = new Map([...blocks, [good.round, good.bytes]]);
 const node = await fakeNode(network);
 let signedAt = 2;
-const containers = createContainers({ api: node.api, statePath: state, freeMB: async () => 1e9, verify: async () => ({ ...FACTS, signedAt }) });
+const containers = createContainers({ api: node.api, statePath: state, freeMB: async () => 1e9, verify: async () => ({ ...FACTS, workflow: "containers", signedAt }) });
 try {
   // A statement whose signature does not hold is refused before anything is fetched.
-  const forged = createContainers({ api: node.api, statePath: state, freeMB: async () => 1e9, verify: async () => ({ ...FACTS, identity: false, signedAt: 9 }) });
+  const forged = createContainers({ api: node.api, statePath: state, freeMB: async () => 1e9, verify: async () => ({ ...FACTS, workflow: "containers", identity: false, signedAt: 9 }) });
   await assert.rejects(forged.request(good.statement, {}), (e) => e instanceof Refused && /identity/.test(e.message));
   assert.equal(node.fetched.length, 0);
   ok("a round whose signature is not the containers workflow's is refused before any block is fetched");
@@ -103,7 +81,7 @@ try {
   const victim = [...blocks.keys()][0];
   const altered = Uint8Array.from(blocks.get(victim)); altered[altered.length - 1] ^= 1;
   const tamperedNode = await fakeNode(new Map([...blocks, [victim, altered], [good.round, good.bytes]]));
-  const strict = createContainers({ api: tamperedNode.api, statePath: join(dir, "t.json"), freeMB: async () => 1e9, verify: async () => ({ ...FACTS, signedAt: 3 }) });
+  const strict = createContainers({ api: tamperedNode.api, statePath: join(dir, "t.json"), freeMB: async () => 1e9, verify: async () => ({ ...FACTS, workflow: "containers", signedAt: 3 }) });
   await strict.request(good.statement, {});
   const refused = await settled(strict, good.round);
   assert.equal(refused.status, "refused"); assert.match(refused.reason, /is not the block its CID names/);
@@ -114,7 +92,7 @@ try {
 
   // A round that is not the SHA-256 its statement names is refused.
   const lying = JSON.parse(good.statement); lying.sha256 = "0".repeat(64);
-  const liar = createContainers({ api: node.api, statePath: join(dir, "l.json"), freeMB: async () => 1e9, verify: async () => ({ ...FACTS, signedAt: 4 }) });
+  const liar = createContainers({ api: node.api, statePath: join(dir, "l.json"), freeMB: async () => 1e9, verify: async () => ({ ...FACTS, workflow: "containers", signedAt: 4 }) });
   await liar.request(JSON.stringify(lying), {});
   assert.match((await settled(liar, good.round)).reason, /not the SHA-256/);
   ok("a round that is not the SHA-256 its statement names is refused");
@@ -133,8 +111,8 @@ try {
   ok("a block, alone or in a CAR, comes only from what the node holds; any other CID is not fetched");
 
   const server = createServer(async (req, res) => {
-    const send = (code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body));
-    const sendBytes = (code, type, b) => res.writeHead(code, { "content-type": type }).end(b);
+    const send = (code, body, more = {}) => res.writeHead(code, { "content-type": "application/json", ...more }).end(JSON.stringify(body));
+    const sendBytes = (code, type, b, more = {}) => res.writeHead(code, { "content-type": type, ...more }).end(b);
     if (!(await containersRoute(containers, req, send, sendBytes, { irohAbout: join(dir, "iroh.json") }))) send(404, {});
   });
   await new Promise((d) => server.listen(0, "127.0.0.1", d));
@@ -143,6 +121,9 @@ try {
     const one = await fetch(`${base}/ipfs/${packed.revision}?format=raw`);
     assert.equal(one.status, 200); assert.deepEqual(new Uint8Array(await one.arrayBuffer()), blocks.get(packed.revision));
     assert.equal((await fetch(`${base}/ipfs/${stranger}?format=raw`)).status, 404);
+    // HK-97: a block and the endpoint's description are open to a page on any origin; no other route is.
+    assert.equal(one.headers.get("access-control-allow-origin"), "*", "a block may be read from any origin");
+    assert.equal((await fetch(`${base}/buckets`)).headers.get("access-control-allow-origin"), null, "the node's state is not opened to other origins");
     const viaCar = await fetch(`${base}/_car`, { method: "POST", body: JSON.stringify([packed.revision]) });
     assert.deepEqual([...new Map(carBlocks(new Uint8Array(await viaCar.arrayBuffer()))).keys()], [packed.revision]);
     assert.deepEqual(await (await fetch(base)).json(), await containers.pins());

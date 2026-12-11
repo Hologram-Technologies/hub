@@ -1152,3 +1152,139 @@ fn index_hk_63() {
         "tools/uor-sweep.mjs must plan the repositories manifests/onnx.txt lists"
     );
 }
+
+/// `HK-98`: A read of the catalogue that its root names is made once: asked for again in the same tab or on a later visit under the same root, the bytes come from the device without a request, and a read under another root is never answered from the first
+#[test]
+fn index_hk_98() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    // A module asked for before the import map makes the browser ignore the map, and the kernel's runtime then
+    // cannot find node:crypto: the page never starts. The map comes first, in both shells.
+    for shell in ["web/index.html", "web/404.html"] {
+        let page = read(shell);
+        let map = page
+            .find("<script type=\"importmap\">")
+            .unwrap_or_else(|| panic!("{shell} must carry the import map"));
+        let first = page
+            .find("modulepreload")
+            .unwrap_or_else(|| panic!("{shell} must ask for its modules ahead"));
+        assert!(
+            map < first,
+            "{shell} must give the import map before any module is asked for"
+        );
+    }
+    let rule = without_comments("web/kept.mjs");
+    for (line, why) in [
+        (
+            "const name = `${under} ${url} ${from}+${length}`;",
+            "name a read by the root, the file and the bytes asked for",
+        ),
+        (
+            "if (had) return had;",
+            "answer from the device what it holds",
+        ),
+        (
+            "answer.catch(() => asked.delete(name));",
+            "ask again for a read that failed",
+        ),
+        (
+            "if (key.startsWith(KEPT) && key !== KEPT + under) await caches.delete(key);",
+            "drop what was kept under another root",
+        ),
+    ] {
+        assert!(rule.contains(line), "web/kept.mjs must {why}");
+    }
+    let reader = without_comments("web/browse.mjs");
+    for (line, why) in [
+        (
+            "await crypto.subtle.digest(\"SHA-256\", text)",
+            "name its reads by the digest of the root it fetched",
+        ),
+        (
+            "const range = kept(await storeFor(under), under, ranged);",
+            "make every ranged read through the rule",
+        ),
+    ] {
+        assert!(reader.contains(line), "web/browse.mjs must {why}");
+    }
+    assert!(
+        without_comments("web/hub.mjs")
+            .contains("openBrowse(new URL(\"data/browse/\", root).href, deviceStore)"),
+        "web/hub.mjs must open the catalogue with the device's store"
+    );
+    let test = read("tests/browse/kept.mjs");
+    for needed in [
+        "the same bytes asked for again in one tab are not read again",
+        "a later visit under the same root is answered from the device",
+        "a read under another root is never answered from the first",
+        "a failed read is asked again",
+    ] {
+        assert!(
+            test.contains(needed),
+            "tests/browse/kept.mjs must check: {needed}"
+        );
+    }
+    for workflow in [".github/workflows/pages.yml", ".github/workflows/roll.yml"] {
+        assert!(
+            read(workflow).contains("node tests/browse/kept.mjs"),
+            "{workflow} must run tests/browse/kept.mjs"
+        );
+    }
+}
+
+/// `HK-99`: A search in the default order learns where its rows are from one file beside the words instead of one request a row: the places of a word are written in the order of its postings, a page of one word is one read of them, the rows are the ones the order file names, and an order without that file is read as before
+#[test]
+fn index_hk_99() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    let builder = without_comments("tools/browse-index.mjs");
+    for (line, why) in [
+        (
+            "const r = rows[numbers[position]];",
+            "write the place of the row each posting names",
+        ),
+        (
+            "if (PLACED.has(name)) search[name].places = { suffix: \".at\", stride: STRIDE, bytes: placeBytes };",
+            "name in the root the orders it wrote places for",
+        ),
+    ] {
+        assert!(builder.contains(line), "tools/browse-index.mjs must {why}");
+    }
+    let reader = without_comments("web/browse.mjs");
+    for (line, why) in [
+        (
+            "const at = positions.map((p) => indexIn(drive.list, p));",
+            "find a hit's place at the hit's index in the word's postings",
+        ),
+        (
+            ": drive ? await placesOf(use, drive, shown) : await placesAt(use, shown);",
+            "read the order file only where no places are named",
+        ),
+        (
+            "if (root.search[use].places && (!drive || found.length < drive.list.length)) drive = { word, list: found };",
+            "use places only in an order the root names them for",
+        ),
+    ] {
+        assert!(reader.contains(line), "web/browse.mjs must {why}");
+    }
+    let test = read("tests/browse/reader.mjs");
+    for needed in [
+        "a search by places returns the rows the order file names",
+        "without reading the order file",
+        "a page of one word is one read of its places",
+        "an order without places is read through its order file",
+    ] {
+        assert!(
+            test.contains(needed),
+            "tests/browse/reader.mjs must check: {needed}"
+        );
+    }
+    assert!(
+        read(".github/workflows/roll.yml").contains("node tests/browse/reader.mjs"),
+        "roll.yml must run tests/browse/reader.mjs on the index it built"
+    );
+}

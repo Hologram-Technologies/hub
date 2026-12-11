@@ -9,7 +9,9 @@ import { blake3Hex } from "./app/vendor/prism-code/src/blake3.mjs";
 import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch } from "./pieces.mjs";
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
-import { ICON, art } from "./icons.mjs";
+import { deviceStore } from "./kept.mjs";
+import { ICON, LOGO, art } from "./icons.mjs";
+import { found, skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
 import { isBlake3Label, isUorLabel, uorDigestHex, uorShardOf } from "./uorkey.mjs";
 
@@ -32,10 +34,15 @@ async function boot() {
   const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"];
   for (const [i, name] of routes.entries()) screens[name] = JSON.parse(decoder.decode(await kernel.dispatch(new Uint8Array([3, i]))));
   chrome = screens.chrome;
+  for (const [key, value] of chrome.look) html.style.setProperty(`--look-${key}`, value);
   drawChrome();
   addEventListener("popstate", route);
   document.addEventListener("click", onClick);
   await route();
+  // The catalogue's roots, asked for while the reader is still on the first
+  // screen, so the Models page has them when it is clicked.
+  openRoll().catch(() => {});
+  catalog().catch(() => {});
   // Every example the holo carries is replayed here, after first paint.
   const run = await kernel.acceptance();
   const status = $("#proof");
@@ -347,7 +354,7 @@ async function openRoll() {
   if (rollSource !== undefined) return rollSource;
   rollSource = null;
   try {
-    const index = await openBrowse(new URL("data/browse/", root).href);
+    const index = await openBrowse(new URL("data/browse/", root).href, deviceStore);
     if (index) rollSource = index;
   } catch {
     // No roll published, or it could not be read: the addressed index below
@@ -459,6 +466,9 @@ function onClick(event) {
     go(a.getAttribute("href"));
     return;
   }
+  const opens = event.target.closest("[data-sheet]");
+  if (opens) { document.getElementById(opens.dataset.sheet)?.showModal(); return; }
+  if (event.target.closest("[data-close]") || event.target.matches?.("dialog.sheet")) { event.target.closest("dialog")?.close(); return; }
   const copy = event.target.closest("[data-copy]");
   if (copy) {
     navigator.clipboard?.writeText(copy.dataset.copy);
@@ -472,27 +482,44 @@ function onClick(event) {
     }, 1300);
   }
 }
+// Which turn of the router a page was drawn for, so a page whose data comes
+// back after the reader has moved on does not draw over where they went.
+let routing = 0;
+let shownPath = null;
 async function route() {
   const parts = path().replace(/\/+$/, "").split("/").filter(Boolean);
   const main = $("#main");
   let section = parts[0] ?? "";
   html.dataset.page = parts.length ? "page" : "landing";
   main.className = "";
+  // The page a click leaves is gone at once, and the header says where the
+  // reader now is: the last page's content must never sit under the next
+  // page's layout while its data is on the way.
+  routing += 1;
+  if (shownPath !== null && shownPath !== path()) main.innerHTML = "";
+  shownPath = path();
+  const mark = (now) => {
+    html.dataset.section = now;
+    for (const a of $$(".top-nav a")) {
+      if (a.dataset.section === now) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+  };
+  mark(section);
   try {
     if (!parts.length) await drawHome(main);
     else if (section === "models" && parts.length === 1) await drawModels(main);
     else if (section === "models" && parts.length >= 3) await drawModel(main, `${parts[1]}/${parts[2]}`);
     else if (section === "docs") drawDocs(main);
     else if (section === "spaces") await drawSpaces(main);
-    else if (section === "buckets") drawBuckets(main);
+    else if (section === "buckets" && parts.length === 1) drawBuckets(main);
+    else if (section === "buckets" && parts.length === 2) await drawNamespace(main, parts[1]);
+    else if (section === "buckets") await drawBucket(main, parts[1], parts[2], parts[3] === "tree" ? parts.slice(4).join("/") : "");
     else { section = ""; html.dataset.page = "landing"; await drawHome(main); }
   } catch (error) {
     main.innerHTML = `<section class="panel note-panel">${esc(error.message)}</section>`;
   }
-  for (const a of $$(".top-nav a")) {
-    if (a.dataset.section === section) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  }
+  mark(section);
 }
 
 // ---------------------------------------------------------------- search
@@ -583,6 +610,7 @@ async function drawSuggestions(s, q, results, mark) {
   if (!q) { results.innerHTML = ""; searchRows = []; return; }
 
   const spaces = await spacesFor(q);
+  const stored = await storageFor(q);
   const index = await openRoll();
   let models = [];
   let complete = true;
@@ -593,7 +621,7 @@ async function drawSuggestions(s, q, results, mark) {
     models = head.rows;
     complete = head.complete;
   }
-  paint(s, q, models, spaces, results, complete ? "" : s.deeper);
+  paint(s, q, models, spaces, stored, results, complete ? "" : s.deeper);
   mark();
   if (complete || !index) return;
 
@@ -603,10 +631,10 @@ async function drawSuggestions(s, q, results, mark) {
     const page = await index.page({ sort: "trending", q, page: 1 });
     if (seq !== searchSeq) return;
     const more = page.rows.map((r) => r[0]).filter((id) => !models.includes(id));
-    paint(s, q, [...models, ...more].slice(0, 6), spaces, results, "");
+    paint(s, q, [...models, ...more].slice(0, 6), spaces, stored, results, "");
     mark();
   } catch {
-    if (seq === searchSeq) paint(s, q, models, spaces, results, "");
+    if (seq === searchSeq) paint(s, q, models, spaces, stored, results, "");
   }
 }
 
@@ -619,11 +647,37 @@ async function spacesFor(q) {
   return spaces.filter((a) => terms.every((t) => `${a.name} ${a.id} ${a.task ?? ""}`.toLowerCase().includes(t))).slice(0, 3);
 }
 
+// The public buckets of the namespaces the storage page features, and the skills in the ones the hub keeps, read
+// once: a bucket is found by its name and a skill by the name of its folder (HK-95).
+let storageForSearch;
+async function storageFor(q) {
+  storageForSearch ??= (async () => {
+    const b = screens.buckets;
+    const buckets = (await Promise.all(b.featured.map(async (ns) => {
+      try {
+        const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+        return r.ok ? (await r.json()).map((row) => ({ ...row, source: sourceOf(r), text: row.id })) : [];
+      } catch { return []; }
+    }))).flat();
+    const skills = (await Promise.all(buckets.filter((row) => row.source === "hub" && (row.totalFiles ?? 0) <= SKILL_SCAN).map(async (row) => {
+      try {
+        const r = await fetch(bucketApi(`${encPath(row.id)}/tree?recursive=true`), { signal: AbortSignal.timeout(30000) });
+        return r.ok ? skillsIn(await r.json()).map((folder) => ({ bucket: row.id, folder, text: folder.split("/").pop() })) : [];
+      } catch { return []; }
+    }))).flat();
+    return { buckets, skills };
+  })();
+  const { buckets, skills } = await storageForSearch;
+  return { buckets: found(buckets, q, 3), skills: found(skills, q, 4) };
+}
+
 const section = (title, rows, note = "") =>
   `<div class="search-group"><h2>${esc(title)}</h2>${note ? `<p class="search-note">${esc(note)}</p>` : ""}${rows.join("")}</div>`;
 
-function paint(s, q, models, spaces, results, note) {
-  searchRows = [...models, ...spaces.map((a) => a.id)];
+function paint(s, q, models, spaces, stored, results, note) {
+  searchRows = [...models, ...spaces.map((a) => a.id), ...stored.buckets.map((b) => b.id), ...stored.skills.map((k) => k.folder)];
+  const bucketRows = stored.buckets.map((b) => `<a class="search-row" role="option" data-go data-in href="${href(`buckets/${encPath(b.id)}/`)}">${ICON.bucket}<span class="who">${esc(b.id.split("/")[0])}/</span><span class="what">${esc(b.id.split("/").slice(1).join("/"))}</span><span class="tag">${esc(bytes(b.size))}</span></a>`);
+  const skillRows = stored.skills.map((k) => `<a class="search-row" role="option" data-go data-in href="${href(`buckets/${encPath(k.bucket)}/tree/${encPath(k.folder)}`)}">${ICON.file}<span class="what">${esc(k.text)}</span><span class="tag">${esc(k.bucket)}</span></a>`);
   const modelRows = models.map((id) => {
     const [owner, name] = id.includes("/") ? [id.slice(0, id.indexOf("/")), id.slice(id.indexOf("/") + 1)] : ["", id];
     return `<a class="search-row" role="option" data-go data-in href="${href(`models/${id}/`)}">${avatar({ org: owner, avatar: searchFaces[owner] ?? null }, "avatar small")}<span class="who">${esc(owner)}${owner ? "/" : ""}</span><span class="what">${esc(name)}</span></a>`;
@@ -632,8 +686,10 @@ function paint(s, q, models, spaces, results, note) {
   const all = `<a class="search-all" data-go data-in href="${href(`models/?${encodeURIComponent(screens.models.searchParam)}=${encodeURIComponent(q)}`)}">${esc(fill(s.all, { q }))}${ICON.right}</a>`;
   const parts = [];
   if (modelRows.length || note) parts.push(section(s.models, modelRows, note));
+  if (bucketRows.length) parts.push(section(s.storage, bucketRows));
+  if (skillRows.length) parts.push(section(s.skills, skillRows));
   if (spaceRows.length) parts.push(section(s.spaces, spaceRows));
-  if (!modelRows.length && !spaceRows.length && !note) parts.push(`<p class="search-note">${esc(s.empty)}</p>`);
+  if (!modelRows.length && !spaceRows.length && !bucketRows.length && !skillRows.length && !note) parts.push(`<p class="search-note">${esc(s.empty)}</p>`);
   results.innerHTML = parts.join("") + all;
 }
 
@@ -894,36 +950,15 @@ async function drawHome(main) {
   main.className = "land";
   main.innerHTML = `
     <div class="land-copy">
-      <a class="land-badge" href="https://github.com/${esc(s.repo)}" rel="noopener">
-        <span class="lockup">${ICON.github}<span class="label">${esc(s.badge)}</span></span>
-        <span class="tally">${marked(ICON.star, "star")}<b class="n" id="gh-stars"></b></span>
-      </a>
       <h1 class="land-title">${s.headline.map((l) => `<span>${esc(l)}</span>`).join(" ")}</h1>
-      <p class="land-sub">${esc(s.lead)} <b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span> ${esc(s.tail)}</p>
+      <p class="land-sub">${esc(s.lead)} <span class="hl-wrap" tabindex="0" aria-describedby="hl-note"><b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span><span class="hl-note" id="hl-note" role="tooltip"><strong>${esc(s.accentNote.title)}</strong><span>${esc(s.accentNote.body)}</span><span class="hl-credit">${esc(s.accentNote.credit)}<span class="hl-links">${s.accentNote.links.map(([label, to]) => `<a href="${esc(to)}" target="_blank" rel="noopener">${esc(label)}${ICON.external}</a>`).join("")}</span></span></span></span> ${esc(s.tail)}</p>
       <div class="land-actions">
         <a class="button primary" data-in href="${href(ROUTE_PATH[s.ctaRoute])}">${esc(fill(s.cta, { count: total }).replace(/\s+/g, " "))}${ICON.right}</a>
         ${copyLine(s.command, "land-second copy")}
       </div>
     </div>
     <div class="land-marquee" aria-label="Model families"><div class="land-track"><ul>${marks}</ul><ul aria-hidden="true">${marks.replace(/<a /g, '<a tabindex="-1" ')}</ul></div></div>`;
-  stars(s);
 }
-// The badge's count, from GitHub, kept for the session so a page turn costs no request.
-async function stars(s) {
-  const key = `hologram-hub.stars.${s.repo}`;
-  let n = null;
-  try { n = sessionStorage.getItem(key); } catch {}
-  if (n === null) {
-    n = await fetch(`https://api.github.com/repos/${s.repo}`, { headers: { accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : null)).then((j) => (j ? String(j.stargazers_count) : "")).catch(() => "");
-    try { sessionStorage.setItem(key, n); } catch {}
-  }
-  const el = $("#gh-stars");
-  // The tally hides itself while the count is empty, so a repository with no
-  // stars, and a page that could not reach GitHub, show the label alone.
-  if (el && +n > 0) { el.textContent = count(+n); el.closest(".land-badge").setAttribute("aria-label", `${s.badge}, ${fill(s.stars, { n })}`); }
-}
-
 // ---------------------------------------------------------------- catalog
 const facetDefs = () => screens.models.facets.map(([key, param, label, tabs, icon, kind]) => ({ key, param, label, tabs, icon, kind }));
 const chipFacets = () => facetDefs().filter((f) => f.kind !== "range");
@@ -1034,38 +1069,44 @@ const card = (m) => `<a class="card" data-in href="${href(`models/${m.id}/`)}" t
 // catalog, its state in the URL.
 async function drawModels(main) {
   const s = screens.models;
-  const source = await openRoll();
-  // The addressed index is read either way. Without it the roll is the whole
-  // catalogue, and the roll does not know which source holds a release or
-  // whether this hub has checked one - so every row read as Unverified and
-  // the Source filter had nothing to filter on. It is one shard of a few
-  // hundred rows against the roll's three million, and it is the only place
-  // those answers exist.
-  const list = await catalog().catch(() => []);
-  const faces = await fetch(new URL("data/avatars/index.json", root)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  if (source) { listing.signed = false; listing.rows = source.total; listing.shards = 0; listing.rules = "roll"; }
+  const turn = routing;
   const st = readState();
   const order = {};
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span>${copyLine(s.command)}
-      <span class="status listing ${listing.signed ? "" : "bad"}" title="${esc(fill(s.listing.detail, { n: listing.rows, shards: listing.shards, rules: listing.rules }))}">${esc(listing.signed ? s.listing.signed : s.listing.unsigned)}</span></div>
-    <div class="browse">
+    <div class="browse list">
       <aside class="panel filters" id="filters" aria-label="${esc(s.filters)}">
         <button type="button" class="control square close-filters" id="close-filters" aria-label="${esc(s.close)}">${ICON.close}</button>
         <div id="filters-body"></div>
       </aside>
-      <section class="results">
+      <section class="panel results">
+        <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span></div>
         <div class="results-head"><div class="bar">
           <label class="field search">${ICON.search}<input id="q" type="search" placeholder="${esc(s.search)}" autocomplete="off" aria-label="${esc(s.search)}" /></label>
           <button type="button" class="open-filters" id="open-filters">${ICON.sliders}${esc(s.filters)}</button>
           ${sortControl(s.sorts, st.sort)}
         </div></div>
         <p class="note" id="partial" hidden></p>
-        <div class="grid" id="cards"></div>
+        <div class="grid" id="cards">${'<div class="card ghost" aria-hidden="true"></div>'.repeat(12)}</div>
         <nav class="pager" id="pager" aria-label="Pages"></nav>
       </section>
       <div class="sheet-footer" id="sheet-footer" hidden><button type="button" class="button primary" id="show"></button></div>
     </div>`;
+  // The page is on screen before any of its data is asked for; the three
+  // reads below do not depend on each other, so they are made together.
+  //
+  // The addressed index is read either way. Without it the roll is the whole
+  // catalogue, and the roll does not know which source holds a release or
+  // whether this hub has checked one - so every row read as Unverified and
+  // the Source filter had nothing to filter on. It is one shard of a few
+  // hundred rows against the roll's three million, and it is the only place
+  // those answers exist.
+  const [source, list, faces] = await Promise.all([
+    openRoll(),
+    catalog().catch(() => []),
+    fetch(new URL("data/avatars/index.json", root)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  ]);
+  if (turn !== routing) return;
+  if (source) { listing.signed = false; listing.rows = source.total; listing.shards = 0; listing.rules = "roll"; }
   $("#q").value = st.q;
   // Which of the interface's sorts and facets the roll can answer. The rest
   // are the index's: they come from a model's tags and its files, and the roll
@@ -1123,6 +1164,14 @@ async function drawModels(main) {
         filters.parameters = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
       }
       const sort = ROLL_SORT[st.sort] ?? "downloads";
+      // Asked for before the page rather than after it: the counts do not
+      // depend on the rows, and the rows should not wait a round trip for them.
+      const counting = Promise.all(Object.entries(ROLL_FACET).map(async ([key, facet]) => {
+        const dict = source.dictionaries[facet] ?? [];
+        const counted = await source.counts(sort, facet);
+        return [key, new Map([...counted].map(([v, n]) => [dict[v], n]).filter(([label]) => label))];
+      }));
+      counting.catch(() => {});
       const got = await source.page({ sort, filters, page: st.page, q: st.q });
       st.page = got.page;
       total = got.total;
@@ -1145,11 +1194,7 @@ async function drawModels(main) {
       // Asked for together rather than one after another: they do not depend
       // on each other, and in series each one's latency was added to the
       // wait before anything could be drawn.
-      pre = Object.fromEntries(await Promise.all(Object.entries(ROLL_FACET).map(async ([key, facet]) => {
-        const dict = source.dictionaries[facet] ?? [];
-        const counted = await source.counts(sort, facet);
-        return [key, new Map([...counted].map(([v, n]) => [dict[v], n]).filter(([label]) => label))];
-      })));
+      pre = Object.fromEntries(await counting);
     } else {
       const results = list.filter((m) => matches(m, st)).sort(SORTERS[st.sort]);
       total = results.length;
@@ -1506,6 +1551,7 @@ async function drawModel(main, id) {
         <div class="who">
           <div class="title-row"><h1>${esc(m.name)}</h1><span class="stats"><span>${ICON.down}<b>${count(m.downloads)}</b></span><span>${ICON.heart}<b>${count(m.likes)}</b></span></span></div>
           <p class="org">${sub.map(esc).join(" · ")}</p>
+          <div class="tags">${tags(m, { full: true })}</div>
         </div>
         <div class="actions">${verified(m) ? `<button type="button" class="button" id="verify">${ICON.seal}${esc(s.verify.label)}</button>` : ""}</div>
       </div>
@@ -1521,7 +1567,6 @@ async function drawModel(main, id) {
       </dl>
     </section>
     <div class="detail">
-      <aside class="panel facts"><dl>${factRows(s.facts)}</dl></aside>
       <section class="panel body">
         <div class="ptabs" role="tablist">${s.tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-tab="${i}">${esc(t)}</button>`).join("")}<button type="button" role="tab" aria-selected="false" data-tab="2" id="tensors-tab" hidden>${esc(s.trust.tensorsTab)}</button>${s.uor ? `<button type="button" role="tab" aria-selected="false" data-tab="3" id="uor-tab" hidden>${esc(s.uor.tab)}</button>` : ""}</div>
         <div id="tab"></div>
@@ -1533,7 +1578,7 @@ async function drawModel(main, id) {
     for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
     $(".get", main).innerHTML = copyLine(command(+t.dataset.tool), "command copy");
   });
-  const overview = `<div class="tags">${tags(m, { full: true })}</div><h2>${esc(s.glance)}</h2><dl class="facts glance">${factRows(s.facts)}</dl>`;
+  const overview = `<dl class="facts glance">${factRows(s.facts)}</dl>`;
   let treeRequest;
   // A model the roll knows and the index has not addressed brought its files
   // with it, from Hugging Face. Asking this hub's API for them would be asking
@@ -1663,11 +1708,15 @@ let spacesData;
 async function drawSpaces(main) {
   const s = screens.spaces;
   spacesData ??= fetch(new URL("data/spaces.json", root)).then((r) => r.json());
+  const turn = routing;
   const { from, spaces } = await spacesData;
+  if (turn !== routing) return;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
-    <p class="intro">${esc(s.lead)}</p>
-    <div class="grid spaces" id="cards"></div>
+    <section class="panel results page">
+      <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
+      <p class="intro">${esc(s.lead)}</p>
+      <div class="grid spaces" id="cards"></div>
+    </section>
     ${copied(s, from)}`;
   const draw = (sort) => {
     const list = [...spaces];
@@ -1675,15 +1724,11 @@ async function drawSpaces(main) {
     if (sort === "smallest") list.sort((a, b) => (a.modelBytes ?? 0) - (b.modelBytes ?? 0));
     if (sort === "largest") list.sort((a, b) => (b.modelBytes ?? 0) - (a.modelBytes ?? 0));
     $("#cards").innerHTML = list.map((a) => `<article class="card entry">${art(a.root || a.id)}
-      <span class="tags">${a.task ? `<span class="tag">${esc(a.task)}</span>` : ""}<span class="tag">${esc(fill(s.files, { n: a.files ?? 0 }))}</span><span class="tag">${esc(bytes(a.bytes ?? 0))}</span></span>
+      <span class="tags">${a.task ? `<span class="tag">${esc(a.task)}</span>` : ""}${a.modelBytes ? `<span class="tag">${esc(bytes(a.modelBytes))}</span>` : ""}</span>
       <span class="title">${esc(a.name)}</span>
       <span class="desc">${esc(a.tagline ?? "")}</span>
-      ${(a.models ?? []).length ? `<span class="meta"><span>${esc(s.model)}: ${a.models.map((m) => `<a class="link" data-in href="${href(`models/${m}/`)}">${esc(m)}</a>`).join(", ")}</span>${a.modelBytes ? `<span>${esc(bytes(a.modelBytes))}</span>` : ""}</span>` : ""}
-      ${(a.requires ?? []).length ? `<span class="meta"><span>${esc(s.requires)}: ${a.requires.map(esc).join(", ")}</span></span>` : ""}
       <span class="entry-actions">
         <a class="button primary" href="${esc(s.openBase + (a.entry ?? `${a.id}/`))}" rel="noopener">${esc(s.open)}${ICON.right}</a>
-        ${a.root ? `<button type="button" class="control" data-copy="${esc(a.root)}">${esc(s.copy)}${ICON.copy}</button>` : ""}
-        ${a.source ? `<a class="control" href="${esc(a.source)}" rel="noopener">${esc(s.source)}${ICON.external}</a>` : ""}
       </span>
     </article>`).join("");
   };
@@ -1695,22 +1740,104 @@ async function drawSpaces(main) {
 // Check an object: the page fetches it from the hub's object store, hashes it
 // with the address's own hash, and the kernel's accept rule (HK-10) says
 // whether these are the addressed bytes.
+// ---------------------------------------------------------------- buckets
+// Storage at one address. The hub answers the Hugging Face bucket API itself
+// for the κ buckets it keeps, every block checked, and passes any other public
+// bucket through from huggingface.co with `x-hub-source: huggingface`; the
+// page shows which of the two each answer was. Nothing here writes.
+const bucketApi = (path) => `${chrome.api}/api/buckets/${path}`;
+// The most files a bucket may hold and still be listed whole to find its skills.
+const SKILL_SCAN = 5000;
+const sourceOf = (r) => (r.headers.get("x-hub-source") === "huggingface" ? "huggingface" : "hub");
+const sourceTag = (s, source) => `<span class="pill source-${source}" title="${esc(s.sourceHints[source])}">${esc(s.sources[source])}</span>`;
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+const startLines = (s, vars) => s.start.map((c) => copyLine(fill(c, vars))).join("");
+
+// A sheet over the page, as Hugging Face opens "Sync this bucket": the commands are one press away and the page
+// under it stays one screen. A native dialog, so Escape, focus and the backdrop are the browser's.
+const sheet = (id, title, body) => `<dialog class="sheet" id="${id}" aria-labelledby="${id}-title">
+  <header><h2 id="${id}-title">${esc(title)}</h2><button type="button" class="control square" data-close aria-label="${esc(screens.buckets.close)}" title="${esc(screens.buckets.close)}">${ICON.close}</button></header>
+  <div class="sheet-body">${body}</div></dialog>`;
+const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+
+// A list that is longer than the screen scrolls inside its own frame, so the page itself never does.
+function fit() {
+  for (const el of document.querySelectorAll("[data-fit]")) {
+    el.style.maxHeight = "none";
+    const top = el.getBoundingClientRect().top + scrollY;
+    const below = $(".shell").getBoundingClientRect().bottom + scrollY - (top + el.offsetHeight);
+    el.style.maxHeight = `${Math.max(160, innerHeight - top - below)}px`;
+  }
+}
+addEventListener("resize", fit);
+
 function drawBuckets(main) {
   const s = screens.buckets;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1>${copyLine(s.command)}</div>
-    <div class="doc-grid">
-      <article class="panel doc">
-        <p class="intro">${esc(s.lead)}</p>
-        <section><h2>${esc(s.checkTitle)}</h2><p>${esc(s.checkLead)}</p>
-          <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
-            <button type="submit" class="button primary">${esc(s.check)}</button></form>
-          <button type="button" class="link" id="example">${esc(s.exampleLabel)}</button>
-          <div class="verdict" id="object" hidden></div>
-        </section>
-        <p><a class="button" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}${ICON.right}</a></p>
-      </article>
-    </div>`;
+    <div class="bucket-land">
+    <section class="bucket-hero">
+      <h1>${esc(s.heading)}</h1>
+      <p class="hero-lead">${esc(s.lead)}</p>
+      <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" autofocus placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
+        <button type="submit" class="button primary">${esc(s.open)}${ICON.right}</button></form>
+      ${copyLine(s.command)}
+      <ul class="works" aria-label="${esc(s.providers)}">${[...s.live.map((p) => [...p, false]), ...s.planned.map((p) => [...p, true])].map(([logo, name, soon]) => `<li${soon ? ` class="soon" title="${esc(s.soon)}"` : ""}>${LOGO[logo]}${esc(name)}</li>`).join("")}<li class="works-label">${esc(s.soon)}</li></ul>
+      <p class="hero-note"><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
+    </section>
+    <section class="panel results bucket-browse" aria-labelledby="browse-title">
+      <div class="browse-bar"><h2 id="browse-title">${esc(s.browse)}</h2><span id="browse-count" class="meta"></span>
+        <div class="browse-filter" id="browse-filter" role="group" aria-label="${esc(s.filterBy)}">${[["", s.allSources], ...Object.entries(s.sources)].map(([key, label], i) => `<button type="button" data-source="${esc(key)}" aria-pressed="${i === 0}">${esc(label)}</button>`).join("")}</div></div>
+      <div id="browse" class="browse-list" data-fit></div>
+    </section>
+    </div>
+    ${sheet("use", s.startTitle, `${copyLine(s.command)}${startLines(s, { ns: "<namespace>", id: "<namespace>/<name>", path: "<path>", name: "<name>" })}`)}
+    ${sheet("check-sheet", s.checkTitle, `<p>${esc(s.checkLead)}</p>
+      <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
+        <button type="submit" class="button primary">${esc(s.check)}</button></form>
+      <div class="verdict" id="object" hidden></div>
+      ${copyLine(s.objectCommand)}
+      <p class="sheet-foot"><button type="button" class="link" id="example">${esc(s.exampleLabel)}</button><a class="link" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}</a></p>`)}`;
+  const open = (name) => {
+    const clean = name.trim().replace(/^hf:\/\/buckets\//, "").replace(/^\/+|\/+$/g, "");
+    if (clean) go(href(`buckets/${clean.split("/").slice(0, 2).map(encodeURIComponent).join("/")}/`));
+  };
+  $("#open").addEventListener("submit", (event) => { event.preventDefault(); open($("#bucket-name").value); });
+  // The public buckets of the namespaces the page features. The one field searches them as it is typed in, and the
+  // filter narrows them to one source; Enter still opens whatever name is in the field.
+  let rows = [];
+  let source = "";
+  const show = () => {
+    const list = $("#browse");
+    if (!list) return;
+    const q = $("#bucket-name").value.trim().toLowerCase().replace(/^hf:\/\/buckets\//, "");
+    const hit = rows.filter((b) => (!source || b.source === source) && b.id.toLowerCase().includes(q));
+    $("#browse-count").textContent = String(hit.length);
+    list.innerHTML = hit.length ? hit.map((b) => {
+      const [ns, ...rest] = b.id.split("/");
+      return `<a class="browse-row" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+        ${ICON.bucket}<strong><span class="ns">${esc(ns)}/</span>${esc(rest.join("/"))}</strong>
+        <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}</span>${ICON.right}</a>`;
+    }).join("") : `<p class="browse-none">${esc(q ? fill(s.noMatch, { q }) : s.noneHere)}</p>`;
+    fit();
+  };
+  $("#bucket-name").addEventListener("input", show);
+  $("#browse-filter").addEventListener("click", (event) => {
+    const pick = event.target.closest("[data-source]");
+    if (!pick) return;
+    source = pick.dataset.source;
+    for (const b of $$("#browse-filter [data-source]")) b.setAttribute("aria-pressed", String(b === pick));
+    show();
+  });
+  Promise.all(s.featured.map(async (ns) => {
+    try {
+      const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+      return r.ok ? (await r.json()).map((b) => ({ ...b, source: sourceOf(r) })) : [];
+    } catch { return []; }
+  })).then((found) => {
+    rows = found.flat();
+    if (!rows.length && $("#browse")) { $("#browse").closest("section").hidden = true; return; }
+    show();
+  });
   $("#example").addEventListener("click", () => { $("#address").value = s.example; $("#check").requestSubmit(); });
   $("#check").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1740,6 +1867,139 @@ function drawBuckets(main) {
     box.className = `verdict ${code === 20 ? "ok" : code === 21 ? "bad" : ""}`;
     box.innerHTML = `<p>${esc(fill(s.verdicts[code] ?? s.verdicts[0], { size: bytes(size) }))}</p>`;
   });
+}
+
+// The page's own answer as JSON, named in the head, so an agent reading the page reads the API and not the markup.
+function alternate(path) {
+  let link = $('link[rel="alternate"][type="application/json"]');
+  if (!link) { link = document.createElement("link"); link.rel = "alternate"; link.type = "application/json"; document.head.append(link); }
+  link.href = bucketApi(path);
+}
+
+async function drawNamespace(main, ns) {
+  const s = screens.buckets;
+  ns = decodeURIComponent(ns);
+  alternate(encodeURIComponent(ns));
+  main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs"><a data-in href="${href("buckets/")}">${esc(s.title)}</a> / ${esc(ns)}</h1><span id="bucket-source"></span>${copyLine(fill(s.start[0], { ns }))}</div>
+    <div id="buckets-list" class="bucket-list" data-fit>...</div>`;
+  const list = $("#buckets-list");
+  try {
+    const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+    const rows = r.ok ? await r.json() : [];
+    if (!rows.length) { list.innerHTML = `<p class="panel note-panel">${esc(fill(s.empty, { ns }))}</p>`; return; }
+    $("#bucket-source").innerHTML = sourceTag(s, sourceOf(r));
+    list.innerHTML = rows.map((b) => `<a class="card entry bucket" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+      <strong>${ICON.bucket}${esc(b.id.split("/").slice(1).join("/"))}</strong>
+      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}${b.updatedAt ? ` · ${esc(fill(s.updated, { date: day(b.updatedAt) }))}` : ""}</span></a>`).join("");
+  } catch {
+    list.innerHTML = `<p class="panel note-panel">${esc(s.failed)}</p>`;
+  }
+  fit();
+}
+
+async function drawBucket(main, ns, name, prefix) {
+  const s = screens.buckets;
+  ns = decodeURIComponent(ns); name = decodeURIComponent(name); prefix = decodeURIComponent(prefix);
+  const id = `${ns}/${name}`;
+  alternate(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}`);
+  const crumbs = [`<a data-in href="${href("buckets/")}">${esc(s.title)}</a>`, `<a data-in href="${href(`buckets/${encPath(ns)}/`)}">${esc(ns)}</a>`, `<a data-in href="${href(`buckets/${encPath(id)}/`)}">${esc(name)}</a>`];
+  let at = "";
+  for (const part of prefix.split("/").filter(Boolean)) { at = at ? `${at}/${part}` : part; crumbs.push(`<a data-in href="${href(`buckets/${encPath(id)}/tree/${encPath(at)}`)}">${esc(part)}</a>`); }
+  main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs">${crumbs.join(" / ")}</h1>
+      <button type="button" class="control square" data-copy="${esc(id)}" title="${esc(s.copyName)}" aria-label="${esc(s.copyName)}">${ICON.copy}</button><span id="bucket-source"></span>
+      <label class="field compact search">${ICON.search}<input id="bucket-filter" spellcheck="false" autocomplete="off" placeholder="${esc(s.filter)}" aria-label="${esc(s.filter)}" /></label></div>
+    <section id="skill-card" class="panel skill-card" hidden></section>
+    <div class="bucket-grid">
+      <section class="panel bucket-files">
+        <div id="skill-tabs" class="browse-filter skill-tabs" role="group" hidden><button type="button" data-view="skills" aria-pressed="true">${esc(s.skills)}</button><button type="button" data-view="files" aria-pressed="false">${esc(s.filesLabel)}</button></div>
+        <div id="skill-list" class="browse-list skill-list" data-fit hidden></div>
+        <div class="bucket-bar row"><span></span><span>${esc(s.name)}</span><span class="size">${esc(s.size)}</span><span class="when">${esc(s.updatedCol)}</span><span></span></div>
+        <div id="bucket-tree" class="bucket-tree" data-fit>...</div>
+      </section>
+      <aside class="bucket-side">
+        <button type="button" class="button primary" data-sheet="sync">${ICON.down}${esc(s.sync)}</button>
+        <dl class="facts" id="bucket-facts"></dl>
+      </aside>
+    </div>
+    ${sheet("sync", s.sync, `<div id="sync-lines"></div>`)}`;
+  const tree = $("#bucket-tree");
+  $("#bucket-filter").addEventListener("input", (event) => {
+    const q = event.target.value.trim().toLowerCase();
+    for (const row of main.querySelectorAll("#bucket-tree .row, #skill-list .browse-row")) row.hidden = !row.dataset.name.includes(q);
+  });
+  const view = (which) => {
+    for (const b of $$("#skill-tabs [data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === which));
+    $("#skill-list").hidden = which !== "skills";
+    tree.hidden = which === "skills";
+    tree.previousElementSibling.hidden = which === "skills";
+    fit();
+  };
+  $("#skill-tabs").addEventListener("click", (event) => { const b = event.target.closest("[data-view]"); if (b) view(b.dataset.view); });
+  try {
+    const [info, r] = await Promise.all([
+      fetch(bucketApi(encPath(id)), { signal: AbortSignal.timeout(30000) }),
+      fetch(bucketApi(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}?recursive=false`), { signal: AbortSignal.timeout(30000) }),
+    ]);
+    if (!info.ok) { tree.innerHTML = `<p>${esc(fill(s.missing, { id }))}</p>`; return; }
+    const b = await info.json();
+    const source = sourceOf(info);
+    const resolve = (path) => `${chrome.api}/buckets/${encPath(id)}/resolve/${path}`;
+    const fetchLine = (path, shown = path) => (source === "hub" ? fill(s.fetch, { url: resolve(shown) }) : fill(s.start[1], { id, path }));
+    $("#bucket-source").innerHTML = sourceTag(s, source);
+    $("#sync-lines").innerHTML = source === "hub" ? copyLine(fetchLine("", "<path>"))
+      : `${copyLine(s.command)}${copyLine(fill(s.start[2], { id, name }))}${copyLine(fetchLine("<path>"))}`;
+    $("#bucket-facts").innerHTML = [[s.totalSize, bytes(b.size)], [s.filesLabel, String(b.totalFiles ?? 0)], [s.lastUpdated, day(b.updatedAt)]]
+      .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const entries = r.ok ? await r.json() : [];
+    entries.sort((x, y) => (x.type === y.type ? x.path.localeCompare(y.path) : x.type === "directory" ? -1 : 1));
+    tree.parentElement.classList.toggle("undated", !entries.some((e) => e.uploadedAt ?? e.mtime));
+    tree.innerHTML = entries.map((e) => {
+      const leaf = e.path.split("/").pop();
+      const when = `<span class="when">${esc(day(e.uploadedAt ?? e.mtime))}</span>`;
+      if (e.type === "directory") return `<a class="row" data-in data-name="${esc(leaf.toLowerCase())}" href="${href(`buckets/${encPath(id)}/tree/${encPath(e.path)}`)}">${ICON.folder}<span class="name">${esc(leaf)}</span><span></span>${when}<span class="acts">${ICON.right}</span></a>`;
+      const url = resolve(encPath(e.path));
+      return `<div class="row" data-name="${esc(leaf.toLowerCase())}">${ICON.file}<span class="name">${esc(leaf)}</span><span class="size">${esc(bytes(e.size))}</span>${when}
+        <span class="acts"><a class="control square" href="${esc(url)}" download="${esc(leaf)}" title="${esc(s.download)}" aria-label="${esc(s.download)}">${ICON.down}</a>
+        <button type="button" class="control square" data-copy="${esc(fetchLine(e.path, encPath(e.path)))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></span></div>`;
+    }).join("") || `<p>${esc(fill(s.empty, { ns: id }))}</p>`;
+    // A folder that holds SKILL.md is a skill, named by that file's own front matter (HK-94).
+    const read = async (folder) => {
+      const r = await fetch(resolve(encPath(`${folder ? `${folder}/` : ""}SKILL.md`)), { signal: AbortSignal.timeout(30000) });
+      return r.ok ? skillOf(await r.text()) : null;
+    };
+    if (entries.some((e) => e.type === "file" && e.path.split("/").pop() === "SKILL.md")) {
+      const skill = await read(prefix).catch(() => null);
+      if (skill) {
+        const card = $("#skill-card");
+        card.hidden = false;
+        card.innerHTML = `<div><span class="skill-kind">${esc(s.skill)}</span><h2>${esc(skill.name)}</h2><p>${esc(skill.description)}</p></div>${copyLine(`hf://buckets/${id}/${prefix}`)}`;
+      }
+    }
+    // A bucket's skills come from its file listing alone. Only a bucket small enough to list whole is asked.
+    if ((b.totalFiles ?? 0) <= SKILL_SCAN) {
+      const all = await fetch(bucketApi(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}?recursive=true`), { signal: AbortSignal.timeout(30000) });
+      const folders = all.ok ? skillsIn(await all.json(), prefix) : [];
+      if (folders.length) {
+        const list = $("#skill-list");
+        list.innerHTML = folders.map((folder) => `<a class="browse-row" data-in data-name="${esc(folder.toLowerCase())}" data-skill="${esc(folder)}" href="${href(`buckets/${encPath(id)}/tree/${encPath(folder)}`)}">
+          ${ICON.file}<strong>${esc(folder.split("/").pop())}</strong><span class="meta"></span>${ICON.right}</a>`).join("");
+        $("#skill-tabs").hidden = false;
+        $("#skill-tabs [data-view=skills]").textContent = `${s.skills} ${folders.length}`;
+        view("skills");
+        for (const row of list.querySelectorAll("[data-skill]")) {
+          read(row.dataset.skill).then((skill) => {
+            if (!skill) return;
+            row.querySelector("strong").textContent = skill.name;
+            row.querySelector(".meta").textContent = skill.description;
+            row.dataset.name = `${row.dataset.name} ${skill.name} ${skill.description}`.toLowerCase();
+          }).catch(() => {});
+        }
+      }
+    }
+  } catch {
+    tree.innerHTML = `<p>${esc(s.failed)}</p>`;
+  }
+  fit();
 }
 
 // ---------------------------------------------------------------- signature
@@ -1843,10 +2103,10 @@ function drawDocs(main) {
     ${x.body.map((p) => `<p>${esc(p)}</p>`).join("")}${(x.commands ?? []).map(cmd).join("")}</section>`).join("");
   const toc = [...s.sections.map((x) => [x.id, x.title]), ["record", s.record.title], ["routes", s.endpointsTitle], ["answers", s.answersTitle]];
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1>${copyLine(s.command)}</div>
     <div class="doc-grid">
       <nav class="panel toc" aria-label="On this page">${toc.map(([id, t]) => `<a href="${href("docs/")}#${esc(id)}">${esc(t)}</a>`).join("")}</nav>
       <article class="panel doc">
+        <div class="lead"><h1>${esc(s.title)}</h1></div>
         <p class="intro">${esc(s.lead)}</p>
         ${sections}
         <section id="record"><h2>${esc(s.record.title)}</h2><p>${esc(s.record.lead)}</p>

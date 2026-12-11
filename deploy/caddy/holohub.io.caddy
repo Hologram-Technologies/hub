@@ -40,6 +40,17 @@ holohub.io, hub.uor.foundation {
 		reverse_proxy hub-publish:8790
 	}
 
+	# κ buckets, through read routes compatible with the Hugging Face Hub bucket API (not Hugging Face) (deploy/publish/containers.mjs bucketsRoute, HK-90): only
+	# versions the hub's own buckets workflow signed, read from the blocks the hub's node holds. Before the dialect below,
+	# which would otherwise take every /api/ path.
+	# Only the API and a file's resolve path: /buckets/ and /buckets/<ns>/<name>/ are this site's pages.
+	@buckets path_regexp buckets ^/(api/buckets(/.*)?|buckets/[^/]+/[^/]+/resolve/.+)$
+	handle @buckets {
+		request_header -Authorization
+		request_header -Cookie
+		reverse_proxy hub-publish:8790
+	}
+
 	# The Hugging Face dialect under /via/<source>/, all but SHA256SUMS. The published source names are translated to
 	# the kernel's here rather than added to the proved model.
 	@via_edge {
@@ -103,6 +114,12 @@ holohub.io, hub.uor.foundation {
 		header Cache-Control "public, max-age=31536000, immutable"
 		reverse_proxy hub-spaces:8080
 	}
+
+	# Hugging Face's own addresses for storage open the same pages here: /storage introduces buckets, and
+	# /<namespace>/buckets lists a namespace's. Before the model-page rule below, which would read the second as a model.
+	redir /storage /buckets/ 302
+	@nsbuckets path_regexp nsbuckets ^/([^/]+)/buckets/?$
+	redir @nsbuckets /buckets/{re.nsbuckets.1}/ 302
 
 	# A browser following a Hugging Face link to a model page, /<owner>/<name>, gets this site's page for it.
 	@hfpage {

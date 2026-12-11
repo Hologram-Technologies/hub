@@ -96,3 +96,26 @@ export function shardedFiles() {
     "model-00002-of-00002.safetensors": shard([["model.layers.2.mlp.weight", 150_000], ["model.layers.1.mlp.weight", 100_000], ["model.norm.weight", 1_000], ["lm_head.weight", 200_000]], 2),
   };
 }
+
+/** A fake of the kubo HTTP API: `local` is what it holds, `network` what IPFS would give it (the workflow's node). */
+export function fakeNode(network) {
+  const local = new Map(), pins = [], fetched = [];
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, "http://node"), arg = url.searchParams.get("arg");
+    const answer = (b) => { res.writeHead(200); res.end(b); };
+    const fail = (why) => { res.writeHead(500); res.end(why); };
+    if (url.pathname === "/api/v0/cat") return network.has(arg) ? answer(network.get(arg)) : fail("not found");
+    if (url.pathname === "/api/v0/block/get") {
+      if (local.has(arg)) return answer(local.get(arg));
+      if (url.searchParams.get("offline") === "true") return fail("block was not found locally (offline)");
+      if (!network.has(arg)) return fail("not found");
+      fetched.push(arg); local.set(arg, network.get(arg));
+      return answer(network.get(arg));
+    }
+    if (url.pathname === "/api/v0/pin/add") { pins.push({ arg, recursive: url.searchParams.get("recursive") }); return answer("{}"); }
+    fail("unknown");
+  });
+  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok({
+    api: `http://127.0.0.1:${server.address().port}`, local, pins, fetched, close: () => new Promise((d) => server.close(d)),
+  })));
+}

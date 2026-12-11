@@ -28,6 +28,7 @@ export const STATEMENT_FORMAT = "hologram.hub.site-root/1";
 export const SITE_FORMAT = "hologram.hub.site/1";
 const FACTS = ["chain", "time", "log", "signature", "identity", "subject", "predicate"];
 const LIST = "site-manifest.json";
+const MODEL = "model.json";
 const MB = 1024 * 1024;
 
 export class Refused extends Error {}
@@ -45,7 +46,10 @@ export function readStatement(bytes) {
   if (!/^baf[a-z2-7]{50,}$/.test(s.root ?? "")) refuse("the statement names no CIDv1 root");
   if (!/^[0-9a-f]{64}$/.test(s.manifest ?? "")) refuse("the statement names no SHA-256 for the file list");
   if (!/^[0-9a-f]{40}$/.test(s.revision ?? "")) refuse("the statement names no commit");
-  return { root: s.root, manifest: s.manifest, revision: s.revision };
+  // The model the site was generated from (HK-100). A statement made before
+  // the site carried one names none; one that names it names a SHA-256.
+  if (s.model !== undefined && !/^[0-9a-f]{64}$/.test(s.model)) refuse("the statement names a model that is not a SHA-256");
+  return { root: s.root, manifest: s.manifest, revision: s.revision, model: s.model ?? "" };
 }
 
 // `api` is the node's HTTP API base; `verify(bundle, bytes)` answers the
@@ -83,6 +87,7 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
 
   const state = async () => { try { return JSON.parse(await readFile(statePath, "utf8")); } catch { return { root: "", signedAt: 0 }; } };
   const jobs = new Map();
+  const given = new Map();
   let busy = null;
 
   async function run(job, statement) {
@@ -106,6 +111,9 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
       const manifest = JSON.parse(bytes);
       if (manifest.format !== SITE_FORMAT || manifest.revision !== statement.revision) refuse(`${LIST} is not ${SITE_FORMAT} for ${statement.revision}`);
       if (!manifest.files.every((f) => inside(f.path) && f.path !== LIST)) refuse(`${LIST} names a path outside the site`);
+      // The model the statement names is the list the site carries, which is
+      // one of the files checked below.
+      if (statement.model && manifest.files.find((f) => f.path === MODEL)?.sha256 !== statement.model) refuse(`${MODEL} is not the model the statement names`);
       // Room for the whole site as if no block were shared with the last one.
       const need = manifest.files.reduce((n, f) => n + f.size, 0) / MB + minFreeMB;
       const free = await freeMB();
@@ -148,7 +156,13 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
       // Checked again: another publish may have finished meanwhile.
       if (!(job.signedAt > before.signedAt)) refuse("a site signed later is already published");
       await call("name/publish", { arg: `/ipfs/${root}`, key, quieter: true, "allow-offline": true }, { ms: 10 * 60_000 });
-      await writeFile(`${statePath}.new`, JSON.stringify({ root, signedAt: job.signedAt, revision: statement.revision, manifest: statement.manifest }) + "\n");
+      // What was signed, kept as it was given, so a device can check the
+      // published site against the signature itself (HK-101). Written before
+      // the state names this root: a reader never finds a root without them.
+      const { text, bundle } = given.get(root);
+      await writeFile(`${statePath}.signed.new`, JSON.stringify({ root, statement: text, bundle }) + "\n");
+      await rename(`${statePath}.signed.new`, `${statePath}.signed`);
+      await writeFile(`${statePath}.new`, JSON.stringify({ root, signedAt: job.signedAt, revision: statement.revision, manifest: statement.manifest, model: statement.model }) + "\n");
       await rename(`${statePath}.new`, statePath);
       if (before.root && before.root !== root) await call("pin/rm", { arg: before.root }).catch(() => {});
       // The replaced site's blocks are no longer pinned or named; take the disk back.
@@ -162,8 +176,18 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
       if (pinned && now.root !== root) await call("pin/rm", { arg: root }).catch(() => {});
     } finally {
       busy = null;
+      given.delete(root);
     }
   }
+
+  // The statement and bundle of the published root, or nothing: a site
+  // published before they were kept has none, and none is made up for it.
+  const signed = async () => {
+    try {
+      const kept = JSON.parse(await readFile(`${statePath}.signed`, "utf8"));
+      return kept.root === (await state()).root ? kept : null;
+    } catch { return null; }
+  };
 
   // Checks the signature and the statement, then starts the publish.
   async function request(statementText, bundle) {
@@ -180,6 +204,7 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
       busy = statement.root;
       const job = { root: statement.root, status: "accepted", signedAt: facts.signedAt };
       jobs.set(statement.root, job);
+      given.set(statement.root, { text: statementText, bundle });
       run(job, statement);
     }
     return { code: 202, body: { root: statement.root, status: jobs.get(statement.root).status } };
@@ -189,6 +214,7 @@ export function createPublisher({ api, verify, statePath, key, minFreeMB = 1500,
     request,
     status: (root) => jobs.get(root) ?? null,
     published: state,
+    signed,
     idle: () => busy === null,
   };
 }
@@ -208,16 +234,25 @@ async function main() {
     verify: (bundle, bytes) => verifyBundle(bundle, bytes, { ...policy, predicateType: policy.sitePredicateType }),
     freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
   });
-  const send = (res, code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body) + "\n");
-  const sendBytes = (res, code, type, bytes) => res.writeHead(code, { "content-type": type, "content-length": bytes.length }).end(bytes);
-  // The containers sweep's rounds (deploy/publish/containers.mjs, HK-85, HK-86), signed by its own workflow.
-  const { containersRoute, createContainers } = await import("./containers.mjs");
+  const send = (res, code, body, more = {}) => res.writeHead(code, { "content-type": "application/json", ...more }).end(JSON.stringify(body) + "\n");
+  // What a device checks a release with is public, and a page on any origin may read it.
+  const ANY_ORIGIN = { "access-control-allow-origin": "*" };
+  const sendBytes = (res, code, type, bytes, more = {}) => res.writeHead(code, { "content-type": type, "content-length": bytes.length, ...more }).end(bytes);
+  // The containers sweep's rounds (deploy/publish/containers.mjs, HK-85, HK-86) and κ bucket versions (HK-89, HK-90),
+  // each signed by its own workflow of the hub's: a statement holds only if one of the two signed it.
+  const { bucketsRoute, containersRoute, createContainers } = await import("./containers.mjs");
+  const signedBy = async (bundle, bytes) => {
+    const made = await verifyBundle(bundle, bytes, { ...policy, identity: policy.containersIdentity, predicateType: policy.containersPredicateType });
+    if (made.identity === true && made.predicate === true) return { ...made, workflow: "containers" };
+    return { ...(await verifyBundle(bundle, bytes, { ...policy, identity: policy.bucketsIdentity, predicateType: policy.bucketsPredicateType })), workflow: "buckets" };
+  };
   const containers = createContainers({
     api: process.env.IPFS_API ?? "http://hub-ipfs:5001",
     statePath: process.env.CONTAINERS ?? "/state/containers.json",
-    verify: (bundle, bytes) => verifyBundle(bundle, bytes, { ...policy, identity: policy.containersIdentity, predicateType: policy.containersPredicateType }),
+    verify: signedBy,
     freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
   });
+  const buckets = bucketsRoute(containers);
   // The ledger of claims and signed releases (deploy/publish/ledger.mjs, HK-71).
   const { ACCOUNTS, createLedger, huggingFaceLists, ledgerRoute, registryRevoked } = await import("./ledger.mjs");
   const { blake3Stream } = await import("../../tools/blake3.mjs");
@@ -236,6 +271,12 @@ async function main() {
     try {
       const path = new URL(req.url, "http://x").pathname.replace(/\/$/, "");
       if (req.method === "GET" && path === "/_hologram/publish") return send(res, 200, await publisher.published());
+      if (req.method === "GET" && (path === "/_hologram/publish/statement" || path === "/_hologram/publish/bundle")) {
+        const kept = await publisher.signed();
+        if (!kept) return send(res, 404, { status: "unknown", reason: "the published site's statement was not kept" });
+        if (path.endsWith("/bundle")) return send(res, 200, kept.bundle, ANY_ORIGIN);
+        return sendBytes(res, 200, "application/json", Buffer.from(kept.statement), ANY_ORIGIN);
+      }
       if (req.method === "GET" && path.startsWith("/_hologram/publish/")) {
         const job = publisher.status(path.slice("/_hologram/publish/".length));
         return job ? send(res, 200, job) : send(res, 404, { status: "unknown" });
@@ -251,7 +292,8 @@ async function main() {
         return send(res, code, answer);
       }
       if (await ledgerRoute(ledger, req, (code, body) => send(res, code, body))) return;
-      if (await containersRoute(containers, req, (code, body) => send(res, code, body), (code, type, bytes) => sendBytes(res, code, type, bytes))) return;
+      if (await buckets(req, res)) return;
+      if (await containersRoute(containers, req, (code, body, more) => send(res, code, body, more), (code, type, bytes, more) => sendBytes(res, code, type, bytes, more))) return;
       send(res, 404, { status: "unknown" });
     } catch (error) {
       send(res, error instanceof Refused ? 403 : 400, { status: "refused", reason: error instanceof Refused ? error.message : "the request is not {statement, bundle}" });

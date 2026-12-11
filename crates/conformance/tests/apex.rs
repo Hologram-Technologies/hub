@@ -132,6 +132,9 @@ fn answered(path: &str, routes: &str) -> bool {
         || (path.starts_with("/via/") && path.contains("/resolve/"))
         || (segments.len() > 4 && segments[3] == "resolve" && !path.starts_with("/via/"))
         || path.starts_with("/api/v1/objects/sha256:")
+        // The bucket API is answered only while the record still hands it to the publisher (HK-90, HK-92).
+        || (path.starts_with("/api/buckets/")
+            && block(routes, HTTPS).contains("@buckets path_regexp buckets ^/(api/buckets(/.*)?|"))
         || (path == "/" && block(routes, HTTPS).contains(&tool_route()))
 }
 

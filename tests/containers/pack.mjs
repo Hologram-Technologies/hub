@@ -17,7 +17,7 @@ for (const [, file, sha] of source.matchAll(/^\| `(kappa-[a-z]+\.mjs)` \|[^|]+\|
   const got = createHash("sha256").update(await readFile(new URL(`../../web/kappa/${file}`, import.meta.url))).digest("hex");
   assert.equal(got, sha, `web/kappa/${file} is not the copy SOURCE.md names`);
 }
-assert.equal((source.match(/^\| `kappa-/gm) ?? []).length, 3, "SOURCE.md names the three copies");
+assert.equal((source.match(/^\| `kappa-/gm) ?? []).length, 5, "SOURCE.md names the five copies");
 ok("web/kappa/ holds SI's κ code unchanged, by the SHA-256 SOURCE.md names");
 
 // The fast block writer is byte for byte SI's encoder, with and without a next link and at every length form.
