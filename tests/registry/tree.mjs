@@ -138,6 +138,12 @@ try {
   assert.deepEqual((await buildRegistry(index, join(dir, "z"), { store: STORE, keep, fetcher: silent })).tags, root.tags);
   await writeFile(join(keep, `acme/tiny-GGUF@${record.revision}`, "latest"), wrong);
   assert.equal((await buildRegistry(index, join(dir, "z"), { store: STORE, keep, fetcher: silent })).tags.length, 0, "a kept answer the record does not bear out is left out");
+  // Past its budget a build asks nothing more: what was not asked waits, counted, and what is kept is still published.
+  const late = await buildRegistry(index, join(dir, "w"), { store: STORE, budget: 0, fetcher: silent });
+  assert.deepEqual([late.tags.length, late.pending], [0, 2]);
+  await writeFile(join(keep, `acme/tiny-GGUF@${record.revision}`, "latest"), text);
+  const some = await buildRegistry(index, join(dir, "w"), { store: STORE, keep, budget: 0, fetcher: silent });
+  assert.deepEqual([some.tags.length, some.pending], [1, 0]);
   ok("a store that answers neither way stops the build, a busy one is waited for, and a kept answer is judged again");
 } finally {
   await rm(dir, { recursive: true, force: true });

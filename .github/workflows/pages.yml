@@ -255,7 +255,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node tools/registry.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/registry" --keep "$RUNNER_TEMP/registry-keep"
+          node tools/registry.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/registry" --keep "$RUNNER_TEMP/registry-keep" --budget 600
       - name: Every registry manifest is one the index bears out, and the bytes its root names (HK-107)
         shell: bash
         run: node tests/registry/tree.mjs "$RUNNER_TEMP/registry" "$RUNNER_TEMP/index"

@@ -1,7 +1,7 @@
 // Writes the registry manifests the site carries as plain files (HK-107), so an Ollama client pulls a GGUF model the
 // signed index holds from the published files alone:
 //
-//   node tools/registry.mjs <built index dir> <out dir> [--store https://huggingface.co] [--only owner/repo,...] [--keep <dir>]
+//   node tools/registry.mjs <built index dir> <out dir> [--store https://huggingface.co] [--only owner/repo,...] [--keep <dir>] [--budget <seconds>]
 //
 //   <out>/v2/<owner>/<repo>/manifests/<tag>   the manifest, byte for byte as Hugging Face gives it to Ollama
 //   <out>/_redirects                          the one rule: a blob is a redirect to the store that holds it by SHA-256
@@ -10,8 +10,8 @@
 // A manifest is published only when the kernel's hubTag rule says so (web/registry.mjs): it names exactly one model,
 // by the SHA-256 and size of a file the signed record names. So a published manifest says nothing about a model's
 // bytes that the signed index does not, and the client checks every blob against its SHA-256 itself. A tag Hugging
-// Face refuses is left out; an answer that is neither a manifest nor a refusal stops the build, so a release never
-// carries a tree cut short by a failing network.
+// Face refuses is left out; an answer that is neither a manifest nor a refusal stops the build, so a failing network
+// is never read as a refusal.
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -46,8 +46,8 @@ export async function askManifest(store, repo, tag, fetcher = fetch) {
 
 // An answer kept from an earlier run, by repository, revision and tag: a revision's manifests do not change, so a
 // release asks Hugging Face only about revisions it has not asked about. A kept answer is judged again like a new one.
-async function kept(keep, name, ask) {
-  if (!keep) return ask();
+async function kept(keep, name, ask, open) {
+  if (!keep) return open() ? ask() : undefined;
   const at = join(keep, name);
   try {
     const was = await readFile(at);
@@ -55,6 +55,7 @@ async function kept(keep, name, ask) {
   } catch (error) {
     if (error.code !== "ENOENT") throw error;
   }
+  if (!open()) return undefined;
   const bytes = await ask();
   await mkdir(dirname(at), { recursive: true });
   await writeFile(at, bytes ?? new Uint8Array(0));
@@ -66,20 +67,24 @@ function parse(bytes) {
 }
 
 /** Builds the tree for the records of a built index. Returns the root it wrote. */
-export async function buildRegistry(indexDir, out, { store = "https://huggingface.co", only = null, keep = null, fetcher = fetch, log = () => {} } = {}) {
+export async function buildRegistry(indexDir, out, { store = "https://huggingface.co", only = null, keep = null, budget = Infinity, fetcher = fetch, log = () => {} } = {}) {
   const index = JSON.parse(await readFile(join(indexDir, "root.json"), "utf8"));
   const tags = [];
   const repos = index.records.map((r) => r.repo).filter((repo) => !only || only.includes(repo)).sort();
   await rm(join(out, "v2"), { recursive: true, force: true });
   await mkdir(out, { recursive: true });
-  let next = 0;
+  // A release is not held up by a slow store: past the budget, tags not yet asked about wait for the next release,
+  // which finds this one's answers kept. The root says how many wait, and every manifest it does name is whole.
+  const until = Date.now() + budget * 1000;
+  let next = 0, pending = 0;
   const work = async () => {
     while (next < repos.length) {
       const repo = repos[next++];
       const record = JSON.parse(await readFile(join(indexDir, "models", `${repo}.json`), "utf8"));
       if (!record.files.some((f) => f.path.endsWith(".gguf") && f.sha256)) continue;
       for (const tag of candidateTags(record)) {
-        const bytes = await kept(keep, `${repo}@${record.revision}/${tag}`, () => askManifest(store, repo, tag, fetcher));
+        const bytes = await kept(keep, `${repo}@${record.revision}/${tag}`, () => askManifest(store, repo, tag, fetcher), () => Date.now() < until);
+        if (bytes === undefined) { pending += 1; continue; }
         const manifest = bytes && parse(bytes);
         if (tagDecision(tagFacts(manifest, record)) !== "publish") continue;
         const model = modelOf(manifest), path = manifestPath(repo, tag);
@@ -93,7 +98,7 @@ export async function buildRegistry(indexDir, out, { store = "https://huggingfac
   };
   await Promise.all(Array.from({ length: 2 }, work));
   tags.sort((a, b) => (a.path < b.path ? -1 : 1));
-  const root = { format: REGISTRY_FORMAT, store, rule: blobRule(store), tags };
+  const root = { format: REGISTRY_FORMAT, store, rule: blobRule(store), pending, tags };
   await writeFile(join(out, "_redirects"), root.rule);
   await mkdir(dirname(join(out, REGISTRY_ROOT)), { recursive: true });
   await writeFile(join(out, REGISTRY_ROOT), JSON.stringify(root, null, 1) + "\n");
@@ -103,10 +108,10 @@ export async function buildRegistry(indexDir, out, { store = "https://huggingfac
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [indexDir, out, ...rest] = process.argv.slice(2);
   const opt = (name) => (rest.includes(name) ? rest[rest.indexOf(name) + 1] : undefined);
-  if (!indexDir || !out) { console.error("usage: node tools/registry.mjs <built index dir> <out dir> [--store <origin>] [--only <repo,...>] [--keep <dir>]"); process.exit(2); }
+  if (!indexDir || !out) { console.error("usage: node tools/registry.mjs <built index dir> <out dir> [--store <origin>] [--only <repo,...>] [--keep <dir>] [--budget <seconds>]"); process.exit(2); }
   try {
-    const root = await buildRegistry(indexDir, out, { store: opt("--store"), only: opt("--only")?.split(","), keep: opt("--keep") });
-    console.log(`registry: ${root.tags.length} manifests of ${new Set(root.tags.map((t) => t.repo)).size} models, κ of the root ${kappaOf(await readFile(join(out, REGISTRY_ROOT)))}`);
+    const root = await buildRegistry(indexDir, out, { store: opt("--store"), only: opt("--only")?.split(","), keep: opt("--keep"), budget: opt("--budget") ? Number(opt("--budget")) : undefined });
+    console.log(`registry: ${root.tags.length} manifests of ${new Set(root.tags.map((t) => t.repo)).size} models, ${root.pending} tags left for the next release, κ of the root ${kappaOf(await readFile(join(out, REGISTRY_ROOT)))}`);
   } catch (error) {
     if (!(error instanceof RegistryRefused)) throw error;
     console.error(`refused: ${error.message}`);
