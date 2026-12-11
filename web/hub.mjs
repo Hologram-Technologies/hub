@@ -10,7 +10,7 @@ import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch 
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
 import { ICON, LOGO, art } from "./icons.mjs";
-import { skillOf, skillsIn } from "./skill.mjs";
+import { found, skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
 import { isBlake3Label, isUorLabel, uorDigestHex, uorShardOf } from "./uorkey.mjs";
 
@@ -590,6 +590,7 @@ async function drawSuggestions(s, q, results, mark) {
   if (!q) { results.innerHTML = ""; searchRows = []; return; }
 
   const spaces = await spacesFor(q);
+  const stored = await storageFor(q);
   const index = await openRoll();
   let models = [];
   let complete = true;
@@ -600,7 +601,7 @@ async function drawSuggestions(s, q, results, mark) {
     models = head.rows;
     complete = head.complete;
   }
-  paint(s, q, models, spaces, results, complete ? "" : s.deeper);
+  paint(s, q, models, spaces, stored, results, complete ? "" : s.deeper);
   mark();
   if (complete || !index) return;
 
@@ -610,10 +611,10 @@ async function drawSuggestions(s, q, results, mark) {
     const page = await index.page({ sort: "trending", q, page: 1 });
     if (seq !== searchSeq) return;
     const more = page.rows.map((r) => r[0]).filter((id) => !models.includes(id));
-    paint(s, q, [...models, ...more].slice(0, 6), spaces, results, "");
+    paint(s, q, [...models, ...more].slice(0, 6), spaces, stored, results, "");
     mark();
   } catch {
-    if (seq === searchSeq) paint(s, q, models, spaces, results, "");
+    if (seq === searchSeq) paint(s, q, models, spaces, stored, results, "");
   }
 }
 
@@ -626,11 +627,37 @@ async function spacesFor(q) {
   return spaces.filter((a) => terms.every((t) => `${a.name} ${a.id} ${a.task ?? ""}`.toLowerCase().includes(t))).slice(0, 3);
 }
 
+// The public buckets of the namespaces the storage page features, and the skills in the ones the hub keeps, read
+// once: a bucket is found by its name and a skill by the name of its folder (HK-95).
+let storageForSearch;
+async function storageFor(q) {
+  storageForSearch ??= (async () => {
+    const b = screens.buckets;
+    const buckets = (await Promise.all(b.featured.map(async (ns) => {
+      try {
+        const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+        return r.ok ? (await r.json()).map((row) => ({ ...row, source: sourceOf(r), text: row.id })) : [];
+      } catch { return []; }
+    }))).flat();
+    const skills = (await Promise.all(buckets.filter((row) => row.source === "hub" && (row.totalFiles ?? 0) <= SKILL_SCAN).map(async (row) => {
+      try {
+        const r = await fetch(bucketApi(`${encPath(row.id)}/tree?recursive=true`), { signal: AbortSignal.timeout(30000) });
+        return r.ok ? skillsIn(await r.json()).map((folder) => ({ bucket: row.id, folder, text: folder.split("/").pop() })) : [];
+      } catch { return []; }
+    }))).flat();
+    return { buckets, skills };
+  })();
+  const { buckets, skills } = await storageForSearch;
+  return { buckets: found(buckets, q, 3), skills: found(skills, q, 4) };
+}
+
 const section = (title, rows, note = "") =>
   `<div class="search-group"><h2>${esc(title)}</h2>${note ? `<p class="search-note">${esc(note)}</p>` : ""}${rows.join("")}</div>`;
 
-function paint(s, q, models, spaces, results, note) {
-  searchRows = [...models, ...spaces.map((a) => a.id)];
+function paint(s, q, models, spaces, stored, results, note) {
+  searchRows = [...models, ...spaces.map((a) => a.id), ...stored.buckets.map((b) => b.id), ...stored.skills.map((k) => k.folder)];
+  const bucketRows = stored.buckets.map((b) => `<a class="search-row" role="option" data-go data-in href="${href(`buckets/${encPath(b.id)}/`)}">${ICON.bucket}<span class="who">${esc(b.id.split("/")[0])}/</span><span class="what">${esc(b.id.split("/").slice(1).join("/"))}</span><span class="tag">${esc(bytes(b.size))}</span></a>`);
+  const skillRows = stored.skills.map((k) => `<a class="search-row" role="option" data-go data-in href="${href(`buckets/${encPath(k.bucket)}/tree/${encPath(k.folder)}`)}">${ICON.file}<span class="what">${esc(k.text)}</span><span class="tag">${esc(k.bucket)}</span></a>`);
   const modelRows = models.map((id) => {
     const [owner, name] = id.includes("/") ? [id.slice(0, id.indexOf("/")), id.slice(id.indexOf("/") + 1)] : ["", id];
     return `<a class="search-row" role="option" data-go data-in href="${href(`models/${id}/`)}">${avatar({ org: owner, avatar: searchFaces[owner] ?? null }, "avatar small")}<span class="who">${esc(owner)}${owner ? "/" : ""}</span><span class="what">${esc(name)}</span></a>`;
@@ -639,8 +666,10 @@ function paint(s, q, models, spaces, results, note) {
   const all = `<a class="search-all" data-go data-in href="${href(`models/?${encodeURIComponent(screens.models.searchParam)}=${encodeURIComponent(q)}`)}">${esc(fill(s.all, { q }))}${ICON.right}</a>`;
   const parts = [];
   if (modelRows.length || note) parts.push(section(s.models, modelRows, note));
+  if (bucketRows.length) parts.push(section(s.storage, bucketRows));
+  if (skillRows.length) parts.push(section(s.skills, skillRows));
   if (spaceRows.length) parts.push(section(s.spaces, spaceRows));
-  if (!modelRows.length && !spaceRows.length && !note) parts.push(`<p class="search-note">${esc(s.empty)}</p>`);
+  if (!modelRows.length && !spaceRows.length && !bucketRows.length && !skillRows.length && !note) parts.push(`<p class="search-note">${esc(s.empty)}</p>`);
   results.innerHTML = parts.join("") + all;
 }
 

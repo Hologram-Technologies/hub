@@ -420,12 +420,14 @@ SCREENS = {
         # answered in the page without a request. `web/browsekey.mjs` holds the
         # rule the builder files by and the page resolves by.
         "search": {
-            "placeholder": "Search models and Spaces",
+            "placeholder": "Search models, storage, skills and Spaces",
             "label": "Search",
             "hint": "Ctrl K",
             "hintMac": "\u2318 K",
             "models": "Models",
             "spaces": "Spaces",
+            "storage": "Storage",
+            "skills": "Skills",
             # Said while the head of the catalogue is being fetched, and again
             # when a query is rare enough that the full index has to be read.
             "looking": "Looking\u2026",

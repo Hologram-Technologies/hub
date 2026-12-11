@@ -180,3 +180,44 @@ fn buckets_hk_94() {
         "runner.yml must run the bucket test on every change"
     );
 }
+
+/// `HK-95`: The one search bar in the header finds public buckets and skills beside models and Spaces: a bucket by its name and a skill by the name of its folder, each opening its own page, and never a row that some word of the query does not match
+#[test]
+fn buckets_hk_95() {
+    let reader = code("web/skill.mjs");
+    assert!(
+        reader.contains("return rows.filter((row) => words.every((w) => row.text.toLowerCase().includes(w))).slice(0, most);"),
+        "web/skill.mjs must find a row only when every word of the query is in it"
+    );
+    let page = code("web/hub.mjs");
+    for (line, why) in [
+        (
+            "return { buckets: found(buckets, q, 3), skills: found(skills, q, 4) };",
+            "search buckets and skills with the one rule",
+        ),
+        (
+            "return r.ok ? skillsIn(await r.json()).map((folder) => ({ bucket: row.id, folder, text: folder.split(\"/\").pop() })) : [];",
+            "find a skill by the name of its folder",
+        ),
+        (
+            "if (bucketRows.length) parts.push(section(s.storage, bucketRows));",
+            "show the buckets a query finds in the header's panel",
+        ),
+        (
+            "if (skillRows.length) parts.push(section(s.skills, skillRows));",
+            "show the skills a query finds in the header's panel",
+        ),
+    ] {
+        assert!(page.contains(line), "web/hub.mjs must {why}");
+    }
+    let test = code("tests/containers/buckets.mjs");
+    assert!(
+        test.contains("\"a row that lacks one word is not found\""),
+        "tests/containers/buckets.mjs must exercise the search rule"
+    );
+    assert!(
+        code(".github/workflows/runner.yml")
+            .contains("run: node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\""),
+        "runner.yml must run the bucket test on every change"
+    );
+}

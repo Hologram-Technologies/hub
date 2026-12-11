@@ -39,3 +39,11 @@ export function skillOf(text) {
   const name = field(matter[1], "name");
   return name ? { name, description: field(matter[1], "description") } : null;
 }
+
+// The rows a query finds: those whose text holds every word of it, in the order given, and no more than `most`.
+// A row matches on what it is called, never on a part of a word list some other row supplied.
+export function found(rows, q, most) {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  return rows.filter((row) => words.every((w) => row.text.toLowerCase().includes(w))).slice(0, most);
+}

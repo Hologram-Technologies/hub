@@ -537,3 +537,9 @@ id = "HK-94"
 level = "build"
 suite = "buckets"
 statement = "A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files"
+
+[[id]]
+id = "HK-95"
+level = "build"
+suite = "buckets"
+statement = "The one search bar in the header finds public buckets and skills beside models and Spaces: a bucket by its name and a skill by the name of its folder, each opening its own page, and never a row that some word of the query does not match"

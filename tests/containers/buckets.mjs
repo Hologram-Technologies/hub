@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { bucketsRoute, createContainers, relayHf } from "../../deploy/publish/containers.mjs";
-import { skillOf, skillsIn } from "../../web/skill.mjs";
+import { found, skillOf, skillsIn } from "../../web/skill.mjs";
 import { bucketRound, Refused } from "../../tools/buckets-round.mjs";
 import { carHeader, carSection, kappaOf } from "../../web/containers.mjs";
 import { putObject, writeBucket } from "../../web/kappa/kappa-bucket.mjs";
@@ -248,4 +248,14 @@ print(json.dumps(out))
   assert.equal(skillOf("text\n---\nname: late\n---\n"), null, "front matter is only at the head of the file");
   ok("a skill is read from SKILL.md alone, and a bucket's skills from its listing");
 }
-console.log("HK-89, HK-90, HK-92, HK-93, HK-94: passed");
+// HK-95: the one search bar finds a row only when every word of the query is in what the row is called.
+{
+  const rows = [{ text: "hologram/skills" }, { text: "huggingface/skills" }, { text: "huggingface/cdn-live" }, { text: "ci-guard" }];
+  assert.deepEqual(found(rows, "skills", 3).map((r) => r.text), ["hologram/skills", "huggingface/skills"], "every row called by the word, in the order given");
+  assert.deepEqual(found(rows, "Hugging  SKILLS", 3).map((r) => r.text), ["huggingface/skills"], "every word must be there, whatever its case");
+  assert.deepEqual(found(rows, "skills live", 3), [], "a row that lacks one word is not found");
+  assert.deepEqual(found(rows, "i", 2).length, 2, "no more rows than asked for");
+  assert.deepEqual(found(rows, "   ", 3), [], "an empty query finds nothing");
+  ok("the search bar finds buckets and skills by every word of the query");
+}
+console.log("HK-89, HK-90, HK-92 to HK-95: passed");

@@ -16,3 +16,10 @@ Feature: buckets
     When the bucket page reads them
     Then each folder holding SKILL.md is listed as a skill once, and shown by the name and description its own front matter gives
     And a file without front matter, or with front matter that names nothing, declares no skill and its folder is shown as plain files
+
+  @HK-95 @build
+  Scenario: The one search bar in the header finds public buckets and skills beside models and Spaces: a bucket by its name and a skill by the name of its folder, each opening its own page, and never a row that some word of the query does not match
+    Given public buckets, the skills in a bucket the hub keeps, and queries of one word, several words, mixed case and no words
+    When each query is typed into the header's search bar
+    Then a bucket is found by its name and a skill by the name of its folder, each row opening its own page
+    And a row that lacks any word of the query is not shown, and an empty query shows nothing
