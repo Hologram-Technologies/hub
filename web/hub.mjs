@@ -459,6 +459,9 @@ function onClick(event) {
     go(a.getAttribute("href"));
     return;
   }
+  const opens = event.target.closest("[data-sheet]");
+  if (opens) { document.getElementById(opens.dataset.sheet)?.showModal(); return; }
+  if (event.target.closest("[data-close]") || event.target.matches?.("dialog.sheet")) { event.target.closest("dialog")?.close(); return; }
   const copy = event.target.closest("[data-copy]");
   if (copy) {
     navigator.clipboard?.writeText(copy.dataset.copy);
@@ -475,6 +478,8 @@ function onClick(event) {
 async function route() {
   const parts = path().replace(/\/+$/, "").split("/").filter(Boolean);
   const main = $("#main");
+  // huggingface.co/storage is where Hugging Face introduces its buckets; the same path here opens ours.
+  if (parts[0] === "storage") parts.splice(0, parts.length, "buckets");
   let section = parts[0] ?? "";
   html.dataset.page = parts.length ? "page" : "landing";
   main.className = "";
@@ -1708,30 +1713,42 @@ const sourceTag = (s, source) => `<span class="pill source-${source}" title="${e
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
 const startLines = (s, vars) => s.start.map((c) => copyLine(fill(c, vars))).join("");
 
+// A sheet over the page, as Hugging Face opens "Sync this bucket": the commands are one press away and the page
+// under it stays one screen. A native dialog, so Escape, focus and the backdrop are the browser's.
+const sheet = (id, title, body) => `<dialog class="sheet" id="${id}" aria-labelledby="${id}-title">
+  <header><h2 id="${id}-title">${esc(title)}</h2><button type="button" class="control square" data-close aria-label="${esc(screens.buckets.close)}" title="${esc(screens.buckets.close)}">${ICON.close}</button></header>
+  <div class="sheet-body">${body}</div></dialog>`;
+const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+
+// A list that is longer than the screen scrolls inside its own frame, so the page itself never does.
+function fit() {
+  for (const el of document.querySelectorAll("[data-fit]")) {
+    el.style.maxHeight = "none";
+    const top = el.getBoundingClientRect().top + scrollY;
+    const below = $(".shell").getBoundingClientRect().bottom + scrollY - (top + el.offsetHeight);
+    el.style.maxHeight = `${Math.max(160, innerHeight - top - below)}px`;
+  }
+}
+addEventListener("resize", fit);
+
 function drawBuckets(main) {
   const s = screens.buckets;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1>${copyLine(s.command)}</div>
-    <div class="doc-grid">
-      <article class="panel doc">
-        <p class="intro">${esc(s.lead)}</p>
-        <section><h2>${esc(s.openTitle)}</h2><p>${esc(s.openLead)}</p>
-          <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
-            <button type="submit" class="button primary">${esc(s.open)}</button></form>
-          <button type="button" class="link" id="open-example">${esc(s.openExampleLabel)}</button>
-        </section>
-        <section><h2>${esc(s.startTitle)}</h2><p>${esc(s.startLead)}</p>${startLines(s, { ns: "<namespace>", id: "<namespace>/<name>", path: "<path>", name: "<name>" })}</section>
-        <section><h2>${esc(s.nextTitle)}</h2><p>${esc(s.next)}</p></section>
-        <section><h2>${esc(s.checkTitle)}</h2><p>${esc(s.checkLead)}</p>
-          ${copyLine(s.objectCommand)}
-          <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
-            <button type="submit" class="button primary">${esc(s.check)}</button></form>
-          <button type="button" class="link" id="example">${esc(s.exampleLabel)}</button>
-          <div class="verdict" id="object" hidden></div>
-        </section>
-        <p><a class="button" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}${ICON.right}</a></p>
-      </article>
-    </div>`;
+    <section class="bucket-hero">
+      <h1>${esc(s.title)}</h1>
+      <p class="hero-lead">${esc(s.lead)}</p>
+      <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" autofocus placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
+        <button type="submit" class="button primary">${esc(s.open)}${ICON.right}</button></form>
+      ${copyLine(s.command)}
+      <p class="hero-note"><button type="button" id="open-example">${esc(s.openExampleLabel)}</button><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
+    </section>
+    ${sheet("use", s.startTitle, `${copyLine(s.command)}${startLines(s, { ns: "<namespace>", id: "<namespace>/<name>", path: "<path>", name: "<name>" })}`)}
+    ${sheet("check-sheet", s.checkTitle, `<p>${esc(s.checkLead)}</p>
+      <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
+        <button type="submit" class="button primary">${esc(s.check)}</button></form>
+      <div class="verdict" id="object" hidden></div>
+      ${copyLine(s.objectCommand)}
+      <p class="sheet-foot"><button type="button" class="link" id="example">${esc(s.exampleLabel)}</button><a class="link" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}</a></p>`)}`;
   const open = (name) => {
     const clean = name.trim().replace(/^hf:\/\/buckets\//, "").replace(/^\/+|\/+$/g, "");
     if (clean) go(href(`buckets/${clean.split("/").slice(0, 2).map(encodeURIComponent).join("/")}/`));
@@ -1769,58 +1786,87 @@ function drawBuckets(main) {
   });
 }
 
+// The page's own answer as JSON, named in the head, so an agent reading the page reads the API and not the markup.
+function alternate(path) {
+  let link = $('link[rel="alternate"][type="application/json"]');
+  if (!link) { link = document.createElement("link"); link.rel = "alternate"; link.type = "application/json"; document.head.append(link); }
+  link.href = bucketApi(path);
+}
+
 async function drawNamespace(main, ns) {
   const s = screens.buckets;
   ns = decodeURIComponent(ns);
-  main.innerHTML = `<div class="lead"><h1>${esc(ns)}</h1>${copyLine(fill(s.start[0], { ns }))}</div><div id="buckets-list" class="bucket-list">...</div>`;
+  alternate(encodeURIComponent(ns));
+  main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs"><a data-in href="${href("buckets/")}">${esc(s.title)}</a> / ${esc(ns)}</h1><span id="bucket-source"></span>${copyLine(fill(s.start[0], { ns }))}</div>
+    <div id="buckets-list" class="bucket-list" data-fit>...</div>`;
   const list = $("#buckets-list");
   try {
     const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
     const rows = r.ok ? await r.json() : [];
     if (!rows.length) { list.innerHTML = `<p class="panel note-panel">${esc(fill(s.empty, { ns }))}</p>`; return; }
-    const source = sourceOf(r);
-    list.innerHTML = rows.map((b) => `<a class="card entry bucket" data-in href="${href(`buckets/${b.id.split("/").map(encodeURIComponent).join("/")}/`)}">
-      <strong>${esc(b.id.split("/").slice(1).join("/"))}</strong>
-      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}${b.updatedAt ? ` · ${esc(fill(s.updated, { date: day(b.updatedAt) }))}` : ""}</span>
-      ${sourceTag(s, source)}</a>`).join("");
+    $("#bucket-source").innerHTML = sourceTag(s, sourceOf(r));
+    list.innerHTML = rows.map((b) => `<a class="card entry bucket" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+      <strong>${ICON.bucket}${esc(b.id.split("/").slice(1).join("/"))}</strong>
+      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}${b.updatedAt ? ` · ${esc(fill(s.updated, { date: day(b.updatedAt) }))}` : ""}</span></a>`).join("");
   } catch {
     list.innerHTML = `<p class="panel note-panel">${esc(s.failed)}</p>`;
   }
+  fit();
 }
 
 async function drawBucket(main, ns, name, prefix) {
   const s = screens.buckets;
   ns = decodeURIComponent(ns); name = decodeURIComponent(name); prefix = decodeURIComponent(prefix);
   const id = `${ns}/${name}`;
-  const enc = (p) => p.split("/").map(encodeURIComponent).join("/");
-  const crumbs = [`<a data-in href="${href(`buckets/${enc(ns)}/`)}">${esc(ns)}</a>`, `<a data-in href="${href(`buckets/${enc(id)}/`)}">${esc(name)}</a>`];
+  alternate(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}`);
+  const crumbs = [`<a data-in href="${href("buckets/")}">${esc(s.title)}</a>`, `<a data-in href="${href(`buckets/${encPath(ns)}/`)}">${esc(ns)}</a>`, `<a data-in href="${href(`buckets/${encPath(id)}/`)}">${esc(name)}</a>`];
   let at = "";
-  for (const part of prefix.split("/").filter(Boolean)) { at = at ? `${at}/${part}` : part; crumbs.push(`<a data-in href="${href(`buckets/${enc(id)}/tree/${enc(at)}`)}">${esc(part)}</a>`); }
-  main.innerHTML = `<div class="lead"><h1 class="crumbs">${crumbs.join(" / ")}</h1><span id="bucket-source"></span>${copyLine(fill(s.start[2], { id, name }))}</div>
-    <div class="panel"><p id="bucket-about" class="meta"></p><div id="bucket-tree" class="bucket-tree">...</div></div>`;
+  for (const part of prefix.split("/").filter(Boolean)) { at = at ? `${at}/${part}` : part; crumbs.push(`<a data-in href="${href(`buckets/${encPath(id)}/tree/${encPath(at)}`)}">${esc(part)}</a>`); }
+  main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs">${crumbs.join(" / ")}</h1>
+      <button type="button" class="control square" data-copy="${esc(id)}" title="${esc(s.copyName)}" aria-label="${esc(s.copyName)}">${ICON.copy}</button><span id="bucket-source"></span>
+      <label class="field compact search">${ICON.search}<input id="bucket-filter" spellcheck="false" autocomplete="off" placeholder="${esc(s.filter)}" aria-label="${esc(s.filter)}" /></label></div>
+    <div class="bucket-grid">
+      <section class="panel bucket-files">
+        <div class="bucket-bar row"><span></span><span>${esc(s.name)}</span><span class="size">${esc(s.size)}</span><span class="when">${esc(s.updatedCol)}</span><span></span></div>
+        <div id="bucket-tree" class="bucket-tree" data-fit>...</div>
+      </section>
+      <aside class="bucket-side">
+        <button type="button" class="button primary" data-sheet="sync">${ICON.down}${esc(s.sync)}</button>
+        <dl class="facts" id="bucket-facts"></dl>
+      </aside>
+    </div>
+    ${sheet("sync", s.sync, `${copyLine(s.command)}${copyLine(fill(s.start[2], { id, name }))}${copyLine(fill(s.start[1], { id, path: "<path>" }))}`)}`;
   const tree = $("#bucket-tree");
+  $("#bucket-filter").addEventListener("input", (event) => {
+    const q = event.target.value.trim().toLowerCase();
+    for (const row of tree.querySelectorAll(".row")) row.hidden = !row.dataset.name.includes(q);
+  });
   try {
     const [info, r] = await Promise.all([
-      fetch(bucketApi(enc(id)), { signal: AbortSignal.timeout(30000) }),
-      fetch(bucketApi(`${enc(id)}/tree${prefix ? `/${enc(prefix)}` : ""}?recursive=false`), { signal: AbortSignal.timeout(30000) }),
+      fetch(bucketApi(encPath(id)), { signal: AbortSignal.timeout(30000) }),
+      fetch(bucketApi(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}?recursive=false`), { signal: AbortSignal.timeout(30000) }),
     ]);
     if (!info.ok) { tree.innerHTML = `<p>${esc(fill(s.missing, { id }))}</p>`; return; }
     const b = await info.json();
     $("#bucket-source").innerHTML = sourceTag(s, sourceOf(info));
-    $("#bucket-about").textContent = `${fill(s.files, { n: b.totalFiles ?? 0 })} · ${bytes(b.size)}${b.updatedAt ? ` · ${fill(s.updated, { date: day(b.updatedAt) })}` : ""}`;
+    $("#bucket-facts").innerHTML = [[s.totalSize, bytes(b.size)], [s.filesLabel, String(b.totalFiles ?? 0)], [s.lastUpdated, day(b.updatedAt)]]
+      .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const entries = r.ok ? await r.json() : [];
     entries.sort((x, y) => (x.type === y.type ? x.path.localeCompare(y.path) : x.type === "directory" ? -1 : 1));
+    tree.parentElement.classList.toggle("undated", !entries.some((e) => e.uploadedAt ?? e.mtime));
     tree.innerHTML = entries.map((e) => {
       const leaf = e.path.split("/").pop();
-      if (e.type === "directory") return `<a class="row" data-in href="${href(`buckets/${enc(id)}/tree/${enc(e.path)}`)}"><span>${esc(leaf)}/</span></a>`;
-      const url = `${chrome.api}/buckets/${enc(id)}/resolve/${enc(e.path)}`;
-      return `<div class="row"><span class="name">${esc(leaf)}</span><span class="meta">${esc(bytes(e.size))}</span>
-        <a class="button" href="${esc(url)}" download="${esc(leaf)}">${esc(s.download)}</a>
-        <button type="button" class="button icon-only" data-copy="${esc(fill(s.start[1], { id, path: e.path }))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></div>`;
+      const when = `<span class="when">${esc(day(e.uploadedAt ?? e.mtime))}</span>`;
+      if (e.type === "directory") return `<a class="row" data-in data-name="${esc(leaf.toLowerCase())}" href="${href(`buckets/${encPath(id)}/tree/${encPath(e.path)}`)}">${ICON.folder}<span class="name">${esc(leaf)}</span><span></span>${when}<span class="acts">${ICON.right}</span></a>`;
+      const url = `${chrome.api}/buckets/${encPath(id)}/resolve/${encPath(e.path)}`;
+      return `<div class="row" data-name="${esc(leaf.toLowerCase())}">${ICON.file}<span class="name">${esc(leaf)}</span><span class="size">${esc(bytes(e.size))}</span>${when}
+        <span class="acts"><a class="control square" href="${esc(url)}" download="${esc(leaf)}" title="${esc(s.download)}" aria-label="${esc(s.download)}">${ICON.down}</a>
+        <button type="button" class="control square" data-copy="${esc(fill(s.start[1], { id, path: e.path }))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></span></div>`;
     }).join("") || `<p>${esc(fill(s.empty, { ns: id }))}</p>`;
   } catch {
     tree.innerHTML = `<p>${esc(s.failed)}</p>`;
   }
+  fit();
 }
 
 // ---------------------------------------------------------------- signature

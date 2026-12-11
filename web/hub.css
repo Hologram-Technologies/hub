@@ -970,15 +970,75 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .credit { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--hh-text-dim); }
 .credit a { color: var(--hh-text); text-decoration: underline; text-underline-offset: var(--space-1); text-decoration-color: var(--hh-line-focus); }
 
-/* Buckets: a namespace's list and one bucket's files. */
-.bucket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
+/* Buckets. Three screens, each one viewport: a hero with one field, a namespace's buckets, and one bucket's files
+   beside its facts, as Hugging Face lays a bucket out. A long list scrolls inside its own frame ([data-fit]), so the
+   page never does; the commands live in a sheet one press away. */
+.bucket-hero { display: grid; justify-items: center; gap: var(--space-5); padding: clamp(var(--space-8), 9vh, var(--space-16)) 0 var(--space-4); text-align: center; }
+.bucket-hero h1 { font-family: var(--font-display); font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl, 3rem)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: 1.1; }
+.hero-lead { max-width: 38rem; color: var(--hh-text-dim); text-wrap: balance; }
+.bucket-hero .check { width: min(100%, 36rem); flex-wrap: nowrap; }
+.bucket-hero .check .field { min-width: 0; }
+.hero-note { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-5); font-size: var(--text-sm); }
+.hero-note button { color: var(--hh-text-dim); transition: color var(--hh-ease); }
+.hero-note button:hover { color: var(--hh-text); }
+.hero-note button:first-child { font-family: var(--font-mono); }
+
+.bucket-lead { padding: var(--space-6) 0 var(--space-4); }
+.bucket-lead h1 { font-size: var(--text-2xl); }
+.bucket-lead .copy { margin-left: auto; }
+.crumbs { overflow-wrap: anywhere; }
+.crumbs a { color: var(--hh-text-dim); text-decoration: none; transition: color var(--hh-ease); }
+.crumbs a:last-child, .crumbs a:hover { color: var(--hh-text); }
+
+.bucket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-3); align-content: start; overflow-y: auto; padding: 1px; }
 .card.bucket { display: grid; gap: var(--space-2); align-content: start; }
-.card.bucket strong { overflow-wrap: anywhere; }
-.crumbs a { color: inherit; text-decoration: none; }
-.crumbs a:hover { text-decoration: underline; }
-.bucket-tree { display: grid; margin-top: var(--space-3); }
-.bucket-tree .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--hh-line, rgba(127, 127, 127, 0.2)); color: inherit; text-decoration: none; }
-.bucket-tree a.row { grid-template-columns: minmax(0, 1fr); }
-.bucket-tree .name { overflow-wrap: anywhere; }
-.bucket-tree .icon-only { padding-inline: var(--space-2); }
+.card.bucket strong { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-weight: var(--weight-normal); overflow-wrap: anywhere; }
+.card.bucket .i { color: var(--hh-text-dim); }
+
+.bucket-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+@media (min-width: 768px) { .bucket-grid { grid-template-columns: minmax(0, 1fr) 15rem; } }
+.bucket-files { padding: 0; overflow: hidden; }
+.bucket-lead .field { margin-left: auto; width: min(14rem, 40%); }
+.bucket-files .row { display: grid; grid-template-columns: var(--hh-icon) minmax(0, 1fr) 5.5rem 7.5rem calc(2 * var(--hh-control) + var(--space-1)); align-items: center; gap: var(--space-3); min-height: var(--space-10); padding: var(--space-1) var(--space-4); }
+.bucket-bar { border-bottom: 1px solid var(--hh-line); font-size: var(--text-sm); color: var(--hh-text-dim); }
+.bucket-files .size, .bucket-files .when { text-align: right; }
+.bucket-files.undated .when { visibility: hidden; }
+.bucket-tree { display: grid; align-content: start; overflow-y: auto; }
+.bucket-tree > p { padding: var(--space-4); color: var(--hh-text-dim); }
+.bucket-tree .row { border-top: 1px solid var(--hh-line); transition: background var(--hh-ease); }
+.bucket-tree .row:first-child { border-top: 0; }
+.bucket-tree .row:hover { background: var(--hh-wash, var(--hh-fill)); }
+.bucket-tree .row > .i { color: var(--hh-text-dim); }
+.bucket-tree .name { font-family: var(--font-mono); font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bucket-tree .size, .bucket-tree .when { font-size: var(--text-sm); color: var(--hh-text-dim); white-space: nowrap; }
+.bucket-tree .acts { display: flex; justify-content: flex-end; gap: var(--space-1); color: var(--hh-text-dim); }
+.bucket-tree .acts .control { border-color: transparent; }
+.bucket-side { display: grid; gap: var(--space-4); align-content: start; }
+.bucket-side .button { width: 100%; justify-content: center; }
+.facts { display: grid; font-size: var(--text-sm); }
+.facts div { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--hh-line); }
+.facts div:first-child { border-top: 0; }
+.facts dt { color: var(--hh-text-dim); }
+@media (max-width: 767px) {
+  .bucket-side { grid-template-columns: 1fr; order: -1; }
+  .facts { grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--space-3); }
+  .facts div { display: grid; gap: 0; padding: 0; border: 0; }
+  .bucket-files .when { display: none; }
+  .bucket-files .row { grid-template-columns: var(--hh-icon) minmax(0, 1fr) 4rem calc(2 * var(--hh-control) + var(--space-1)); }
+  .bucket-tree a.row { grid-template-columns: var(--hh-icon) minmax(0, 1fr) auto; }
+  .bucket-tree a.row > span:nth-child(3) { display: none; }
+  .bucket-lead .field { display: none; }
+}
+
+.sheet { width: min(40rem, calc(100vw - 2 * var(--hh-gutter))); max-height: calc(100dvh - 2 * var(--space-8)); padding: 0; border: 1px solid var(--hh-line-strong); border-radius: var(--radius-lg); background: var(--hh-popover); color: var(--hh-text); box-shadow: 0 var(--space-6) var(--space-16) var(--hh-shadow, rgba(0, 0, 0, .5)); }
+.sheet::backdrop { background: color-mix(in srgb, var(--background) 70%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sheet header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) var(--space-3) var(--space-3) var(--space-5); border-bottom: 1px solid var(--hh-line); }
+.sheet h2 { font-family: var(--font-display); font-size: var(--text-lg); font-weight: var(--weight-medium); }
+.sheet-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); padding: var(--space-5); overflow: hidden auto; }
+.sheet-body > p { color: var(--hh-text-dim); font-size: var(--text-sm); }
+.sheet-body .endpoint { display: flex; width: 100%; min-width: 0; height: var(--hh-field); }
+.sheet-body .endpoint .line { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.sheet-body .check { flex-wrap: nowrap; }
+.sheet-body .check .field { min-width: 0; }
+.sheet-foot { display: flex; justify-content: space-between; gap: var(--space-3); }
 .source-huggingface { opacity: 0.8; }
