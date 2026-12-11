@@ -1,0 +1,178 @@
+\begin{lexlean}{HolospaceHubDescriptorProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubDescriptor}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubDescriptorBreaksInv001,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  result: Bool,
+  body: (((((((project request kind) <? 2) && ((project request files) <? 2)) && ((project request repo) <? 2)) && ((project request commit) <? 2)) && ((project request kind) =? (HolospaceHubDescriptor::hubDescriptorKindOther))) && ((HolospaceHubDescriptor::hubDescriptorJudge request) =? (HolospaceHubDescriptor::hubDescriptorAnswerAccept)))
+}
+
+theorem{
+  name: hubDescriptorInv001Holds,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  statement: ((hubDescriptorBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubDescriptor::hubDescriptorAnswerAccept,
+      HolospaceHubDescriptor::hubDescriptorAnswerRefuse,
+      HolospaceHubDescriptor::hubDescriptorCommitOther,
+      HolospaceHubDescriptor::hubDescriptorCommitPinned,
+      HolospaceHubDescriptor::hubDescriptorFilesMalformed,
+      HolospaceHubDescriptor::hubDescriptorFilesWellformed,
+      HolospaceHubDescriptor::hubDescriptorJudge,
+      HolospaceHubDescriptor::hubDescriptorKindOther,
+      HolospaceHubDescriptor::hubDescriptorKindRevision,
+      HolospaceHubDescriptor::hubDescriptorRepoOther,
+      HolospaceHubDescriptor::hubDescriptorRepoPinned,
+      HolospaceHubDescriptor::hubDescriptorRule1,
+      HolospaceHubDescriptor::hubDescriptorRule2,
+      HolospaceHubDescriptor::hubDescriptorRule3,
+      HolospaceHubDescriptor::hubDescriptorRule4,
+      hubDescriptorBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubDescriptorBreaksInv002,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  result: Bool,
+  body: (((((((project request kind) <? 2) && ((project request files) <? 2)) && ((project request repo) <? 2)) && ((project request commit) <? 2)) && ((project request files) =? (HolospaceHubDescriptor::hubDescriptorFilesMalformed))) && ((HolospaceHubDescriptor::hubDescriptorJudge request) =? (HolospaceHubDescriptor::hubDescriptorAnswerAccept)))
+}
+
+theorem{
+  name: hubDescriptorInv002Holds,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  statement: ((hubDescriptorBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubDescriptor::hubDescriptorAnswerAccept,
+      HolospaceHubDescriptor::hubDescriptorAnswerRefuse,
+      HolospaceHubDescriptor::hubDescriptorCommitOther,
+      HolospaceHubDescriptor::hubDescriptorCommitPinned,
+      HolospaceHubDescriptor::hubDescriptorFilesMalformed,
+      HolospaceHubDescriptor::hubDescriptorFilesWellformed,
+      HolospaceHubDescriptor::hubDescriptorJudge,
+      HolospaceHubDescriptor::hubDescriptorKindOther,
+      HolospaceHubDescriptor::hubDescriptorKindRevision,
+      HolospaceHubDescriptor::hubDescriptorRepoOther,
+      HolospaceHubDescriptor::hubDescriptorRepoPinned,
+      HolospaceHubDescriptor::hubDescriptorRule1,
+      HolospaceHubDescriptor::hubDescriptorRule2,
+      HolospaceHubDescriptor::hubDescriptorRule3,
+      HolospaceHubDescriptor::hubDescriptorRule4,
+      hubDescriptorBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubDescriptorBreaksInv003,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  result: Bool,
+  body: (((((((project request kind) <? 2) && ((project request files) <? 2)) && ((project request repo) <? 2)) && ((project request commit) <? 2)) && ((project request repo) =? (HolospaceHubDescriptor::hubDescriptorRepoOther))) && ((HolospaceHubDescriptor::hubDescriptorJudge request) =? (HolospaceHubDescriptor::hubDescriptorAnswerAccept)))
+}
+
+theorem{
+  name: hubDescriptorInv003Holds,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  statement: ((hubDescriptorBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubDescriptor::hubDescriptorAnswerAccept,
+      HolospaceHubDescriptor::hubDescriptorAnswerRefuse,
+      HolospaceHubDescriptor::hubDescriptorCommitOther,
+      HolospaceHubDescriptor::hubDescriptorCommitPinned,
+      HolospaceHubDescriptor::hubDescriptorFilesMalformed,
+      HolospaceHubDescriptor::hubDescriptorFilesWellformed,
+      HolospaceHubDescriptor::hubDescriptorJudge,
+      HolospaceHubDescriptor::hubDescriptorKindOther,
+      HolospaceHubDescriptor::hubDescriptorKindRevision,
+      HolospaceHubDescriptor::hubDescriptorRepoOther,
+      HolospaceHubDescriptor::hubDescriptorRepoPinned,
+      HolospaceHubDescriptor::hubDescriptorRule1,
+      HolospaceHubDescriptor::hubDescriptorRule2,
+      HolospaceHubDescriptor::hubDescriptorRule3,
+      HolospaceHubDescriptor::hubDescriptorRule4,
+      hubDescriptorBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubDescriptorBreaksInv004,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  result: Bool,
+  body: (((((((project request kind) <? 2) && ((project request files) <? 2)) && ((project request repo) <? 2)) && ((project request commit) <? 2)) && ((project request commit) =? (HolospaceHubDescriptor::hubDescriptorCommitOther))) && ((HolospaceHubDescriptor::hubDescriptorJudge request) =? (HolospaceHubDescriptor::hubDescriptorAnswerAccept)))
+}
+
+theorem{
+  name: hubDescriptorInv004Holds,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  statement: ((hubDescriptorBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubDescriptor::hubDescriptorAnswerAccept,
+      HolospaceHubDescriptor::hubDescriptorAnswerRefuse,
+      HolospaceHubDescriptor::hubDescriptorCommitOther,
+      HolospaceHubDescriptor::hubDescriptorCommitPinned,
+      HolospaceHubDescriptor::hubDescriptorFilesMalformed,
+      HolospaceHubDescriptor::hubDescriptorFilesWellformed,
+      HolospaceHubDescriptor::hubDescriptorJudge,
+      HolospaceHubDescriptor::hubDescriptorKindOther,
+      HolospaceHubDescriptor::hubDescriptorKindRevision,
+      HolospaceHubDescriptor::hubDescriptorRepoOther,
+      HolospaceHubDescriptor::hubDescriptorRepoPinned,
+      HolospaceHubDescriptor::hubDescriptorRule1,
+      HolospaceHubDescriptor::hubDescriptorRule2,
+      HolospaceHubDescriptor::hubDescriptorRule3,
+      HolospaceHubDescriptor::hubDescriptorRule4,
+      hubDescriptorBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubDescriptorBreaksInv005,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  result: Bool,
+  body: ((((((((((project request kind) <? 2) && ((project request files) <? 2)) && ((project request repo) <? 2)) && ((project request commit) <? 2)) && ((project request kind) =? (HolospaceHubDescriptor::hubDescriptorKindRevision))) && ((project request files) =? (HolospaceHubDescriptor::hubDescriptorFilesWellformed))) && ((project request repo) =? (HolospaceHubDescriptor::hubDescriptorRepoPinned))) && ((project request commit) =? (HolospaceHubDescriptor::hubDescriptorCommitPinned))) && (not ((HolospaceHubDescriptor::hubDescriptorJudge request) =? (HolospaceHubDescriptor::hubDescriptorAnswerAccept))))
+}
+
+theorem{
+  name: hubDescriptorInv005Holds,
+  parameters: [request : HolospaceHubDescriptor::HubDescriptorRequest],
+  statement: ((hubDescriptorBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubDescriptor::hubDescriptorAnswerAccept,
+      HolospaceHubDescriptor::hubDescriptorAnswerRefuse,
+      HolospaceHubDescriptor::hubDescriptorCommitOther,
+      HolospaceHubDescriptor::hubDescriptorCommitPinned,
+      HolospaceHubDescriptor::hubDescriptorFilesMalformed,
+      HolospaceHubDescriptor::hubDescriptorFilesWellformed,
+      HolospaceHubDescriptor::hubDescriptorJudge,
+      HolospaceHubDescriptor::hubDescriptorKindOther,
+      HolospaceHubDescriptor::hubDescriptorKindRevision,
+      HolospaceHubDescriptor::hubDescriptorRepoOther,
+      HolospaceHubDescriptor::hubDescriptorRepoPinned,
+      HolospaceHubDescriptor::hubDescriptorRule1,
+      HolospaceHubDescriptor::hubDescriptorRule2,
+      HolospaceHubDescriptor::hubDescriptorRule3,
+      HolospaceHubDescriptor::hubDescriptorRule4,
+      hubDescriptorBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

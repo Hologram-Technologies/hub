@@ -1,0 +1,212 @@
+\begin{lexlean}{HolospaceHubRangeProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubRange}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubRangeBreaksInv001,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  result: Bool,
+  body: ((((((project request header) <? 3) && ((project request start) <? 2)) && ((project request order) <? 2)) && ((project request header) =? (HolospaceHubRange::hubRangeHeaderNone))) && ((HolospaceHubRange::hubRangeJudge request) =? (HolospaceHubRange::hubRangeAnswerPart)))
+}
+
+theorem{
+  name: hubRangeInv001Holds,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  statement: ((hubRangeBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRange::hubRangeAnswerPart,
+      HolospaceHubRange::hubRangeAnswerUnsatisfiable,
+      HolospaceHubRange::hubRangeAnswerWhole,
+      HolospaceHubRange::hubRangeHeaderBytes,
+      HolospaceHubRange::hubRangeHeaderNone,
+      HolospaceHubRange::hubRangeHeaderOther,
+      HolospaceHubRange::hubRangeJudge,
+      HolospaceHubRange::hubRangeOrderForward,
+      HolospaceHubRange::hubRangeOrderReversed,
+      HolospaceHubRange::hubRangeRule1,
+      HolospaceHubRange::hubRangeRule2,
+      HolospaceHubRange::hubRangeRule3,
+      HolospaceHubRange::hubRangeRule4,
+      HolospaceHubRange::hubRangeStartInside,
+      HolospaceHubRange::hubRangeStartPast,
+      hubRangeBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeBreaksInv002,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  result: Bool,
+  body: ((((((project request header) <? 3) && ((project request start) <? 2)) && ((project request order) <? 2)) && ((project request start) =? (HolospaceHubRange::hubRangeStartPast))) && ((HolospaceHubRange::hubRangeJudge request) =? (HolospaceHubRange::hubRangeAnswerPart)))
+}
+
+theorem{
+  name: hubRangeInv002Holds,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  statement: ((hubRangeBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRange::hubRangeAnswerPart,
+      HolospaceHubRange::hubRangeAnswerUnsatisfiable,
+      HolospaceHubRange::hubRangeAnswerWhole,
+      HolospaceHubRange::hubRangeHeaderBytes,
+      HolospaceHubRange::hubRangeHeaderNone,
+      HolospaceHubRange::hubRangeHeaderOther,
+      HolospaceHubRange::hubRangeJudge,
+      HolospaceHubRange::hubRangeOrderForward,
+      HolospaceHubRange::hubRangeOrderReversed,
+      HolospaceHubRange::hubRangeRule1,
+      HolospaceHubRange::hubRangeRule2,
+      HolospaceHubRange::hubRangeRule3,
+      HolospaceHubRange::hubRangeRule4,
+      HolospaceHubRange::hubRangeStartInside,
+      HolospaceHubRange::hubRangeStartPast,
+      hubRangeBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeBreaksInv003,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  result: Bool,
+  body: ((((((project request header) <? 3) && ((project request start) <? 2)) && ((project request order) <? 2)) && ((project request order) =? (HolospaceHubRange::hubRangeOrderReversed))) && ((HolospaceHubRange::hubRangeJudge request) =? (HolospaceHubRange::hubRangeAnswerPart)))
+}
+
+theorem{
+  name: hubRangeInv003Holds,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  statement: ((hubRangeBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRange::hubRangeAnswerPart,
+      HolospaceHubRange::hubRangeAnswerUnsatisfiable,
+      HolospaceHubRange::hubRangeAnswerWhole,
+      HolospaceHubRange::hubRangeHeaderBytes,
+      HolospaceHubRange::hubRangeHeaderNone,
+      HolospaceHubRange::hubRangeHeaderOther,
+      HolospaceHubRange::hubRangeJudge,
+      HolospaceHubRange::hubRangeOrderForward,
+      HolospaceHubRange::hubRangeOrderReversed,
+      HolospaceHubRange::hubRangeRule1,
+      HolospaceHubRange::hubRangeRule2,
+      HolospaceHubRange::hubRangeRule3,
+      HolospaceHubRange::hubRangeRule4,
+      HolospaceHubRange::hubRangeStartInside,
+      HolospaceHubRange::hubRangeStartPast,
+      hubRangeBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeBreaksInv004,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  result: Bool,
+  body: ((((((project request header) <? 3) && ((project request start) <? 2)) && ((project request order) <? 2)) && ((project request header) =? (HolospaceHubRange::hubRangeHeaderNone))) && ((HolospaceHubRange::hubRangeJudge request) =? (HolospaceHubRange::hubRangeAnswerUnsatisfiable)))
+}
+
+theorem{
+  name: hubRangeInv004Holds,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  statement: ((hubRangeBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRange::hubRangeAnswerPart,
+      HolospaceHubRange::hubRangeAnswerUnsatisfiable,
+      HolospaceHubRange::hubRangeAnswerWhole,
+      HolospaceHubRange::hubRangeHeaderBytes,
+      HolospaceHubRange::hubRangeHeaderNone,
+      HolospaceHubRange::hubRangeHeaderOther,
+      HolospaceHubRange::hubRangeJudge,
+      HolospaceHubRange::hubRangeOrderForward,
+      HolospaceHubRange::hubRangeOrderReversed,
+      HolospaceHubRange::hubRangeRule1,
+      HolospaceHubRange::hubRangeRule2,
+      HolospaceHubRange::hubRangeRule3,
+      HolospaceHubRange::hubRangeRule4,
+      HolospaceHubRange::hubRangeStartInside,
+      HolospaceHubRange::hubRangeStartPast,
+      hubRangeBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeBreaksInv005,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  result: Bool,
+  body: ((((((((project request header) <? 3) && ((project request start) <? 2)) && ((project request order) <? 2)) && ((project request header) =? (HolospaceHubRange::hubRangeHeaderBytes))) && ((project request start) =? (HolospaceHubRange::hubRangeStartInside))) && ((project request order) =? (HolospaceHubRange::hubRangeOrderForward))) && (not ((HolospaceHubRange::hubRangeJudge request) =? (HolospaceHubRange::hubRangeAnswerPart))))
+}
+
+theorem{
+  name: hubRangeInv005Holds,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  statement: ((hubRangeBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRange::hubRangeAnswerPart,
+      HolospaceHubRange::hubRangeAnswerUnsatisfiable,
+      HolospaceHubRange::hubRangeAnswerWhole,
+      HolospaceHubRange::hubRangeHeaderBytes,
+      HolospaceHubRange::hubRangeHeaderNone,
+      HolospaceHubRange::hubRangeHeaderOther,
+      HolospaceHubRange::hubRangeJudge,
+      HolospaceHubRange::hubRangeOrderForward,
+      HolospaceHubRange::hubRangeOrderReversed,
+      HolospaceHubRange::hubRangeRule1,
+      HolospaceHubRange::hubRangeRule2,
+      HolospaceHubRange::hubRangeRule3,
+      HolospaceHubRange::hubRangeRule4,
+      HolospaceHubRange::hubRangeStartInside,
+      HolospaceHubRange::hubRangeStartPast,
+      hubRangeBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRangeBreaksInv006,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  result: Bool,
+  body: (((((((project request header) <? 3) && ((project request start) <? 2)) && ((project request order) <? 2)) && ((project request header) =? (HolospaceHubRange::hubRangeHeaderBytes))) && ((project request start) =? (HolospaceHubRange::hubRangeStartPast))) && (not ((HolospaceHubRange::hubRangeJudge request) =? (HolospaceHubRange::hubRangeAnswerUnsatisfiable))))
+}
+
+theorem{
+  name: hubRangeInv006Holds,
+  parameters: [request : HolospaceHubRange::HubRangeRequest],
+  statement: ((hubRangeBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRange::hubRangeAnswerPart,
+      HolospaceHubRange::hubRangeAnswerUnsatisfiable,
+      HolospaceHubRange::hubRangeAnswerWhole,
+      HolospaceHubRange::hubRangeHeaderBytes,
+      HolospaceHubRange::hubRangeHeaderNone,
+      HolospaceHubRange::hubRangeHeaderOther,
+      HolospaceHubRange::hubRangeJudge,
+      HolospaceHubRange::hubRangeOrderForward,
+      HolospaceHubRange::hubRangeOrderReversed,
+      HolospaceHubRange::hubRangeRule1,
+      HolospaceHubRange::hubRangeRule2,
+      HolospaceHubRange::hubRangeRule3,
+      HolospaceHubRange::hubRangeRule4,
+      HolospaceHubRange::hubRangeStartInside,
+      HolospaceHubRange::hubRangeStartPast,
+      hubRangeBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

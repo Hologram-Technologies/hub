@@ -40,6 +40,41 @@ Feature: containers
     And each tensor is exactly the bytes its index names, an altered block refused and asked of the next holder
     And while one tensor is in use exactly the next ones asked for are being fetched, and an unknown name is refused as tensor.unknown
 
+  @HK-79 @build
+  Scenario: A block of a file is delivered only when it is the BLAKE3 dag-cbor CID the block list names, a canonical block, and its next link and size are the list's; otherwise it is asked of another provider while one is left, and refused when none is
+    Given the kernel's hubBlock word, its rule table, and a block that is true, altered, of another shape, linked elsewhere or of another size
+    When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
+    Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
+    And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
+  @HK-80 @build
+  Scenario: A whole file is released only when every block is in and its bytes are the BLAKE3 the descriptor names, and refused when they are not; a byte range is released once every block it covers is in, each checked against its CID
+    Given the kernel's hubFile word, its rule table, and whole and ranged reads of files whose BLAKE3 matches and does not
+    When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
+    Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
+    And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
+  @HK-81 @build
+  Scenario: A revision descriptor is used only when it is a hologram.hub.revision/1 whose every file entry is well formed, describing the repository and commit it was pinned for
+    Given the kernel's hubDescriptor word, its rule table, and descriptors of another kind, with a malformed file entry, and pinned for another repository or commit
+    When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
+    Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
+    And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
+  @HK-82 @build
+  Scenario: A file read with no Range header, or one that is not a bytes range, is answered whole; a bytes range that starts inside the file and ends after it starts is answered with that part, and any other bytes range as unsatisfiable
+    Given the kernel's hubRange word, its rule table, and reads through the runner with no Range header, one that is not a bytes range, and ranges inside, past and reversed
+    When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
+    Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
+    And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
+  @HK-83 @build
+  Scenario: Blocks a reader does not hold are asked first of its own cache, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left
+    Given the kernel's hubSource word, its rule table, and a reader given a plain host before a block holder that holds every block
+    When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
+    Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
+    And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
   @HK-84 @build
   Scenario: The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again
     Given a first round's pins, and one pin whose commit the signed index has since moved
