@@ -25,10 +25,10 @@ Feature: containers
     And every file arrives byte-exact, a missing one is EntryNotFoundError, and the holder that altered blocks was refused
 
   @HK-77 @build
-  Scenario: The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason
-    Given a signed index naming a small and a larger repository, one whose record is not the bytes the root names, one holding a file over the packed size, and one Hugging Face cannot serve
+  Scenario: The containers sweep packs the records of the signed index it is given, most downloaded first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason
+    Given a signed index naming a small repository downloaded most and a larger one downloaded less, one whose record is not the bytes the root names, one holding a file over the packed size, and one Hugging Face cannot serve
     When tools/containers-sweep.mjs plans it within a byte budget and runs the plan
-    Then the plan takes repositories smallest first while the budget lasts and names each one left out as RecordMismatch, pack.size or sweep.budget
+    Then the plan takes repositories most downloaded first while the budget lasts and names each one left out as RecordMismatch, pack.size or sweep.budget
     And the run writes each packed revision's descriptor and blocks and names it in pins.json by its chain CID
     And a planned repository that could not be packed is named in skipped.json with its code
 
@@ -75,9 +75,43 @@ Feature: containers
     Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
     And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
 
+  @HK-84 @build
+  Scenario: The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again
+    Given a first round's pins, and one pin whose commit the signed index has since moved
+    When tools/containers-sweep.mjs plans and runs the next round against the same index
+    Then the revision packed at the commit the index names is carried forward, and none of its bytes is read
+    And the moved one is packed again, and round.json names only what this round packed and the blocks it wrote
+
+  @HK-85 @build
+  Scenario: The publish service pins a containers round only when its statement carries the signature the hub model pins for the containers workflow: each descriptor and list block the round names is fetched over IPFS, checked against its CID and pinned alone, never recursively, and the published pins name each repository at its newest signed revision
+    Given a revision packed lists only, a fake IPFS node that can fetch its blocks, and statements signed by the containers workflow and by another identity
+    When the publish service is asked to pin a round, a round signed earlier, a round with an altered block, and a round that is not its statement's SHA-256
+    Then only the containers workflow's round is pinned, every block checked against its CID and pinned alone
+    And a round signed earlier never moves a repository back, and the altered or mismatched round is refused and publishes nothing
+
+  @HK-86 @build
+  Scenario: The publish service serves a containers block, alone or in a CAR, only from what its node already holds, so a request for any other CID is answered 404 without the node fetching it
+    Given a node holding a pinned round and a CID only the network holds
+    When a block is asked for alone and in a CAR, directly and through the routes
+    Then the held block is answered, the other is 404 or left out of the CAR, and the node never fetches it
+
+  @HK-87 @build
+  Scenario: Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record
+    Given pins for a repository at its record's commit, for another repository borrowing that descriptor, and for a descriptor no one serves
+    When tools/containers-index.mjs checks records at the pinned commit, at a moved commit, and for the other repositories
+    Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
+    And every pin left out is said, and a build that cannot reach the pins indexes every record without one
+
   @HK-88 @build
   Scenario: The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
     Given the hub kernel this commit built, a packed revision, a holder that alters blocks and an honest one
     When every request each containers word can be asked is asked of the kernel as operations 10 to 14, and a reader decides by the kernel's answers
     Then the kernel answers each as the word's table does, a peer the DHT names before a holder, and a request a word cannot read as invalid
     And the reader reads every file byte-exact and refuses the holder that alters blocks
+
+  @HK-91 @build
+  Scenario: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
+    Given a node that pins two hub blocks, a block whose bytes are not its CID, a block it does not hold and a CIDv0
+    When the hub's iroh endpoint syncs from the node and a second endpoint asks it for each block by its CID's BLAKE3
+    Then the two blocks are served byte-exact, and the forged block and the missing one are neither stored nor served
+    And the publish service names the endpoint's id from its public file only, and never its key

@@ -8,7 +8,14 @@ yanked = "deny"
 # advisory nobody will re-examine; each one added here should name the crate it
 # excuses and the reason there is no upgrade, so the next reader can tell whether
 # it still applies.
-ignore = []
+ignore = [
+  # Each arrives with iroh and iroh-blobs (crates/hub-iroh, HK-91, the owner's choice of iroh on 2026-12-11), is
+  # flagged unmaintained rather than vulnerable, and has no upgrade this repository controls: it moves when iroh moves.
+  # Re-examine on every iroh or iroh-blobs upgrade.
+  { id = "RUSTSEC-2023-0089", reason = "atomic-polyfill, via heapless 0.7 under postcard, under iroh-relay and iroh-blobs" },
+  { id = "RUSTSEC-2026-0543", reason = "chrono, used by iroh-blobs and netwatch (iroh)" },
+  { id = "RUSTSEC-2024-0370", reason = "proc-macro-error, a build-time macro under genawaiter, under bao-tree (iroh-blobs)" },
+]
 
 [licenses]
 version = 2
@@ -27,7 +34,11 @@ version = 2
 # It is a permissive two-clause licence with no notice obligation beyond the one
 # the other three already carry, and it reaches no shipped crate: `uor-label` is
 # `publish = false`. Added deliberately, at the time, by a reader who looked.
-allow = ["Apache-2.0", "BSD-2-Clause", "MIT", "Unicode-3.0"]
+# BSD-3-Clause, ISC, Zlib, Unlicense and CDLA-Permissive-2.0 arrive with iroh (crates/hub-iroh, HK-91; the owner chose
+# iroh on 2026-12-11): curve25519-dalek and its kin (BSD-3-Clause), ring and rustls-webpki (ISC), the WebPKI roots
+# (CDLA-Permissive-2.0), and smaller crates under Zlib and the Unlicense. All are permissive; none adds an obligation
+# beyond keeping notices, and hub-iroh is `publish = false`. Added deliberately, for the owner to accept in review.
+allow = ["Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CDLA-Permissive-2.0", "ISC", "MIT", "Unicode-3.0", "Unlicense", "Zlib"]
 confidence-threshold = 0.93
 
 [bans]

@@ -209,6 +209,15 @@ async function main() {
     freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
   });
   const send = (res, code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body) + "\n");
+  const sendBytes = (res, code, type, bytes) => res.writeHead(code, { "content-type": type, "content-length": bytes.length }).end(bytes);
+  // The containers sweep's rounds (deploy/publish/containers.mjs, HK-85, HK-86), signed by its own workflow.
+  const { containersRoute, createContainers } = await import("./containers.mjs");
+  const containers = createContainers({
+    api: process.env.IPFS_API ?? "http://hub-ipfs:5001",
+    statePath: process.env.CONTAINERS ?? "/state/containers.json",
+    verify: (bundle, bytes) => verifyBundle(bundle, bytes, { ...policy, identity: policy.containersIdentity, predicateType: policy.containersPredicateType }),
+    freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
+  });
   // The ledger of claims and signed releases (deploy/publish/ledger.mjs, HK-71).
   const { ACCOUNTS, createLedger, huggingFaceLists, ledgerRoute, registryRevoked } = await import("./ledger.mjs");
   const { blake3Stream } = await import("../../tools/blake3.mjs");
@@ -242,6 +251,7 @@ async function main() {
         return send(res, code, answer);
       }
       if (await ledgerRoute(ledger, req, (code, body) => send(res, code, body))) return;
+      if (await containersRoute(containers, req, (code, body) => send(res, code, body), (code, type, bytes) => sendBytes(res, code, type, bytes))) return;
       send(res, 404, { status: "unknown" });
     } catch (error) {
       send(res, error instanceof Refused ? 403 : 400, { status: "refused", reason: error instanceof Refused ? error.message : "the request is not {statement, bundle}" });

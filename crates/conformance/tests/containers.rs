@@ -283,8 +283,8 @@ fn containers_hk_77() {
                 "use a record only when the signed root names its bytes",
             ),
             (
-                "rows.sort((a, b) => a.bytes - b.bytes",
-                "pack smallest first",
+                "rows.sort((a, b) => b.downloads - a.downloads",
+                "pack the most downloaded first",
             ),
             (
                 "code: \"sweep.budget\"",
@@ -391,6 +391,129 @@ fn containers_hk_83() {
     );
 }
 
+/// `HK-84`: The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again
+#[test]
+fn containers_hk_84() {
+    holds(
+        "tools/containers-sweep.mjs",
+        &[
+            (
+                "if (was && entry.revision && was.commit === entry.revision) { carried.push(was); continue; }",
+                "carry a revision packed at the commit the root names before reading its record",
+            ),
+            (
+                "const pins = [...(planned.carried ?? []), ...packed];",
+                "keep every carried pin named beside what this round packed",
+            ),
+            (
+                "await writeFile(join(out, \"round.json\"),",
+                "write the round: what it packed and every block it wrote",
+            ),
+        ],
+    );
+    runs_on_every_change("node tests/containers/sweep.mjs");
+}
+
+/// `HK-85`: The publish service pins a containers round only when its statement carries the signature the hub model pins for the containers workflow: each descriptor and list block the round names is fetched over IPFS, checked against its CID and pinned alone, never recursively, and the published pins name each repository at its newest signed revision
+#[test]
+fn containers_hk_85() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "if (failed.length) refuse(`the signature does not hold: ${failed.join(\", \")}`);",
+                "refuse a round whose signature does not hold",
+            ),
+            (
+                "if (cidOfBlock(block) !== cid) refuse(",
+                "check every block against its own CID",
+            ),
+            (
+                "await call(\"pin/add\", { arg: cid, recursive: false });",
+                "pin each block alone, never recursively",
+            ),
+            (
+                "if (!was || job.signedAt > was.signedAt) now.pins[p.repo] =",
+                "never move a repository back to a revision signed earlier",
+            ),
+        ],
+    );
+    holds(
+        "deploy/publish/publish.mjs",
+        &[(
+            "identity: policy.containersIdentity, predicateType: policy.containersPredicateType",
+            "check a round against the containers workflow's identity the model pins",
+        )],
+    );
+    holds(
+        "deploy/publish/policy.json",
+        &[(
+            "\"containersIdentity\": \"https://github.com/Hologram-Technologies/hub/.github/workflows/containers.yml@refs/heads/main\"",
+            "pin the containers workflow as the only signer of a round",
+        )],
+    );
+    holds(
+        ".github/workflows/containers.yml",
+        &[
+            (
+                "predicate-type: https://hologram.foundation/hub/containers/v1",
+                "sign each round with the containers predicate",
+            ),
+            (
+                "--lists-only --hub https://huggingface.co",
+                "pack lists only, reading the bytes from Hugging Face",
+            ),
+        ],
+    );
+    runs_on_every_change("node tests/containers/publish.mjs");
+}
+
+/// `HK-86`: The publish service serves a containers block, alone or in a CAR, only from what its node already holds, so a request for any other CID is answered 404 without the node fetching it
+#[test]
+fn containers_hk_86() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[(
+            "return await bytesOf(\"block/get\", { arg: cid, offline: true }, 30_000);",
+            "serve a block only from what the node holds, never fetching it",
+        )],
+    );
+    holds(
+        "deploy/caddy/holohub.io.caddy",
+        &[(
+            "handle /_hologram/containers* {",
+            "route the containers service",
+        )],
+    );
+    runs_on_every_change("node tests/containers/publish.mjs");
+}
+
+/// `HK-87`: Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record
+#[test]
+fn containers_hk_87() {
+    holds(
+        "tools/containers-index.mjs",
+        &[
+            (
+                "if (rev.repo !== record.repo || rev.commit !== record.revision) {",
+                "name a descriptor only when it is the record's repository and commit",
+            ),
+            (
+                "if (!pin || pin.commit !== record.revision) return record;",
+                "name a descriptor only for the commit the record names",
+            ),
+        ],
+    );
+    holds(
+        "tools/index.mjs",
+        &[(
+            "  await withRevision(record);",
+            "check every record, fetched or reused",
+        )],
+    );
+    runs_on_every_change("node tests/containers/index.mjs");
+}
+
 /// `HK-88`: The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
 #[test]
 fn containers_hk_88() {
@@ -445,4 +568,47 @@ fn containers_hk_88() {
         ],
     );
     runs_on_every_change("node tests/containers/kernel-words.mjs http://127.0.0.1:8790/app.holo");
+}
+
+/// `HK-91`: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
+#[test]
+fn containers_hk_91() {
+    holds(
+        "crates/hub-iroh/src/lib.rs",
+        &[
+            (
+                "let offline = [(\"arg\", cid), (\"offline\", \"true\")];",
+                "read a block only from what the node holds",
+            ),
+            (
+                "if Hash::new(&bytes) != hash {",
+                "add a block only when its BLAKE3 is its CID's digest",
+            ),
+            (
+                "let body = self.call(\"pin/ls\", &[(\"type\", \"direct\")]).await?;",
+                "serve the blocks the containers rounds pin alone",
+            ),
+        ],
+    );
+    holds(
+        "crates/hub-iroh/tests/serve.rs",
+        &[(
+            "fn serves_only_blocks_that_are_their_cid()",
+            "fetch blocks over iroh by their CID's digest, and never a forged one",
+        )],
+    );
+    holds(
+        "deploy/publish/docker-compose.yml",
+        &[(
+            "/root/hub-iroh/state/public:/iroh:ro",
+            "show the publish service the endpoint's public id only, never its key",
+        )],
+    );
+    holds(
+        "Justfile",
+        &[(
+            "cargo test --workspace --locked",
+            "run hub-iroh's tests with the workspace in acceptance",
+        )],
+    );
 }

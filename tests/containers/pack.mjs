@@ -29,6 +29,14 @@ for (const n of [0, 1, 23, 24, 255, 256, 65535, 65536, PAYLOAD]) {
 }
 ok("blockOf writes exactly the canonical block kappa-blocks.mjs encodes");
 
+// A block cut from a larger buffer at any byte offset, as a CAR file or a stream chunk gives it, decodes as itself.
+for (const shift of [0, 1, 2, 3, 5]) {
+  const block = blockOf(new Uint8Array(4099).map((_, i) => i), next), carried = new Uint8Array(block.length + shift + 3);
+  carried.set(block, shift);
+  assert.deepEqual(decode(carried.subarray(shift, shift + block.length)).data, decode(block).data, `a block at offset ${shift}`);
+}
+ok("a block at any byte offset of a larger buffer decodes");
+
 const hub = await fakeHub();
 const store = new Map();
 const put = async (cid, b) => { assert.equal(cidOfBlock(b), cid, "every block is stored under its own CID"); store.set(cid, b); };
