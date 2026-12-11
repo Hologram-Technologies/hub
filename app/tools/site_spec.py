@@ -48,7 +48,7 @@ ROUTE = {name: i for i, name in enumerate(ROUTES)}
 NAV = [
     {"label": "Models", "icon": "grid", "route": "models"},
     {"label": "Spaces", "icon": "cpu", "route": "spaces"},
-    {"label": "Buckets", "icon": "bucket", "route": "buckets"},
+    {"label": "Storage", "icon": "bucket", "route": "buckets"},
     {"label": "Docs", "icon": "file", "route": "docs"},
 ]
 
@@ -276,13 +276,18 @@ SCREENS = {
         "title": "Buckets",
         # The page's heading and lead in the plain words Hugging Face's own storage page uses, so nothing here has to
         # be learned (owner, 2026-12-11). `title` stays the header's word for the section.
-        "heading": "Storage Buckets",
+        "heading": "Storage",
         "lead": "Storage for AI files. Works with the hf CLI and huggingface_hub, unchanged.",
         "command": f"export HF_ENDPOINT={API}",
         "openPlaceholder": "namespace or namespace/name",
         "open": "Open",
-        "openExample": "huggingface",
-        "openExampleLabel": "huggingface",
+        "providers": "Storage providers",
+        "live": [["ipfs", "IPFS"], ["huggingface", "Hugging Face"]],
+        "planned": [["cloudflare", "Cloudflare R2"], ["backblaze", "Backblaze B2"], ["googlecloud", "Google Cloud"],
+                    ["wasabi", "Wasabi"], ["digitalocean", "DigitalOcean"], ["hetzner", "Hetzner"], ["minio", "MinIO"]],
+        "soon": "Soon",
+        "browse": "Public buckets",
+        "featured": ["hologram", "huggingface"],
         "startTitle": "Use the hf CLI",
         "start": ["hf buckets ls {ns}", "hf buckets cp hf://buckets/{id}/{path} .", "hf sync hf://buckets/{id} ./{name}"],
         # One bucket's page, in the words Hugging Face's own bucket page uses, so a reader who knows one knows this.

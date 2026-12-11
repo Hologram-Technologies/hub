@@ -9,7 +9,7 @@ import { blake3Hex } from "./app/vendor/prism-code/src/blake3.mjs";
 import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch } from "./pieces.mjs";
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
-import { ICON, art } from "./icons.mjs";
+import { ICON, LOGO, art } from "./icons.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
 import { isBlake3Label, isUorLabel, uorDigestHex, uorShardOf } from "./uorkey.mjs";
 
@@ -494,6 +494,7 @@ async function route() {
   } catch (error) {
     main.innerHTML = `<section class="panel note-panel">${esc(error.message)}</section>`;
   }
+  html.dataset.section = section;
   for (const a of $$(".top-nav a")) {
     if (a.dataset.section === section) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -1732,14 +1733,21 @@ addEventListener("resize", fit);
 function drawBuckets(main) {
   const s = screens.buckets;
   main.innerHTML = `
+    <div class="bucket-land">
     <section class="bucket-hero">
       <h1>${esc(s.heading)}</h1>
       <p class="hero-lead">${esc(s.lead)}</p>
       <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" autofocus placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
         <button type="submit" class="button primary">${esc(s.open)}${ICON.right}</button></form>
       ${copyLine(s.command)}
-      <p class="hero-note"><button type="button" id="open-example">${esc(s.openExampleLabel)}</button><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
+      <ul class="works" aria-label="${esc(s.providers)}">${[...s.live.map((p) => [...p, false]), ...s.planned.map((p) => [...p, true])].map(([logo, name, soon]) => `<li${soon ? ` class="soon" title="${esc(s.soon)}"` : ""}>${LOGO[logo]}${esc(name)}</li>`).join("")}<li class="works-label">${esc(s.soon)}</li></ul>
+      <p class="hero-note"><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
     </section>
+    <section class="bucket-browse" aria-labelledby="browse-title">
+      <h2 id="browse-title">${esc(s.browse)}</h2>
+      <div id="browse" class="browse-list" data-fit></div>
+    </section>
+    </div>
     ${sheet("use", s.startTitle, `${copyLine(s.command)}${startLines(s, { ns: "<namespace>", id: "<namespace>/<name>", path: "<path>", name: "<name>" })}`)}
     ${sheet("check-sheet", s.checkTitle, `<p>${esc(s.checkLead)}</p>
       <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
@@ -1752,7 +1760,22 @@ function drawBuckets(main) {
     if (clean) go(href(`buckets/${clean.split("/").slice(0, 2).map(encodeURIComponent).join("/")}/`));
   };
   $("#open").addEventListener("submit", (event) => { event.preventDefault(); open($("#bucket-name").value); });
-  $("#open-example").addEventListener("click", () => open(s.openExample));
+  // The public buckets of the namespaces the page features, each one press from its files.
+  Promise.all(s.featured.map(async (ns) => {
+    try {
+      const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+      return r.ok ? await r.json() : [];
+    } catch { return []; }
+  })).then((found) => {
+    const list = $("#browse");
+    if (!list) return;
+    const rows = found.flat();
+    if (!rows.length) { list.closest("section").hidden = true; return; }
+    list.innerHTML = rows.map((b) => `<a class="browse-row" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+      ${ICON.bucket}<strong>${esc(b.id)}</strong>
+      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}</span>${ICON.right}</a>`).join("");
+    fit();
+  });
   $("#example").addEventListener("click", () => { $("#address").value = s.example; $("#check").requestSubmit(); });
   $("#check").addEventListener("submit", async (event) => {
     event.preventDefault();

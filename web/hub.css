@@ -973,15 +973,40 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 /* Buckets. Three screens, each one viewport: a hero with one field, a namespace's buckets, and one bucket's files
    beside its facts, as Hugging Face lays a bucket out. A long list scrolls inside its own frame ([data-fit]), so the
    page never does; the commands live in a sheet one press away. */
-.bucket-hero { display: grid; justify-items: center; gap: var(--space-5); padding: clamp(var(--space-8), 9vh, var(--space-16)) 0 var(--space-4); text-align: center; }
-.bucket-hero h1 { font-family: var(--font-display); font-size: clamp(var(--text-3xl), 6vw, var(--text-5xl, 3rem)); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: 1.1; }
-.hero-lead { max-width: 38rem; color: var(--hh-text-dim); text-wrap: balance; }
-.bucket-hero .check { width: min(100%, 36rem); flex-wrap: nowrap; }
+/* The landing fills the window: the way in on the left, the public buckets on the right, nothing below the fold. */
+:root[data-section="buckets"] .foot { display: none; }
+:root[data-section="buckets"] .shell { padding-bottom: var(--space-6); }
+.logo { flex: none; width: 1.125rem; height: 1.125rem; }
+.bucket-land { display: grid; gap: var(--space-8); align-items: center; min-height: calc(100dvh - 8rem); }
+.bucket-hero { display: grid; justify-items: center; gap: var(--space-5); text-align: center; }
+.bucket-hero h1 { font-family: var(--font-display); font-size: clamp(var(--text-3xl), 5vw, 3.5rem); font-weight: var(--weight-medium); letter-spacing: var(--tracking-display); line-height: 1.05; }
+.hero-lead { max-width: 30rem; color: var(--hh-text-dim); font-size: var(--text-lg, 1.125rem); text-wrap: balance; }
+.bucket-hero .check { width: min(100%, 34rem); flex-wrap: nowrap; }
 .bucket-hero .check .field { min-width: 0; }
+.works { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); max-width: 36rem; list-style: none; padding: 0; font-size: var(--text-sm); }
+.works li { display: inline-flex; align-items: center; gap: var(--space-2); height: var(--hh-control); padding: 0 var(--space-3); border: 1px solid var(--hh-line); border-radius: var(--hh-control); }
+.works .soon { border-style: dashed; color: var(--hh-text-dim); }
+.works .soon .logo { opacity: 0.55; }
+.works .works-label { order: 1; border: 0; padding: 0; color: var(--hh-text-dim); }
+.works .soon { order: 2; }
 .hero-note { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-5); font-size: var(--text-sm); }
-.hero-note button { color: var(--hh-text-dim); transition: color var(--hh-ease); }
+.hero-note button { color: var(--hh-text-dim); text-decoration: underline; text-decoration-color: var(--hh-line-strong); text-underline-offset: 0.25em; transition: color var(--hh-ease); }
 .hero-note button:hover { color: var(--hh-text); }
-.hero-note button:first-child { font-family: var(--font-mono); }
+.bucket-browse { display: grid; gap: var(--space-3); min-width: 0; }
+.bucket-browse h2 { color: var(--hh-text-dim); font-size: var(--text-sm); font-weight: var(--weight-normal); }
+.browse-list { display: grid; align-content: start; overflow-y: auto; border: 1px solid var(--hh-line); border-radius: var(--hh-radius, 0.75rem); background: var(--hh-surface); }
+.browse-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); color: inherit; text-decoration: none; transition: background var(--hh-ease); }
+.browse-row + .browse-row { border-top: 1px solid var(--hh-line); }
+.browse-row:hover { background: var(--hh-fill); }
+.browse-row strong { overflow: hidden; font-family: var(--font-mono); font-weight: var(--weight-normal); text-overflow: ellipsis; white-space: nowrap; }
+.browse-row .meta { color: var(--hh-text-dim); font-size: var(--text-sm); white-space: nowrap; }
+.browse-row > .i { color: var(--hh-text-dim); }
+@media (min-width: 60rem) {
+  .bucket-land { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(var(--space-8), 6vw, 6rem); }
+  .bucket-hero { justify-items: start; text-align: left; }
+  .works, .hero-note { justify-content: flex-start; }
+}
+@media (max-width: 47.99rem) { .browse-row .meta { display: none; } }
 
 .bucket-lead { padding: var(--space-6) 0 var(--space-4); }
 .bucket-lead h1 { font-size: var(--text-2xl); }
