@@ -214,7 +214,7 @@ fn containers_hk_75() {
         "web/containers.mjs",
         &[
             (
-                "const facts = blockFacts(got[k], entries[at]), d = blockDecision({ ...facts, sources });",
+                "const facts = blockFacts(got[k], entries[at]), d = words.block({ ...facts, sources });",
                 "deliver a block only when its CID, shape, next link and size hold",
             ),
             (
@@ -333,7 +333,7 @@ fn containers_hk_79() {
     holds(
         "web/containers.mjs",
         &[(
-            "const facts = blockFacts(got[k], entries[at]), d = blockDecision({ ...facts, sources });",
+            "const facts = blockFacts(got[k], entries[at]), d = words.block({ ...facts, sources });",
             "judge every block a provider sends with the kernel's hubBlock",
         )],
     );
@@ -346,7 +346,7 @@ fn containers_hk_80() {
     holds(
         "web/containers.mjs",
         &[(
-            "const released = (read, kappa) => fileDecision({ read, blocks: \"all\", kappa }) === \"release\";",
+            "const released = (read, kappa) => words.file({ read, blocks: \"all\", kappa }) === \"release\";",
             "release what was read only as the kernel's hubFile says",
         )],
     );
@@ -359,7 +359,7 @@ fn containers_hk_81() {
     holds(
         "web/containers.mjs",
         &[(
-            "if (descriptorDecision({ kind, files, repo, commit }) !== \"accept\") {",
+            "if (words.descriptor({ kind, files, repo, commit }) !== \"accept\") {",
             "use a descriptor only as the kernel's hubDescriptor says",
         )],
     );
@@ -372,7 +372,7 @@ fn containers_hk_82() {
     holds(
         "runner/containers.mjs",
         &[(
-            "const answer = rangeDecision({ header,",
+            "const answer = words.range({ header,",
             "answer a Range header as the kernel's hubRange says",
         )],
     );
@@ -385,7 +385,7 @@ fn containers_hk_83() {
     holds(
         "web/containers.mjs",
         &[(
-            "const d = sourceDecision({ cache: \"none\", holder: holders.length ? \"ready\" : \"none\", host: hosts.length ? \"ready\" : \"none\" });",
+            "const d = words.source({ cache: \"none\", dht: of.dht.length ? \"ready\" : \"none\", holder: of.holder.length ? \"ready\" : \"none\", host: of.host.length ? \"ready\" : \"none\" });",
             "choose where to ask as the kernel's hubSource says",
         )],
     );
@@ -512,6 +512,62 @@ fn containers_hk_87() {
         )],
     );
     runs_on_every_change("node tests/containers/index.mjs");
+}
+
+/// `HK-88`: The hub kernel answers each containers word itself, as dispatch operations 10, 11, 12, 14 and 15, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
+#[test]
+fn containers_hk_88() {
+    let kernel = read("app/src/Kernel.lex.tex");
+    for (op, word) in [
+        (10, "Block"),
+        (11, "File"),
+        (12, "Descriptor"),
+        (15, "Range"),
+        (14, "Source"),
+    ] {
+        assert!(
+            kernel.contains(&format!("\\importmodule{{HolospaceHub{word}}}")),
+            "the kernel must import HolospaceHub{word}"
+        );
+        assert!(
+            kernel.contains(&format!(
+                "((byteNat value 0) =? {op}) then (HolospaceHub{word}::hub{word}Dispatch (HolospaceHub{word}::hub{word}SliceOf value 1"
+            )),
+            "operation {op} must answer with hub{word}'s own dispatch"
+        );
+    }
+    assert!(
+        kernel.contains("else (containers value))"),
+        "dispatch must hand every other request to the containers words"
+    );
+    holds(
+        "web/containers.mjs",
+        &[
+            (
+                "export async function kernelWords(dispatch) {",
+                "ask the kernel every request each word can be asked",
+            ),
+            (
+                "const d = words.source({ cache: \"none\", dht:",
+                "decide where to ask by the words it is given, the DHT included",
+            ),
+            (
+                "d = words.block({ ...facts, sources });",
+                "decide each block by the words it is given",
+            ),
+        ],
+    );
+    holds(
+        "runner/containers.mjs",
+        &[
+            (
+                "const words = await kernelWords((await load(holo)).dispatch);",
+                "decide by the hub kernel it loads",
+            ),
+            ("const answer = words.range({", "answer Range by the words"),
+        ],
+    );
+    runs_on_every_change("node tests/containers/kernel-words.mjs http://127.0.0.1:8790/app.holo");
 }
 
 /// `HK-91`: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served

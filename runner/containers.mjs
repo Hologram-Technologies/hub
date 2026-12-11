@@ -13,11 +13,12 @@ import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openReader, blocksProvider, rangeProvider, carHeader, carSection, rangeDecision } from "../web/containers.mjs";
+import { openReader, blocksProvider, rangeProvider, carHeader, carSection, kernelWords, tableWords } from "../web/containers.mjs";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, accept-ranges, content-range, x-hub-kappa, x-hub-revision" };
 
-export async function serveContainers({ pins, providers: spec, cacheDir, port = 0, host = "127.0.0.1", log = () => {} }) {
+// `words` decides every read and Range answer: kernelWords of the hub kernel the command line loads (HK-88).
+export async function serveContainers({ pins, providers: spec, cacheDir, port = 0, host = "127.0.0.1", log = () => {}, words = tableWords }) {
   await mkdir(cacheDir, { recursive: true });
   const cache = {
     get: async (cid) => { try { return new Uint8Array(await readFile(join(cacheDir, cid))); } catch { return null; } },
@@ -34,7 +35,7 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
         if (s.startsWith("range:")) return rangeProvider(`range ${at}`, (f) => `${at}/${pin.repo}/resolve/${pin.commit}/${f.path.split("/").map(encodeURIComponent).join("/")}`);
         throw new Error(`a provider is blocks:<url> or range:<url>, not ${s}`);
       });
-      const reader = openReader({ providers, cache, log });
+      const reader = openReader({ providers, cache, log, words });
       const p = reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => {
         return { reader, rev, pin, byPath: new Map(rev.files.map((f) => [f.path, f])) };
       });
@@ -97,7 +98,7 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
           if (m2[1] === "") a = Math.max(0, f.size - Number(m2[2]));
           else { a = Number(m2[1]); if (m2[2] !== "") b = Math.min(f.size, Number(m2[2]) + 1); }
         }
-        const answer = rangeDecision({ header, start: header !== "bytes" || a < f.size ? "inside" : "past", order: header !== "bytes" || a < b ? "forward" : "reversed" });
+        const answer = words.range({ header, start: header !== "bytes" || a < f.size ? "inside" : "past", order: header !== "bytes" || a < b ? "forward" : "reversed" });
         if (answer === "unsatisfiable") return send(res, 416, null, { ...head, "content-range": `bytes */${f.size}` });
         if (answer === "whole") { a = 0; b = f.size; }
         else { status = 206; head["content-range"] = `bytes ${a}-${b - 1}/${f.size}`; }
@@ -120,6 +121,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [pinsFile, port = "8790", cacheDir = ".containers-cache"] = process.argv.slice(2);
   if (!pinsFile) { console.error("usage: node runner/containers.mjs <pins.json> [port] [cache dir]"); process.exit(64); }
   const providers = (process.env.CONTAINERS_PROVIDERS ?? "range:https://holohub.io").split(",").map((s) => s.trim()).filter(Boolean);
-  const { port: at } = await serveContainers({ pins: JSON.parse(await readFile(pinsFile, "utf8")), providers, cacheDir, port: Number(port), log: (m) => console.error(m) });
+  // Every decision is the hub kernel's: its holo is loaded and each containers word asked of it (HK-88).
+  const holo = process.env.CONTAINERS_HOLO ?? "https://holohub.io/app/app.holo";
+  const { load } = await import("../try/vendor/prism-code/src/browser.mjs");
+  const words = await kernelWords((await load(holo)).dispatch);
+  const { port: at } = await serveContainers({ pins: JSON.parse(await readFile(pinsFile, "utf8")), providers, cacheDir, port: Number(port), log: (m) => console.error(m), words });
   console.error(`containers runner on http://127.0.0.1:${at}, providers: ${providers.join(", ")}`);
 }

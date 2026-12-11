@@ -9,7 +9,7 @@ definition{
   name: hubSourceBreaksInv001,
   parameters: [request : HolospaceHubSource::HubSourceRequest],
   result: Bool,
-  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHolder)))
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerDht)))
 }
 
 theorem{
@@ -19,11 +19,14 @@ theorem{
   proof: linear_arithmetic{
     definitions: [
       HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
       HolospaceHubSource::hubSourceAnswerHolder,
       HolospaceHubSource::hubSourceAnswerHost,
       HolospaceHubSource::hubSourceAnswerNone,
       HolospaceHubSource::hubSourceCacheHolds,
       HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
       HolospaceHubSource::hubSourceHolderNone,
       HolospaceHubSource::hubSourceHolderReady,
       HolospaceHubSource::hubSourceHostNone,
@@ -32,6 +35,7 @@ theorem{
       HolospaceHubSource::hubSourceRule1,
       HolospaceHubSource::hubSourceRule2,
       HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
       hubSourceBreaksInv001
     ]
   },
@@ -42,7 +46,7 @@ definition{
   name: hubSourceBreaksInv002,
   parameters: [request : HolospaceHubSource::HubSourceRequest],
   result: Bool,
-  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHolder)))
 }
 
 theorem{
@@ -52,11 +56,14 @@ theorem{
   proof: linear_arithmetic{
     definitions: [
       HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
       HolospaceHubSource::hubSourceAnswerHolder,
       HolospaceHubSource::hubSourceAnswerHost,
       HolospaceHubSource::hubSourceAnswerNone,
       HolospaceHubSource::hubSourceCacheHolds,
       HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
       HolospaceHubSource::hubSourceHolderNone,
       HolospaceHubSource::hubSourceHolderReady,
       HolospaceHubSource::hubSourceHostNone,
@@ -65,6 +72,7 @@ theorem{
       HolospaceHubSource::hubSourceRule1,
       HolospaceHubSource::hubSourceRule2,
       HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
       hubSourceBreaksInv002
     ]
   },
@@ -75,7 +83,7 @@ definition{
   name: hubSourceBreaksInv003,
   parameters: [request : HolospaceHubSource::HubSourceRequest],
   result: Bool,
-  body: (((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheNone))) && ((project request holder) =? (HolospaceHubSource::hubSourceHolderReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
 }
 
 theorem{
@@ -85,11 +93,14 @@ theorem{
   proof: linear_arithmetic{
     definitions: [
       HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
       HolospaceHubSource::hubSourceAnswerHolder,
       HolospaceHubSource::hubSourceAnswerHost,
       HolospaceHubSource::hubSourceAnswerNone,
       HolospaceHubSource::hubSourceCacheHolds,
       HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
       HolospaceHubSource::hubSourceHolderNone,
       HolospaceHubSource::hubSourceHolderReady,
       HolospaceHubSource::hubSourceHostNone,
@@ -98,6 +109,7 @@ theorem{
       HolospaceHubSource::hubSourceRule1,
       HolospaceHubSource::hubSourceRule2,
       HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
       hubSourceBreaksInv003
     ]
   },
@@ -108,7 +120,7 @@ definition{
   name: hubSourceBreaksInv004,
   parameters: [request : HolospaceHubSource::HubSourceRequest],
   result: Bool,
-  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request holder) =? (HolospaceHubSource::hubSourceHolderReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+  body: ((((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheNone))) && ((project request dht) =? (HolospaceHubSource::hubSourceDhtReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHolder)))
 }
 
 theorem{
@@ -118,11 +130,14 @@ theorem{
   proof: linear_arithmetic{
     definitions: [
       HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
       HolospaceHubSource::hubSourceAnswerHolder,
       HolospaceHubSource::hubSourceAnswerHost,
       HolospaceHubSource::hubSourceAnswerNone,
       HolospaceHubSource::hubSourceCacheHolds,
       HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
       HolospaceHubSource::hubSourceHolderNone,
       HolospaceHubSource::hubSourceHolderReady,
       HolospaceHubSource::hubSourceHostNone,
@@ -131,6 +146,7 @@ theorem{
       HolospaceHubSource::hubSourceRule1,
       HolospaceHubSource::hubSourceRule2,
       HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
       hubSourceBreaksInv004
     ]
   },
@@ -141,7 +157,7 @@ definition{
   name: hubSourceBreaksInv005,
   parameters: [request : HolospaceHubSource::HubSourceRequest],
   result: Bool,
-  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request host) =? (HolospaceHubSource::hubSourceHostReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+  body: ((((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheNone))) && ((project request dht) =? (HolospaceHubSource::hubSourceDhtReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
 }
 
 theorem{
@@ -151,11 +167,14 @@ theorem{
   proof: linear_arithmetic{
     definitions: [
       HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
       HolospaceHubSource::hubSourceAnswerHolder,
       HolospaceHubSource::hubSourceAnswerHost,
       HolospaceHubSource::hubSourceAnswerNone,
       HolospaceHubSource::hubSourceCacheHolds,
       HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
       HolospaceHubSource::hubSourceHolderNone,
       HolospaceHubSource::hubSourceHolderReady,
       HolospaceHubSource::hubSourceHostNone,
@@ -164,6 +183,7 @@ theorem{
       HolospaceHubSource::hubSourceRule1,
       HolospaceHubSource::hubSourceRule2,
       HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
       hubSourceBreaksInv005
     ]
   },
@@ -174,7 +194,7 @@ definition{
   name: hubSourceBreaksInv006,
   parameters: [request : HolospaceHubSource::HubSourceRequest],
   result: Bool,
-  body: ((((((project request cache) <? 2) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && (not ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerCache))))
+  body: ((((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheNone))) && ((project request holder) =? (HolospaceHubSource::hubSourceHolderReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerHost)))
 }
 
 theorem{
@@ -184,11 +204,14 @@ theorem{
   proof: linear_arithmetic{
     definitions: [
       HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
       HolospaceHubSource::hubSourceAnswerHolder,
       HolospaceHubSource::hubSourceAnswerHost,
       HolospaceHubSource::hubSourceAnswerNone,
       HolospaceHubSource::hubSourceCacheHolds,
       HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
       HolospaceHubSource::hubSourceHolderNone,
       HolospaceHubSource::hubSourceHolderReady,
       HolospaceHubSource::hubSourceHostNone,
@@ -197,7 +220,156 @@ theorem{
       HolospaceHubSource::hubSourceRule1,
       HolospaceHubSource::hubSourceRule2,
       HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
       hubSourceBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv007,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request dht) =? (HolospaceHubSource::hubSourceDhtReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+}
+
+theorem{
+  name: hubSourceInv007Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv007 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
+      hubSourceBreaksInv007
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv008,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request holder) =? (HolospaceHubSource::hubSourceHolderReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+}
+
+theorem{
+  name: hubSourceInv008Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv008 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
+      hubSourceBreaksInv008
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv009,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request host) =? (HolospaceHubSource::hubSourceHostReady))) && ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerNone)))
+}
+
+theorem{
+  name: hubSourceInv009Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv009 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
+      hubSourceBreaksInv009
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSourceBreaksInv010,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  result: Bool,
+  body: (((((((project request cache) <? 2) && ((project request dht) <? 2)) && ((project request holder) <? 2)) && ((project request host) <? 2)) && ((project request cache) =? (HolospaceHubSource::hubSourceCacheHolds))) && (not ((HolospaceHubSource::hubSourceJudge request) =? (HolospaceHubSource::hubSourceAnswerCache))))
+}
+
+theorem{
+  name: hubSourceInv010Holds,
+  parameters: [request : HolospaceHubSource::HubSourceRequest],
+  statement: ((hubSourceBreaksInv010 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSource::hubSourceAnswerCache,
+      HolospaceHubSource::hubSourceAnswerDht,
+      HolospaceHubSource::hubSourceAnswerHolder,
+      HolospaceHubSource::hubSourceAnswerHost,
+      HolospaceHubSource::hubSourceAnswerNone,
+      HolospaceHubSource::hubSourceCacheHolds,
+      HolospaceHubSource::hubSourceCacheNone,
+      HolospaceHubSource::hubSourceDhtNone,
+      HolospaceHubSource::hubSourceDhtReady,
+      HolospaceHubSource::hubSourceHolderNone,
+      HolospaceHubSource::hubSourceHolderReady,
+      HolospaceHubSource::hubSourceHostNone,
+      HolospaceHubSource::hubSourceHostReady,
+      HolospaceHubSource::hubSourceJudge,
+      HolospaceHubSource::hubSourceRule1,
+      HolospaceHubSource::hubSourceRule2,
+      HolospaceHubSource::hubSourceRule3,
+      HolospaceHubSource::hubSourceRule4,
+      hubSourceBreaksInv010
     ]
   },
   axioms: [Quot.sound, propext]

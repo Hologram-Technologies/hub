@@ -132,6 +132,35 @@ def ref_revision(kind, ref_found, length, matched):
     return 0
 
 
+# Operations 10 to 12, 14 and 15 (the containers words, HK-79 to HK-83, HK-88): `op` then the word's request, its field values in
+# order, one space apart. The kernel answers with the word's own dispatch of the rest, so its answer is the word's: the
+# value its table judges, as ASCII, or `invalid`. The reference reads the same tables the words were rendered from.
+VECTOR_RUN = 32
+# No word is operation 13: a request that begins with a carriage return does not survive a browser form, which
+# rewrites that byte, so the kernel would be asked a different word.
+CONTAINERS_OPS = {10: "hubBlock", 11: "hubFile", 12: "hubDescriptor", 14: "hubSource", 15: "hubRange"}
+assert 13 not in CONTAINERS_OPS, "operation 13 is a carriage return, which a browser form rewrites"
+CONTAINERS_SPECS = {w: json.load(open(os.path.join(HERE, "specs", w + ".json"), encoding="utf-8")) for w in CONTAINERS_OPS.values()}
+
+
+def ref_containers(b):
+    spec = CONTAINERS_SPECS[CONTAINERS_OPS[b[0]]]
+    rest = b[1:]
+    parts = rest.split(b" ")
+    fields = spec["fields"]
+    if len(rest) > 112 or len(parts) != len(fields):
+        return b"invalid"
+    got = {}
+    for f, v in zip(fields, parts):
+        if v.decode("latin-1") not in f["values"]:
+            return b"invalid"
+        got[f["name"]] = v.decode("latin-1")
+    for rule in spec["rules"]:
+        if all(got[c["field"]] == c["value"] for c in rule["when"]):
+            return rule["then"].encode()
+    return spec["otherwise"].encode()
+
+
 def ref_dispatch(b):
     if len(b) == 105 and b[0] == 1:
         ln = b[5]
@@ -173,6 +202,8 @@ def ref_dispatch(b):
         return bytes([ref_route(b[1], b[2], b[3])])
     if len(b) == 149 and b[0] == 9:
         return bytes([ref_identity(b), 4, 0])
+    if len(b) >= 1 and b[0] in CONTAINERS_OPS:
+        return ref_containers(b)
     return bytes([0, 4, 0])
 
 
@@ -446,6 +477,14 @@ VECTORS = [
     bytes([8, 1, 0, 200]),  # an operation no row names: refused
     bytes([8, 1, 1]),
 ]
+# Every example of every containers word's table, through the kernel, and a request each word refuses.
+for _op, _w in CONTAINERS_OPS.items():
+    for _ex in CONTAINERS_SPECS[_w]["examples"]:
+        VECTORS.append(bytes([_op]) + _ex["request"].encode())
+    VECTORS.append(bytes([_op]) + b"not a request")
+    VECTORS.append(bytes([_op]))
+assert all(ref_dispatch(bytes([op]) + ex["request"].encode()) == ex["response"].encode()
+           for op, w in CONTAINERS_OPS.items() for ex in CONTAINERS_SPECS[w]["examples"]), "the kernel answers as each table's examples say"
 assert len(set(VECTORS)) == len(VECTORS), "requests must be unique"
 assert max(len(v) for v in VECTORS) == 256, "one request is exactly guestAllocationMaximum bytes"
 VECTORS += [r for r, _ in gen_site.site_vectors()]
@@ -714,6 +753,11 @@ def kernel_module():
                   "(if (delivers facts) then (prim append (encodeAnswer (answer facts)) "
                   "(prim append (encodeSlot (select facts)) (encodeEtag (etagKind facts)) : Bytes) : Bytes) "
                   "else (prim append (encodeAnswer (answer facts)) 0x0400 : Bytes))"))
+    # Operations 10 to 12, 14 and 15: the containers words answer for themselves (HK-88).
+    k.append(defn("containers", "value : Bytes", "Bytes", chain(
+        [("((byteNat value 0) =? %d)" % op,
+          "(HolospaceHub%s::%sDispatch (HolospaceHub%s::%sSliceOf value 1 (prim subtract (Foundation.Bytes::byteLength value) 1 : Nat)))"
+          % (w[3:], w, w[3:], w)) for op, w in CONTAINERS_OPS.items()], "0x000400"), AX))
     k.append(defn("dispatch", "value : Bytes", "Bytes",
                   "(if (((Foundation.Bytes::byteLength value) =? 105) && ((byteNat value 0) =? 1)) then "
                   "(plan (observeFacts value)) else (if (((Foundation.Bytes::byteLength value) =? 81) && "
@@ -731,12 +775,20 @@ def kernel_module():
                   "(encodeRoute (route (byteNat value 1) (byteNat value 2) (byteNat value 3))) "
                   "else (if (((Foundation.Bytes::byteLength value) =? 149) && ((byteNat value 0) =? 9)) then "
                   "(encodeIdentity (identityDecision (observePull value))) "
-                  "else 0x000400)))))))))"
+                  "else (containers value))))))))))"
                   % (" ".join("(byteNat value %d)" % i for i in range(1, 11)),
                      " ".join("(byteNat value %d)" % i for i in range(1, 12))), AX))
+    # The list is cut into runs, each its own definition ending in the next: as one expression it nests a level per
+    # vector, and past about 128 levels the toolchain's reader of the module refuses it (LLT4001, met at 137 vectors).
+    pairs = list(zip(VECTORS, EXPECTED))
+    runs = [pairs[i:i + VECTOR_RUN] for i in range(0, len(pairs), VECTOR_RUN)]
     vec = "(nil %sAcceptanceVector)" % T
-    for r, e in reversed(list(zip(VECTORS, EXPECTED))):
-        vec = "(cons (record %sAcceptanceVector {request := %s, response := %s}) %s)" % (T, hx(r), hx(e), vec)
+    for n in reversed(range(len(runs))):
+        for r, e in reversed(runs[n]):
+            vec = "(cons (record %sAcceptanceVector {request := %s, response := %s}) %s)" % (T, hx(r), hx(e), vec)
+        if n:
+            k.append(defn("vectors%d" % n, "", "(List %sAcceptanceVector)" % T, vec))
+            vec = "(vectors%d)" % n
     app = (
         '(record %sTextApplication {profile := "prismpm/text-application/1", name := "Hub kernel", '
         'cargoName := "hologram-hub-kernel", cargoVersion := "0.1.0", '
@@ -754,6 +806,7 @@ def kernel_module():
     return ("\\begin{lexlean}{Kernel}\n" + HEAD
             + "\\importmodule{Foundation.Bytes}\n\\importmodule{Foundation.View.Text.V1.Model}\n"
             + "\\importmodule{Site}\n"
+            + "".join("\\importmodule{HolospaceHub%s}\n" % w[3:] for w in CONTAINERS_OPS.values())
             + "\\title{Text application model}\n\\begin{semanticmodule}\n"
             + "\n".join(k) + "\\end{semanticmodule}\n\\end{lexlean}\n")
 

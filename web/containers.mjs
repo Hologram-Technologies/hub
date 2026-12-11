@@ -122,11 +122,46 @@ export function rangeDecision({ header, start, order }) {
   if (start === "past" || order === "reversed") return "unsatisfiable";
   return "part";
 }
-export function sourceDecision({ cache, holder, host }) {
+export function sourceDecision({ cache, dht = "none", holder, host }) {
   if (cache === "holds") return "cache";
+  if (dht === "ready") return "dht";
   if (holder === "ready") return "holder";
   if (host === "ready") return "host";
   return "none";
+}
+
+// Each word's operation in the hub kernel's dispatch, and its fields in the order its request spells them (HK-88).
+export const WORDS = {
+  block: { op: 10, fields: [["cid", ["match", "differ"]], ["shape", ["canonical", "other"]], ["link", ["match", "differ"]], ["size", ["match", "differ"]], ["sources", ["left", "none"]]] },
+  file: { op: 11, fields: [["read", ["whole", "part"]], ["blocks", ["all", "missing"]], ["kappa", ["match", "differ", "unknown"]]] },
+  descriptor: { op: 12, fields: [["kind", ["revision", "other"]], ["files", ["wellformed", "malformed"]], ["repo", ["pinned", "other"]], ["commit", ["pinned", "other"]]] },
+  range: { op: 15, fields: [["header", ["none", "bytes", "other"]], ["start", ["inside", "past"]], ["order", ["forward", "reversed"]]] },
+  source: { op: 14, fields: [["cache", ["holds", "none"]], ["dht", ["ready", "none"]], ["holder", ["ready", "none"]], ["host", ["ready", "none"]]] },
+};
+const inputsOf = (fields) => fields.reduce((all, [name, values]) => all.flatMap((o) => values.map((v) => ({ ...o, [name]: v }))), [{}]);
+const keyOf = (fields, o) => fields.map(([name]) => o[name]).join(" ");
+
+/** The words as this file transcribes them. */
+export const tableWords = { block: blockDecision, file: fileDecision, descriptor: descriptorDecision, range: rangeDecision, source: sourceDecision };
+
+/**
+ * The words as the hub kernel answers them: every request each word can be asked, asked once of `dispatch` (the
+ * kernel holo's), so each decision after is a lookup of the kernel's own answer. A request the kernel calls invalid
+ * is refused here, never guessed.
+ */
+export async function kernelWords(dispatch) {
+  const words = {};
+  for (const [name, { op, fields }] of Object.entries(WORDS)) {
+    const table = new Map();
+    for (const o of inputsOf(fields)) {
+      const key = keyOf(fields, o);
+      const answer = new TextDecoder().decode(await dispatch(Uint8Array.from([op, ...new TextEncoder().encode(key)])));
+      if (answer === "invalid") refuse("kernel.word", `the kernel calls ${name} ${key} invalid`);
+      table.set(key, answer);
+    }
+    words[name] = (o) => table.get(keyOf(fields, o)) ?? refuse("kernel.word", `${name} was asked ${keyOf(fields, o)}`);
+  }
+  return words;
 }
 
 /** The facts hubBlock judges a block by, against the block-list entry it was asked for, and its payload when they hold. */
@@ -145,7 +180,9 @@ export function blockFacts(bytes, e) {
 const equalBytes = (x, y) => x.length === y.length && x.every((b, i) => b === y[i]);
 
 // ---------------------------------------------------------------- the reader
-export function openReader({ providers, cache, runBlocks = 128, parallel = 6, rounds = 3, log = () => {} }) {
+// `words` is what decides: kernelWords(kernel.dispatch) where the hub kernel is loaded, so every decision is the proved
+// kernel's answer; tableWords, the same tables transcribed, where it is not.
+export function openReader({ providers, cache, runBlocks = 128, parallel = 6, rounds = 3, log = () => {}, words = tableWords }) {
   const stats = new Map(providers.map((p) => [p.name, { bytes: 0, ms: 0, refused: 0, failed: 0 }]));
   // Fewest refusals and failures first, then the fastest measured: a provider that sent a wrong block sinks.
   const rank = () => [...providers].sort((x, y) => { const a = stats.get(x.name), b = stats.get(y.name); return (a.refused + a.failed) - (b.refused + b.failed) || (b.bytes / (b.ms || 1)) - (a.bytes / (a.ms || 1)); });
@@ -153,7 +190,8 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
 
   async function getBlock(cid) {
     const held = await cache.get(cid); if (held && cidOfBlock(held) === cid) return held;
-    for (const p of rank().filter((x) => x.kind === "blocks")) {
+    const peers = rank().filter((x) => x.kind === "dht"), holders = rank().filter((x) => x.kind === "blocks");
+    for (const p of [...peers, ...holders]) {
       try {
         const b = await p.one(cid); if (!b) continue;
         if (cidOfBlock(b) === cid) { await cache.put(cid, b); return b; }
@@ -171,7 +209,7 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
     const kind = rev?.kind === REVISION && typeof rev.repo === "string" && typeof rev.commit === "string" && Array.isArray(rev.files) ? "revision" : "other";
     const files = kind === "revision" && rev.files.every((f) => typeof f.path === "string" && f.kappa instanceof Link && f.blocks instanceof Link && Number.isSafeInteger(f.size)) ? "wellformed" : "malformed";
     const repo = !pin || rev?.repo === pin.repo ? "pinned" : "other", commit = !pin || rev?.commit === pin.commit ? "pinned" : "other";
-    if (descriptorDecision({ kind, files, repo, commit }) !== "accept") {
+    if (words.descriptor({ kind, files, repo, commit }) !== "accept") {
       refuse(kind === "other" || files === "malformed" ? "revision.shape" : "revision.pin", `${cid} is not the ${REVISION} pinned for ${pin ? `${pin.repo}@${pin.commit}` : "it"}`);
     }
     return rev;
@@ -186,16 +224,16 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
     }
     return lists.get(key);
   }
-  // The kernel's hubSource decides where to ask (HK-83): the cache, then block holders, then plain hosts, each round;
-  // its hubBlock decides each block (HK-79).
+  // The kernel's hubSource decides where to ask (HK-83, HK-88): the cache, then peers the DHT names, then block holders, then
+  // plain hosts, each round; its hubBlock decides each block (HK-79).
   function sourcesOf() {
     const order = [];
     for (let r = 0; r < rounds; r++) {
-      const ranked = rank(), holders = ranked.filter((p) => p.kind === "blocks"), hosts = ranked.filter((p) => p.kind === "range");
+      const ranked = rank(), of = { dht: ranked.filter((p) => p.kind === "dht"), holder: ranked.filter((p) => p.kind === "blocks"), host: ranked.filter((p) => p.kind === "range") };
       for (;;) {
-        const d = sourceDecision({ cache: "none", holder: holders.length ? "ready" : "none", host: hosts.length ? "ready" : "none" });
+        const d = words.source({ cache: "none", dht: of.dht.length ? "ready" : "none", holder: of.holder.length ? "ready" : "none", host: of.host.length ? "ready" : "none" });
         if (d === "none") break;
-        order.push(d === "holder" ? holders.shift() : hosts.shift());
+        order.push(of[d].shift());
       }
     }
     return order;
@@ -206,7 +244,7 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
     for (let k = 0; k < entries.length; k++) {
       const b = await cache.get(entries[k].cid); if (!b) continue;
       const facts = blockFacts(b, entries[k]);
-      if (sourceDecision({ cache: "holds", holder: "none", host: "none" }) === "cache" && blockDecision({ ...facts, sources: "left" }) === "deliver") have[k] = facts.payload;
+      if (words.source({ cache: "holds", dht: "none", holder: "none", host: "none" }) === "cache" && words.block({ ...facts, sources: "left" }) === "deliver") have[k] = facts.payload;
     }
     const order = sourcesOf();
     for (let o = 0; o < order.length; o++) {
@@ -218,7 +256,7 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
         const got = await p.many(file, span); const s = stats.get(p.name); s.ms += performance.now() - t0;
         for (let k = 0; k < span.length; k++) {
           const at = missing[0] + k; if (have[at] || !got[k]) continue;
-          const facts = blockFacts(got[k], entries[at]), d = blockDecision({ ...facts, sources });
+          const facts = blockFacts(got[k], entries[at]), d = words.block({ ...facts, sources });
           if (d !== "deliver") {
             s.refused += 1; log(`refused block ${entries[at].cid} of ${file.path} from ${p.name}`);
             if (d === "refuse") refuse("blocks.unavailable", `block ${entries[at].cid} of ${file.path}: no provider sent the right bytes`);
@@ -235,7 +273,7 @@ export function openReader({ providers, cache, runBlocks = 128, parallel = 6, ro
   /** Bytes [a, b) of a file in order. Only the blocks the range covers are fetched; a whole file's last piece is held until the file is its κ. */
   async function* bytes(file, a = 0, b = file.size) {
     // The kernel's hubFile decides what is released (HK-80).
-    const released = (read, kappa) => fileDecision({ read, blocks: "all", kappa }) === "release";
+    const released = (read, kappa) => words.file({ read, blocks: "all", kappa }) === "release";
     if (file.size === 0) { if (!released("whole", kappaOf(new Uint8Array(0)) === file.kappa.cid ? "match" : "differ")) refuse("file.kappa", `${file.path} is not its κ`); return; }
     const list = await listOf(file);
     const wanted = list.filter((e) => e.offset < b && e.offset + e.size > a);

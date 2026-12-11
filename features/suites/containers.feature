@@ -102,6 +102,13 @@ Feature: containers
     Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
     And every pin left out is said, and a build that cannot reach the pins indexes every record without one
 
+  @HK-88 @build
+  Scenario: The hub kernel answers each containers word itself, as dispatch operations 10, 11, 12, 14 and 15, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
+    Given the hub kernel this commit built, a packed revision, a holder that alters blocks and an honest one
+    When every request each containers word can be asked is asked of the kernel as operations 10, 11, 12, 14 and 15, and a reader decides by the kernel's answers
+    Then the kernel answers each as the word's table does, a peer the DHT names before a holder, and a request a word cannot read as invalid
+    And the reader reads every file byte-exact and refuses the holder that alters blocks
+
   @HK-91 @build
   Scenario: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
     Given a node that pins two hub blocks, a block whose bytes are not its CID, a block it does not hold and a CIDv0

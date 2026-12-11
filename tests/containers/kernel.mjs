@@ -59,6 +59,17 @@ try {
   assert.ok(reader.stats.get("holder").bytes > 0);
   ok("hubSource: block holders are asked before a plain host");
 
+  // hubSource: a peer the DHT names is asked before a block holder, though the holder is listed first (HK-88).
+  const peerHeld = await holder(all);
+  try {
+    const peered = openReader({ providers: [blocksProvider("holder", h.url), { ...blocksProvider("peer", peerHeld.url), kind: "dht" }], cache: memoryCache() });
+    const pr = await peered.revision(done.revision);
+    for (const file of pr.files) for await (const _ of peered.bytes(file)) { /* read */ }
+    assert.equal(peered.stats.get("holder").bytes, 0, "no block came from the holder while a peer could send every one");
+    assert.ok(peered.stats.get("peer").bytes > 0);
+  } finally { await peerHeld.close(); }
+  ok("hubSource: a peer the DHT names is asked before a block holder");
+
   // hubDescriptor: a descriptor is used only for the repository and commit it was pinned for.
   await assert.rejects(reader.revision(done.revision, { repo: "other/repo", commit: COMMIT }), (e) => e.code === "revision.pin");
   await assert.rejects(reader.revision(done.revision, { repo: REPO, commit: "f".repeat(40) }), (e) => e.code === "revision.pin");

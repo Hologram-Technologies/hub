@@ -118,23 +118,30 @@ A.spec("hubRange", "HK-82", "How a file read with a Range header is answered",
  "A file read with no Range header, or one that is not a bytes range, is answered whole; a bytes range that starts inside the file and ends after it starts is answered with that part, and any other bytes range as unsatisfiable")
 
 A.spec("hubSource", "HK-83", "Where the next blocks are asked for",
- "decide where the reader asks next for blocks it does not hold: its own cache, a block holder, a plain host, or nowhere",
+ "decide where the reader asks next for blocks it does not hold: its own cache, a peer on the DHT, a block holder, a plain host, or nowhere",
  [("cache", ["holds", "none"], "whether the reader's own cache holds the blocks"),
+  ("dht", ["ready", "none"], "whether a peer the DHT names for the blocks, not yet asked in this round, remains"),
   ("holder", ["ready", "none"], "whether a block holder not yet asked in this round remains"),
   ("host", ["ready", "none"], "whether a plain HTTPS host with the file not yet asked in this round remains")],
- ["cache", "holder", "host", "none"],
+ ["cache", "dht", "holder", "host", "none"],
  [([("cache", "holds")], "cache", "what the reader holds is read from its own cache first"),
-  ([("holder", "ready")], "holder", "then from the block holders, peer to peer"),
+  ([("dht", "ready")], "dht", "then from peers the DHT names, peer to peer"),
+  ([("holder", "ready")], "holder", "then from the block holders, the hub's gateway among them"),
   ([("host", "ready")], "host", "then from a plain host, its bytes cut into blocks and checked")],
  "none", "with no source left in this round, nothing is asked",
- [("never", [("cache", "holds")], "holder", "never a holder for what the cache holds"),
+ [("never", [("cache", "holds")], "dht", "never a peer for what the cache holds"),
+  ("never", [("cache", "holds")], "holder", "never a holder for what the cache holds"),
   ("never", [("cache", "holds")], "host", "never a host for what the cache holds"),
+  ("never", [("cache", "none"), ("dht", "ready")], "holder", "never a holder while a peer is left"),
+  ("never", [("cache", "none"), ("dht", "ready")], "host", "never a host while a peer is left"),
   ("never", [("cache", "none"), ("holder", "ready")], "host", "never a host while a holder is left"),
+  ("never", [("dht", "ready")], "none", "never nowhere while a peer is left"),
   ("never", [("holder", "ready")], "none", "never nowhere while a holder is left"),
   ("never", [("host", "ready")], "none", "never nowhere while a host is left"),
   ("always", [("cache", "holds")], "cache", "the cache always first")],
- [("holds ready ready", "cache"), ("none ready ready", "holder"), ("none none ready", "host"), ("none none none", "none")],
- "Blocks a reader does not hold are asked first of its own cache, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left")
+ [("holds ready ready ready", "cache"), ("none ready ready ready", "dht"), ("none none ready ready", "holder"),
+  ("none none none ready", "host"), ("none none none none", "none")],
+ "Blocks a reader does not hold are asked first of its own cache, then of peers the DHT names, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left")
 
 scratch = sys.argv[2]
 os.makedirs(f"{scratch}/shell/test/specs", exist_ok=True)
