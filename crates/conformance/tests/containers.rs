@@ -304,3 +304,29 @@ fn containers_hk_86() {
     );
     runs_on_every_change("node tests/containers/publish.mjs");
 }
+
+/// `HK-87`: Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record
+#[test]
+fn containers_hk_87() {
+    holds(
+        "tools/containers-index.mjs",
+        &[
+            (
+                "if (rev.repo !== record.repo || rev.commit !== record.revision) {",
+                "name a descriptor only when it is the record's repository and commit",
+            ),
+            (
+                "if (!pin || pin.commit !== record.revision) return record;",
+                "name a descriptor only for the commit the record names",
+            ),
+        ],
+    );
+    holds(
+        "tools/index.mjs",
+        &[(
+            "  await withRevision(record);",
+            "check every record, fetched or reused",
+        )],
+    );
+    runs_on_every_change("node tests/containers/index.mjs");
+}

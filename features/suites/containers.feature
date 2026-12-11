@@ -59,3 +59,10 @@ Feature: containers
     Given a node holding a pinned round and a CID only the network holds
     When a block is asked for alone and in a CAR, directly and through the routes
     Then the held block is answered, the other is 404 or left out of the CAR, and the node never fetches it
+
+  @HK-87 @build
+  Scenario: Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record
+    Given pins for a repository at its record's commit, for another repository borrowing that descriptor, and for a descriptor no one serves
+    When tools/containers-index.mjs checks records at the pinned commit, at a moved commit, and for the other repositories
+    Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
+    And every pin left out is said, and a build that cannot reach the pins indexes every record without one

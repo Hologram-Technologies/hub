@@ -48,6 +48,7 @@ model does not sanction.
 | `HK-84` | `build` | The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again |
 | `HK-85` | `build` | The publish service pins a containers round only when its statement carries the signature the hub model pins for the containers workflow: each descriptor and list block the round names is fetched over IPFS, checked against its CID and pinned alone, never recursively, and the published pins name each repository at its newest signed revision |
 | `HK-86` | `build` | The publish service serves a containers block, alone or in a CAR, only from what its node already holds, so a request for any other CID is answered 404 without the node fetching it |
+| `HK-87` | `build` | Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record |
 
 ## index
 

@@ -495,3 +495,9 @@ id = "HK-86"
 level = "build"
 suite = "containers"
 statement = "The publish service serves a containers block, alone or in a CAR, only from what its node already holds, so a request for any other CID is answered 404 without the node fetching it"
+
+[[id]]
+id = "HK-87"
+level = "build"
+suite = "containers"
+statement = "Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record"
