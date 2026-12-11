@@ -221,3 +221,38 @@ fn buckets_hk_95() {
         "runner.yml must run the bucket test on every change"
     );
 }
+
+/// `HK-96`: A read of a file in a bucket the hub keeps that names the ETag the reader already holds is answered 304 with no body and without reading a block; a read that names any other ETag is answered with the file
+#[test]
+fn buckets_hk_96() {
+    let server = code("deploy/publish/containers.mjs");
+    let answer = server
+        .find("if (held(q.headers[\"if-none-match\"], entry.sha256)) { r.writeHead(304,")
+        .expect("deploy/publish/containers.mjs must answer 304 to the ETag a reader holds");
+    let read = server
+        .find("first = await readObject(entry, get,")
+        .expect("deploy/publish/containers.mjs must read a file's first window");
+    assert!(
+        answer < read,
+        "the 304 must be decided before any block is read"
+    );
+    assert!(
+        server.contains("some((t) => t === \"*\" || t === `\"${etag}\"`)"),
+        "deploy/publish/containers.mjs must match only the file's own ETag"
+    );
+    let test = code("tests/containers/buckets.mjs");
+    for line in [
+        "\"the ETag the reader holds is answered 304 with no body\"",
+        "\"any other ETag is answered as a plain read is\"",
+    ] {
+        assert!(
+            test.contains(line),
+            "tests/containers/buckets.mjs must assert {line}"
+        );
+    }
+    assert!(
+        code(".github/workflows/runner.yml")
+            .contains("run: node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\""),
+        "runner.yml must run the bucket test on every change"
+    );
+}

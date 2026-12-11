@@ -37,6 +37,7 @@ model does not sanction.
 | `HK-28` | `build` | The object store holds each object only under the SHA-256 of its bytes, every file a published Space is made of is in it, and the address the Buckets page offers as its example is one the store holds |
 | `HK-94` | `build` | A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files |
 | `HK-95` | `build` | The one search bar in the header finds public buckets and skills beside models and Spaces: a bucket by its name and a skill by the name of its folder, each opening its own page, and never a row that some word of the query does not match |
+| `HK-96` | `build` | A read of a file in a bucket the hub keeps that names the ETag the reader already holds is answered 304 with no body and without reading a block; a read that names any other ETag is answered with the file |
 
 ## containers
 

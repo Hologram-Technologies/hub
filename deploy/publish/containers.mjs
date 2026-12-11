@@ -280,6 +280,9 @@ export async function relayHf(req, res, url, { upstream = "https://huggingface.c
   res.end();
 }
 
+// Whether an If-None-Match header names this ETag: any of its comma-separated tags, weak or strong, or `*`.
+export const held = (header, etag) => String(header ?? "").split(",").map((t) => t.trim().replace(/^W[/]/, "")).some((t) => t === "*" || t === `"${etag}"`);
+
 export function bucketsRoute(containers, { window = 16, relay = relayHf, origin = "https://holohub.io" } = {}) {
   const get = async (cid) => { const b = await containers.block(cid); if (!b) throw new Refused(`the node does not hold ${cid}`); return b; };
   const opened = new Map();
@@ -294,6 +297,8 @@ export function bucketsRoute(containers, { window = 16, relay = relayHf, origin 
     const head = q.method === "HEAD", range = q.headers.range ? rangeOf(q.headers.range, entry.size) : null;
     if (range === "unsatisfiable") { r.writeHead(416, { "content-range": `bytes */${entry.size}` }).end(); return; }
     const base = { "accept-ranges": "bytes", etag: `"${entry.sha256}"`, "content-type": entry.type ?? "application/octet-stream", "x-kappa-list": entry.list, "access-control-allow-origin": "*", ...extra };
+    // A reader that already holds these bytes is told so, before a block is read (HK-96).
+    if (held(q.headers["if-none-match"], entry.sha256)) { r.writeHead(304, { etag: base.etag, "x-kappa-list": entry.list, "access-control-allow-origin": "*" }).end(); return; }
     const { start, end } = range ?? { start: 0, end: entry.size };
     // The first window is read before any header goes out, so a file whose blocks the node has lost is answered as
     // such, by name, and not as a 200 that is then cut short.

@@ -23,3 +23,10 @@ Feature: buckets
     When each query is typed into the header's search bar
     Then a bucket is found by its name and a skill by the name of its folder, each row opening its own page
     And a row that lacks any word of the query is not shown, and an empty query shows nothing
+
+  @HK-96 @build
+  Scenario: A read of a file in a bucket the hub keeps that names the ETag the reader already holds is answered 304 with no body and without reading a block; a read that names any other ETag is answered with the file
+    Given a bucket the hub keeps, a file in it whose block the node has lost, and a file it holds whole
+    When each is read with If-None-Match naming its own ETag, and with one naming another
+    Then the read naming its own ETag is answered 304 with no body, even for the file with the lost block
+    And the read naming another ETag is answered as a read without the header is

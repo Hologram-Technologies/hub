@@ -222,6 +222,22 @@ print(json.dumps(out))
   const r = await fetch(`${base}/buckets/${BUCKET}/resolve/data/weights.bin`);
   await r.arrayBuffer();
   assert.deepEqual([r.status, r.headers.get("x-error-code")], [502, "SourceUnavailable"], "a file missing a block is refused by name before any byte, never begun as a 200");
+  // HK-96: a reader that names the ETag it holds is told 304 without a block being read, so even this file answers.
+  {
+    const url = `${base}/buckets/${BUCKET}/resolve/data/weights.bin`;
+    const etag = (await fetch(url, { method: "HEAD" })).headers.get("etag");
+    const same = await fetch(url, { headers: { "if-none-match": `W/"other", ${etag}` } });
+    assert.deepEqual([same.status, (await same.arrayBuffer()).byteLength, same.headers.get("etag")], [304, 0, etag], "the ETag the reader holds is answered 304 with no body");
+    const other = await fetch(url, { headers: { "if-none-match": '"0000"' } });
+    await other.arrayBuffer();
+    assert.equal(other.status, 502, "any other ETag is answered as a plain read is");
+    const small = `${base}/buckets/${BUCKET}/resolve/README.md`;
+    const tag = (await fetch(small, { method: "HEAD" })).headers.get("etag");
+    const full = await fetch(small, { headers: { "if-none-match": '"0000"' } });
+    assert.deepEqual([full.status, (await full.arrayBuffer()).byteLength > 0], [200, true], "a file the reader does not hold is sent whole");
+    assert.equal((await fetch(small, { headers: { "if-none-match": tag } })).status, 304);
+    ok("a read naming the ETag it holds is answered 304 and reads no block");
+  }
   assert.equal(node.fetched.length, before, "nothing was fetched from the network");
   ok("a bucket is read only from the blocks the node holds");
 } finally {
@@ -258,4 +274,4 @@ print(json.dumps(out))
   assert.deepEqual(found(rows, "   ", 3), [], "an empty query finds nothing");
   ok("the search bar finds buckets and skills by every word of the query");
 }
-console.log("HK-89, HK-90, HK-92 to HK-95: passed");
+console.log("HK-89, HK-90, HK-92 to HK-96: passed");
