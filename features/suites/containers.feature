@@ -103,9 +103,9 @@ Feature: containers
     And every pin left out is said, and a build that cannot reach the pins indexes every record without one
 
   @HK-88 @build
-  Scenario: The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
+  Scenario: The hub kernel answers each containers word itself, as dispatch operations 10, 11, 12, 14 and 15, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
     Given the hub kernel this commit built, a packed revision, a holder that alters blocks and an honest one
-    When every request each containers word can be asked is asked of the kernel as operations 10 to 14, and a reader decides by the kernel's answers
+    When every request each containers word can be asked is asked of the kernel as operations 10, 11, 12, 14 and 15, and a reader decides by the kernel's answers
     Then the kernel answers each as the word's table does, a peer the DHT names before a holder, and a request a word cannot read as invalid
     And the reader reads every file byte-exact and refuses the holder that alters blocks
 

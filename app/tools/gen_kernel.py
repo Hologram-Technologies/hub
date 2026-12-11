@@ -132,11 +132,14 @@ def ref_revision(kind, ref_found, length, matched):
     return 0
 
 
-# Operations 10 to 14 (the containers words, HK-79 to HK-83, HK-88): `op` then the word's request, its field values in
+# Operations 10 to 12, 14 and 15 (the containers words, HK-79 to HK-83, HK-88): `op` then the word's request, its field values in
 # order, one space apart. The kernel answers with the word's own dispatch of the rest, so its answer is the word's: the
 # value its table judges, as ASCII, or `invalid`. The reference reads the same tables the words were rendered from.
 VECTOR_RUN = 32
-CONTAINERS_OPS = {10: "hubBlock", 11: "hubFile", 12: "hubDescriptor", 13: "hubRange", 14: "hubSource"}
+# No word is operation 13: a request that begins with a carriage return does not survive a browser form, which
+# rewrites that byte, so the kernel would be asked a different word.
+CONTAINERS_OPS = {10: "hubBlock", 11: "hubFile", 12: "hubDescriptor", 14: "hubSource", 15: "hubRange"}
+assert 13 not in CONTAINERS_OPS, "operation 13 is a carriage return, which a browser form rewrites"
 CONTAINERS_SPECS = {w: json.load(open(os.path.join(HERE, "specs", w + ".json"), encoding="utf-8")) for w in CONTAINERS_OPS.values()}
 
 
@@ -750,7 +753,7 @@ def kernel_module():
                   "(if (delivers facts) then (prim append (encodeAnswer (answer facts)) "
                   "(prim append (encodeSlot (select facts)) (encodeEtag (etagKind facts)) : Bytes) : Bytes) "
                   "else (prim append (encodeAnswer (answer facts)) 0x0400 : Bytes))"))
-    # Operations 10 to 14: the containers words answer for themselves (HK-88).
+    # Operations 10 to 12, 14 and 15: the containers words answer for themselves (HK-88).
     k.append(defn("containers", "value : Bytes", "Bytes", chain(
         [("((byteNat value 0) =? %d)" % op,
           "(HolospaceHub%s::%sDispatch (HolospaceHub%s::%sSliceOf value 1 (prim subtract (Foundation.Bytes::byteLength value) 1 : Nat)))"

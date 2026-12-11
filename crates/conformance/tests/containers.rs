@@ -514,7 +514,7 @@ fn containers_hk_87() {
     runs_on_every_change("node tests/containers/index.mjs");
 }
 
-/// `HK-88`: The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
+/// `HK-88`: The hub kernel answers each containers word itself, as dispatch operations 10, 11, 12, 14 and 15, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders
 #[test]
 fn containers_hk_88() {
     let kernel = read("app/src/Kernel.lex.tex");
@@ -522,7 +522,7 @@ fn containers_hk_88() {
         (10, "Block"),
         (11, "File"),
         (12, "Descriptor"),
-        (13, "Range"),
+        (15, "Range"),
         (14, "Source"),
     ] {
         assert!(

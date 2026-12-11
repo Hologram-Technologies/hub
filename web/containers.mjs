@@ -135,7 +135,7 @@ export const WORDS = {
   block: { op: 10, fields: [["cid", ["match", "differ"]], ["shape", ["canonical", "other"]], ["link", ["match", "differ"]], ["size", ["match", "differ"]], ["sources", ["left", "none"]]] },
   file: { op: 11, fields: [["read", ["whole", "part"]], ["blocks", ["all", "missing"]], ["kappa", ["match", "differ", "unknown"]]] },
   descriptor: { op: 12, fields: [["kind", ["revision", "other"]], ["files", ["wellformed", "malformed"]], ["repo", ["pinned", "other"]], ["commit", ["pinned", "other"]]] },
-  range: { op: 13, fields: [["header", ["none", "bytes", "other"]], ["start", ["inside", "past"]], ["order", ["forward", "reversed"]]] },
+  range: { op: 15, fields: [["header", ["none", "bytes", "other"]], ["start", ["inside", "past"]], ["order", ["forward", "reversed"]]] },
   source: { op: 14, fields: [["cache", ["holds", "none"]], ["dht", ["ready", "none"]], ["holder", ["ready", "none"]], ["host", ["ready", "none"]]] },
 };
 const inputsOf = (fields) => fields.reduce((all, [name, values]) => all.flatMap((o) => values.map((v) => ({ ...o, [name]: v }))), [{}]);

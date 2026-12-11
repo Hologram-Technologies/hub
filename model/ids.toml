@@ -536,7 +536,7 @@ statement = "Each record of the signed index names its revision descriptor CID w
 id = "HK-88"
 level = "build"
 suite = "containers"
-statement = "The hub kernel answers each containers word itself, as dispatch operations 10 to 14, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders"
+statement = "The hub kernel answers each containers word itself, as dispatch operations 10, 11, 12, 14 and 15, with the answer its proved table gives every request; the reader and the containers runner, given the kernel, take every block, file, descriptor, source and Range decision from it, and hubSource asks peers the DHT names before block holders"
 
 [[id]]
 id = "HK-91"
