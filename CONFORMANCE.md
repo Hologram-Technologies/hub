@@ -79,6 +79,7 @@ model does not sanction.
 | `HK-56` | `build` | The holders record is written by this repository's own tool, which lists a source as holding a file of the revision Hugging Face names only when the source's hash for that file equals Hugging Face's, so no retired hub is needed to say where a release's bytes are |
 | `HK-62` | `build` | Every UOR address the hub uses is specified in docs/uor-spec.md precisely enough for another implementation, with test vectors at every length where the BLAKE3 tree changes shape and a safetensors and a GGUF file, and three implementations reproduce every vector: this repository's JavaScript, the pure-Python reference in web/uor-verify.py, and upstream uor-addr through uor-label |
 | `HK-63` | `build` | A weight file the address index holds is kept unread while the signed record names the revision, size and SHA-256 it was minted from, a deploy streams at most its budget and names the rest as waiting, and a sweep across runners mints the rest of manifests/uor.txt into the cache the deploy reads, so the addressed list grows by hundreds of gigabytes without a deploy streaming them |
+| `HK-98` | `build` | A read of the catalogue that its root names is made once: asked for again in the same tab or on a later visit under the same root, the bytes come from the device without a request, and a read under another root is never answered from the first |
 
 ## kernel
 

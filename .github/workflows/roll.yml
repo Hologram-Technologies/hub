@@ -62,6 +62,7 @@ jobs:
           node tools/browse-index.mjs "$site/roll" "$site/browse"
           node tests/browse/page.mjs "$site/browse"
           node tests/browse/quick.mjs "$site/browse"
+          node tests/browse/kept.mjs
 
       # And the reader the page itself uses, over real HTTP, because its whole
       # job is ranged reads and a test that bypassed them would be testing

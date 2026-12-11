@@ -1152,3 +1152,69 @@ fn index_hk_63() {
         "tools/uor-sweep.mjs must plan the repositories manifests/onnx.txt lists"
     );
 }
+
+/// `HK-98`: A read of the catalogue that its root names is made once: asked for again in the same tab or on a later visit under the same root, the bytes come from the device without a request, and a read under another root is never answered from the first
+#[test]
+fn index_hk_98() {
+    let read = |p: &str| {
+        std::fs::read_to_string(repo_model::repo_root().join(p))
+            .unwrap_or_else(|e| panic!("{p}: {e}"))
+    };
+    let rule = without_comments("web/kept.mjs");
+    for (line, why) in [
+        (
+            "const name = `${under} ${url} ${from}+${length}`;",
+            "name a read by the root, the file and the bytes asked for",
+        ),
+        (
+            "if (had) return had;",
+            "answer from the device what it holds",
+        ),
+        (
+            "answer.catch(() => asked.delete(name));",
+            "ask again for a read that failed",
+        ),
+        (
+            "if (key.startsWith(KEPT) && key !== KEPT + under) await caches.delete(key);",
+            "drop what was kept under another root",
+        ),
+    ] {
+        assert!(rule.contains(line), "web/kept.mjs must {why}");
+    }
+    let reader = without_comments("web/browse.mjs");
+    for (line, why) in [
+        (
+            "await crypto.subtle.digest(\"SHA-256\", text)",
+            "name its reads by the digest of the root it fetched",
+        ),
+        (
+            "const range = kept(await storeFor(under), under, ranged);",
+            "make every ranged read through the rule",
+        ),
+    ] {
+        assert!(reader.contains(line), "web/browse.mjs must {why}");
+    }
+    assert!(
+        without_comments("web/hub.mjs")
+            .contains("openBrowse(new URL(\"data/browse/\", root).href, deviceStore)"),
+        "web/hub.mjs must open the catalogue with the device's store"
+    );
+    let test = read("tests/browse/kept.mjs");
+    for needed in [
+        "the same bytes asked for again in one tab are not read again",
+        "a later visit under the same root is answered from the device",
+        "a read under another root is never answered from the first",
+        "a failed read is asked again",
+    ] {
+        assert!(
+            test.contains(needed),
+            "tests/browse/kept.mjs must check: {needed}"
+        );
+    }
+    for workflow in [".github/workflows/pages.yml", ".github/workflows/roll.yml"] {
+        assert!(
+            read(workflow).contains("node tests/browse/kept.mjs"),
+            "{workflow} must run tests/browse/kept.mjs"
+        );
+    }
+}

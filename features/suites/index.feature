@@ -118,3 +118,11 @@ Feature: index
     Then a budget of nothing streams nothing and names every weight file as waiting for the sweep
     And a second full run keeps every file unread and publishes the same shards, and --only mints one share
     And the sweep keeps its rows under the cache key the deploy restores, and the deploy streams at most its budget
+
+  @HK-98 @build
+  Scenario: A read of the catalogue that its root names is made once: asked for again in the same tab or on a later visit under the same root, the bytes come from the device without a request, and a read under another root is never answered from the first
+    Given a device store, and a read that counts how often it is made
+    When tests/browse/kept.mjs asks for the same bytes twice at once, again, on a later visit, and under another root
+    Then the bytes are read once under the first root and once under the other
+    And a device that keeps nothing, a store that fails and a read that failed once still answer
+    And the page reads the catalogue through that rule, named by the digest of the root it fetched

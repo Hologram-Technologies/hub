@@ -14,13 +14,14 @@
 // The roll itself stays checkable: its shards are small, named by its root,
 // and `tests/roll/published.mjs` refuses to publish one that is not.
 
+import { kept, nothingKept } from "./kept.mjs";
 import { QUICK_ROWS, QUICK_SHOWN, bucketOf, suggests, words } from "./browsekey.mjs";
 
 export { words };
 
 const u32 = (view, at) => view.getUint32(at, true);
 
-async function range(url, from, length) {
+async function ranged(url, from, length) {
   if (length <= 0) return new Uint8Array(0);
   const r = await fetch(url, { headers: { Range: `bytes=${from}-${from + length - 1}` } });
   if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -85,10 +86,14 @@ const shardNameFrom = (spec) => (Array.isArray(spec)
   : (i) => spec.name.replace("{label}", spec.labels.slice(i * spec.width, (i + 1) * spec.width)));
 const shardCountOf = (spec) => (Array.isArray(spec) ? spec.length : spec.labels.length / spec.width);
 
-export async function openBrowse(base) {
+export async function openBrowse(base, storeFor = async () => nothingKept) {
   const url = (path) => new URL(path, base).href;
-  const root = await fetch(url("root.json")).then((r) => (r.ok ? r.json() : null));
+  const text = await fetch(url("root.json")).then((r) => (r.ok ? r.arrayBuffer() : null));
+  const root = text ? JSON.parse(new TextDecoder().decode(text)) : null;
   if (!root || root.format !== "hologram.hub.browse/v2") return null;
+  // Every read below is named by this root's digest, so it is made once (HK-98).
+  const under = [...new Uint8Array(await crypto.subtle.digest("SHA-256", text))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const range = kept(await storeFor(under), under, ranged);
 
   const field = Object.fromEntries(root.fields.map((f, i) => [f, i]));
   const headers = new Map();

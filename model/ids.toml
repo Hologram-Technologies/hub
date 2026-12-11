@@ -555,3 +555,9 @@ id = "HK-97"
 level = "build"
 suite = "containers"
 statement = "A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does"
+
+[[id]]
+id = "HK-98"
+level = "build"
+suite = "index"
+statement = "A read of the catalogue that its root names is made once: asked for again in the same tab or on a later visit under the same root, the bytes come from the device without a request, and a read under another root is never answered from the first"

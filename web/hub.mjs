@@ -9,6 +9,7 @@ import { blake3Hex } from "./app/vendor/prism-code/src/blake3.mjs";
 import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch } from "./pieces.mjs";
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
+import { deviceStore } from "./kept.mjs";
 import { ICON, LOGO, art } from "./icons.mjs";
 import { found, skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
@@ -349,7 +350,7 @@ async function openRoll() {
   if (rollSource !== undefined) return rollSource;
   rollSource = null;
   try {
-    const index = await openBrowse(new URL("data/browse/", root).href);
+    const index = await openBrowse(new URL("data/browse/", root).href, deviceStore);
     if (index) rollSource = index;
   } catch {
     // No roll published, or it could not be read: the addressed index below
@@ -1138,6 +1139,14 @@ async function drawModels(main) {
         filters.parameters = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
       }
       const sort = ROLL_SORT[st.sort] ?? "downloads";
+      // Asked for before the page rather than after it: the counts do not
+      // depend on the rows, and the rows should not wait a round trip for them.
+      const counting = Promise.all(Object.entries(ROLL_FACET).map(async ([key, facet]) => {
+        const dict = source.dictionaries[facet] ?? [];
+        const counted = await source.counts(sort, facet);
+        return [key, new Map([...counted].map(([v, n]) => [dict[v], n]).filter(([label]) => label))];
+      }));
+      counting.catch(() => {});
       const got = await source.page({ sort, filters, page: st.page, q: st.q });
       st.page = got.page;
       total = got.total;
@@ -1160,11 +1169,7 @@ async function drawModels(main) {
       // Asked for together rather than one after another: they do not depend
       // on each other, and in series each one's latency was added to the
       // wait before anything could be drawn.
-      pre = Object.fromEntries(await Promise.all(Object.entries(ROLL_FACET).map(async ([key, facet]) => {
-        const dict = source.dictionaries[facet] ?? [];
-        const counted = await source.counts(sort, facet);
-        return [key, new Map([...counted].map(([v, n]) => [dict[v], n]).filter(([label]) => label))];
-      })));
+      pre = Object.fromEntries(await counting);
     } else {
       const results = list.filter((m) => matches(m, st)).sort(SORTERS[st.sort]);
       total = results.length;
