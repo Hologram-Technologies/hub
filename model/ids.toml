@@ -615,3 +615,9 @@ id = "HK-104"
 level = "build"
 suite = "surface"
 statement = "The Compute page lists every inference provider with the price and specs its own pages state, puts them in the order hubOrder gives for the one fact the reader chose and says which order that is, writes a fact that is not stated in words and never as zero, and asks a tool on the person's own machine nothing until the reader presses the button"
+
+[[id]]
+id = "HK-105"
+level = "build"
+suite = "containers"
+statement = "The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown"

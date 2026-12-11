@@ -61,6 +61,7 @@ jobs:
           node tools/roll.mjs "$site/roll" --from "$from" --to "$to"
           node tools/browse-index.mjs "$site/roll" "$site/browse"
           node tests/browse/page.mjs "$site/browse"
+          node tests/browse/count.mjs "$site/browse"
           node tests/browse/quick.mjs "$site/browse"
           node tests/browse/kept.mjs
 

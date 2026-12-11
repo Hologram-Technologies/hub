@@ -10,6 +10,7 @@ import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch 
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
 import { deviceStore } from "./kept.mjs";
+import { shortCount } from "./count.mjs";
 import { ICON, LOGO, art } from "./icons.mjs";
 import { found, skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
@@ -56,7 +57,8 @@ const trim = (n) => (n >= 100 ? Math.round(n).toString() : n.toFixed(1).replace(
 // The source the roll's models come from. Named here rather than written out
 // at the one place that asks it, so a reader can see what the page calls.
 const HF_API = "https://huggingface.co";
-const count = (n = 0) => (n >= 1e6 ? `${trim(n / 1e6)}M` : n >= 1e3 ? `${trim(n / 1e3)}k` : String(n));
+// Every count on the site is written by one rule, which never says more than there is (web/count.mjs, HK-105).
+const count = shortCount;
 const params = (n) => (!n ? "" : n >= 1e12 ? `${trim(n / 1e12)}T` : n >= 1e9 ? `${trim(n / 1e9)}B` : n >= 1e6 ? `${Math.round(n / 1e6)}M` : `${Math.round(n / 1e3)}K`);
 const context = (n) => (!n ? "" : n >= 1048576 ? `${trim(n / 1048576)}M` : `${Math.round(n / 1024)}K`);
 const bytes = (n = 0) => (n >= 1e12 ? `${trim(n / 1e12)} TB` : n >= 1e9 ? `${trim(n / 1e9)} GB` : n >= 1e6 ? `${trim(n / 1e6)} MB` : n >= 1e3 ? `${trim(n / 1e3)} kB` : `${n} B`);
@@ -940,7 +942,8 @@ async function drawHome(main) {
   // formatter the Models page's own pill uses, so the two agree.
   const source = await openRoll();
   const list = await catalog().catch(() => []);
-  const models = source?.total ?? list.length;
+  // The one number of models, the same the Models page shows, or none when the index's figures disagree (HK-105).
+  const models = source ? source.models : list.length;
   const total = models ? count(models) : "";
   const marks = s.families.map(([label, org]) => {
     const theirs = list.filter((m) => m.org === org);
@@ -1207,8 +1210,10 @@ async function drawModels(main) {
     // are already out of date and must not land.
     if (mine !== drawing) return;
     cards?.removeAttribute("aria-busy");
-    $("#count").textContent = count(total);
-    $("#show").textContent = fill(s.show, { n: count(total) });
+    // The whole catalogue is counted by the one rule the home page uses; a filtered list is what was found.
+    const whole = source && !byHub && total === source.total ? source.models : total;
+    $("#count").textContent = whole === null ? "" : count(whole);
+    $("#show").textContent = fill(s.show, { n: whole === null ? "" : count(whole) }).replace(/\s+/g, " ");
     $("#filters-body").innerHTML = filtersHtml(list, st, order, pre);
     clampChips();
     $("#cards").innerHTML = shown.length ? shown.map(card).join("")

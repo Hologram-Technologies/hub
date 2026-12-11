@@ -1,0 +1,132 @@
+\begin{lexlean}{HolospaceHubCountProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubCount}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubCountBreaksInv001,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  result: Bool,
+  body: ((((((project request index) <? 2) && ((project request orders) <? 2)) && ((project request listed) <? 2)) && ((project request index) =? (HolospaceHubCount::hubCountIndexUnread))) && ((HolospaceHubCount::hubCountJudge request) =? (HolospaceHubCount::hubCountAnswerShow)))
+}
+
+theorem{
+  name: hubCountInv001Holds,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  statement: ((hubCountBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubCount::hubCountAnswerHide,
+      HolospaceHubCount::hubCountAnswerShow,
+      HolospaceHubCount::hubCountIndexRead,
+      HolospaceHubCount::hubCountIndexUnread,
+      HolospaceHubCount::hubCountJudge,
+      HolospaceHubCount::hubCountListedAgree,
+      HolospaceHubCount::hubCountListedDiffer,
+      HolospaceHubCount::hubCountOrdersAgree,
+      HolospaceHubCount::hubCountOrdersDiffer,
+      HolospaceHubCount::hubCountRule1,
+      HolospaceHubCount::hubCountRule2,
+      HolospaceHubCount::hubCountRule3,
+      hubCountBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubCountBreaksInv002,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  result: Bool,
+  body: ((((((project request index) <? 2) && ((project request orders) <? 2)) && ((project request listed) <? 2)) && ((project request orders) =? (HolospaceHubCount::hubCountOrdersDiffer))) && ((HolospaceHubCount::hubCountJudge request) =? (HolospaceHubCount::hubCountAnswerShow)))
+}
+
+theorem{
+  name: hubCountInv002Holds,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  statement: ((hubCountBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubCount::hubCountAnswerHide,
+      HolospaceHubCount::hubCountAnswerShow,
+      HolospaceHubCount::hubCountIndexRead,
+      HolospaceHubCount::hubCountIndexUnread,
+      HolospaceHubCount::hubCountJudge,
+      HolospaceHubCount::hubCountListedAgree,
+      HolospaceHubCount::hubCountListedDiffer,
+      HolospaceHubCount::hubCountOrdersAgree,
+      HolospaceHubCount::hubCountOrdersDiffer,
+      HolospaceHubCount::hubCountRule1,
+      HolospaceHubCount::hubCountRule2,
+      HolospaceHubCount::hubCountRule3,
+      hubCountBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubCountBreaksInv003,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  result: Bool,
+  body: ((((((project request index) <? 2) && ((project request orders) <? 2)) && ((project request listed) <? 2)) && ((project request listed) =? (HolospaceHubCount::hubCountListedDiffer))) && ((HolospaceHubCount::hubCountJudge request) =? (HolospaceHubCount::hubCountAnswerShow)))
+}
+
+theorem{
+  name: hubCountInv003Holds,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  statement: ((hubCountBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubCount::hubCountAnswerHide,
+      HolospaceHubCount::hubCountAnswerShow,
+      HolospaceHubCount::hubCountIndexRead,
+      HolospaceHubCount::hubCountIndexUnread,
+      HolospaceHubCount::hubCountJudge,
+      HolospaceHubCount::hubCountListedAgree,
+      HolospaceHubCount::hubCountListedDiffer,
+      HolospaceHubCount::hubCountOrdersAgree,
+      HolospaceHubCount::hubCountOrdersDiffer,
+      HolospaceHubCount::hubCountRule1,
+      HolospaceHubCount::hubCountRule2,
+      HolospaceHubCount::hubCountRule3,
+      hubCountBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubCountBreaksInv004,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  result: Bool,
+  body: ((((((((project request index) <? 2) && ((project request orders) <? 2)) && ((project request listed) <? 2)) && ((project request index) =? (HolospaceHubCount::hubCountIndexRead))) && ((project request orders) =? (HolospaceHubCount::hubCountOrdersAgree))) && ((project request listed) =? (HolospaceHubCount::hubCountListedAgree))) && (not ((HolospaceHubCount::hubCountJudge request) =? (HolospaceHubCount::hubCountAnswerShow))))
+}
+
+theorem{
+  name: hubCountInv004Holds,
+  parameters: [request : HolospaceHubCount::HubCountRequest],
+  statement: ((hubCountBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubCount::hubCountAnswerHide,
+      HolospaceHubCount::hubCountAnswerShow,
+      HolospaceHubCount::hubCountIndexRead,
+      HolospaceHubCount::hubCountIndexUnread,
+      HolospaceHubCount::hubCountJudge,
+      HolospaceHubCount::hubCountListedAgree,
+      HolospaceHubCount::hubCountListedDiffer,
+      HolospaceHubCount::hubCountOrdersAgree,
+      HolospaceHubCount::hubCountOrdersDiffer,
+      HolospaceHubCount::hubCountRule1,
+      HolospaceHubCount::hubCountRule2,
+      HolospaceHubCount::hubCountRule3,
+      hubCountBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

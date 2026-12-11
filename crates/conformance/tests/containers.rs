@@ -791,3 +791,53 @@ fn containers_hk_103() {
         ],
     );
 }
+
+/// `HK-105`: The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown
+#[test]
+fn containers_hk_105() {
+    word_is_its_table_run_by("hubCount", "HK-105", "node tests/browse/count.mjs");
+    holds(
+        "web/count.mjs",
+        &[
+            (
+                "orders: orders.length > 0 && orders.every((o) => o.rows === n) ? \"agree\" : \"differ\",",
+                "hold every sort order to the number of rows",
+            ),
+            (
+                "listed: root.roll?.counts?.listed === n ? \"agree\" : \"differ\",",
+                "hold the roll's listed count to the number of rows",
+            ),
+            (
+                "export const modelCount = (root) => (countDecision(countFacts(root)) === \"show\" ? root.rows.count : null);",
+                "show the number only as the kernel's hubCount says",
+            ),
+            (
+                "const tenths = Math.floor((n * 10) / unit);",
+                "write a short count that never says more than the count",
+            ),
+        ],
+    );
+    holds(
+        "web/hub.mjs",
+        &[
+            (
+                "const count = shortCount;",
+                "write every count by the one rule",
+            ),
+            (
+                "const models = source ? source.models : list.length;",
+                "take the home button's number from the one rule",
+            ),
+            (
+                "const whole = source && !byHub && total === source.total ? source.models : total;",
+                "take the Models pill's number from the same rule",
+            ),
+        ],
+    );
+    for workflow in [".github/workflows/pages.yml", ".github/workflows/roll.yml"] {
+        assert!(
+            read(workflow).contains("node tests/browse/count.mjs \""),
+            "{workflow} must hold the built index to the count rule before it is published"
+        );
+    }
+}

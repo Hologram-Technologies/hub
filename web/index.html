@@ -42,7 +42,7 @@
           if (as) { l.as = as; l.crossOrigin = "anonymous"; }
           document.head.appendChild(l);
         }
-        ["pieces.mjs", "sigstore.mjs", "browse.mjs", "kept.mjs", "icons.mjs", "skill.mjs", "swarmkey.mjs", "uorkey.mjs", "piece-hash.mjs", "browsekey.mjs", "app/vendor/prism-code/src/browser.mjs", "app/vendor/prism-code/src/blake3.mjs", "app/vendor/prism-code/src/index.mjs", "app/vendor/prism-code/src/errors.mjs", "app/vendor/prism-code/src/archive.mjs", "app/vendor/prism-code/src/core.mjs", "app/vendor/prism-code/src/view.mjs", "app/vendor/prism-code/src/closure.mjs", "app/vendor/prism-code/src/canonical/index.js", "app/vendor/prism-code/src/sha256.mjs", "app/vendor/node-crypto-shim.mjs"].forEach(function (m) { ask("modulepreload", m); });
+        ["pieces.mjs", "sigstore.mjs", "browse.mjs", "kept.mjs", "count.mjs", "icons.mjs", "skill.mjs", "swarmkey.mjs", "uorkey.mjs", "piece-hash.mjs", "browsekey.mjs", "app/vendor/prism-code/src/browser.mjs", "app/vendor/prism-code/src/blake3.mjs", "app/vendor/prism-code/src/index.mjs", "app/vendor/prism-code/src/errors.mjs", "app/vendor/prism-code/src/archive.mjs", "app/vendor/prism-code/src/core.mjs", "app/vendor/prism-code/src/view.mjs", "app/vendor/prism-code/src/closure.mjs", "app/vendor/prism-code/src/canonical/index.js", "app/vendor/prism-code/src/sha256.mjs", "app/vendor/node-crypto-shim.mjs"].forEach(function (m) { ask("modulepreload", m); });
         ["app/app.holo", "data/browse/root.json", "data/index/root.json", "data/avatars/index.json"].forEach(function (d) { ask("preload", d, "fetch"); });
       })();
     </script>

@@ -160,3 +160,11 @@ Feature: containers
     Then every answer is the table's, and each of its 9 guarantees holds on every request
     And no provider without a price is ahead of one with a price, the cheaper is ahead of the dearer, and equal or missing facts are in name order
     And a price of zero is a price while a missing price is nothing, written and ordered as nothing
+
+  @HK-105 @build
+  Scenario: The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown
+    Given the hubCount rule table, and index roots whose figures agree, and roots where a sort order or the roll says another number
+    When tests/browse/count.mjs asks web/count.mjs for every combination, for each root, and for twenty thousand counts in short
+    Then every answer is the table's and each of its 4 guarantees holds, and a root whose figures disagree shows no number
+    And a short count never says more than the count
+    And the home button and the Models pill take that one number, and a built index is held to the rule before it is published

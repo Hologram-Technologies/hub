@@ -129,6 +129,9 @@ jobs:
       - name: The Compute page carries out the kernel's compute words on every request (HK-102, HK-103)
         shell: bash
         run: node tests/compute/words.mjs
+      - name: The number of models is the index's own, shown only when its figures agree (HK-105)
+        shell: bash
+        run: node tests/browse/count.mjs
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"
