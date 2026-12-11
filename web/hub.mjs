@@ -39,6 +39,10 @@ async function boot() {
   addEventListener("popstate", route);
   document.addEventListener("click", onClick);
   await route();
+  // The catalogue's roots, asked for while the reader is still on the first
+  // screen, so the Models page has them when it is clicked.
+  openRoll().catch(() => {});
+  catalog().catch(() => {});
   // Every example the holo carries is replayed here, after first paint.
   const run = await kernel.acceptance();
   const status = $("#proof");
@@ -478,12 +482,30 @@ function onClick(event) {
     }, 1300);
   }
 }
+// Which turn of the router a page was drawn for, so a page whose data comes
+// back after the reader has moved on does not draw over where they went.
+let routing = 0;
+let shownPath = null;
 async function route() {
   const parts = path().replace(/\/+$/, "").split("/").filter(Boolean);
   const main = $("#main");
   let section = parts[0] ?? "";
   html.dataset.page = parts.length ? "page" : "landing";
   main.className = "";
+  // The page a click leaves is gone at once, and the header says where the
+  // reader now is: the last page's content must never sit under the next
+  // page's layout while its data is on the way.
+  routing += 1;
+  if (shownPath !== null && shownPath !== path()) main.innerHTML = "";
+  shownPath = path();
+  const mark = (now) => {
+    html.dataset.section = now;
+    for (const a of $$(".top-nav a")) {
+      if (a.dataset.section === now) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+  };
+  mark(section);
   try {
     if (!parts.length) await drawHome(main);
     else if (section === "models" && parts.length === 1) await drawModels(main);
@@ -497,11 +519,7 @@ async function route() {
   } catch (error) {
     main.innerHTML = `<section class="panel note-panel">${esc(error.message)}</section>`;
   }
-  html.dataset.section = section;
-  for (const a of $$(".top-nav a")) {
-    if (a.dataset.section === section) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  }
+  mark(section);
 }
 
 // ---------------------------------------------------------------- search
@@ -1051,16 +1069,7 @@ const card = (m) => `<a class="card" data-in href="${href(`models/${m.id}/`)}" t
 // catalog, its state in the URL.
 async function drawModels(main) {
   const s = screens.models;
-  const source = await openRoll();
-  // The addressed index is read either way. Without it the roll is the whole
-  // catalogue, and the roll does not know which source holds a release or
-  // whether this hub has checked one - so every row read as Unverified and
-  // the Source filter had nothing to filter on. It is one shard of a few
-  // hundred rows against the roll's three million, and it is the only place
-  // those answers exist.
-  const list = await catalog().catch(() => []);
-  const faces = await fetch(new URL("data/avatars/index.json", root)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  if (source) { listing.signed = false; listing.rows = source.total; listing.shards = 0; listing.rules = "roll"; }
+  const turn = routing;
   const st = readState();
   const order = {};
   main.innerHTML = `
@@ -1077,11 +1086,27 @@ async function drawModels(main) {
           ${sortControl(s.sorts, st.sort)}
         </div></div>
         <p class="note" id="partial" hidden></p>
-        <div class="grid" id="cards"></div>
+        <div class="grid" id="cards">${'<div class="card ghost" aria-hidden="true"></div>'.repeat(12)}</div>
         <nav class="pager" id="pager" aria-label="Pages"></nav>
       </section>
       <div class="sheet-footer" id="sheet-footer" hidden><button type="button" class="button primary" id="show"></button></div>
     </div>`;
+  // The page is on screen before any of its data is asked for; the three
+  // reads below do not depend on each other, so they are made together.
+  //
+  // The addressed index is read either way. Without it the roll is the whole
+  // catalogue, and the roll does not know which source holds a release or
+  // whether this hub has checked one - so every row read as Unverified and
+  // the Source filter had nothing to filter on. It is one shard of a few
+  // hundred rows against the roll's three million, and it is the only place
+  // those answers exist.
+  const [source, list, faces] = await Promise.all([
+    openRoll(),
+    catalog().catch(() => []),
+    fetch(new URL("data/avatars/index.json", root)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  ]);
+  if (turn !== routing) return;
+  if (source) { listing.signed = false; listing.rows = source.total; listing.shards = 0; listing.rules = "roll"; }
   $("#q").value = st.q;
   // Which of the interface's sorts and facets the roll can answer. The rest
   // are the index's: they come from a model's tags and its files, and the roll
@@ -1683,7 +1708,9 @@ let spacesData;
 async function drawSpaces(main) {
   const s = screens.spaces;
   spacesData ??= fetch(new URL("data/spaces.json", root)).then((r) => r.json());
+  const turn = routing;
   const { from, spaces } = await spacesData;
+  if (turn !== routing) return;
   main.innerHTML = `
     <section class="panel results page">
       <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
