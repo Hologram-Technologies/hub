@@ -35,6 +35,7 @@ model does not sanction.
 | ID | Level | Statement |
 | --- | --- | --- |
 | `HK-28` | `build` | The object store holds each object only under the SHA-256 of its bytes, every file a published Space is made of is in it, and the address the Buckets page offers as its example is one the store holds |
+| `HK-94` | `build` | A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files |
 
 ## containers
 

@@ -10,6 +10,7 @@ import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch 
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
 import { ICON, LOGO, art } from "./icons.mjs";
+import { skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
 import { isBlake3Label, isUorLabel, uorDigestHex, uorShardOf } from "./uorkey.mjs";
 
@@ -1707,6 +1708,8 @@ async function drawSpaces(main) {
 // bucket through from huggingface.co with `x-hub-source: huggingface`; the
 // page shows which of the two each answer was. Nothing here writes.
 const bucketApi = (path) => `${chrome.api}/api/buckets/${path}`;
+// The most files a bucket may hold and still be listed whole to find its skills.
+const SKILL_SCAN = 5000;
 const sourceOf = (r) => (r.headers.get("x-hub-source") === "huggingface" ? "huggingface" : "hub");
 const sourceTag = (s, source) => `<span class="pill source-${source}" title="${esc(s.sourceHints[source])}">${esc(s.sources[source])}</span>`;
 const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
@@ -1867,8 +1870,11 @@ async function drawBucket(main, ns, name, prefix) {
   main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs">${crumbs.join(" / ")}</h1>
       <button type="button" class="control square" data-copy="${esc(id)}" title="${esc(s.copyName)}" aria-label="${esc(s.copyName)}">${ICON.copy}</button><span id="bucket-source"></span>
       <label class="field compact search">${ICON.search}<input id="bucket-filter" spellcheck="false" autocomplete="off" placeholder="${esc(s.filter)}" aria-label="${esc(s.filter)}" /></label></div>
+    <section id="skill-card" class="panel skill-card" hidden></section>
     <div class="bucket-grid">
       <section class="panel bucket-files">
+        <div id="skill-tabs" class="browse-filter skill-tabs" role="group" hidden><button type="button" data-view="skills" aria-pressed="true">${esc(s.skills)}</button><button type="button" data-view="files" aria-pressed="false">${esc(s.filesLabel)}</button></div>
+        <div id="skill-list" class="browse-list skill-list" data-fit hidden></div>
         <div class="bucket-bar row"><span></span><span>${esc(s.name)}</span><span class="size">${esc(s.size)}</span><span class="when">${esc(s.updatedCol)}</span><span></span></div>
         <div id="bucket-tree" class="bucket-tree" data-fit>...</div>
       </section>
@@ -1881,8 +1887,16 @@ async function drawBucket(main, ns, name, prefix) {
   const tree = $("#bucket-tree");
   $("#bucket-filter").addEventListener("input", (event) => {
     const q = event.target.value.trim().toLowerCase();
-    for (const row of tree.querySelectorAll(".row")) row.hidden = !row.dataset.name.includes(q);
+    for (const row of main.querySelectorAll("#bucket-tree .row, #skill-list .browse-row")) row.hidden = !row.dataset.name.includes(q);
   });
+  const view = (which) => {
+    for (const b of $$("#skill-tabs [data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === which));
+    $("#skill-list").hidden = which !== "skills";
+    tree.hidden = which === "skills";
+    tree.previousElementSibling.hidden = which === "skills";
+    fit();
+  };
+  $("#skill-tabs").addEventListener("click", (event) => { const b = event.target.closest("[data-view]"); if (b) view(b.dataset.view); });
   try {
     const [info, r] = await Promise.all([
       fetch(bucketApi(encPath(id)), { signal: AbortSignal.timeout(30000) }),
@@ -1910,6 +1924,40 @@ async function drawBucket(main, ns, name, prefix) {
         <span class="acts"><a class="control square" href="${esc(url)}" download="${esc(leaf)}" title="${esc(s.download)}" aria-label="${esc(s.download)}">${ICON.down}</a>
         <button type="button" class="control square" data-copy="${esc(fetchLine(e.path, encPath(e.path)))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></span></div>`;
     }).join("") || `<p>${esc(fill(s.empty, { ns: id }))}</p>`;
+    // A folder that holds SKILL.md is a skill, named by that file's own front matter (HK-94).
+    const read = async (folder) => {
+      const r = await fetch(resolve(encPath(`${folder ? `${folder}/` : ""}SKILL.md`)), { signal: AbortSignal.timeout(30000) });
+      return r.ok ? skillOf(await r.text()) : null;
+    };
+    if (entries.some((e) => e.type === "file" && e.path.split("/").pop() === "SKILL.md")) {
+      const skill = await read(prefix).catch(() => null);
+      if (skill) {
+        const card = $("#skill-card");
+        card.hidden = false;
+        card.innerHTML = `<div><span class="skill-kind">${esc(s.skill)}</span><h2>${esc(skill.name)}</h2><p>${esc(skill.description)}</p></div>${copyLine(`hf://buckets/${id}/${prefix}`)}`;
+      }
+    }
+    // A bucket's skills come from its file listing alone. Only a bucket small enough to list whole is asked.
+    if ((b.totalFiles ?? 0) <= SKILL_SCAN) {
+      const all = await fetch(bucketApi(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}?recursive=true`), { signal: AbortSignal.timeout(30000) });
+      const folders = all.ok ? skillsIn(await all.json(), prefix) : [];
+      if (folders.length) {
+        const list = $("#skill-list");
+        list.innerHTML = folders.map((folder) => `<a class="browse-row" data-in data-name="${esc(folder.toLowerCase())}" data-skill="${esc(folder)}" href="${href(`buckets/${encPath(id)}/tree/${encPath(folder)}`)}">
+          ${ICON.file}<strong>${esc(folder.split("/").pop())}</strong><span class="meta"></span>${ICON.right}</a>`).join("");
+        $("#skill-tabs").hidden = false;
+        $("#skill-tabs [data-view=skills]").textContent = `${s.skills} ${folders.length}`;
+        view("skills");
+        for (const row of list.querySelectorAll("[data-skill]")) {
+          read(row.dataset.skill).then((skill) => {
+            if (!skill) return;
+            row.querySelector("strong").textContent = skill.name;
+            row.querySelector(".meta").textContent = skill.description;
+            row.dataset.name = `${row.dataset.name} ${skill.name} ${skill.description}`.toLowerCase();
+          }).catch(() => {});
+        }
+      }
+    }
   } catch {
     tree.innerHTML = `<p>${esc(s.failed)}</p>`;
   }

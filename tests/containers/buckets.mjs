@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { bucketsRoute, createContainers, relayHf } from "../../deploy/publish/containers.mjs";
+import { skillOf, skillsIn } from "../../web/skill.mjs";
 import { bucketRound, Refused } from "../../tools/buckets-round.mjs";
 import { carHeader, carSection, kappaOf } from "../../web/containers.mjs";
 import { putObject, writeBucket } from "../../web/kappa/kappa-bucket.mjs";
@@ -227,4 +228,24 @@ print(json.dumps(out))
   server?.close();
   await node.close();
 }
-console.log("HK-89, HK-90, HK-92, HK-93: passed");
+// HK-94: a skill is a folder that holds SKILL.md, named by that file's own front matter, and found from a listing alone.
+{
+  const listing = [
+    { type: "directory", path: "skills" },
+    { type: "file", path: "skills/plan/SKILL.md" },
+    { type: "file", path: "skills/plan/references/map.md" },
+    { type: "file", path: "skills/notes/README.md" },
+    { type: "file", path: "skills/deep/er/SKILL.md" },
+    { type: "directory", path: "skills/SKILL.md" },
+    { type: "file", path: "skills/plan/NOT-SKILL.md" },
+  ];
+  assert.deepEqual(skillsIn(listing), ["skills/plan", "skills/deep/er"], "the folders that hold SKILL.md, and no other");
+  assert.deepEqual(skillsIn([{ type: "file", path: "skills/plan/SKILL.md" }, { type: "file", path: "skills/plan/a/SKILL.md" }], "skills/plan"), ["skills/plan/a"], "a skill is not one of its own");
+  assert.deepEqual(skillOf('---\nname: plan\ndescription: "Plans work too large for one sitting."\nmetadata:\n  name: other\n---\n# Plan\n'), { name: "plan", description: "Plans work too large for one sitting." }, "the name and description are the front matter's own");
+  assert.deepEqual(skillOf("---\r\nname: plan\r\ndescription: >\r\n  Plans work\r\n  in steps.\r\nlicense: MIT\r\n---\r\n"), { name: "plan", description: "Plans work in steps." }, "a folded description is read whole");
+  assert.equal(skillOf("# Plan\nname: plan\n"), null, "a file without front matter declares no skill");
+  assert.equal(skillOf("---\ndescription: nameless\n---\n"), null, "front matter without a name declares no skill");
+  assert.equal(skillOf("text\n---\nname: late\n---\n"), null, "front matter is only at the head of the file");
+  ok("a skill is read from SKILL.md alone, and a bucket's skills from its listing");
+}
+console.log("HK-89, HK-90, HK-92, HK-93, HK-94: passed");

@@ -1016,6 +1016,13 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .browse-row .meta { grid-area: meta; }
 .browse-row > .i:last-child { grid-area: go; }
 
+.skill-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-4); margin-bottom: var(--space-4); padding: var(--space-4) var(--space-5); }
+.skill-card h2 { font-size: var(--text-xl); }
+.skill-card p { max-width: 60rem; color: var(--hh-text-dim); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.skill-kind { color: var(--hh-text-dim); font-family: var(--font-mono); font-size: var(--text-sm); }
+.skill-tabs { margin: var(--space-3); margin-left: var(--space-3); align-self: start; width: max-content; }
+.skill-list { padding: 0 var(--space-3) var(--space-3); grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); }
+.skill-list .meta { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 .bucket-lead { padding: var(--space-6) 0 var(--space-4); }
 .bucket-lead h1 { font-size: var(--text-2xl); }
 .bucket-lead .copy { margin-left: auto; }

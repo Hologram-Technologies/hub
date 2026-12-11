@@ -531,3 +531,9 @@ id = "HK-93"
 level = "build"
 suite = "containers"
 statement = "holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type"
+
+[[id]]
+id = "HK-94"
+level = "build"
+suite = "buckets"
+statement = "A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files"

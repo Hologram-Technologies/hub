@@ -131,3 +131,52 @@ fn buckets_hk_28() {
         "the example sha256:{hex} is not the manifest of any Space the store holds"
     );
 }
+
+/// `HK-94`: A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files
+#[test]
+fn buckets_hk_94() {
+    // The reader takes a skill from SKILL.md's own front matter, and a bucket's skills from its listing.
+    let reader = code("web/skill.mjs");
+    for (line, why) in [
+        (
+            "if (e.type !== \"file\" || !/(^|\\/)SKILL\\.md$/.test(e.path)) continue;",
+            "find a skill only by a file named SKILL.md",
+        ),
+        (
+            "const matter = /^\\uFEFF?---\\r?\\n([\\s\\S]*?)\\r?\\n---(\\r?\\n|$)/.exec(text);",
+            "read front matter only at the head of the file",
+        ),
+        (
+            "return name ? { name, description: field(matter[1], \"description\") } : null;",
+            "declare no skill without a name",
+        ),
+    ] {
+        assert!(reader.contains(line), "web/skill.mjs must {why}");
+    }
+    // The page shows what the reader returns, and asks nothing else what a skill is.
+    let page = code("web/hub.mjs");
+    for (line, why) in [
+        (
+            "return r.ok ? skillOf(await r.text()) : null;",
+            "name a skill from the bytes of its SKILL.md",
+        ),
+        (
+            "const folders = all.ok ? skillsIn(await all.json(), prefix) : [];",
+            "list a bucket's skills from its file listing",
+        ),
+    ] {
+        assert!(page.contains(line), "web/hub.mjs must {why}");
+    }
+    // The behaviour itself is exercised on every change.
+    let test = code("tests/containers/buckets.mjs");
+    assert!(
+        test.contains("\"front matter without a name declares no skill\"")
+            && test.contains("\"the folders that hold SKILL.md, and no other\""),
+        "tests/containers/buckets.mjs must exercise the reader"
+    );
+    assert!(
+        code(".github/workflows/runner.yml")
+            .contains("run: node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\""),
+        "runner.yml must run the bucket test on every change"
+    );
+}

@@ -9,3 +9,10 @@ Feature: buckets
     Then every object is filed under the SHA-256 its builder computes from its bytes, and under no other name
     And the store is built from every file of the assembled Spaces, after they are assembled, and Caddy answers the page's path from it
     And the example address the Buckets screen offers is the SHA-256 of a Space manifest this repository carries
+
+  @HK-94 @build
+  Scenario: A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files
+    Given a bucket listing with folders that hold SKILL.md and folders that do not, and SKILL.md files with front matter, without it, and without a name
+    When the bucket page reads them
+    Then each folder holding SKILL.md is listed as a skill once, and shown by the name and description its own front matter gives
+    And a file without front matter, or with front matter that names nothing, declares no skill and its folder is shown as plain files

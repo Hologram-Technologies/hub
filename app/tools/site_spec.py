@@ -287,6 +287,8 @@ SCREENS = {
                     ["wasabi", "Wasabi"], ["digitalocean", "DigitalOcean"], ["hetzner", "Hetzner"], ["minio", "MinIO"]],
         "soon": "Soon",
         "browse": "Public buckets",
+        "skills": "Skills",
+        "skill": "Skill",
         "filterBy": "Filter by source",
         "allSources": "All",
         "noMatch": "No public bucket matches \u201c{q}\u201d. Press Enter to open it by name.",
