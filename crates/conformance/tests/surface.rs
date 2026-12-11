@@ -431,3 +431,90 @@ fn surface_hk_53() {
         );
     }
 }
+
+/// `HK-106`: The registry routes an Ollama or llama.cpp client asks Hugging Face for a GGUF model, the manifest for a tag and a blob by its SHA-256, are answered at Hugging Face's own paths with its own answer for that client, so a client pointed at the hub pulls the model it would pull from Hugging Face; any other method there is refused as Hugging Face refuses a client with no token
+#[test]
+fn surface_hk_106() {
+    // The kernel's surface names both routes at Hugging Face's own paths, and the route decision relays exactly the
+    // methods a pull uses: any other method there falls to the default, which HK-32 proves is the refusal.
+    let declared = declared();
+    let (route, default) = route();
+    assert_eq!(default, REFUSED);
+    const RELAY: usize = 3;
+    for (method, path) in [
+        ("GET", "/v2/{namespace}/{repo}/manifests/{tag}"),
+        ("GET", "/v2/{namespace}/{repo}/blobs/{digest}"),
+        ("HEAD", "/v2/{namespace}/{repo}/blobs/{digest}"),
+    ] {
+        let case = declared
+            .get(&(method.to_string(), path.to_string()))
+            .unwrap_or_else(|| panic!("the hub's surface must name {method} {path}"));
+        assert_eq!(
+            route.get(case).copied().unwrap_or(default),
+            RELAY,
+            "{method} {path} must be answered with Hugging Face's own answer"
+        );
+    }
+    for (method, path) in [
+        ("POST", "/v2/{namespace}/{repo}/manifests/{tag}"),
+        ("HEAD", "/v2/{namespace}/{repo}/manifests/{tag}"),
+        ("POST", "/v2/{namespace}/{repo}/blobs/{digest}"),
+    ] {
+        assert!(
+            !declared.contains_key(&(method.to_string(), path.to_string())),
+            "the surface must not answer {method} {path}"
+        );
+    }
+    // The edge passes on what Hugging Face shapes its answer by, and returns a blob as the bytes it arrived in.
+    let edge = read("edge/edge.mjs");
+    for (needed, why) in [
+        (
+            r#"for (const h of ["user-agent", "range"]) if (request.headers.get(h)) init.headers[h] = request.headers.get(h);"#,
+            "send the client's name and the range it asked for upstream",
+        ),
+        (
+            r#"return new Response(request.method === "HEAD" ? null : await r.arrayBuffer(), { status: r.status, headers });"#,
+            "return a registry answer as the bytes it arrived in",
+        ),
+    ] {
+        assert!(edge.contains(needed), "edge/edge.mjs must {why}");
+    }
+    let bytes = edge.find("await r.arrayBuffer()").unwrap();
+    let text = edge.find("let body = await r.text();").unwrap();
+    assert!(
+        bytes < text,
+        "a registry answer must return before the answer is read as text"
+    );
+    // The route record sends both to the edge, and nothing else under /v2/.
+    let routes = read("deploy/caddy/holohub.io.caddy");
+    let matcher = routes
+        .find(r"@registry path_regexp registry ^/v2/[^/]+/[^/]+/(manifests|blobs)/[^/]+$")
+        .expect("the route record must name the registry routes, and only those");
+    assert!(
+        routes[matcher..]
+            .split("\n\t}")
+            .next()
+            .unwrap()
+            .contains("reverse_proxy hub-edge:8787"),
+        "the route record must send the registry routes to the edge"
+    );
+    // The edge's own run of it is a step of the edge workflow, not skipped and not allowed to fail.
+    let workflow = read(".github/workflows/edge.yml");
+    let step = workflow
+        .find("run: node tests/edge/registry.mjs http://127.0.0.1:8790/app.holo")
+        .expect(
+            "the edge workflow must run tests/edge/registry.mjs against this revision's kernel",
+        );
+    let before = &workflow[workflow[..step].rfind("- name:").unwrap()..step];
+    assert!(
+        !before.contains("continue-on-error") && !before.contains("if:"),
+        "the registry step must not be skippable"
+    );
+    let test = read("tests/edge/registry.mjs");
+    assert!(
+        test.contains("process.exit(1)")
+            && !test.contains(".skip")
+            && test.contains("sha256(a) === sha256(b)"),
+        "tests/edge/registry.mjs must compare bytes with huggingface.co's and fail on a difference"
+    );
+}

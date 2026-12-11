@@ -164,6 +164,7 @@ model does not sanction.
 | `HK-31` | `build` | Every read operation Hugging Face answers a client with no token, for models, datasets and Spaces, is one the hub answers at Hugging Face's own path and in its terms, and none of them is refused |
 | `HK-32` | `build` | Every request the hub does not answer as a read is refused as Hugging Face refuses a client with no token: 401 with a Bearer challenge |
 | `HK-53` | `build` | The edge reads the signed index root again when a record does not match the root it holds, so a deploy never leaves a model refused, and bytes no signed root names are still refused |
+| `HK-106` | `build` | The registry routes an Ollama or llama.cpp client asks Hugging Face for a GGUF model, the manifest for a tag and a blob by its SHA-256, are answered at Hugging Face's own paths with its own answer for that client, so a client pointed at the hub pulls the model it would pull from Hugging Face; any other method there is refused as Hugging Face refuses a client with no token |
 
 ## verify
 

@@ -21,3 +21,12 @@ Feature: surface
     When a client asks for a model whose record the deploy changed
     Then the edge reads the root again, checks it as it did at start, and answers from the new record
     And a record whose bytes no root names is still refused, and the refusal is not remembered
+
+  @HK-106 @build
+  Scenario: The registry routes an Ollama or llama.cpp client asks Hugging Face for a GGUF model, the manifest for a tag and a blob by its SHA-256, are answered at Hugging Face's own paths with its own answer for that client, so a client pointed at the hub pulls the model it would pull from Hugging Face; any other method there is refused as Hugging Face refuses a client with no token
+    Given the edge running this revision's kernel, huggingface.co, and a GGUF repository both answer for
+    When the manifest for a tag is asked for as Ollama and as llama.cpp, then each blob the manifest names
+    Then each client's manifest is huggingface.co's byte for byte, and llama.cpp's names the file while Ollama's does not
+    And every blob that is bytes hashes to the SHA-256 it was asked by, and a range of one is answered as huggingface.co answers it
+    And the model's blob is a redirect to the resolve route on the same origin, whose answer is the kernel's file decision for the same SHA-256
+    And an upload, a write, a delete and a catalogue listing there are refused as Hugging Face refuses a client with no token
