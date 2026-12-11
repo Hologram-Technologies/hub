@@ -331,6 +331,93 @@ fn containers_hk_87() {
     runs_on_every_change("node tests/containers/index.mjs");
 }
 
+/// `HK-89`: holohub.io keeps a κ bucket version only when the hub's own buckets workflow signed it: the round names the bucket and version, every block the version reaches is in the round and hashes to its CID, each block is pinned alone, and a bucket never goes back to a version signed earlier
+#[test]
+fn containers_hk_89() {
+    holds(
+        "tools/buckets-round.mjs",
+        &[
+            (
+                "if (cidOfBlock(block) !== cid) refuse(",
+                "refuse a CAR block that is not its CID",
+            ),
+            (
+                "if (extra.length) refuse(",
+                "refuse a CAR carrying blocks the version does not reach",
+            ),
+            (
+                "digest(\"hex\") !== entry.sha256) refuse(",
+                "read every object and check its SHA-256",
+            ),
+        ],
+    );
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "if (job.workflow === \"containers\" && round.buckets.length) refuse(",
+                "keep buckets only from the buckets workflow",
+            ),
+            (
+                "if (!was || job.signedAt > was.signedAt) now.buckets[b.bucket]",
+                "never take a bucket back to a version signed earlier",
+            ),
+        ],
+    );
+    holds(
+        "deploy/publish/publish.mjs",
+        &[(
+            "identity: policy.bucketsIdentity, predicateType: policy.bucketsPredicateType",
+            "check a bucket statement against the buckets workflow the model pins",
+        )],
+    );
+    holds(
+        "deploy/publish/policy.json",
+        &[(
+            "\"bucketsIdentity\": \"https://github.com/Hologram-Technologies/hub/.github/workflows/buckets.yml@refs/heads/main\"",
+            "pin the hub's own buckets workflow as the only bucket signer",
+        )],
+    );
+    holds(
+        ".github/workflows/buckets.yml",
+        &[(
+            "node tools/buckets-round.mjs \"$RUNNER_TEMP/version.car\"",
+            "check the version before signing it",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}
+
+/// `HK-90`: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket missing from a namespace it keeps buckets in is RepoNotFound, and making, changing or deleting a bucket is refused
+#[test]
+fn containers_hk_90() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "const hf = openHf({ bucket, object, bucketsOf });",
+                "serve SI's Hugging Face bucket API unchanged",
+            ),
+            (
+                "const kept = (await containers.buckets())[id];",
+                "open only buckets it keeps",
+            ),
+            (
+                "const get = async (cid) => { const b = await containers.block(cid);",
+                "read buckets only from what the node holds",
+            ),
+        ],
+    );
+    holds(
+        "deploy/caddy/holohub.io.caddy",
+        &[(
+            "@buckets path_regexp buckets ^/(api/buckets(/.*)?|buckets/[^/]+/[^/]+/resolve/.+)$",
+            "route the Hugging Face bucket API to the publish service",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}
+
 /// `HK-91`: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
 #[test]
 fn containers_hk_91() {
@@ -371,5 +458,102 @@ fn containers_hk_91() {
             "cargo test --workspace --locked",
             "run hub-iroh's tests with the workspace in acceptance",
         )],
+    );
+}
+
+/// `HK-92`: holohub.io answers a bucket in any namespace it keeps no bucket in with Hugging Face's own answer, passed through unchanged and marked x-hub-source: huggingface, so the unchanged huggingface_hub client reaches every public bucket through one HF_ENDPOINT: no credential goes on and no cookie comes back, a page link is turned back to holohub.io, a file is Hugging Face's redirect to its own CDN, a namespace the hub keeps any bucket in is never asked of Hugging Face, and any write is refused here
+#[test]
+fn containers_hk_92() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "const ours = Object.keys(kept).some((id) => id.startsWith(`${n.ns}/`));",
+                "answer any namespace the hub keeps buckets in itself, never from Hugging Face",
+            ),
+            (
+                "const out = { \"x-hub-source\": \"huggingface\",",
+                "mark every passed-through answer as not checked here",
+            ),
+            (
+                "if (h === \"link\" && origin) v = v.split(upstream).join(origin);",
+                "turn a page link back to holohub.io",
+            ),
+            (
+                "const headers = { \"accept-encoding\": \"identity\", \"user-agent\": \"holohub.io\" };",
+                "send Hugging Face no credential the person sent",
+            ),
+            (
+                "res.writeHead(405,",
+                "refuse a write rather than pass it on",
+            ),
+        ],
+    );
+    holds(
+        "deploy/caddy/holohub.io.caddy",
+        &[(
+            "request_header -Authorization",
+            "drop the person's credential before the publish service",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}
+
+/// `HK-93`: holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type
+#[test]
+fn containers_hk_93() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "if (!readsBucket(req, url)) { refuseWrite(res); return true; }",
+                "refuse a write to a bucket it keeps before any route reads it",
+            ),
+            (
+                "if (!readsBucket(req, url)) { refuseWrite(res); return; }",
+                "refuse a write to a bucket it passes through, never sending it on",
+            ),
+            (
+                "res.writeHead(501, { \"content-type\": \"application/json\", \"x-error-code\": \"NotImplemented\" })",
+                "name a read it does not serve as NotImplemented",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/buckets.mjs",
+        &[(
+            "for (const [method, path, kind] of OPERATIONS) {",
+            "ask every published operation of both buckets",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}
+
+/// `HK-97`: A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does
+#[test]
+fn containers_hk_97() {
+    let server = read("deploy/publish/containers.mjs");
+    assert_eq!(
+        server.matches(", ANY_ORIGIN)").count(),
+        2,
+        "deploy/publish/containers.mjs must open exactly the block route and the iroh description"
+    );
+    assert!(
+        server.contains("b ? sendBytes(200, \"application/vnd.ipld.raw\", b, ANY_ORIGIN)"),
+        "deploy/publish/containers.mjs must let a page on any origin read a block"
+    );
+    let test = read("tests/containers/publish.mjs");
+    for line in [
+        "\"a block may be read from any origin\"",
+        "\"the node's state is not opened to other origins\"",
+    ] {
+        assert!(
+            test.contains(line),
+            "tests/containers/publish.mjs must assert {line}"
+        );
+    }
+    assert!(
+        read(".github/workflows/runner.yml").contains("run: node tests/containers/publish.mjs"),
+        "runner.yml must run the publish test on every change"
     );
 }

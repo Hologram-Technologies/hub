@@ -67,9 +67,45 @@ Feature: containers
     Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
     And every pin left out is said, and a build that cannot reach the pins indexes every record without one
 
+  @HK-89 @build
+  Scenario: holohub.io keeps a κ bucket version only when the hub's own buckets workflow signed it: the round names the bucket and version, every block the version reaches is in the round and hashes to its CID, each block is pinned alone, and a bucket never goes back to a version signed earlier
+    Given a bucket of three objects carried in a CAR, a node that is the hub's, and statements signed by each hub workflow
+    When the round is made from the CAR and the publisher is asked to keep it
+    Then the round holds exactly the blocks the version reaches, and a missing, extra or altered block or a wrong SHA-256 is refused
+    And the publisher keeps the bucket only from the buckets workflow, pins each block alone, and keeps the newest signed version
+
+  @HK-90 @build
+  Scenario: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket missing from a namespace it keeps buckets in is RepoNotFound, and making, changing or deleting a bucket is refused
+    Given the bucket kept at its newest signed version and the unchanged huggingface_hub client with HF_ENDPOINT pointed at the hub
+    When the client asks for the bucket's info, tree, paths-info, a file and a range of one, an absent bucket, and a new bucket
+    Then it gets every file and range byte-exact, BucketNotFoundError for the absent bucket, and a refusal for the new one
+    And a file whose block the node lost is never fetched from the network nor served whole
+
   @HK-91 @build
   Scenario: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
     Given a node that pins two hub blocks, a block whose bytes are not its CID, a block it does not hold and a CIDv0
     When the hub's iroh endpoint syncs from the node and a second endpoint asks it for each block by its CID's BLAKE3
     Then the two blocks are served byte-exact, and the forged block and the missing one are neither stored nor served
     And the publish service names the endpoint's id from its public file only, and never its key
+
+  @HK-92 @build
+  Scenario: holohub.io answers a bucket in any namespace it keeps no bucket in with Hugging Face's own answer, passed through unchanged and marked x-hub-source: huggingface, so the unchanged huggingface_hub client reaches every public bucket through one HF_ENDPOINT: no credential goes on and no cookie comes back, a page link is turned back to holohub.io, a file is Hugging Face's redirect to its own CDN, a namespace the hub keeps any bucket in is never asked of Hugging Face, and any write is refused here
+    Given a stand-in for huggingface.co holding a public bucket in a namespace the hub keeps no bucket in, its listing paged by a Link back to itself
+    When the unchanged huggingface_hub client, pointed at holohub.io by HF_ENDPOINT alone, reads that bucket's info, lists the namespace and reads a file, and a write and a file's HEAD are sent directly
+    Then the info, both pages of the listing and the file's bytes arrive, the next page is asked of holohub.io, and the file is Hugging Face's redirect
+    And every passed-through answer is marked x-hub-source: huggingface, carries no cookie, and no credential reached the stand-in
+    And a namespace the hub keeps buckets in is never asked of Hugging Face, and the write is refused with 405 and never passed on
+
+  @HK-93 @build
+  Scenario: holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type
+    Given a bucket the hub keeps, a bucket only Hugging Face holds, and the fifteen bucket operations Hugging Face publishes
+    When each operation is asked of holohub.io for each bucket
+    Then every read is served, and every write is refused with 405 MethodNotAllowed and never reaches Hugging Face
+    And a read the hub does not serve for a bucket it keeps is 501 NotImplemented, and for the other bucket is Hugging Face's own answer
+
+  @HK-97 @build
+  Scenario: A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does
+    Given the containers routes of a node that holds a block
+    When the block, the iroh endpoint's description and the bucket map are each read
+    Then the block and the description carry Access-Control-Allow-Origin for every origin
+    And the bucket map carries none

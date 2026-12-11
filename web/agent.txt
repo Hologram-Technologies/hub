@@ -19,6 +19,11 @@ Check what arrived against the hash the tree names:
   sha256sum <file>                       large files, against lfs.oid
   git hash-object --no-filters <file>    small files, against oid
 
+Storage buckets, the same way:
+
+  hf buckets ls huggingface
+  curl https://holohub.io/api/buckets/huggingface
+
 The same file from one named source, to compare two hosts:
 
   curl -L https://holohub.io/via/modelscope/openai-community/gpt2/resolve/main/config.json

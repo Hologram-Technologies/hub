@@ -22,4 +22,14 @@ export function blake3(bytes) {
   return Uint8Array.from(foldTable(cvs, hasher.parent));
 }
 
+/**
+ * SHA-256 of `bytes` as lowercase hex, synchronously, as kappa-bucket.mjs's putObject asks for it. Only the hub's
+ * Node tools write bucket objects, so it is Node's own SHA-256; a browser here only reads buckets and never calls it.
+ */
+const nodeCrypto = typeof process === "object" && process.versions?.node ? await import("node:crypto") : null;
+export function sha256HexSync(bytes) {
+  if (!nodeCrypto) throw new Error("hash.sha256: writing a bucket object is done by the hub's Node tools, not in a browser");
+  return nodeCrypto.createHash("sha256").update(bytes).digest("hex");
+}
+
 export { hasher };

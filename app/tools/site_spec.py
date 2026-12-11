@@ -47,8 +47,7 @@ ROUTE = {name: i for i, name in enumerate(ROUTES)}
 # because the hub has no accounts.
 NAV = [
     {"label": "Models", "icon": "grid", "route": "models"},
-    {"label": "Spaces", "icon": "cpu", "route": "spaces"},
-    {"label": "Buckets", "icon": "bucket", "route": "buckets"},
+    {"label": "Storage", "icon": "bucket", "route": "buckets"},
     {"label": "Docs", "icon": "file", "route": "docs"},
 ]
 
@@ -258,7 +257,7 @@ SCREENS = {
     # at home.
     "spaces": {
         "title": "Spaces",
-        "lead": "Spaces that run entirely in your browser, every file and every model weight named by its hash.",
+        "lead": "Apps that run entirely in your browser.",
         "sorts": [["featured", "Featured"], ["name", "Name"], ["smallest", "Smallest model"], ["largest", "Largest model"]],
         "open": "Open",
         "source": "View the source",
@@ -269,23 +268,73 @@ SCREENS = {
         "openBase": f"{API}/spaces/",
         "snapshot": "Copied from {source} on {date}. sha256 {hash}",
     },
+    # Storage at one address (owner, 2026-12-11): a drop-in for Hugging Face's Storage Buckets. One HF_ENDPOINT
+    # reaches the hub's κ buckets, checked block by block, and every public bucket on huggingface.co, passed through
+    # and labelled as such. Writing waits for Prism ID sign-in and the person's own storage.
     "buckets": {
         "title": "Buckets",
-        "lead": "A bucket is a named place for objects, each stored and fetched by its address. Reading any object, and checking it against its address yourself, needs nothing at all.",
-        "command": f"curl -s {API}/api/v1/objects/{EXAMPLE_OBJECT} | sha256sum",
-        "checkTitle": "Check an object",
-        "checkLead": "Paste an address. The page fetches the object, hashes it here with the address's own hash, and asks the kernel whether these are the addressed bytes.",
+        # The page's heading and lead in the plain words Hugging Face's own storage page uses, so nothing here has to
+        # be learned (owner, 2026-12-11). `title` stays the header's word for the section.
+        "heading": "Sovereign Storage",
+        "lead": "Storage for AI files. Works with the hf CLI and huggingface_hub, unchanged.",
+        "command": f"export HF_ENDPOINT={API}",
+        "openPlaceholder": "Search buckets, or open namespace/name",
+        "open": "Open",
+        "providers": "Storage providers",
+        "live": [["ipfs", "IPFS"], ["huggingface", "Hugging Face"]],
+        "planned": [["cloudflare", "Cloudflare R2"], ["backblaze", "Backblaze B2"], ["googlecloud", "Google Cloud"],
+                    ["wasabi", "Wasabi"], ["digitalocean", "DigitalOcean"], ["hetzner", "Hetzner"], ["minio", "MinIO"]],
+        "soon": "Soon",
+        "browse": "Public buckets",
+        "skills": "Skills",
+        "skill": "Skill",
+        "filterBy": "Filter by source",
+        "allSources": "All",
+        "noMatch": "No public bucket matches \u201c{q}\u201d. Press Enter to open it by name.",
+        "noneHere": "No public buckets from this source yet.",
+        "featured": ["hologram", "huggingface"],
+        "startTitle": "Use the hf CLI",
+        "start": ["hf buckets ls {ns}", "hf buckets cp hf://buckets/{id}/{path} .", "hf sync hf://buckets/{id} ./{name}"],
+        # One bucket's page, in the words Hugging Face's own bucket page uses, so a reader who knows one knows this.
+        "sync": "Sync this bucket",
+        # `hf buckets cp` and `hf sync` read through Xet, which the hub does not answer for a bucket it keeps
+        # (measured 2026-12-11: "Could not parse xet file data"), so such a bucket prints the command that works.
+        "fetch": "curl -LO {url}",
+        "name": "Name",
+        "size": "Size",
+        "updatedCol": "Updated",
+        "filter": "Go to file",
+        "totalSize": "Total size",
+        "filesLabel": "Files",
+        "lastUpdated": "Last updated",
+        "copyName": "Copy the bucket name",
+        "close": "Close",
+        "files": "{n} files",
+        "updated": "Updated {date}",
+        "empty": "No public buckets in {ns}.",
+        "missing": "No bucket {id}, here or on Hugging Face.",
+        "failed": "The bucket could not be read. Try again.",
+        "sources": {"hub": "Verified", "huggingface": "Hugging Face"},
+        "sourceHints": {
+            "hub": "Every byte is verified before it is served.",
+            "huggingface": "Served by Hugging Face.",
+        },
+        "download": "Download",
+        "copy": "Copy the command",
+        "objectCommand": f"curl -s {API}/api/v1/objects/{EXAMPLE_OBJECT} | sha256sum",
+        "checkTitle": "Verify a file",
+        "checkLead": "Paste a file's hash. The page downloads the file and checks that its bytes match.",
         "placeholder": "blake3:... or sha256:...",
         "example": EXAMPLE_OBJECT,
-        "exampleLabel": "Try a Space's manifest",
+        "exampleLabel": "Try an example",
         "check": "Check",
         "verdicts": {
-            "20": "These {size} are exactly the addressed object.",
-            "21": "The bytes received do not match the address. Do not use them.",
-            "0": "The object could not be fetched.",
-            "invalid": "An address is blake3: or sha256: followed by 64 hexadecimal digits.",
+            "20": "Verified: these {size} match the hash.",
+            "21": "The bytes do not match the hash. Do not use them.",
+            "0": "The file could not be fetched.",
+            "invalid": "A hash is blake3: or sha256: followed by 64 hexadecimal digits.",
         },
-        "docs": "How addresses work",
+        "docs": "How verification works",
         "docsRoute": ROUTE["docs"],
     },
     "chrome": {
@@ -309,7 +358,7 @@ SCREENS = {
         # taken from the head of the list below, so the order the panel draws
         # them in - Foundry's own - and the one the site opens on are two
         # decisions rather than one accident of position.
-        "wallpaper": "t7EL2iG3jMc",
+        "wallpaper": "Q1p7bh3SHj8",
         "wallpapers": [
             {"file": 'E0AHdsENmDg', "id": 'E0AHdsENmDg', "alt": 'The Milky Way in blue and violet',
 
@@ -370,12 +419,14 @@ SCREENS = {
         # answered in the page without a request. `web/browsekey.mjs` holds the
         # rule the builder files by and the page resolves by.
         "search": {
-            "placeholder": "Search models and Spaces",
+            "placeholder": "Search models, storage and skills",
             "label": "Search",
             "hint": "Ctrl K",
             "hintMac": "\u2318 K",
             "models": "Models",
             "spaces": "Spaces",
+            "storage": "Storage",
+            "skills": "Skills",
             # Said while the head of the catalogue is being fetched, and again
             # when a query is rare enough that the full index has to be read.
             "looking": "Looking\u2026",
@@ -388,6 +439,24 @@ SCREENS = {
             "select": "Select",
             "close": "esc",
         },
+        # The measures of a list page: one heading size, one row shape, one panel shape. The page sets each as a
+        # CSS property named --look-<key>, so a list is drawn from these and from nowhere else.
+        "look": [
+            ["title", "1.5rem"],
+            ["panel-radius", "0.75rem"],
+            ["panel-pad", "1rem"],
+            ["row-radius", "0.5rem"],
+            ["row-pad", "0.75rem 1rem"],
+            ["row-gap", "0.625rem"],
+            ["row-title", "0.9375rem"],
+            ["row-meta", "0.75rem"],
+            ["field", "2.5rem"],
+            ["tag", "0.625rem"],
+            ["count", "0.75rem"],
+            ["label", "0.875rem"],
+            ["tab", "0.75rem"],
+            ["section", "1.25rem"],
+        ],
         "proof": "Proved by Lean",
         "proofDetail": "{passed} of {total} examples hold",
         "proofHref": "app/",
@@ -398,6 +467,13 @@ SCREENS = {
         "headline": ["The Open Platform", "for Sovereign AI"],
         "lead": "Discover, use and share",
         "accent": "self-verifying",
+        # What the word means, shown when a reader rests on it: why it matters, how it works, what follows.
+        "accentNote": {
+            "title": "Trust the file, not the host.",
+            "body": "Everything is an object, addressed by its own self-verifying attributes: a hash of its bytes. Your device can check any copy, from any source, without trusting who served it.",
+            "credit": "Built on research by the UOR Foundation",
+            "links": [["uor.foundation", "https://uor.foundation"], ["GitHub", "https://github.com/UOR-Foundation"]],
+        },
         "tail": "models, skills and artifacts.",
         "cta": "Browse {count} models",
         "ctaRoute": ROUTE["models"],
@@ -428,6 +504,11 @@ SCREENS = {
             "",
             "  sha256sum <file>                       large files, against lfs.oid",
             "  git hash-object --no-filters <file>    small files, against oid",
+            "",
+            "Storage buckets, the same way:",
+            "",
+            "  hf buckets ls huggingface",
+            f"  curl {API}/api/buckets/huggingface",
             "",
             "The same file from one named source, to compare two hosts:",
             "",
@@ -613,6 +694,8 @@ SCREENS = {
                 # The containers sweep signs its rounds from its own workflow, so a run of hours never holds the site's.
                 "containersIdentity": "https://github.com/Hologram-Technologies/hub/.github/workflows/containers.yml@refs/heads/main",
                 "containersPredicateType": "https://hologram.foundation/hub/containers/v1",
+                "bucketsIdentity": "https://github.com/Hologram-Technologies/hub/.github/workflows/buckets.yml@refs/heads/main",
+                "bucketsPredicateType": "https://hologram.foundation/hub/buckets/v1",
                 "fulcioIntermediate": "MIICGjCCAaGgAwIBAgIUALnViVfnU0brJasmRkHrn/UnfaQwCgYIKoZIzj0EAwMwKjEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MREwDwYDVQQDEwhzaWdzdG9yZTAeFw0yMjA0MTMyMDA2MTVaFw0zMTEwMDUxMzU2NThaMDcxFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEeMBwGA1UEAxMVc2lnc3RvcmUtaW50ZXJtZWRpYXRlMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE8RVS/ysH+NOvuDZyPIZtilgUF9NlarYpAd9HP1vBBH1U5CV77LSS7s0ZiH4nE7Hv7ptS6LvvR/STk798LVgMzLlJ4HeIfF3tHSaexLcYpSASr1kS0N/RgBJz/9jWCiXno3sweTAOBgNVHQ8BAf8EBAMCAQYwEwYDVR0lBAwwCgYIKwYBBQUHAwMwEgYDVR0TAQH/BAgwBgEB/wIBADAdBgNVHQ4EFgQU39Ppz1YkEZb5qNjpKFWixi4YZD8wHwYDVR0jBBgwFoAUWMAeX5FFpWapesyQoZMi0CrFxfowCgYIKoZIzj0EAwMDZwAwZAIwPCsQK4DYiZYDPIaDi5HFKnfxXx6ASSVmERfsynYBiX2X6SJRnZU84/9DZdnFvvxmAjBOt6QpBlc4J/0DxvkTCqpclvziL6BCCPnjdlIB3Pu3BxsPmygUY7Ii2zbdCdliiow=",
                 "rekorKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2G2Y+2tabdTV5BcGiBIx0a9fAFwrkBbmLSGtks4L3qX6yYY0zufBnhC8Ur/iy55GhWP/9A/bY2LhC30M9+RYtw==",
                 "rekorLogId": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
@@ -681,8 +764,8 @@ SCREENS = {
         },
     },
     "docs": {
-        "title": "The Hugging Face dialect",
-        "lead": "Set HF_ENDPOINT to a hub and every Hugging Face tool talks to it unchanged. These are the routes it answers, and every answer the hub's kernel can give, with the status and error code a tool receives. Both tables are served by the proved kernel itself.",
+        "title": "Docs",
+        "lead": "Set HF_ENDPOINT to the hub and every Hugging Face tool works unchanged. Below: how to start, how files are checked, and every route and answer.",
         "command": f"export HF_ENDPOINT={API}",
         "endpointsTitle": "Routes",
         "endpoints": [list(e) for e in ENDPOINTS],

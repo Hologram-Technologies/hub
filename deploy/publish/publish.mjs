@@ -208,16 +208,23 @@ async function main() {
     verify: (bundle, bytes) => verifyBundle(bundle, bytes, { ...policy, predicateType: policy.sitePredicateType }),
     freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
   });
-  const send = (res, code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body) + "\n");
-  const sendBytes = (res, code, type, bytes) => res.writeHead(code, { "content-type": type, "content-length": bytes.length }).end(bytes);
-  // The containers sweep's rounds (deploy/publish/containers.mjs, HK-85, HK-86), signed by its own workflow.
-  const { containersRoute, createContainers } = await import("./containers.mjs");
+  const send = (res, code, body, more = {}) => res.writeHead(code, { "content-type": "application/json", ...more }).end(JSON.stringify(body) + "\n");
+  const sendBytes = (res, code, type, bytes, more = {}) => res.writeHead(code, { "content-type": type, "content-length": bytes.length, ...more }).end(bytes);
+  // The containers sweep's rounds (deploy/publish/containers.mjs, HK-85, HK-86) and κ bucket versions (HK-89, HK-90),
+  // each signed by its own workflow of the hub's: a statement holds only if one of the two signed it.
+  const { bucketsRoute, containersRoute, createContainers } = await import("./containers.mjs");
+  const signedBy = async (bundle, bytes) => {
+    const made = await verifyBundle(bundle, bytes, { ...policy, identity: policy.containersIdentity, predicateType: policy.containersPredicateType });
+    if (made.identity === true && made.predicate === true) return { ...made, workflow: "containers" };
+    return { ...(await verifyBundle(bundle, bytes, { ...policy, identity: policy.bucketsIdentity, predicateType: policy.bucketsPredicateType })), workflow: "buckets" };
+  };
   const containers = createContainers({
     api: process.env.IPFS_API ?? "http://hub-ipfs:5001",
     statePath: process.env.CONTAINERS ?? "/state/containers.json",
-    verify: (bundle, bytes) => verifyBundle(bundle, bytes, { ...policy, identity: policy.containersIdentity, predicateType: policy.containersPredicateType }),
+    verify: signedBy,
     freeMB: async () => { const s = await statfs(DISK); return (s.bavail * s.bsize) / MB; },
   });
+  const buckets = bucketsRoute(containers);
   // The ledger of claims and signed releases (deploy/publish/ledger.mjs, HK-71).
   const { ACCOUNTS, createLedger, huggingFaceLists, ledgerRoute, registryRevoked } = await import("./ledger.mjs");
   const { blake3Stream } = await import("../../tools/blake3.mjs");
@@ -251,7 +258,8 @@ async function main() {
         return send(res, code, answer);
       }
       if (await ledgerRoute(ledger, req, (code, body) => send(res, code, body))) return;
-      if (await containersRoute(containers, req, (code, body) => send(res, code, body), (code, type, bytes) => sendBytes(res, code, type, bytes))) return;
+      if (await buckets(req, res)) return;
+      if (await containersRoute(containers, req, (code, body, more) => send(res, code, body, more), (code, type, bytes, more) => sendBytes(res, code, type, bytes, more))) return;
       send(res, 404, { status: "unknown" });
     } catch (error) {
       send(res, error instanceof Refused ? 403 : 400, { status: "refused", reason: error instanceof Refused ? error.message : "the request is not {statement, bundle}" });
