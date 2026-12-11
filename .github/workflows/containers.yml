@@ -1,0 +1,112 @@
+# The containers sweep (HK-77, HK-84, HK-85): one round every six hours.
+#
+# A round packs the descriptor and block lists of the signed index's revisions that holohub.io does not pin yet, most
+# downloaded first, reading every byte from Hugging Face once to name it. It keeps none of the weights: a reader gets
+# them as range reads from any host, and the lists check every block. The round goes to an IPFS node of this job's own,
+# is signed by this workflow, and holohub.io's publish service fetches, checks and pins each block
+# (deploy/publish/containers.mjs).
+#
+# Its own workflow, not a job of pages.yml: a round runs for hours, and pages.yml's runs queue behind each other.
+name: containers
+
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      budget:
+        description: "Bytes of weights one round may read"
+        required: false
+        default: "1500000000000"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: containers
+  cancel-in-progress: false
+
+jobs:
+  round:
+    name: pack and pin one round of block lists
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      KUBO: ipfs/kubo@sha256:b293923d66e490e70ced64df42ea7a6cf7eac2740e3fb29101df18070fa7be48
+      PEER: /ip4/217.216.66.62/tcp/4001/p2p/12D3KooWHENSS9siRvEJmdtyVdtNqn8C8oXD8re4XBpihLVsNmwB
+      BUDGET: ${{ inputs.budget || '1500000000000' }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Plan the round against the signed index and what holohub.io already pins
+        id: plan
+        shell: bash
+        # What is pinned is read from the service that pins it. A wrong answer could only leave a repository for a
+        # later round or pack one twice; what a reader trusts is each block's CID and the signed index.
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/round"
+          curl -fsS https://holohub.io/_hologram/containers \
+            | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>process.stdout.write(JSON.stringify(Object.values(JSON.parse(s)))))' \
+            > "$RUNNER_TEMP/done.json"
+          node tools/containers-sweep.mjs plan https://holohub.io/app/app.holo https://holohub.io/data/index/ "$BUDGET" "$RUNNER_TEMP/plan.json" --done "$RUNNER_TEMP/done.json"
+      - name: Pack the round's descriptors and block lists from Hugging Face
+        shell: bash
+        # Packing stops starting repositories after 240 minutes, so the round always has time left to be pinned.
+        run: |
+          set -euo pipefail
+          node tools/containers-sweep.mjs run "$RUNNER_TEMP/plan.json" "$RUNNER_TEMP/round" --lists-only --hub https://huggingface.co --minutes 240
+          node -e 'const r=require(process.argv[1]);const s=require(process.argv[2]);console.log(`round: ${r.pins.length} revisions, ${r.blocks.length} blocks; ${s.length} left for later or refused`)' \
+            "$RUNNER_TEMP/round/round.json" "$RUNNER_TEMP/round/skipped.json"
+          {
+            echo "### Containers round"
+            echo
+            echo "| Left out | Count |"
+            echo "| --- | --- |"
+            node -e 'const s=require(process.argv[1]);const n={};for(const x of s)n[x.code]=(n[x.code]??0)+1;for(const[k,v]of Object.entries(n))console.log(`| ${k} | ${v} |`)' "$RUNNER_TEMP/round/skipped.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+          packed=$(node -e 'console.log(require(process.argv[1]).pins.length)' "$RUNNER_TEMP/round/round.json")
+          echo "packed=$packed" >> "$GITHUB_ENV"
+      - name: Add the round and its blocks to an IPFS node of this job's own
+        if: env.packed != '0'
+        shell: bash
+        # As pages.yml starts its node: as root inside the container, readiness read from the daemon's log.
+        run: |
+          set -euo pipefail
+          docker run -d --name ipfs --user 0:0 --entrypoint sh -v "$RUNNER_TEMP/round:/round:ro" "$KUBO" -c 'ipfs init --profile=server >/dev/null && exec ipfs daemon' >/dev/null
+          for _ in $(seq 1 120); do docker logs ipfs 2>&1 | grep -q "Daemon is ready" && break; sleep 1; done
+          docker logs ipfs 2>&1 | grep -q "Daemon is ready" || { docker logs ipfs 2>&1 | tail -20; exit 1; }
+          # Each block is put under the CID the packer named it by, and the node must name it the same.
+          docker exec ipfs sh -c 'cd /round/blocks && for cid in *; do got=$(ipfs block put --cid-codec=dag-cbor --mhtype=blake3 < "$cid"); [ "$got" = "$cid" ] || { echo "block put named $cid $got"; exit 1; }; done'
+          round=$(docker exec ipfs ipfs add -Q --cid-version=1 --raw-leaves=true /round/round.json)
+          sha=$(sha256sum < "$RUNNER_TEMP/round/round.json" | cut -c1-64)
+          printf '{"format":"hologram.hub.containers-statement/1","round":"%s","sha256":"%s","revision":"%s"}\n' \
+            "$round" "$sha" "$GITHUB_SHA" > "$RUNNER_TEMP/statement.json"
+          docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
+          for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
+          echo "round: /ipfs/$round"
+      - name: Sign the round statement as this repository's containers workflow
+        if: env.packed != '0'
+        id: sig
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/statement.json
+          predicate-type: https://hologram.foundation/hub/containers/v1
+          predicate: '{"tool":"tools/containers-sweep.mjs --lists-only","round":"hologram.hub.containers-round/1"}'
+          show-summary: false
+      - name: Ask holohub.io to pin the round, and wait for its answer
+        if: env.packed != '0'
+        shell: bash
+        env:
+          BUNDLE: ${{ steps.sig.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          ( while true; do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 || true; sleep 20; done ) &
+          node tools/containers-publish.mjs "$RUNNER_TEMP/statement.json" "$BUNDLE" https://holohub.io/_hologram/containers --hours 1.5
