@@ -528,3 +528,32 @@ fn containers_hk_93() {
     );
     runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
 }
+
+/// `HK-97`: A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does
+#[test]
+fn containers_hk_97() {
+    let server = read("deploy/publish/containers.mjs");
+    assert_eq!(
+        server.matches(", ANY_ORIGIN)").count(),
+        2,
+        "deploy/publish/containers.mjs must open exactly the block route and the iroh description"
+    );
+    assert!(
+        server.contains("b ? sendBytes(200, \"application/vnd.ipld.raw\", b, ANY_ORIGIN)"),
+        "deploy/publish/containers.mjs must let a page on any origin read a block"
+    );
+    let test = read("tests/containers/publish.mjs");
+    for line in [
+        "\"a block may be read from any origin\"",
+        "\"the node's state is not opened to other origins\"",
+    ] {
+        assert!(
+            test.contains(line),
+            "tests/containers/publish.mjs must assert {line}"
+        );
+    }
+    assert!(
+        read(".github/workflows/runner.yml").contains("run: node tests/containers/publish.mjs"),
+        "runner.yml must run the publish test on every change"
+    );
+}

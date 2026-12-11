@@ -549,3 +549,9 @@ id = "HK-96"
 level = "build"
 suite = "buckets"
 statement = "A read of a file in a bucket the hub keeps that names the ETag the reader already holds is answered 304 with no body and without reading a block; a read that names any other ETag is answered with the file"
+
+[[id]]
+id = "HK-97"
+level = "build"
+suite = "containers"
+statement = "A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does"

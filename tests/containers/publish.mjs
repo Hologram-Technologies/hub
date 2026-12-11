@@ -111,8 +111,8 @@ try {
   ok("a block, alone or in a CAR, comes only from what the node holds; any other CID is not fetched");
 
   const server = createServer(async (req, res) => {
-    const send = (code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body));
-    const sendBytes = (code, type, b) => res.writeHead(code, { "content-type": type }).end(b);
+    const send = (code, body, more = {}) => res.writeHead(code, { "content-type": "application/json", ...more }).end(JSON.stringify(body));
+    const sendBytes = (code, type, b, more = {}) => res.writeHead(code, { "content-type": type, ...more }).end(b);
     if (!(await containersRoute(containers, req, send, sendBytes, { irohAbout: join(dir, "iroh.json") }))) send(404, {});
   });
   await new Promise((d) => server.listen(0, "127.0.0.1", d));
@@ -121,6 +121,9 @@ try {
     const one = await fetch(`${base}/ipfs/${packed.revision}?format=raw`);
     assert.equal(one.status, 200); assert.deepEqual(new Uint8Array(await one.arrayBuffer()), blocks.get(packed.revision));
     assert.equal((await fetch(`${base}/ipfs/${stranger}?format=raw`)).status, 404);
+    // HK-97: a block and the endpoint's description are open to a page on any origin; no other route is.
+    assert.equal(one.headers.get("access-control-allow-origin"), "*", "a block may be read from any origin");
+    assert.equal((await fetch(`${base}/buckets`)).headers.get("access-control-allow-origin"), null, "the node's state is not opened to other origins");
     const viaCar = await fetch(`${base}/_car`, { method: "POST", body: JSON.stringify([packed.revision]) });
     assert.deepEqual([...new Map(carBlocks(new Uint8Array(await viaCar.arrayBuffer()))).keys()], [packed.revision]);
     assert.deepEqual(await (await fetch(base)).json(), await containers.pins());

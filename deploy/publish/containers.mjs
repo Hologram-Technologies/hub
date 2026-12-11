@@ -181,6 +181,10 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
 }
 
 // The routes, for deploy/publish/publish.mjs's server. Answers true when the request was one of them.
+// A block proves itself by its CID and the endpoint's description is public, so a page on any origin may read both
+// (HK-97). Nothing else here is opened: the other routes change or report the node's state.
+const ANY_ORIGIN = { "access-control-allow-origin": "*" };
+
 export async function containersRoute(containers, req, send, sendBytes, { irohAbout = process.env.IROH_ABOUT ?? "/iroh/iroh.json" } = {}) {
   const url = new URL(req.url, "http://x"), path = url.pathname.replace(/\/$/, "");
   if (!path.startsWith("/_hologram/containers")) return false;
@@ -193,7 +197,7 @@ export async function containersRoute(containers, req, send, sendBytes, { irohAb
     try {
       const about = JSON.parse(await readFile(irohAbout, "utf8"));
       if (!/^[0-9a-f]{64}$/.test(about?.endpoint ?? "")) throw new Error("no endpoint id");
-      send(200, { endpoint: about.endpoint, alpn: about.alpn, hash: "the BLAKE3 digest of the block's CID" });
+      send(200, { endpoint: about.endpoint, alpn: about.alpn, hash: "the BLAKE3 digest of the block's CID" }, ANY_ORIGIN);
     } catch { send(404, { status: "no iroh endpoint runs" }); }
     return true;
   }
@@ -204,7 +208,7 @@ export async function containersRoute(containers, req, send, sendBytes, { irohAb
   }
   if (req.method === "GET" && rest.startsWith("/ipfs/")) {
     const b = await containers.block(rest.slice("/ipfs/".length));
-    b ? sendBytes(200, "application/vnd.ipld.raw", b) : send(404, { status: "not held" });
+    b ? sendBytes(200, "application/vnd.ipld.raw", b, ANY_ORIGIN) : send(404, { status: "not held" });
     return true;
   }
   if (req.method === "POST" && (rest === "/_car" || rest === "")) {
