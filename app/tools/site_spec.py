@@ -47,8 +47,8 @@ ROUTE = {name: i for i, name in enumerate(ROUTES)}
 # because the hub has no accounts.
 NAV = [
     {"label": "Models", "icon": "grid", "route": "models"},
-    {"label": "Spaces", "icon": "cpu", "route": "spaces"},
     {"label": "Storage", "icon": "bucket", "route": "buckets"},
+    {"label": "Spaces", "icon": "cpu", "route": "spaces"},
     {"label": "Docs", "icon": "file", "route": "docs"},
 ]
 
