@@ -68,6 +68,11 @@ app:
         fi
         ;;
     esac
+    # The workspace's build outputs are a cache the proof never reads. In CI, `test` and `lint` have just built iroh's
+    # tree (crates/hub-iroh, HK-91) on the runner disk the proof's browser build needs, which left it no room on main
+    # ("No space left on device", 2026-12-11). Freeing them first keeps every check. Only a throwaway runner, which the
+    # workflows mark with PRISMPM_EPHEMERAL_HOME, frees them; a local run keeps its cache.
+    if [[ "${PRISMPM_EPHEMERAL_HOME:-}" == 1 ]]; then cargo clean; fi
     prismpm --project app verify | tee .prism-proof.log
     mkdir -p .prism-proof
     sed -n 's/^verified attestation: \([0-9a-f]\{64\}\)$/\1/p' .prism-proof.log > .prism-proof/attestation
