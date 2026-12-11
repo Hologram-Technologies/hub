@@ -57,6 +57,7 @@ model does not sanction.
 | `HK-91` | `build` | holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served |
 | `HK-92` | `build` | holohub.io answers a bucket in any namespace it keeps no bucket in with Hugging Face's own answer, passed through unchanged and marked x-hub-source: huggingface, so the unchanged huggingface_hub client reaches every public bucket through one HF_ENDPOINT: no credential goes on and no cookie comes back, a page link is turned back to holohub.io, a file is Hugging Face's redirect to its own CDN, a namespace the hub keeps any bucket in is never asked of Hugging Face, and any write is refused here |
 | `HK-93` | `build` | holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type |
+| `HK-97` | `build` | A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does |
 
 ## index
 

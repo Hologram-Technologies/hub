@@ -102,3 +102,10 @@ Feature: containers
     When each operation is asked of holohub.io for each bucket
     Then every read is served, and every write is refused with 405 MethodNotAllowed and never reaches Hugging Face
     And a read the hub does not serve for a bucket it keeps is 501 NotImplemented, and for the other bucket is Hugging Face's own answer
+
+  @HK-97 @build
+  Scenario: A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does
+    Given the containers routes of a node that holds a block
+    When the block, the iroh endpoint's description and the bucket map are each read
+    Then the block and the description carry Access-Control-Allow-Origin for every origin
+    And the bucket map carries none
