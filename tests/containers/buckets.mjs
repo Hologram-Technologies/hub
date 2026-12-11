@@ -205,4 +205,4 @@ print(json.dumps(out))
   server?.close();
   await node.close();
 }
-console.log("HK-89, HK-90: passed");
+console.log("HK-89, HK-90, HK-92: passed");

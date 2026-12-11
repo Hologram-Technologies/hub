@@ -75,7 +75,7 @@ Feature: containers
     And the publisher keeps the bucket only from the buckets workflow, pins each block alone, and keeps the newest signed version
 
   @HK-90 @build
-  Scenario: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket it does not keep is RepoNotFound, and making, changing or deleting a bucket is refused
+  Scenario: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket missing from a namespace it keeps buckets in is RepoNotFound, and making, changing or deleting a bucket is refused
     Given the bucket kept at its newest signed version and the unchanged huggingface_hub client with HF_ENDPOINT pointed at the hub
     When the client asks for the bucket's info, tree, paths-info, a file and a range of one, an absent bucket, and a new bucket
     Then it gets every file and range byte-exact, BucketNotFoundError for the absent bucket, and a refusal for the new one
@@ -87,3 +87,11 @@ Feature: containers
     When the hub's iroh endpoint syncs from the node and a second endpoint asks it for each block by its CID's BLAKE3
     Then the two blocks are served byte-exact, and the forged block and the missing one are neither stored nor served
     And the publish service names the endpoint's id from its public file only, and never its key
+
+  @HK-92 @build
+  Scenario: holohub.io answers a bucket in any namespace it keeps no bucket in with Hugging Face's own answer, passed through unchanged and marked x-hub-source: huggingface, so the unchanged huggingface_hub client reaches every public bucket through one HF_ENDPOINT: no credential goes on and no cookie comes back, a page link is turned back to holohub.io, a file is Hugging Face's redirect to its own CDN, a namespace the hub keeps any bucket in is never asked of Hugging Face, and any write is refused here
+    Given a stand-in for huggingface.co holding a public bucket in a namespace the hub keeps no bucket in, its listing paged by a Link back to itself
+    When the unchanged huggingface_hub client, pointed at holohub.io by HF_ENDPOINT alone, reads that bucket's info, lists the namespace and reads a file, and a write and a file's HEAD are sent directly
+    Then the info, both pages of the listing and the file's bytes arrive, the next page is asked of holohub.io, and the file is Hugging Face's redirect
+    And every passed-through answer is marked x-hub-source: huggingface, carries no cookie, and no credential reached the stand-in
+    And a namespace the hub keeps buckets in is never asked of Hugging Face, and the write is refused with 405 and never passed on

@@ -388,7 +388,7 @@ fn containers_hk_89() {
     runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
 }
 
-/// `HK-90`: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket it does not keep is RepoNotFound, and making, changing or deleting a bucket is refused
+/// `HK-90`: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket missing from a namespace it keeps buckets in is RepoNotFound, and making, changing or deleting a bucket is refused
 #[test]
 fn containers_hk_90() {
     holds(
@@ -459,4 +459,42 @@ fn containers_hk_91() {
             "run hub-iroh's tests with the workspace in acceptance",
         )],
     );
+}
+
+/// `HK-92`: holohub.io answers a bucket in any namespace it keeps no bucket in with Hugging Face's own answer, passed through unchanged and marked x-hub-source: huggingface, so the unchanged huggingface_hub client reaches every public bucket through one HF_ENDPOINT: no credential goes on and no cookie comes back, a page link is turned back to holohub.io, a file is Hugging Face's redirect to its own CDN, a namespace the hub keeps any bucket in is never asked of Hugging Face, and any write is refused here
+#[test]
+fn containers_hk_92() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "const ours = Object.keys(kept).some((id) => id.startsWith(`${n.ns}/`));",
+                "answer any namespace the hub keeps buckets in itself, never from Hugging Face",
+            ),
+            (
+                "const out = { \"x-hub-source\": \"huggingface\",",
+                "mark every passed-through answer as not checked here",
+            ),
+            (
+                "if (h === \"link\" && origin) v = v.split(upstream).join(origin);",
+                "turn a page link back to holohub.io",
+            ),
+            (
+                "const headers = { \"accept-encoding\": \"identity\", \"user-agent\": \"holohub.io\" };",
+                "send Hugging Face no credential the person sent",
+            ),
+            (
+                "res.writeHead(405,",
+                "refuse a write rather than pass it on",
+            ),
+        ],
+    );
+    holds(
+        "deploy/caddy/holohub.io.caddy",
+        &[(
+            "request_header -Authorization",
+            "drop the person's credential before the publish service",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
 }
