@@ -1160,6 +1160,21 @@ fn index_hk_98() {
         std::fs::read_to_string(repo_model::repo_root().join(p))
             .unwrap_or_else(|e| panic!("{p}: {e}"))
     };
+    // A module asked for before the import map makes the browser ignore the map, and the kernel's runtime then
+    // cannot find node:crypto: the page never starts. The map comes first, in both shells.
+    for shell in ["web/index.html", "web/404.html"] {
+        let page = read(shell);
+        let map = page
+            .find("<script type=\"importmap\">")
+            .unwrap_or_else(|| panic!("{shell} must carry the import map"));
+        let first = page
+            .find("modulepreload")
+            .unwrap_or_else(|| panic!("{shell} must ask for its modules ahead"));
+        assert!(
+            map < first,
+            "{shell} must give the import map before any module is asked for"
+        );
+    }
     let rule = without_comments("web/kept.mjs");
     for (line, why) in [
         (

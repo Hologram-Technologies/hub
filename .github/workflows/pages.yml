@@ -513,6 +513,20 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf "$RUNNER_TEMP/pages/data/uor"
+          # Nor the places beside the search postings (HK-99, 141 MB measured 2026-12-11): the mirror's index says
+          # it has none, so a search there reads each row's place from the order file, as before HK-99.
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const dir = path.join(process.argv[1], "data", "browse"), at = path.join(dir, "root.json");
+            const root = JSON.parse(fs.readFileSync(at, "utf8"));
+            for (const [name, order] of Object.entries(root.search)) {
+              if (!order.places) continue;
+              for (const f of fs.readdirSync(path.join(dir, order.path))) if (f.endsWith(order.places.suffix)) fs.rmSync(path.join(dir, order.path, f));
+              delete order.places;
+              console.log(`pages mirror: search/${name} keeps no places`);
+            }
+            fs.writeFileSync(at, JSON.stringify(root));
+          ' "$RUNNER_TEMP/pages"
           size=$(du -sm "$RUNNER_TEMP/pages" | cut -f1)
           echo "pages mirror: ${size} MB of the 1024 MB a published Pages site may be"
           if [ "$size" -gt 950 ]; then
