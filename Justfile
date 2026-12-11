@@ -72,7 +72,16 @@ app:
     # tree (crates/hub-iroh, HK-91) on the runner disk the proof's browser build needs, which left it no room on main
     # ("No space left on device", 2026-12-11). Freeing them first keeps every check. Only a throwaway runner, which the
     # workflows mark with PRISMPM_EPHEMERAL_HOME, frees them; a local run keeps its cache.
-    if [[ "${PRISMPM_EPHEMERAL_HOME:-}" == 1 ]]; then cargo clean; fi
+    if [[ "${PRISMPM_EPHEMERAL_HOME:-}" == 1 ]]; then
+      cargo_home="${CARGO_HOME:-$HOME/.cargo}"
+      echo "app: space before freeing (cargo home is $cargo_home)"
+      df -h /tmp "$PWD" "$cargo_home" || true
+      du -xsh /tmp/* /tmp/.[!.]* "$cargo_home"/* 2>/dev/null | sort -h | tail -n 12 || true
+      cargo clean
+      rm -rf "$cargo_home/registry"
+      echo "app: space after freeing"
+      df -h /tmp "$PWD" || true
+    fi
     prismpm --project app verify | tee .prism-proof.log
     mkdir -p .prism-proof
     sed -n 's/^verified attestation: \([0-9a-f]\{64\}\)$/\1/p' .prism-proof.log > .prism-proof/attestation
