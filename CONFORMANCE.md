@@ -48,6 +48,8 @@ model does not sanction.
 | `HK-84` | `build` | The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again |
 | `HK-85` | `build` | The publish service pins a containers round only when its statement carries the signature the hub model pins for the containers workflow: each descriptor and list block the round names is fetched over IPFS, checked against its CID and pinned alone, never recursively, and the published pins name each repository at its newest signed revision |
 | `HK-86` | `build` | The publish service serves a containers block, alone or in a CAR, only from what its node already holds, so a request for any other CID is answered 404 without the node fetching it |
+| `HK-89` | `build` | holohub.io keeps a κ bucket version only when the hub's own buckets workflow signed it: the round names the bucket and version, every block the version reaches is in the round and hashes to its CID, each block is pinned alone, and a bucket never goes back to a version signed earlier |
+| `HK-90` | `build` | holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket it does not keep is RepoNotFound, and making, changing or deleting a bucket is refused |
 
 ## index
 

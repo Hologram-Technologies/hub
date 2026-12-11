@@ -304,3 +304,90 @@ fn containers_hk_86() {
     );
     runs_on_every_change("node tests/containers/publish.mjs");
 }
+
+/// `HK-89`: holohub.io keeps a κ bucket version only when the hub's own buckets workflow signed it: the round names the bucket and version, every block the version reaches is in the round and hashes to its CID, each block is pinned alone, and a bucket never goes back to a version signed earlier
+#[test]
+fn containers_hk_89() {
+    holds(
+        "tools/buckets-round.mjs",
+        &[
+            (
+                "if (cidOfBlock(block) !== cid) refuse(",
+                "refuse a CAR block that is not its CID",
+            ),
+            (
+                "if (extra.length) refuse(",
+                "refuse a CAR carrying blocks the version does not reach",
+            ),
+            (
+                "digest(\"hex\") !== entry.sha256) refuse(",
+                "read every object and check its SHA-256",
+            ),
+        ],
+    );
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "if (job.workflow === \"containers\" && round.buckets.length) refuse(",
+                "keep buckets only from the buckets workflow",
+            ),
+            (
+                "if (!was || job.signedAt > was.signedAt) now.buckets[b.bucket]",
+                "never take a bucket back to a version signed earlier",
+            ),
+        ],
+    );
+    holds(
+        "deploy/publish/publish.mjs",
+        &[(
+            "identity: policy.bucketsIdentity, predicateType: policy.bucketsPredicateType",
+            "check a bucket statement against the buckets workflow the model pins",
+        )],
+    );
+    holds(
+        "deploy/publish/policy.json",
+        &[(
+            "\"bucketsIdentity\": \"https://github.com/Hologram-Technologies/hub/.github/workflows/buckets.yml@refs/heads/main\"",
+            "pin the hub's own buckets workflow as the only bucket signer",
+        )],
+    );
+    holds(
+        ".github/workflows/buckets.yml",
+        &[(
+            "node tools/buckets-round.mjs \"$RUNNER_TEMP/version.car\"",
+            "check the version before signing it",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}
+
+/// `HK-90`: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket it does not keep is RepoNotFound, and making, changing or deleting a bucket is refused
+#[test]
+fn containers_hk_90() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "const hf = openHf({ bucket, object, bucketsOf });",
+                "serve SI's Hugging Face bucket API unchanged",
+            ),
+            (
+                "const kept = (await containers.buckets())[id];",
+                "open only buckets it keeps",
+            ),
+            (
+                "const get = async (cid) => { const b = await containers.block(cid);",
+                "read buckets only from what the node holds",
+            ),
+        ],
+    );
+    holds(
+        "deploy/caddy/holohub.io.caddy",
+        &[(
+            "@buckets path /api/buckets /api/buckets/* /buckets/*",
+            "route the Hugging Face bucket API to the publish service",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}

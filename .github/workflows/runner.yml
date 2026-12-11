@@ -126,6 +126,9 @@ jobs:
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"
+      - name: holohub.io keeps a bucket only as its buckets workflow signed it, and a Hugging Face client reads it (HK-89, HK-90)
+        shell: bash
+        run: node tests/containers/buckets.mjs "$RUNNER_TEMP/hf/bin/python"
       - name: The containers sweep packs the most downloaded first, names everything it left out, and carries rounds forward (HK-77, HK-84)
         shell: bash
         run: node tests/containers/sweep.mjs

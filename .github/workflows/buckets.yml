@@ -1,0 +1,89 @@
+# κ buckets on holohub.io (HK-89): one bucket version, signed by this workflow, pinned by the hub.
+#
+# holohub.io serves a κ bucket to Hugging Face clients (HK-90) only at a version this workflow signed: the hub's own
+# key is this workflow's identity, the same keyless Sigstore signing the index and the containers rounds use. A run
+# reads a CAR of the version's blocks from the URL given, checks that it holds exactly what the version reaches and
+# that every object is the SHA-256 its entry names (tools/buckets-round.mjs), adds the blocks to an IPFS node of this
+# job's own, signs one statement and asks holohub.io, whose publish service fetches, checks and pins each block.
+# Only people who can run this repository's workflows can start one.
+name: buckets
+
+on:
+  workflow_dispatch:
+    inputs:
+      bucket:
+        description: "The bucket, namespace/name"
+        required: true
+      version:
+        description: "The version's CID (bafyr4i...)"
+        required: true
+      car:
+        description: "An https URL of a CAR holding every block the version reaches"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: containers
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: check, sign and pin one bucket version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      KUBO: ipfs/kubo@sha256:b293923d66e490e70ced64df42ea7a6cf7eac2740e3fb29101df18070fa7be48
+      PEER: /ip4/217.216.66.62/tcp/4001/p2p/12D3KooWHENSS9siRvEJmdtyVdtNqn8C8oXD8re4XBpihLVsNmwB
+      BUCKET: ${{ inputs.bucket }}
+      VERSION: ${{ inputs.version }}
+      CAR: ${{ inputs.car }}
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Read the CAR and check it holds exactly the version
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $CAR =~ ^https://[^[:space:]]+$ ]] || { echo "the CAR is not an https URL"; exit 64; }
+          mkdir -p "$RUNNER_TEMP/round"
+          curl -fsSL --proto '=https' --max-filesize 8000000000 -o "$RUNNER_TEMP/version.car" -- "$CAR"
+          node tools/buckets-round.mjs "$RUNNER_TEMP/version.car" "$BUCKET" "$VERSION" "$RUNNER_TEMP/round"
+      - name: Add the version's blocks to an IPFS node of this job's own
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name ipfs --user 0:0 --entrypoint sh -v "$RUNNER_TEMP/round:/round:ro" "$KUBO" -c 'ipfs init --profile=server >/dev/null && exec ipfs daemon' >/dev/null
+          for _ in $(seq 1 120); do docker logs ipfs 2>&1 | grep -q "Daemon is ready" && break; sleep 1; done
+          docker logs ipfs 2>&1 | grep -q "Daemon is ready" || { docker logs ipfs 2>&1 | tail -20; exit 1; }
+          docker exec ipfs sh -c 'cd /round/blocks && for cid in *; do got=$(ipfs block put --cid-codec=dag-cbor --mhtype=blake3 < "$cid"); [ "$got" = "$cid" ] || { echo "block put named $cid $got"; exit 1; }; done'
+          round=$(docker exec ipfs ipfs add -Q --cid-version=1 --raw-leaves=true /round/round.json)
+          sha=$(sha256sum < "$RUNNER_TEMP/round/round.json" | cut -c1-64)
+          printf '{"format":"hologram.hub.containers-statement/1","round":"%s","sha256":"%s","revision":"%s"}\n' \
+            "$round" "$sha" "$GITHUB_SHA" > "$RUNNER_TEMP/statement.json"
+          docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
+          for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
+          echo "round: /ipfs/$round"
+      - name: Sign the statement as this repository's buckets workflow
+        id: sig
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/statement.json
+          predicate-type: https://hologram.foundation/hub/buckets/v1
+          predicate: '{"tool":"tools/buckets-round.mjs","round":"hologram.hub.containers-round/1"}'
+          show-summary: false
+      - name: Ask holohub.io to pin the version, and wait for its answer
+        shell: bash
+        env:
+          BUNDLE: ${{ steps.sig.outputs.bundle-path }}
+        run: |
+          set -euo pipefail
+          ( while true; do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 || true; sleep 20; done ) &
+          node tools/containers-publish.mjs "$RUNNER_TEMP/statement.json" "$BUNDLE" https://holohub.io/_hologram/containers --hours 1.5

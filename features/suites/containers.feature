@@ -59,3 +59,17 @@ Feature: containers
     Given a node holding a pinned round and a CID only the network holds
     When a block is asked for alone and in a CAR, directly and through the routes
     Then the held block is answered, the other is 404 or left out of the CAR, and the node never fetches it
+
+  @HK-89 @build
+  Scenario: holohub.io keeps a κ bucket version only when the hub's own buckets workflow signed it: the round names the bucket and version, every block the version reaches is in the round and hashes to its CID, each block is pinned alone, and a bucket never goes back to a version signed earlier
+    Given a bucket of three objects carried in a CAR, a node that is the hub's, and statements signed by each hub workflow
+    When the round is made from the CAR and the publisher is asked to keep it
+    Then the round holds exactly the blocks the version reaches, and a missing, extra or altered block or a wrong SHA-256 is refused
+    And the publisher keeps the bucket only from the buckets workflow, pins each block alone, and keeps the newest signed version
+
+  @HK-90 @build
+  Scenario: holohub.io serves the Hugging Face Hub bucket API read side from the bucket versions it keeps, from blocks its node holds: the unchanged huggingface_hub client lists, reads paths-info and reads files with Range, a bucket it does not keep is RepoNotFound, and making, changing or deleting a bucket is refused
+    Given the bucket kept at its newest signed version and the unchanged huggingface_hub client with HF_ENDPOINT pointed at the hub
+    When the client asks for the bucket's info, tree, paths-info, a file and a range of one, an absent bucket, and a new bucket
+    Then it gets every file and range byte-exact, BucketNotFoundError for the absent bucket, and a refusal for the new one
+    And a file whose block the node lost is never fetched from the network nor served whole

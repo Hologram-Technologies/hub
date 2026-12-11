@@ -11,6 +11,11 @@
 // block must hash to its own CID. Each block is pinned alone: a list links to every block of a file's weights, so a
 // recursive pin would fetch all of them onto this disk.
 //
+// A round may instead carry one κ bucket version (HK-89): tools/buckets-round.mjs writes it, signed by the hub's own
+// buckets workflow (.github/workflows/buckets.yml), and it must reach every block it names. The containers workflow
+// never sets a bucket, and the buckets workflow never pins a model revision. GET /_hologram/containers/buckets answers
+// each bucket at its newest signed version; bucketsRoute serves them to Hugging Face clients (HF_ENDPOINT, HK-90).
+//
 // What: POST /_hologram/containers {statement, bundle} starts one round and answers 202; GET
 // /_hologram/containers/round/<cid> says how it stands; GET /_hologram/containers answers the pins, each repository at
 // its newest signed revision. GET /_hologram/containers/ipfs/<cid>?format=raw and POST /_hologram/containers/_car (a
@@ -19,6 +24,9 @@
 import { createHash } from "node:crypto";
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { carHeader, carSection, cidOfBlock } from "../../web/containers.mjs";
+import { openBucket, readObject } from "../../web/kappa/kappa-bucket.mjs";
+import { PAYLOAD } from "../../web/kappa/kappa-blocks.mjs";
+import { openHf } from "../../web/kappa/kappa-hf.mjs";
 
 export const STATEMENT_FORMAT = "hologram.hub.containers-statement/1";
 export const ROUND_FORMAT = "hologram.hub.containers-round/1";
@@ -26,6 +34,8 @@ const FACTS = ["chain", "time", "log", "signature", "identity", "subject", "pred
 const BLOCK = /^bafyr4i[a-z2-7]{52}$/;
 const ROUND = /^bafk[a-z2-7]{50,}$/;
 const COMMIT = /^[0-9a-f]{40}$/;
+const BUCKET = /^[A-Za-z0-9][A-Za-z0-9._-]{0,95}\/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$/;
+const WORKFLOWS = ["containers", "buckets"];
 const MB = 1024 * 1024;
 // A list node holds at most 4096 links of about 40 bytes, and a descriptor chain block at most 262144 bytes.
 const LARGEST_BLOCK_MB = 0.25;
@@ -58,10 +68,17 @@ export function readRound(bytes) {
     if (!COMMIT.test(p.commit ?? "")) refuse(`${p.repo} is pinned at no commit`);
     if (!blocks.has(p.revision)) refuse(`${p.repo}'s revision is not among the round's blocks`);
   }
-  return { pins: r.pins.map((p) => ({ repo: p.repo, commit: p.commit, revision: p.revision })), blocks: [...blocks] };
+  const buckets = r.buckets ?? [];
+  if (!Array.isArray(buckets)) refuse("the round's buckets are not a list");
+  for (const b of buckets) {
+    if (!BUCKET.test(b?.bucket ?? "")) refuse("the round names a bucket that is not namespace/name");
+    if (!blocks.has(b.version)) refuse(`${b.bucket}'s version is not among the round's blocks`);
+  }
+  return { pins: r.pins.map((p) => ({ repo: p.repo, commit: p.commit, revision: p.revision })), buckets: buckets.map((b) => ({ bucket: b.bucket, version: b.version })), blocks: [...blocks] };
 }
 
-// `api` is the node's HTTP API base; `verify(bundle, bytes)` answers the signature's facts; `freeMB()` the disk left.
+// `api` is the node's HTTP API base; `verify(bundle, bytes)` answers the signature's facts and which hub workflow
+// signed (`workflow`: "containers" or "buckets"); `freeMB()` the disk left.
 export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1500, fetchImpl = fetch }) {
   const call = async (path, params = {}, { ms = 120_000, raw = false } = {}) => {
     const q = new URLSearchParams();
@@ -85,7 +102,7 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
     try { return await bytesOf("block/get", { arg: cid, offline: true }, 30_000); } catch { return null; }
   };
 
-  const state = async () => { try { return JSON.parse(await readFile(statePath, "utf8")); } catch { return { pins: {} }; } };
+  const state = async () => { let s; try { s = JSON.parse(await readFile(statePath, "utf8")); } catch { s = {}; } return { pins: s.pins ?? {}, buckets: s.buckets ?? {} }; };
   const jobs = new Map();
   let busy = null;
 
@@ -95,6 +112,8 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
       const bytes = await fetched("cat", { arg: statement.round }, "the round");
       if (createHash("sha256").update(bytes).digest("hex") !== statement.sha256) refuse("the round is not the SHA-256 the statement names");
       const round = readRound(bytes);
+      if (job.workflow === "containers" && round.buckets.length) refuse("the containers workflow does not set buckets");
+      if (job.workflow === "buckets" && round.pins.length) refuse("the buckets workflow does not pin model revisions");
       const need = round.blocks.length * LARGEST_BLOCK_MB + minFreeMB;
       const free = await freeMB();
       if (free < need) refuse(`only ${Math.floor(free)} MB free on the node's disk, and this round needs up to ${Math.ceil(need)}`);
@@ -115,6 +134,11 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
         // A round signed earlier never takes a repository back to an older revision.
         if (!was || job.signedAt > was.signedAt) now.pins[p.repo] = { ...p, signedAt: job.signedAt };
       }
+      for (const b of round.buckets) {
+        const was = now.buckets[b.bucket];
+        // Nor a bucket back to a version signed earlier.
+        if (!was || job.signedAt > was.signedAt) now.buckets[b.bucket] = { ...b, signedAt: job.signedAt };
+      }
       await writeFile(`${statePath}.new`, JSON.stringify(now) + "\n");
       await rename(`${statePath}.new`, statePath);
       job.status = "pinned";
@@ -132,10 +156,11 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
     const facts = await verify(bundle, bytes);
     const failed = FACTS.filter((f) => facts[f] !== true);
     if (failed.length) refuse(`the signature does not hold: ${failed.join(", ")}`);
+    if (!WORKFLOWS.includes(facts.workflow)) refuse("the statement is signed by no workflow of the hub's");
     if (busy && busy !== statement.round) return { code: 409, body: { round: busy, status: "another round is being pinned" } };
     if (!busy) {
       busy = statement.round;
-      const job = { round: statement.round, status: "accepted", signedAt: facts.signedAt };
+      const job = { round: statement.round, status: "accepted", signedAt: facts.signedAt, workflow: facts.workflow };
       jobs.set(statement.round, job);
       run(job, statement);
     }
@@ -152,7 +177,7 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
     return Buffer.concat(parts);
   }
 
-  return { request, status: (round) => jobs.get(round) ?? null, pins: async () => (await state()).pins, block, car, idle: () => busy === null };
+  return { request, status: (round) => jobs.get(round) ?? null, pins: async () => (await state()).pins, buckets: async () => (await state()).buckets, block, car, idle: () => busy === null };
 }
 
 // The routes, for deploy/publish/publish.mjs's server. Answers true when the request was one of them.
@@ -161,6 +186,7 @@ export async function containersRoute(containers, req, send, sendBytes) {
   if (!path.startsWith("/_hologram/containers")) return false;
   const rest = path.slice("/_hologram/containers".length);
   if (req.method === "GET" && rest === "") { send(200, await containers.pins()); return true; }
+  if (req.method === "GET" && rest === "/buckets") { send(200, await containers.buckets()); return true; }
   if (req.method === "GET" && rest.startsWith("/round/")) {
     const job = containers.status(rest.slice("/round/".length));
     job ? send(200, job) : send(404, { status: "unknown" });
@@ -189,4 +215,51 @@ export async function containersRoute(containers, req, send, sendBytes) {
   }
   send(404, { status: "unknown" });
   return true;
+}
+
+function rangeOf(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(header ?? "");
+  if (!m || (!m[1] && !m[2])) return null;
+  let start, end;
+  if (!m[1]) { start = Math.max(0, size - Number(m[2])); end = size; } else { start = Number(m[1]); end = m[2] ? Math.min(size, Number(m[2]) + 1) : size; }
+  return start < size && start < end ? { start, end } : "unsatisfiable";
+}
+
+/**
+ * The Hugging Face Hub bucket API's read side (web/kappa/kappa-hf.mjs, SI's, unchanged) over the buckets this node
+ * keeps (HK-90): bucket(id) opens the newest signed version, and every block is read offline, so a bucket is served only
+ * from what was pinned. Gives route(req, res) -> false when the path is not the Hub's bucket API.
+ */
+export function bucketsRoute(containers, { window = 16 } = {}) {
+  const get = async (cid) => { const b = await containers.block(cid); if (!b) throw new Refused(`the node does not hold ${cid}`); return b; };
+  const opened = new Map();
+  const bucket = async (id) => {
+    const kept = (await containers.buckets())[id];
+    if (!kept) return null;
+    if (!opened.has(kept.version)) { const p = openBucket(kept.version, get); opened.set(kept.version, p); p.catch(() => opened.delete(kept.version)); }
+    return opened.get(kept.version);
+  };
+  const bucketsOf = async (ns) => Object.keys(await containers.buckets()).filter((id) => id.startsWith(`${ns}/`)).sort();
+  async function object(q, r, entry, extra = {}) {
+    const head = q.method === "HEAD", range = q.headers.range ? rangeOf(q.headers.range, entry.size) : null;
+    if (range === "unsatisfiable") { r.writeHead(416, { "content-range": `bytes */${entry.size}` }).end(); return; }
+    const base = { "accept-ranges": "bytes", etag: `"${entry.sha256}"`, "content-type": entry.type ?? "application/octet-stream", "x-kappa-list": entry.list, "access-control-allow-origin": "*", ...extra };
+    const { start, end } = range ?? { start: 0, end: entry.size };
+    r.writeHead(range ? 206 : 200, { ...base, "content-length": end - start, ...(range ? { "content-range": `bytes ${start}-${end - 1}/${entry.size}` } : {}) });
+    if (head) { r.end(); return; }
+    for (let at = start; at < end; at += window * PAYLOAD) {
+      const part = await readObject(entry, get, { start: at, end: Math.min(end, at + window * PAYLOAD) });
+      if (!r.write(part)) await new Promise((ok) => r.once("drain", ok));
+    }
+    r.end();
+  }
+  const hf = openHf({ bucket, object, bucketsOf });
+  return async function route(req, res) {
+    const url = new URL(req.url, "http://x");
+    try { return (await hf(req, res, url)) !== false; } catch (error) {
+      if (!res.headersSent) res.writeHead(502, { "content-type": "application/json" }).end(JSON.stringify({ error: `the bucket could not be read: ${error?.message ?? error}` }));
+      else res.destroy();
+      return true;
+    }
+  };
 }
