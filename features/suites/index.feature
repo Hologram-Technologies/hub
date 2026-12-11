@@ -126,3 +126,11 @@ Feature: index
     Then the bytes are read once under the first root and once under the other
     And a device that keeps nothing, a store that fails and a read that failed once still answer
     And the page reads the catalogue through that rule, named by the digest of the root it fetched
+
+  @HK-99 @build
+  Scenario: A search in the default order learns where its rows are from one file beside the words instead of one request a row: the places of a word are written in the order of its postings, a page of one word is one read of them, the rows are the ones the order file names, and an order without that file is read as before
+    Given a browse index built from a roll, whose root names places for one order
+    When tests/browse/reader.mjs searches that order for one word, two words, a word under a filter, and the last page
+    Then every page holds the rows sorting the lot the slow way gives
+    And the page of one word is one read of its places and no read of the order file
+    And a search in an order the root names no places for is read through its order file

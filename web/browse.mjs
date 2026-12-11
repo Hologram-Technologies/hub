@@ -78,6 +78,21 @@ export const EXACT = 64;
 // index written with another.
 const STRIDE = 8;
 
+// The longest stretch of a word's places read whole to answer one page. Past
+// it the places are read one at a time, which is what the order file costs.
+const STRETCH = 262144;
+
+// Where a value sits in a sorted list that holds it.
+const indexIn = (list, value) => {
+  let lo = 0, hi = list.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (list[mid] < value) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
+};
+
 // The shard a number names. The root gives either the labels, three
 // characters each, or the full paths if the roll ever stops naming them that
 // way.
@@ -177,6 +192,34 @@ export async function openBrowse(base, storeFor = async () => nothingKept) {
     const path = await order(sort);
     return Promise.all(at.map(async (pos) => {
       const b = await range(path, pos * step, step);
+      return placeAt(new DataView(b.buffer, b.byteOffset, b.byteLength), 0, step);
+    }));
+  }
+
+  // Where a word's rows are, read from the file beside its postings (HK-99).
+  // `drive` is a word of the query and its whole posting list; every hit is
+  // one of its postings, so a hit's place is at the hit's index in that list.
+  // The hits of one page are close together there far more often than they
+  // are in the order - for one word they are a run - so they come as one read
+  // of the stretch that spans them, and only a stretch too long to be worth
+  // it is read a place at a time.
+  async function placesOf(sort, drive, positions) {
+    if (!positions.length) return [];
+    const step = root.search[sort].places.stride;
+    const at = positions.map((p) => indexIn(drive.list, p));
+    const key = bucketOf(drive.word);
+    const names = await wordsIn(key);
+    const path = url(`search/${sort}/${key}${root.search[sort].places.suffix}`);
+    const head = await range(path, names.indexOf(drive.word) * 4, 4);
+    const base = (names.length + 1) * 4 + new DataView(head.buffer, head.byteOffset, head.byteLength).getUint32(0, true) * step;
+    const lo = at[0], span = at[at.length - 1] - lo + 1;
+    if (span * step <= STRETCH) {
+      const b = await range(path, base + lo * step, span * step);
+      const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+      return at.map((j) => placeAt(v, j - lo, step));
+    }
+    return Promise.all(at.map(async (j) => {
+      const b = await range(path, base + j * step, step);
       return placeAt(new DataView(b.buffer, b.byteOffset, b.byteLength), 0, step);
     }));
   }
@@ -317,12 +360,17 @@ export async function openBrowse(base, storeFor = async () => nothingKept) {
     async page({ sort, filters = {}, page = 1, q = "" }) {
       const use = root.orders[sort] ? sort : Object.keys(root.orders)[0];
       let hits = null;
+      let drive = null;
       // Every word typed has to match, so the terms intersect. A word the
       // index has never seen matches nothing, which is the honest answer
       // rather than quietly dropping it and widening the search.
       for (const word of words(q)) {
         if (!root.search?.[use]) break;
         const found = await wordPositions(use, word);
+        // The word with the fewest rows answers for where the hits are: its
+        // list is the shortest to look a hit up in and its places the closest
+        // together.
+        if (root.search[use].places && (!drive || found.length < drive.list.length)) drive = { word, list: found };
         hits = hits === null ? found : intersect(hits, found);
         if (!hits.length) break;
       }
@@ -340,9 +388,10 @@ export async function openBrowse(base, storeFor = async () => nothingKept) {
       // Unfiltered, a page is a contiguous run of the order, so it is one
       // read. Filtered, the positions are scattered and it is one small read
       // each.
+      const shown = hits === null ? [] : hits.slice(from, from + root.pageSize);
       const places = hits === null
         ? await placesInRun(use, from, Math.min(root.pageSize, total - from))
-        : await placesAt(use, hits.slice(from, from + root.pageSize));
+        : drive ? await placesOf(use, drive, shown) : await placesAt(use, shown);
       return { total, pages, page: at + 1, rows: await rowsFrom(places) };
     },
   };

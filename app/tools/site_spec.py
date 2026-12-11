@@ -48,7 +48,6 @@ ROUTE = {name: i for i, name in enumerate(ROUTES)}
 NAV = [
     {"label": "Models", "icon": "grid", "route": "models"},
     {"label": "Storage", "icon": "bucket", "route": "buckets"},
-    {"label": "Spaces", "icon": "cpu", "route": "spaces"},
     {"label": "Docs", "icon": "file", "route": "docs"},
 ]
 
@@ -420,7 +419,7 @@ SCREENS = {
         # answered in the page without a request. `web/browsekey.mjs` holds the
         # rule the builder files by and the page resolves by.
         "search": {
-            "placeholder": "Search models, storage, skills and Spaces",
+            "placeholder": "Search models, storage and skills",
             "label": "Search",
             "hint": "Ctrl K",
             "hintMac": "\u2318 K",
