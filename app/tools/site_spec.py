@@ -258,7 +258,7 @@ SCREENS = {
     # at home.
     "spaces": {
         "title": "Spaces",
-        "lead": "Spaces that run entirely in your browser, every file and every model weight named by its hash.",
+        "lead": "Apps that run entirely in your browser.",
         "sorts": [["featured", "Featured"], ["name", "Name"], ["smallest", "Smallest model"], ["largest", "Largest model"]],
         "open": "Open",
         "source": "View the source",

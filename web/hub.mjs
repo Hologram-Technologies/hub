@@ -1083,8 +1083,7 @@ async function drawModels(main) {
   const st = readState();
   const order = {};
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span>${copyLine(s.command)}
-      <span class="status listing ${listing.signed ? "" : "bad"}" title="${esc(fill(s.listing.detail, { n: listing.rows, shards: listing.shards, rules: listing.rules }))}">${esc(listing.signed ? s.listing.signed : s.listing.unsigned)}</span></div>
+    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span></div>
     <div class="browse">
       <aside class="panel filters" id="filters" aria-label="${esc(s.filters)}">
         <button type="button" class="control square close-filters" id="close-filters" aria-label="${esc(s.close)}">${ICON.close}</button>
@@ -1557,7 +1556,6 @@ async function drawModel(main, id) {
       </dl>
     </section>
     <div class="detail">
-      <aside class="panel facts"><dl>${factRows(s.facts)}</dl></aside>
       <section class="panel body">
         <div class="ptabs" role="tablist">${s.tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-tab="${i}">${esc(t)}</button>`).join("")}<button type="button" role="tab" aria-selected="false" data-tab="2" id="tensors-tab" hidden>${esc(s.trust.tensorsTab)}</button>${s.uor ? `<button type="button" role="tab" aria-selected="false" data-tab="3" id="uor-tab" hidden>${esc(s.uor.tab)}</button>` : ""}</div>
         <div id="tab"></div>
@@ -1569,7 +1567,7 @@ async function drawModel(main, id) {
     for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
     $(".get", main).innerHTML = copyLine(command(+t.dataset.tool), "command copy");
   });
-  const overview = `<div class="tags">${tags(m, { full: true })}</div><h2>${esc(s.glance)}</h2><dl class="facts glance">${factRows(s.facts)}</dl>`;
+  const overview = `<div class="tags">${tags(m, { full: true })}</div><dl class="facts glance">${factRows(s.facts)}</dl>`;
   let treeRequest;
   // A model the roll knows and the index has not addressed brought its files
   // with it, from Hugging Face. Asking this hub's API for them would be asking
@@ -1711,15 +1709,11 @@ async function drawSpaces(main) {
     if (sort === "smallest") list.sort((a, b) => (a.modelBytes ?? 0) - (b.modelBytes ?? 0));
     if (sort === "largest") list.sort((a, b) => (b.modelBytes ?? 0) - (a.modelBytes ?? 0));
     $("#cards").innerHTML = list.map((a) => `<article class="card entry">${art(a.root || a.id)}
-      <span class="tags">${a.task ? `<span class="tag">${esc(a.task)}</span>` : ""}<span class="tag">${esc(fill(s.files, { n: a.files ?? 0 }))}</span><span class="tag">${esc(bytes(a.bytes ?? 0))}</span></span>
+      <span class="tags">${a.task ? `<span class="tag">${esc(a.task)}</span>` : ""}${a.modelBytes ? `<span class="tag">${esc(bytes(a.modelBytes))}</span>` : ""}</span>
       <span class="title">${esc(a.name)}</span>
       <span class="desc">${esc(a.tagline ?? "")}</span>
-      ${(a.models ?? []).length ? `<span class="meta"><span>${esc(s.model)}: ${a.models.map((m) => `<a class="link" data-in href="${href(`models/${m}/`)}">${esc(m)}</a>`).join(", ")}</span>${a.modelBytes ? `<span>${esc(bytes(a.modelBytes))}</span>` : ""}</span>` : ""}
-      ${(a.requires ?? []).length ? `<span class="meta"><span>${esc(s.requires)}: ${a.requires.map(esc).join(", ")}</span></span>` : ""}
       <span class="entry-actions">
         <a class="button primary" href="${esc(s.openBase + (a.entry ?? `${a.id}/`))}" rel="noopener">${esc(s.open)}${ICON.right}</a>
-        ${a.root ? `<button type="button" class="control" data-copy="${esc(a.root)}">${esc(s.copy)}${ICON.copy}</button>` : ""}
-        ${a.source ? `<a class="control" href="${esc(a.source)}" rel="noopener">${esc(s.source)}${ICON.external}</a>` : ""}
       </span>
     </article>`).join("");
   };

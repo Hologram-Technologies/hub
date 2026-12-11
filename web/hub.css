@@ -694,9 +694,9 @@ kbd {
 .tag {
   display: inline-flex; align-items: center; max-width: 100%;
   height: var(--hh-tag); padding: 0 var(--space-2);
-  border: 1px solid var(--hh-line); border-radius: var(--radius-sm);
-  background: var(--hh-fill);
-  font-family: var(--font-mono); font-size: var(--text-sm); line-height: 1; text-transform: uppercase;
+  border: 1px solid transparent; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--foreground) 8%, transparent); color: var(--hh-text-dim);
+  font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: 0.02em; line-height: 1; text-transform: uppercase;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tag.state.addressed, .tag.new { color: var(--hh-ok); border-color: color-mix(in srgb, var(--success) 45%, transparent); background: color-mix(in srgb, var(--success) 12%, transparent); }
@@ -705,7 +705,8 @@ kbd {
 /* A row another host listed and this hub has not checked: neither a pass
    nor a failure, so it is marked rather than coloured like either. */
 .tag.state.listed { color: var(--hh-text-dim); background: transparent; border-color: var(--hh-line-strong); border-style: dashed; }
-.tag.state.skipped { color: var(--hh-bad); border-color: color-mix(in srgb, var(--destructive) 45%, transparent); background: color-mix(in srgb, var(--destructive) 10%, transparent); }
+/* Not yet checked is not a failure, so it is quiet; red is kept for bytes that did not match. */
+.tag.state.skipped { color: var(--hh-text-faint); background: transparent; border-color: var(--hh-line); }
 
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6) var(--space-2); height: var(--space-5); min-width: 0; font-size: var(--text-sm); color: var(--hh-text-dim); white-space: nowrap; overflow: hidden; }
 .meta > span { display: inline-flex; align-items: center; gap: var(--space-1); }
@@ -750,7 +751,7 @@ kbd {
 .verdict.bad { color: var(--hh-bad); border-color: color-mix(in srgb, var(--destructive) 45%, transparent); }
 
 .detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); margin-top: var(--space-3); align-items: start; }
-@media (min-width: 1024px) { .detail { grid-template-columns: minmax(18.75rem, 23.75rem) minmax(0, 1fr); } }
+@media (min-width: 1024px) { .detail { grid-template-columns: minmax(0, 1fr); } }
 .section-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
 .section-head h2 { font-weight: var(--weight-medium); }
 .facts div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: var(--hh-field); border-bottom: 1px solid var(--hh-line); font-size: var(--text-sm); }
@@ -787,8 +788,6 @@ section.uor h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-
 
 /* ---- themes: Dark (kit .dark), Light (kit :root), Immersive (dark over a photo, glass panels) */
 :root:not(.dark) .tag.state.addressed { background: color-mix(in srgb, var(--success) 6%, transparent); }
-:root:not(.dark) .tag.state.skipped { background: transparent; }
-:root[data-theme="immersive"] .tag.state.skipped { background: color-mix(in srgb, var(--destructive) 10%, var(--card)); }
 /* Immersive browse: the search, the sort, the cards and the pager each carry their own glass. */
 :root[data-theme="immersive"] .bar .search,
 :root[data-theme="immersive"] .sort > button,
@@ -974,7 +973,7 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
    beside its facts, as Hugging Face lays a bucket out. A long list scrolls inside its own frame ([data-fit]), so the
    page never does; the commands live in a sheet one press away. */
 /* The landing fills the window: the way in on the left, the public buckets on the right, nothing below the fold. */
-:root[data-section="buckets"] .foot { display: none; }
+.foot { display: none; }
 :root[data-section="buckets"] .shell { padding-bottom: var(--space-6); }
 .logo { flex: none; width: 1.125rem; height: 1.125rem; }
 .bucket-land { display: grid; gap: var(--space-8); align-content: start; padding-top: clamp(var(--space-8), 9vh, 7rem); }
