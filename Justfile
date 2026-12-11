@@ -68,6 +68,15 @@ app:
         fi
         ;;
     esac
+    # In CI the gate runs under a 2 GB /tmp, and cargo's home is in it. `lint`, `test` and `deny` have just unpacked
+    # every crate of the workspace there, iroh's tree included (crates/hub-iroh, HK-91): 1.5 GB, measured 2026-12-11,
+    # which left the proof's own builds "No space left on device". The unpacked sources are a cache cargo rebuilds
+    # from the archives beside them, so a throwaway runner, which the workflows mark with PRISMPM_EPHEMERAL_HOME,
+    # drops them first. The index and the archives stay: the proof's offline builds resolve from them.
+    if [[ "${PRISMPM_EPHEMERAL_HOME:-}" == 1 ]]; then
+      rm -rf "${CARGO_HOME:-$HOME/.cargo}/registry/src"
+      df -h /tmp
+    fi
     prismpm --project app verify | tee .prism-proof.log
     mkdir -p .prism-proof
     sed -n 's/^verified attestation: \([0-9a-f]\{64\}\)$/\1/p' .prism-proof.log > .prism-proof/attestation
