@@ -785,7 +785,7 @@ def kernel_module():
             vec = "(cons (record %sAcceptanceVector {request := %s, response := %s}) %s)" % (T, hx(r), hx(e), vec)
         if n:
             k.append(defn("vectors%d" % n, "", "(List %sAcceptanceVector)" % T, vec))
-            vec = "vectors%d" % n
+            vec = "(vectors%d)" % n
     app = (
         '(record %sTextApplication {profile := "prismpm/text-application/1", name := "Hub kernel", '
         'cargoName := "hologram-hub-kernel", cargoVersion := "0.1.0", '
