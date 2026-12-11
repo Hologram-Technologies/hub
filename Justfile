@@ -68,19 +68,14 @@ app:
         fi
         ;;
     esac
-    # The workspace's build outputs are a cache the proof never reads. In CI, `test` and `lint` have just built iroh's
-    # tree (crates/hub-iroh, HK-91) on the runner disk the proof's browser build needs, which left it no room on main
-    # ("No space left on device", 2026-12-11). Freeing them first keeps every check. Only a throwaway runner, which the
-    # workflows mark with PRISMPM_EPHEMERAL_HOME, frees them; a local run keeps its cache.
+    # In CI the gate runs under a 2 GB /tmp, and cargo's home is in it. `lint`, `test` and `deny` have just unpacked
+    # every crate of the workspace there, iroh's tree included (crates/hub-iroh, HK-91): 1.5 GB, measured 2026-12-11,
+    # which left the proof's own builds "No space left on device". The unpacked sources are a cache cargo rebuilds
+    # from the archives beside them, so a throwaway runner, which the workflows mark with PRISMPM_EPHEMERAL_HOME,
+    # drops them first. The index and the archives stay: the proof's offline builds resolve from them.
     if [[ "${PRISMPM_EPHEMERAL_HOME:-}" == 1 ]]; then
-      cargo_home="${CARGO_HOME:-$HOME/.cargo}"
-      echo "app: space before freeing (cargo home is $cargo_home)"
-      df -h /tmp "$PWD" "$cargo_home" || true
-      du -xsh /tmp/* /tmp/.[!.]* "$cargo_home"/* 2>/dev/null | sort -h | tail -n 12 || true
-      cargo clean
-      rm -rf "$cargo_home/registry"
-      echo "app: space after freeing"
-      df -h /tmp "$PWD" || true
+      rm -rf "${CARGO_HOME:-$HOME/.cargo}/registry/src"
+      df -h /tmp
     fi
     prismpm --project app verify | tee .prism-proof.log
     mkdir -p .prism-proof
