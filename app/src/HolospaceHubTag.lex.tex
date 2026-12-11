@@ -1,0 +1,193 @@
+\begin{lexlean}{HolospaceHubTag}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: hubTagManifestRead, parameters: [], result: Nat, body: 0}
+
+definition{name: hubTagManifestRefused, parameters: [], result: Nat, body: 1}
+
+definition{name: hubTagModelOne, parameters: [], result: Nat, body: 0}
+
+definition{name: hubTagModelOther, parameters: [], result: Nat, body: 1}
+
+definition{name: hubTagAddressHeld, parameters: [], result: Nat, body: 0}
+
+definition{name: hubTagAddressUnknown, parameters: [], result: Nat, body: 1}
+
+definition{name: hubTagSizeAgree, parameters: [], result: Nat, body: 0}
+
+definition{name: hubTagSizeDiffer, parameters: [], result: Nat, body: 1}
+
+definition{name: hubTagAnswerPublish, parameters: [], result: Nat, body: 0}
+
+definition{name: hubTagAnswerSkip, parameters: [], result: Nat, body: 1}
+
+structure{
+  name: HubTagRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: manifest, type: Nat},
+    {name: model, type: Nat},
+    {name: address, type: Nat},
+    {name: size, type: Nat}
+  ]
+}
+
+definition{
+  name: hubTagByteAt,
+  parameters: [s : Bytes, i : Nat],
+  result: (Option Nat),
+  body: (match (prim index s i : (Option UInt8))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some b => (ctor Option.some [Nat] (prim to_nat b : Nat))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagParseManifest,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x72656164 : Bool) then (ctor Option.some [Nat] (hubTagManifestRead)) else (if (prim equal value 0x72656675736564 : Bool) then (ctor Option.some [Nat] (hubTagManifestRefused)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubTagParseModel,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6f6e65 : Bool) then (ctor Option.some [Nat] (hubTagModelOne)) else (if (prim equal value 0x6f74686572 : Bool) then (ctor Option.some [Nat] (hubTagModelOther)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubTagParseAddress,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x68656c64 : Bool) then (ctor Option.some [Nat] (hubTagAddressHeld)) else (if (prim equal value 0x756e6b6e6f776e : Bool) then (ctor Option.some [Nat] (hubTagAddressUnknown)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubTagParseSize,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6167726565 : Bool) then (ctor Option.some [Nat] (hubTagSizeAgree)) else (if (prim equal value 0x646966666572 : Bool) then (ctor Option.some [Nat] (hubTagSizeDiffer)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubTagSliceOf,
+  parameters: [s : Bytes, start : Nat, count : Nat],
+  result: Bytes,
+  body: (match (prim slice s start count : (Option Bytes))
+    | Option.none => 0x
+    | Option.some part => part)
+}
+
+definition{
+  name: hubTagFieldEnd,
+  parameters: [s : Bytes, i : Nat, fuel : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => i
+    | Nat.succ rest => (match (hubTagByteAt s i)
+      | Option.none => i
+      | Option.some d => (if (d =? 32) then i else (hubTagFieldEnd s (i + 1) rest)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: hubTagDecodeField4,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat],
+  result: (Option HubTagRequest),
+  body: (let e : Nat := (hubTagFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubTagParseSize (hubTagSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubTagRequest])
+    | Option.some v4 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubTagRequest] (record HubTagRequest {manifest := v1, model := v2, address := v3, size := v4})) else (ctor Option.none [HubTagRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagDecodeField3,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  result: (Option HubTagRequest),
+  body: (let e : Nat := (hubTagFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubTagParseAddress (hubTagSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubTagRequest])
+    | Option.some v3 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubTagDecodeField4 s (e + 1) v1 v2 v3) else (ctor Option.none [HubTagRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagDecodeField2,
+  parameters: [s : Bytes, start : Nat, v1 : Nat],
+  result: (Option HubTagRequest),
+  body: (let e : Nat := (hubTagFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubTagParseModel (hubTagSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubTagRequest])
+    | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubTagDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubTagRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagDecodeField1,
+  parameters: [s : Bytes, start : Nat],
+  result: (Option HubTagRequest),
+  body: (let e : Nat := (hubTagFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubTagParseManifest (hubTagSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubTagRequest])
+    | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubTagDecodeField2 s (e + 1) v1) else (ctor Option.none [HubTagRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagRule1,
+  parameters: [request : HubTagRequest],
+  result: Bool,
+  body: ((project request manifest) =? (hubTagManifestRefused))
+}
+
+definition{
+  name: hubTagRule2,
+  parameters: [request : HubTagRequest],
+  result: Bool,
+  body: ((project request model) =? (hubTagModelOther))
+}
+
+definition{
+  name: hubTagRule3,
+  parameters: [request : HubTagRequest],
+  result: Bool,
+  body: ((project request address) =? (hubTagAddressUnknown))
+}
+
+definition{
+  name: hubTagRule4,
+  parameters: [request : HubTagRequest],
+  result: Bool,
+  body: ((project request size) =? (hubTagSizeDiffer))
+}
+
+definition{
+  name: hubTagJudge,
+  parameters: [request : HubTagRequest],
+  result: Nat,
+  body: (if (hubTagRule1 request) then (hubTagAnswerSkip) else (if (hubTagRule2 request) then (hubTagAnswerSkip) else (if (hubTagRule3 request) then (hubTagAnswerSkip) else (if (hubTagRule4 request) then (hubTagAnswerSkip) else (hubTagAnswerPublish)))))
+}
+
+definition{
+  name: hubTagEncodeAnswer,
+  parameters: [code : Nat],
+  result: Bytes,
+  body: (if (code =? (hubTagAnswerPublish)) then 0x7075626c697368 else (if (code =? (hubTagAnswerSkip)) then 0x736b6970 else 0x696e76616c6964))
+}
+
+definition{
+  name: hubTagDispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (112 <? (Foundation.Bytes::byteLength value)) then 0x696e76616c6964 else (match (hubTagDecodeField1 value 0)
+    | Option.none => 0x696e76616c6964
+    | Option.some request => (hubTagEncodeAnswer (hubTagJudge request)))),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
