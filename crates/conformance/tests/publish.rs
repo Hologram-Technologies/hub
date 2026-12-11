@@ -371,3 +371,100 @@ fn publish_hk_71() {
         "the ledger's behaviour must be exercised on every change"
     );
 }
+
+/// `HK-100`: The site carries the model it was generated from: model.json lists every LexLean source of the kernel with its size and SHA-256, the signed site root names the SHA-256 of that list, and a list naming a source whose bytes differ, or missing one, is refused
+#[test]
+fn publish_hk_100() {
+    let tool = read("tools/model-list.mjs");
+    for (line, why) in [
+        (
+            "if (mine.sha256 !== f.sha256 || mine.size !== f.size) throw new ModelRefused(`${f.path} is not the bytes ${MODEL_NAME} names`);",
+            "refuse a list naming a source whose bytes differ",
+        ),
+        (
+            "if (here.size) throw new ModelRefused(`${MODEL_NAME} does not name ${[...here.keys()][0]}`);",
+            "refuse a list that misses a source",
+        ),
+        (
+            "for await (const path of walk(join(app, \"src\"))) paths.push(path);",
+            "list every source of the kernel",
+        ),
+    ] {
+        assert!(tool.contains(line), "tools/model-list.mjs must {why}");
+    }
+    let pages = read(".github/workflows/pages.yml");
+    for (line, why) in [
+        (
+            "node tools/model-list.mjs app \"$RUNNER_TEMP/pages\"",
+            "write the model's list into the site",
+        ),
+        (
+            "node tools/model-list.mjs --check \"$RUNNER_TEMP/pages/model.json\" app",
+            "check the list against the checkout",
+        ),
+        (
+            "model=$(sha256sum < \"$RUNNER_TEMP/pages/model.json\" | cut -c1-64)",
+            "name the list's SHA-256 in the root it signs",
+        ),
+    ] {
+        assert!(pages.contains(line), "pages.yml must {why}");
+    }
+    assert!(
+        pages.find("node tools/model-list.mjs app").unwrap()
+            < pages.find("node tools/site-manifest.mjs").unwrap(),
+        "pages.yml must list the model before the site's files, so the site's list names it"
+    );
+    let test = read("tests/publish/model.mjs");
+    for needed in [
+        "src/Site.lex.tex is not the bytes model.json names",
+        "model.json does not name src/Extra.lex.tex",
+        "which the model does not hold",
+    ] {
+        assert!(
+            test.contains(needed),
+            "tests/publish/model.mjs must check: {needed}"
+        );
+    }
+    assert!(
+        read(".github/workflows/runner.yml").contains("node tests/publish/model.mjs"),
+        "runner.yml must run tests/publish/model.mjs"
+    );
+}
+
+/// `HK-101`: The server keeps the signed statement and the Sigstore bundle of the site it publishes and serves both as the bytes it was given, with the model the statement names, so a device can check what holohub.io serves without trusting the server; a statement naming a model that is not a SHA-256 is refused
+#[test]
+fn publish_hk_101() {
+    let server = read("deploy/publish/publish.mjs");
+    for (line, why) in [
+        (
+            "if (s.model !== undefined && !/^[0-9a-f]{64}$/.test(s.model)) refuse(\"the statement names a model that is not a SHA-256\");",
+            "refuse a model that is not a SHA-256",
+        ),
+        (
+            "if (statement.model && manifest.files.find((f) => f.path === MODEL)?.sha256 !== statement.model) refuse(`${MODEL} is not the model the statement names`);",
+            "publish a named model only when the site carries that list",
+        ),
+        (
+            "await writeFile(`${statePath}.signed.new`, JSON.stringify({ root, statement: text, bundle }) + \"\\n\");",
+            "keep the statement and bundle as given",
+        ),
+        (
+            "return kept.root === (await state()).root ? kept : null;",
+            "serve a statement only for the root that is published",
+        ),
+        (
+            "return sendBytes(res, 200, \"application/json\", Buffer.from(kept.statement), ANY_ORIGIN);",
+            "serve the statement as the bytes it was given",
+        ),
+    ] {
+        assert!(server.contains(line), "deploy/publish/publish.mjs must {why}");
+    }
+    let test = read("tests/publish/publish.mjs");
+    for needed in [
+        "the published root's statement and bundle are kept as the bytes they were given",
+        "a statement naming a model the site does not carry is refused, and the published site stands",
+        "a statement naming a model that is not a SHA-256 is refused",
+    ] {
+        assert!(test.contains(needed), "tests/publish/publish.mjs must check: {needed}");
+    }
+}
