@@ -135,6 +135,7 @@ def ref_revision(kind, ref_found, length, matched):
 # Operations 10 to 14 (the containers words, HK-79 to HK-83, HK-88): `op` then the word's request, its field values in
 # order, one space apart. The kernel answers with the word's own dispatch of the rest, so its answer is the word's: the
 # value its table judges, as ASCII, or `invalid`. The reference reads the same tables the words were rendered from.
+VECTOR_RUN = 32
 CONTAINERS_OPS = {10: "hubBlock", 11: "hubFile", 12: "hubDescriptor", 13: "hubRange", 14: "hubSource"}
 CONTAINERS_SPECS = {w: json.load(open(os.path.join(HERE, "specs", w + ".json"), encoding="utf-8")) for w in CONTAINERS_OPS.values()}
 
@@ -774,9 +775,17 @@ def kernel_module():
                   "else (containers value))))))))))"
                   % (" ".join("(byteNat value %d)" % i for i in range(1, 11)),
                      " ".join("(byteNat value %d)" % i for i in range(1, 12))), AX))
+    # The list is cut into runs, each its own definition ending in the next: as one expression it nests a level per
+    # vector, and past about 128 levels the toolchain's reader of the module refuses it (LLT4001, met at 137 vectors).
+    pairs = list(zip(VECTORS, EXPECTED))
+    runs = [pairs[i:i + VECTOR_RUN] for i in range(0, len(pairs), VECTOR_RUN)]
     vec = "(nil %sAcceptanceVector)" % T
-    for r, e in reversed(list(zip(VECTORS, EXPECTED))):
-        vec = "(cons (record %sAcceptanceVector {request := %s, response := %s}) %s)" % (T, hx(r), hx(e), vec)
+    for n in reversed(range(len(runs))):
+        for r, e in reversed(runs[n]):
+            vec = "(cons (record %sAcceptanceVector {request := %s, response := %s}) %s)" % (T, hx(r), hx(e), vec)
+        if n:
+            k.append(defn("vectors%d" % n, "", "(List %sAcceptanceVector)" % T, vec))
+            vec = "vectors%d" % n
     app = (
         '(record %sTextApplication {profile := "prismpm/text-application/1", name := "Hub kernel", '
         'cargoName := "hologram-hub-kernel", cargoVersion := "0.1.0", '
