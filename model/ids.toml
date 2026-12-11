@@ -621,3 +621,9 @@ id = "HK-107"
 level = "build"
 suite = "surface"
 statement = "The site carries, as plain files, the registry manifest of each tag of each GGUF model the signed index holds, published only when the manifest names exactly one model whose SHA-256 and size are those of a file the signed record names, and one redirect rule for blobs, so an Ollama client pulls such a model from the published files with no program of the hub answering, and checks every blob against its SHA-256 itself"
+
+[[id]]
+id = "HK-108"
+level = "build"
+suite = "containers"
+statement = "A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left"

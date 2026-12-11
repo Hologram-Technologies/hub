@@ -29,6 +29,8 @@ pub enum Refused {
     NotItsCid(String),
     /// The local store refused an operation.
     Store(String),
+    /// Blocks a list names are still missing and no holder is left to ask: how many.
+    Incomplete(usize),
 }
 
 impl std::fmt::Display for Refused {
@@ -40,6 +42,9 @@ impl std::fmt::Display for Refused {
                 write!(f, "the node's block {c} is not the BLAKE3 its CID names")
             }
             Refused::Store(why) => write!(f, "the blob store: {why}"),
+            Refused::Incomplete(n) => {
+                write!(f, "{n} listed blocks are missing and no holder is left")
+            }
         }
     }
 }
@@ -190,4 +195,138 @@ pub async fn sync(node: &Node, store: &iroh_blobs::api::Store) -> Result<Synced,
         done.added += 1;
     }
     Ok(done)
+}
+
+/// What follows a request to a holder for a file's blocks (the kernel's hubSequence, HK-108).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Next {
+    /// Every listed block is held and checked.
+    Done,
+    /// Blocks are missing and a holder is left: it is asked for the rest.
+    Resume,
+    /// Blocks are missing and no holder is left.
+    Refuse,
+}
+
+/// The kernel's hubSequence rule table (`app/tools/specs/hubSequence.json`), which Lean proves:
+/// `crates/hub-iroh/tests/sequence.rs` holds this function to the table on every request.
+pub fn sequence_decision(held_all: bool, sources_left: bool) -> Next {
+    if held_all {
+        return Next::Done;
+    }
+    if sources_left {
+        return Next::Resume;
+    }
+    Next::Refuse
+}
+
+/// What one [`fetch_blocks`] did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Fetched {
+    /// Blocks the store held before any holder was asked.
+    pub held: usize,
+    /// Blocks holders gave, each checked against its CID's BLAKE3 as it streamed.
+    pub fetched: usize,
+    /// Requests sent: one to a holder that has every block asked of it, a few more to one that has some.
+    pub requests: usize,
+}
+
+async fn missing(store: &iroh_blobs::api::Store, hashes: &[Hash]) -> Result<Vec<Hash>, Refused> {
+    let mut out = Vec::new();
+    for h in hashes {
+        if !store
+            .has(*h)
+            .await
+            .map_err(|e| Refused::Store(e.to_string()))?
+            && !out.contains(h)
+        {
+            out.push(*h);
+        }
+    }
+    Ok(out)
+}
+
+/// Asks one holder for `want`, in as few requests as it allows.
+///
+/// Why halves: iroh's provider answers a request for many blobs with none of them when it lacks even one (measured
+/// against iroh-blobs 0.105). So a request that leaves blocks missing is asked again as two halves, down to single
+/// blocks: a holder with every block costs one request, and one with a run of them a few. Requests that bring
+/// nothing are bounded by twice the depth of that halving, so a holder with nothing is left after a handful of
+/// small refusals and never asked block by block.
+async fn ask(
+    store: &iroh_blobs::api::Store,
+    conn: &iroh::endpoint::Connection,
+    want: &[Hash],
+    requests: &mut usize,
+) -> Result<(), Refused> {
+    let mut wasted = 0usize;
+    let allowed = 2 * (usize::BITS - want.len().leading_zeros()) as usize + 2;
+    let mut pending = vec![want.to_vec()];
+    while let Some(part) = pending.pop() {
+        if wasted > allowed {
+            break;
+        }
+        *requests += 1;
+        let request: iroh_blobs::protocol::GetManyRequest = part.iter().copied().collect();
+        let _ = store.remote().execute_get_many(conn.clone(), request).await;
+        let still = missing(store, &part).await?;
+        if still.is_empty() {
+            continue;
+        }
+        if still.len() == part.len() {
+            wasted += 1;
+        }
+        if still.len() > 1 {
+            let (first, second) = still.split_at(still.len() / 2);
+            pending.push(second.to_vec());
+            pending.push(first.to_vec());
+        }
+    }
+    Ok(())
+}
+
+/// Brings into `store` every block `cids` names, in one iroh request to a holder that has them all (HK-108).
+///
+/// Why one request: a file of a revision is thousands of 256 KiB blocks, and asking for them one at a time costs a
+/// round trip each. The list of blocks is already known and checked (it is the file's block list), so the whole of
+/// what is missing is named in a single request and streams back on one connection. Each block stays its own object:
+/// iroh checks it against the BLAKE3 its CID names as it arrives and the store keeps nothing that fails, so a holder
+/// that gives only some has still given blocks worth keeping. hubSequence then decides: done, the next holder for
+/// the rest, or refused.
+pub async fn fetch_blocks(
+    store: &iroh_blobs::api::Store,
+    endpoint: &iroh::Endpoint,
+    holders: &[iroh::EndpointAddr],
+    cids: &[String],
+) -> Result<Fetched, Refused> {
+    let hashes = cids
+        .iter()
+        .map(|c| hash_of_cid(c))
+        .collect::<Result<Vec<Hash>, Refused>>()?;
+    let mut want = missing(store, &hashes).await?;
+    let total = want.len();
+    let mut done = Fetched {
+        held: hashes.len() - total,
+        ..Fetched::default()
+    };
+    let mut left = holders.iter();
+    loop {
+        let next = left.next();
+        match sequence_decision(want.is_empty(), next.is_some()) {
+            Next::Done => {
+                done.fetched = total;
+                return Ok(done);
+            }
+            Next::Refuse => return Err(Refused::Incomplete(want.len())),
+            Next::Resume => {}
+        }
+        let Some(holder) = next else {
+            return Err(Refused::Incomplete(want.len()));
+        };
+        // A holder that cannot be reached has given nothing; the next is asked.
+        if let Ok(conn) = endpoint.connect(holder.clone(), iroh_blobs::ALPN).await {
+            ask(store, &conn, &want, &mut done.requests).await?;
+        }
+        want = missing(store, &hashes).await?;
+    }
 }
