@@ -1,0 +1,218 @@
+\begin{lexlean}{HolospaceHubRouteProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubRoute}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubRouteBreaksInv001,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  result: Bool,
+  body: (((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretCarried))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+}
+
+theorem{
+  name: hubRouteInv001Holds,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  statement: ((hubRouteBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRoute::hubRouteAnswerRefuse,
+      HolospaceHubRoute::hubRouteAnswerUse,
+      HolospaceHubRoute::hubRouteFormHttps,
+      HolospaceHubRoute::hubRouteFormLoopback,
+      HolospaceHubRoute::hubRouteFormOther,
+      HolospaceHubRoute::hubRouteJudge,
+      HolospaceHubRoute::hubRoutePlacePrivate,
+      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteRule1,
+      HolospaceHubRoute::hubRouteRule2,
+      HolospaceHubRoute::hubRouteRule3,
+      HolospaceHubRoute::hubRouteRule4,
+      HolospaceHubRoute::hubRouteSecretCarried,
+      HolospaceHubRoute::hubRouteSecretNone,
+      HolospaceHubRoute::hubRouteSourceFound,
+      HolospaceHubRoute::hubRouteSourceListed,
+      hubRouteBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteBreaksInv002,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  result: Bool,
+  body: (((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request form) =? (HolospaceHubRoute::hubRouteFormOther))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+}
+
+theorem{
+  name: hubRouteInv002Holds,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  statement: ((hubRouteBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRoute::hubRouteAnswerRefuse,
+      HolospaceHubRoute::hubRouteAnswerUse,
+      HolospaceHubRoute::hubRouteFormHttps,
+      HolospaceHubRoute::hubRouteFormLoopback,
+      HolospaceHubRoute::hubRouteFormOther,
+      HolospaceHubRoute::hubRouteJudge,
+      HolospaceHubRoute::hubRoutePlacePrivate,
+      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteRule1,
+      HolospaceHubRoute::hubRouteRule2,
+      HolospaceHubRoute::hubRouteRule3,
+      HolospaceHubRoute::hubRouteRule4,
+      HolospaceHubRoute::hubRouteSecretCarried,
+      HolospaceHubRoute::hubRouteSecretNone,
+      HolospaceHubRoute::hubRouteSourceFound,
+      HolospaceHubRoute::hubRouteSourceListed,
+      hubRouteBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteBreaksInv003,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  result: Bool,
+  body: ((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceFound))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormLoopback))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+}
+
+theorem{
+  name: hubRouteInv003Holds,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  statement: ((hubRouteBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRoute::hubRouteAnswerRefuse,
+      HolospaceHubRoute::hubRouteAnswerUse,
+      HolospaceHubRoute::hubRouteFormHttps,
+      HolospaceHubRoute::hubRouteFormLoopback,
+      HolospaceHubRoute::hubRouteFormOther,
+      HolospaceHubRoute::hubRouteJudge,
+      HolospaceHubRoute::hubRoutePlacePrivate,
+      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteRule1,
+      HolospaceHubRoute::hubRouteRule2,
+      HolospaceHubRoute::hubRouteRule3,
+      HolospaceHubRoute::hubRouteRule4,
+      HolospaceHubRoute::hubRouteSecretCarried,
+      HolospaceHubRoute::hubRouteSecretNone,
+      HolospaceHubRoute::hubRouteSourceFound,
+      HolospaceHubRoute::hubRouteSourceListed,
+      hubRouteBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteBreaksInv004,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  result: Bool,
+  body: ((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceFound))) && ((project request place) =? (HolospaceHubRoute::hubRoutePlacePrivate))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+}
+
+theorem{
+  name: hubRouteInv004Holds,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  statement: ((hubRouteBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRoute::hubRouteAnswerRefuse,
+      HolospaceHubRoute::hubRouteAnswerUse,
+      HolospaceHubRoute::hubRouteFormHttps,
+      HolospaceHubRoute::hubRouteFormLoopback,
+      HolospaceHubRoute::hubRouteFormOther,
+      HolospaceHubRoute::hubRouteJudge,
+      HolospaceHubRoute::hubRoutePlacePrivate,
+      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteRule1,
+      HolospaceHubRoute::hubRouteRule2,
+      HolospaceHubRoute::hubRouteRule3,
+      HolospaceHubRoute::hubRouteRule4,
+      HolospaceHubRoute::hubRouteSecretCarried,
+      HolospaceHubRoute::hubRouteSecretNone,
+      HolospaceHubRoute::hubRouteSourceFound,
+      HolospaceHubRoute::hubRouteSourceListed,
+      hubRouteBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteBreaksInv005,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  result: Bool,
+  body: ((((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceFound))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormHttps))) && ((project request place) =? (HolospaceHubRoute::hubRoutePlacePublic))) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretNone))) && (not ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse))))
+}
+
+theorem{
+  name: hubRouteInv005Holds,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  statement: ((hubRouteBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRoute::hubRouteAnswerRefuse,
+      HolospaceHubRoute::hubRouteAnswerUse,
+      HolospaceHubRoute::hubRouteFormHttps,
+      HolospaceHubRoute::hubRouteFormLoopback,
+      HolospaceHubRoute::hubRouteFormOther,
+      HolospaceHubRoute::hubRouteJudge,
+      HolospaceHubRoute::hubRoutePlacePrivate,
+      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteRule1,
+      HolospaceHubRoute::hubRouteRule2,
+      HolospaceHubRoute::hubRouteRule3,
+      HolospaceHubRoute::hubRouteRule4,
+      HolospaceHubRoute::hubRouteSecretCarried,
+      HolospaceHubRoute::hubRouteSecretNone,
+      HolospaceHubRoute::hubRouteSourceFound,
+      HolospaceHubRoute::hubRouteSourceListed,
+      hubRouteBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteBreaksInv006,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  result: Bool,
+  body: (((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceListed))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormLoopback))) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretNone))) && (not ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse))))
+}
+
+theorem{
+  name: hubRouteInv006Holds,
+  parameters: [request : HolospaceHubRoute::HubRouteRequest],
+  statement: ((hubRouteBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubRoute::hubRouteAnswerRefuse,
+      HolospaceHubRoute::hubRouteAnswerUse,
+      HolospaceHubRoute::hubRouteFormHttps,
+      HolospaceHubRoute::hubRouteFormLoopback,
+      HolospaceHubRoute::hubRouteFormOther,
+      HolospaceHubRoute::hubRouteJudge,
+      HolospaceHubRoute::hubRoutePlacePrivate,
+      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteRule1,
+      HolospaceHubRoute::hubRouteRule2,
+      HolospaceHubRoute::hubRouteRule3,
+      HolospaceHubRoute::hubRouteRule4,
+      HolospaceHubRoute::hubRouteSecretCarried,
+      HolospaceHubRoute::hubRouteSecretNone,
+      HolospaceHubRoute::hubRouteSourceFound,
+      HolospaceHubRoute::hubRouteSourceListed,
+      hubRouteBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

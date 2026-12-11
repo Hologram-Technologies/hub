@@ -253,7 +253,7 @@ fn containers_hk_76() {
                 "answer with Hugging Face's commit, ETag and size",
             ),
             (
-                "const p = reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => {",
+                "return reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => ({ reader, rev, routes: used }));",
                 "serve a descriptor only for the repository and commit it is pinned to",
             ),
             (
@@ -905,8 +905,12 @@ fn containers_hk_111() {
                 "give the bridge the hub's endpoint and any others named as holders",
             ),
             (
-                "providers.push(`blocks:${running.url}`);\n    log(`iroh bridge ${running.id} with ${known.length} holders`);\n  }\n  providers.push(`range:${hub}`);",
-                "ask the bridge first and the hub's file routes after it",
+                "providers.push(`device:${running.url}`);\n    log(`iroh bridge ${running.id} with ${known.length} holders`);\n  }",
+                "ask the bridge first",
+            ),
+            (
+                "for (const r of hubRoutes(hub)) providers.push(`${r.kind}:${r.url}`);",
+                "then the routes every reader of the hub has",
             ),
             (
                 "take: cacheDir,",
@@ -925,5 +929,48 @@ fn containers_hk_111() {
         read(".github/workflows/runner.yml")
             .contains("          node tests/containers/device.mjs target/debug/hub-iroh\n"),
         "runner.yml must start the device with its bridge on every change"
+    );
+}
+
+/// `HK-112`: A reader has one list of routes to a model's blocks, in one order: what the device holds, the device's own program, the hub's block holder, holders found by asking a router for the revision's CID, and plain hosts of the file's bytes. A route is used only when the kernel's hubRoute says so: never one that carries a secret, never one that is neither HTTPS nor this machine, and never a found one that points at this machine or into a private network. Every block from every route is checked against its address before it is admitted, so the list decides only who is asked
+#[test]
+fn containers_hk_112() {
+    word_is_its_table("hubRoute", "HK-112");
+    holds(
+        "web/routes.mjs",
+        &[
+            (
+                "if (routeDecision(routeFacts(url, source)) !== \"use\") { refused.push({ kind, url: String(url), source }); return; }",
+                "use a route only when the kernel's hubRoute says so",
+            ),
+            (
+                "listed(\"device\"); listed(\"blocks\"); listed(\"gateway\");\n  for (const url of found) take(\"gateway\", url, \"found\");\n  listed(\"range\");",
+                "keep the one order: the device, the hub's holder, found holders, plain hosts",
+            ),
+            (
+                "export const hubRoutes = (hub) => [{ kind: \"blocks\", url: `${hub}/_hologram/containers` }, { kind: \"range\", url: hub }];",
+                "start every reader of a hub from its block holder and its file routes",
+            ),
+            (
+                "credentials: \"omit\", signal: AbortSignal.timeout(ms) });",
+                "ask the router without credentials and within a time limit",
+            ),
+            (
+                "if (routeDecision(routeFacts(router, \"listed\")) !== \"use\" || !/^[a-z2-7]{20,120}$/.test(cid ?? \"\")) return none;",
+                "never ask a router hubRoute refuses",
+            ),
+        ],
+    );
+    holds(
+        "runner/containers.mjs",
+        &[(
+            "const { used, refused } = admit({ routes: listed, found: holders });\n        for (const r of refused) log(`route refused (${r.source}): ${r.url}`);\n        const reader = openReader({ providers: providersOf(used, pin), cache, log });",
+            "give the reader only the routes admitted, listed and found alike",
+        )],
+    );
+    assert!(
+        read(".github/workflows/runner.yml")
+            .contains("        run: node tests/containers/routes.mjs\n"),
+        "runner.yml must hold web/routes.mjs to the hubRoute table on every change"
     );
 }

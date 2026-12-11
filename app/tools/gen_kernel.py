@@ -967,8 +967,9 @@ INVARIANTS += [
 # so the list printed below names them, and pasting it never drops them.
 # The containers words (HK-79 to HK-83): rule tables in app/tools/specs/, rendered by holospace's kgen.py
 # (app/tools/containers_specs.py). Each module's proofs are an entrypoint. The registry word (HK-107) is written the same way
-# (app/tools/registry_specs.py), and the sequence word (HK-108, app/tools/sequence_specs.py).
-CONTAINERS_WORDS = ["HolospaceHubBlock", "HolospaceHubDescriptor", "HolospaceHubFile", "HolospaceHubRange", "HolospaceHubSequence", "HolospaceHubSource",
+# (app/tools/registry_specs.py), the sequence word (HK-108, app/tools/sequence_specs.py)
+# and the route word (HK-112, app/tools/route_specs.py).
+CONTAINERS_WORDS = ["HolospaceHubBlock", "HolospaceHubDescriptor", "HolospaceHubFile", "HolospaceHubRange", "HolospaceHubRoute", "HolospaceHubSequence", "HolospaceHubSource",
                     "HolospaceHubTag"]
 HAND_WRITTEN = ["PieceCached", "PiecePersists", "PieceReused", "PieceVerified", "PublishOwner", "ClaimFirst"]
 
