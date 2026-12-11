@@ -6,7 +6,7 @@
 // node) would give it. The signature is HK-57's, tested in tests/publish/; here `verify` answers its facts.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -135,7 +135,7 @@ try {
   const server = createServer(async (req, res) => {
     const send = (code, body) => res.writeHead(code, { "content-type": "application/json" }).end(JSON.stringify(body));
     const sendBytes = (code, type, b) => res.writeHead(code, { "content-type": type }).end(b);
-    if (!(await containersRoute(containers, req, send, sendBytes))) send(404, {});
+    if (!(await containersRoute(containers, req, send, sendBytes, { irohAbout: join(dir, "iroh.json") }))) send(404, {});
   });
   await new Promise((d) => server.listen(0, "127.0.0.1", d));
   const base = `http://127.0.0.1:${server.address().port}/_hologram/containers`;
@@ -146,6 +146,14 @@ try {
     const viaCar = await fetch(`${base}/_car`, { method: "POST", body: JSON.stringify([packed.revision]) });
     assert.deepEqual([...new Map(carBlocks(new Uint8Array(await viaCar.arrayBuffer()))).keys()], [packed.revision]);
     assert.deepEqual(await (await fetch(base)).json(), await containers.pins());
+    // HK-91: the iroh endpoint's id, only as the one file it publishes names it.
+    assert.equal((await fetch(`${base}/iroh`)).status, 404, "no endpoint runs yet");
+    await writeFile(join(dir, "iroh.json"), JSON.stringify({ endpoint: "not an id", alpn: "/iroh-bytes/4" }));
+    assert.equal((await fetch(`${base}/iroh`)).status, 404, "an id that is not one is not answered");
+    const id = "ab".repeat(32);
+    await writeFile(join(dir, "iroh.json"), JSON.stringify({ endpoint: id, alpn: "/iroh-bytes/4", secret: "never shown" }));
+    const iroh = await (await fetch(`${base}/iroh`)).json();
+    assert.equal(iroh.endpoint, id); assert.equal(iroh.secret, undefined);
   } finally { await new Promise((d) => server.close(d)); }
   ok("the routes answer a held block, 404 for any other, a CAR of the held ones, and the pins");
   console.log("HK-86: passed");

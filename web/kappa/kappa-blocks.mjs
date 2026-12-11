@@ -61,8 +61,14 @@ function put(value, out) {
 }
 const sameBytes = (a, b) => {
   if (a.length !== b.length) return false;
-  const n = a.length >> 2, x = new Uint32Array(a.buffer, a.byteOffset, a.byteOffset % 4 ? 0 : n), y = new Uint32Array(b.buffer, b.byteOffset, b.byteOffset % 4 ? 0 : n);
-  let i = 0; if (x.length === n && y.length === n) { for (; i < n; i += 1) if (x[i] !== y[i]) return false; i = n << 2; }
+  // Words are compared only when both views start on a 4-byte boundary: a Uint32Array cannot start anywhere else,
+  // and a block cut from a larger buffer (a CAR file, a stream chunk) often does not.
+  let i = 0;
+  if (a.byteOffset % 4 === 0 && b.byteOffset % 4 === 0) {
+    const n = a.length >> 2, x = new Uint32Array(a.buffer, a.byteOffset, n), y = new Uint32Array(b.buffer, b.byteOffset, n);
+    for (; i < n; i += 1) if (x[i] !== y[i]) return false;
+    i = n << 2;
+  }
   for (; i < a.length; i += 1) if (a[i] !== b[i]) return false;
   return true;
 };

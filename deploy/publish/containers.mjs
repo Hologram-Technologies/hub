@@ -156,11 +156,21 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
 }
 
 // The routes, for deploy/publish/publish.mjs's server. Answers true when the request was one of them.
-export async function containersRoute(containers, req, send, sendBytes) {
+export async function containersRoute(containers, req, send, sendBytes, { irohAbout = process.env.IROH_ABOUT ?? "/iroh/iroh.json" } = {}) {
   const url = new URL(req.url, "http://x"), path = url.pathname.replace(/\/$/, "");
   if (!path.startsWith("/_hologram/containers")) return false;
   const rest = path.slice("/_hologram/containers".length);
   if (req.method === "GET" && rest === "") { send(200, await containers.pins()); return true; }
+  // The hub's iroh endpoint (crates/hub-iroh, HK-91): its id, so a peer can ask it for any pinned block by the BLAKE3
+  // its CID names. Read from the one file that endpoint publishes; 404 while it runs nowhere.
+  if (req.method === "GET" && rest === "/iroh") {
+    try {
+      const about = JSON.parse(await readFile(irohAbout, "utf8"));
+      if (!/^[0-9a-f]{64}$/.test(about?.endpoint ?? "")) throw new Error("no endpoint id");
+      send(200, { endpoint: about.endpoint, alpn: about.alpn, hash: "the BLAKE3 digest of the block's CID" });
+    } catch { send(404, { status: "no iroh endpoint runs" }); }
+    return true;
+  }
   if (req.method === "GET" && rest.startsWith("/round/")) {
     const job = containers.status(rest.slice("/round/".length));
     job ? send(200, job) : send(404, { status: "unknown" });

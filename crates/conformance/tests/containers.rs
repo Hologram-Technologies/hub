@@ -513,3 +513,46 @@ fn containers_hk_87() {
     );
     runs_on_every_change("node tests/containers/index.mjs");
 }
+
+/// `HK-91`: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
+#[test]
+fn containers_hk_91() {
+    holds(
+        "crates/hub-iroh/src/lib.rs",
+        &[
+            (
+                "let offline = [(\"arg\", cid), (\"offline\", \"true\")];",
+                "read a block only from what the node holds",
+            ),
+            (
+                "if Hash::new(&bytes) != hash {",
+                "add a block only when its BLAKE3 is its CID's digest",
+            ),
+            (
+                "let body = self.call(\"pin/ls\", &[(\"type\", \"direct\")]).await?;",
+                "serve the blocks the containers rounds pin alone",
+            ),
+        ],
+    );
+    holds(
+        "crates/hub-iroh/tests/serve.rs",
+        &[(
+            "fn serves_only_blocks_that_are_their_cid()",
+            "fetch blocks over iroh by their CID's digest, and never a forged one",
+        )],
+    );
+    holds(
+        "deploy/publish/docker-compose.yml",
+        &[(
+            "/root/hub-iroh/state/public:/iroh:ro",
+            "show the publish service the endpoint's public id only, never its key",
+        )],
+    );
+    holds(
+        "Justfile",
+        &[(
+            "cargo test --workspace --locked",
+            "run hub-iroh's tests with the workspace in acceptance",
+        )],
+    );
+}

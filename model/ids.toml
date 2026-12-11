@@ -531,3 +531,9 @@ id = "HK-87"
 level = "build"
 suite = "containers"
 statement = "Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record"
+
+[[id]]
+id = "HK-91"
+level = "build"
+suite = "containers"
+statement = "holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served"
