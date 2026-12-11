@@ -169,6 +169,8 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
   if (host === "127.0.0.1") {
     six = createServer((req, res) => server.emit("request", req, res));
     await new Promise((ok) => { six.once("error", () => { six = null; ok(); }); six.listen(server.address().port, "::1", ok); });
+    // The second listener lives and dies with the first: a caller that closes only `server` leaves nothing open.
+    six?.unref(); server.once("close", () => { six?.close(); six?.closeAllConnections?.(); });
   }
   return { server, close: async () => { six?.close(); six?.closeAllConnections?.(); server.close(); server.closeAllConnections?.(); }, port: server.address().port, stats: async () => Object.fromEntries(await Promise.all([...opened.values()].map(async (p) => { const o = await p; return [o.pin.repo, Object.fromEntries(o.reader.stats)]; }))) };
 }
