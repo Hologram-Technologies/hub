@@ -8,6 +8,9 @@ are kept in app/tools/specs/ as the reference tests/containers/kernel.mjs holds 
   python app/tools/containers_specs.py <holospace tools/kernel-words dir> <scratch dir>
   python <kernel-words dir>/kgen.py app/tools/specs/<word>.json app/src      (for each word)
 
+kgen.py leaves a blank line before each Proofs module's \end{semanticmodule}; the hub's pinned `lexlean fmt` refuses
+it (LLL1003), so that one line is removed from each rendered Proofs module.
+
 The tools are holospace's at commit 965389af (tools/kernel-words); the rendered modules in app/src are the source (R1).
 """
 import json, os, shutil, sys
