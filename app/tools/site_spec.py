@@ -467,6 +467,13 @@ SCREENS = {
         "headline": ["The Open Platform", "for Sovereign AI"],
         "lead": "Discover, use and share",
         "accent": "self-verifying",
+        # What the word means, shown when a reader rests on it: why it matters, how it works, what follows.
+        "accentNote": {
+            "title": "Trust the file, not the host.",
+            "body": "Every file is named by a hash of its own bytes, so your device can check any copy, from any source, without trusting who served it.",
+            "credit": "Built on research by the UOR Foundation",
+            "links": [["uor.foundation", "https://uor.foundation"], ["GitHub", "https://github.com/UOR-Foundation"]],
+        },
         "tail": "models, skills and artifacts.",
         "cta": "Browse {count} models",
         "ctaRoute": ROUTE["models"],

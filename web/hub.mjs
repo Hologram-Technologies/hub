@@ -933,7 +933,7 @@ async function drawHome(main) {
   main.innerHTML = `
     <div class="land-copy">
       <h1 class="land-title">${s.headline.map((l) => `<span>${esc(l)}</span>`).join(" ")}</h1>
-      <p class="land-sub">${esc(s.lead)} <b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span> ${esc(s.tail)}</p>
+      <p class="land-sub">${esc(s.lead)} <span class="hl-wrap" tabindex="0" aria-describedby="hl-note"><b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span><span class="hl-note" id="hl-note" role="tooltip"><strong>${esc(s.accentNote.title)}</strong><span>${esc(s.accentNote.body)}</span><span class="hl-credit">${esc(s.accentNote.credit)}<span class="hl-links">${s.accentNote.links.map(([label, to]) => `<a href="${esc(to)}" target="_blank" rel="noopener">${esc(label)}${ICON.external}</a>`).join("")}</span></span></span></span> ${esc(s.tail)}</p>
       <div class="land-actions">
         <a class="button primary" data-in href="${href(ROUTE_PATH[s.ctaRoute])}">${esc(fill(s.cta, { count: total }).replace(/\s+/g, " "))}${ICON.right}</a>
         ${copyLine(s.command, "land-second copy")}
