@@ -1744,7 +1744,8 @@ function drawBuckets(main) {
       <p class="hero-note"><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
     </section>
     <section class="bucket-browse" aria-labelledby="browse-title">
-      <h2 id="browse-title">${esc(s.browse)}</h2>
+      <div class="browse-bar"><h2 id="browse-title">${esc(s.browse)}</h2><span id="browse-count" class="meta"></span>
+        <div class="browse-filter" id="browse-filter" role="group" aria-label="${esc(s.filterBy)}">${[["", s.allSources], ...Object.entries(s.sources)].map(([key, label], i) => `<button type="button" data-source="${esc(key)}" aria-pressed="${i === 0}">${esc(label)}</button>`).join("")}</div></div>
       <div id="browse" class="browse-list" data-fit></div>
     </section>
     </div>
@@ -1760,21 +1761,41 @@ function drawBuckets(main) {
     if (clean) go(href(`buckets/${clean.split("/").slice(0, 2).map(encodeURIComponent).join("/")}/`));
   };
   $("#open").addEventListener("submit", (event) => { event.preventDefault(); open($("#bucket-name").value); });
-  // The public buckets of the namespaces the page features, each one press from its files.
+  // The public buckets of the namespaces the page features. The one field searches them as it is typed in, and the
+  // filter narrows them to one source; Enter still opens whatever name is in the field.
+  let rows = [];
+  let source = "";
+  const show = () => {
+    const list = $("#browse");
+    if (!list) return;
+    const q = $("#bucket-name").value.trim().toLowerCase().replace(/^hf:\/\/buckets\//, "");
+    const hit = rows.filter((b) => (!source || b.source === source) && b.id.toLowerCase().includes(q));
+    $("#browse-count").textContent = String(hit.length);
+    list.innerHTML = hit.length ? hit.map((b) => {
+      const [ns, ...rest] = b.id.split("/");
+      return `<a class="browse-row" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+        ${ICON.bucket}<strong><span class="ns">${esc(ns)}/</span>${esc(rest.join("/"))}</strong>
+        <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}</span>${ICON.right}</a>`;
+    }).join("") : `<p class="browse-none">${esc(q ? fill(s.noMatch, { q }) : s.noneHere)}</p>`;
+    fit();
+  };
+  $("#bucket-name").addEventListener("input", show);
+  $("#browse-filter").addEventListener("click", (event) => {
+    const pick = event.target.closest("[data-source]");
+    if (!pick) return;
+    source = pick.dataset.source;
+    for (const b of $$("#browse-filter [data-source]")) b.setAttribute("aria-pressed", String(b === pick));
+    show();
+  });
   Promise.all(s.featured.map(async (ns) => {
     try {
       const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
-      return r.ok ? await r.json() : [];
+      return r.ok ? (await r.json()).map((b) => ({ ...b, source: sourceOf(r) })) : [];
     } catch { return []; }
   })).then((found) => {
-    const list = $("#browse");
-    if (!list) return;
-    const rows = found.flat();
-    if (!rows.length) { list.closest("section").hidden = true; return; }
-    list.innerHTML = rows.map((b) => `<a class="browse-row" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
-      ${ICON.bucket}<strong>${esc(b.id)}</strong>
-      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}</span>${ICON.right}</a>`).join("");
-    fit();
+    rows = found.flat();
+    if (!rows.length && $("#browse")) { $("#browse").closest("section").hidden = true; return; }
+    show();
   });
   $("#example").addEventListener("click", () => { $("#address").value = s.example; $("#check").requestSubmit(); });
   $("#check").addEventListener("submit", async (event) => {

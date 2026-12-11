@@ -993,9 +993,20 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .hero-note button { color: var(--hh-text-dim); text-decoration: underline; text-decoration-color: var(--hh-line-strong); text-underline-offset: 0.25em; transition: color var(--hh-ease); }
 .hero-note button:hover { color: var(--hh-text); }
 .bucket-browse { display: grid; gap: var(--space-3); min-width: 0; }
-.bucket-browse h2 { color: var(--hh-text-dim); font-size: var(--text-sm); font-weight: var(--weight-normal); }
+.browse-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding-bottom: var(--space-2); border-bottom: 1px solid var(--hh-line); }
+.browse-bar h2 { font-size: var(--text-sm); font-weight: var(--weight-medium); }
+.browse-bar .meta { color: var(--hh-text-dim); font-family: var(--font-mono); font-size: var(--text-sm); }
+.browse-filter { display: inline-flex; gap: 2px; margin-left: auto; padding: 2px; border: 1px solid var(--hh-line); border-radius: var(--hh-control); }
+.browse-filter button { height: calc(var(--hh-control) - 8px); padding: 0 var(--space-3); border-radius: var(--hh-control); color: var(--hh-text-dim); font-size: var(--text-sm); transition: background var(--hh-ease), color var(--hh-ease); }
+.browse-filter button:hover { color: var(--hh-text); }
+.browse-filter button[aria-pressed="true"] { background: var(--hh-fill); color: var(--hh-text); }
+.browse-none { grid-column: 1 / -1; padding: var(--space-8) 0; color: var(--hh-text-dim); text-align: center; }
+.browse-row .ns { color: var(--hh-text-dim); }
 .browse-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: var(--space-2); align-content: start; overflow-y: auto; padding: 1px; }
-.browse-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name go" "icon meta go"; row-gap: var(--space-1); align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--hh-line); border-radius: var(--hh-radius, 0.75rem); background: var(--hh-surface); color: inherit; text-decoration: none; transition: background var(--hh-ease); }
+.browse-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "icon name go" "icon meta go"; row-gap: var(--space-1); align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid var(--hh-line); border-radius: var(--hh-radius, 0.75rem); color: inherit; text-decoration: none; transition: background var(--hh-ease), border-color var(--hh-ease); }
+.browse-row:hover { border-color: var(--hh-line-strong); }
+.browse-row > .i:last-child { opacity: 0; transition: opacity var(--hh-ease); }
+.browse-row:hover > .i:last-child, .browse-row:focus-visible > .i:last-child { opacity: 1; }
 .browse-row:hover { background: var(--hh-fill); }
 .browse-row strong { overflow: hidden; font-family: var(--font-mono); font-weight: var(--weight-normal); text-overflow: ellipsis; white-space: nowrap; }
 .browse-row .meta { color: var(--hh-text-dim); font-size: var(--text-sm); white-space: nowrap; }
