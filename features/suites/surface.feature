@@ -30,3 +30,9 @@ Feature: surface
     And every blob that is bytes hashes to the SHA-256 it was asked by, and a range of one is answered as huggingface.co answers it
     And the model's blob is a redirect to the resolve route on the same origin, whose answer is the kernel's file decision for the same SHA-256
     And an upload, a write, a delete and a catalogue listing there are refused as Hugging Face refuses a client with no token
+
+  @HK-107 @build
+  Scenario: The site carries, as plain files, the registry manifest of each tag of each GGUF model the signed index holds, published only when the manifest names exactly one model whose SHA-256 and size are those of a file the signed record names, and one redirect rule for blobs, so an Ollama client pulls such a model from the published files with no program of the hub answering, and checks every blob against its SHA-256 itself
+    Given the fixture HK-107 needs
+    When the suite exercises HK-107
+    Then The site carries, as plain files, the registry manifest of each tag of each GGUF model the signed index holds, published only when the manifest names exactly one model whose SHA-256 and size are those of a file the signed record names, and one redirect rule for blobs, so an Ollama client pulls such a model from the published files with no program of the hub answering, and checks every blob against its SHA-256 itself

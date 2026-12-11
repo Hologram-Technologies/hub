@@ -518,3 +518,180 @@ fn surface_hk_106() {
         "tests/edge/registry.mjs must compare bytes with huggingface.co's and fail on a difference"
     );
 }
+
+fn cap(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
+}
+
+fn conj(parts: &[String]) -> String {
+    let mut out = parts[0].clone();
+    for x in &parts[1..] {
+        out = format!("({out} && {x})");
+    }
+    out
+}
+
+/// A word of the kernel is its rule table, rendered: every rule, the judge and every guarantee's proof in
+/// `app/src/HolospaceHub<Word>*.lex.tex` are exactly what `app/tools/specs/<word>.json` states, and the proofs are a
+/// build entrypoint. The same reading as the containers suite gives its words.
+fn word_is_its_table(word: &str, hk: &str) {
+    let spec: serde_json::Value =
+        serde_json::from_str(&read(&format!("app/tools/specs/{word}.json")))
+            .expect("a rule table is JSON");
+    assert_eq!(spec["schema"], "holospace/kernel-spec/1");
+    assert!(
+        spec["title"]
+            .as_str()
+            .unwrap()
+            .ends_with(&format!("({hk})")),
+        "{word} is {hk}"
+    );
+    let module = format!("Holospace{}", cap(word));
+    let model = read(&format!("app/src/{module}.lex.tex"));
+    let proofs = read(&format!("app/src/{module}Proofs.lex.tex"));
+    let req = format!("{}Request", cap(word));
+    let c = |q: &str, f: &str, v: &str| {
+        format!("((project request {f}) =? ({q}{word}{}{}))", cap(f), cap(v))
+    };
+    let when = |q: &str, r: &serde_json::Value| -> Vec<String> {
+        r["when"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| {
+                c(
+                    q,
+                    w["field"].as_str().unwrap(),
+                    w["value"].as_str().unwrap(),
+                )
+            })
+            .collect()
+    };
+    let answer = |o: &str| format!("{word}Answer{}", cap(o));
+    let rules = spec["rules"].as_array().unwrap();
+    for (i, r) in rules.iter().enumerate() {
+        let rule = format!(
+            "  name: {word}Rule{},\n  parameters: [request : {req}],\n  result: Bool,\n  body: {}\n}}",
+            i + 1,
+            conj(&when("", r))
+        );
+        assert!(
+            model.contains(&rule),
+            "{module} must hold rule {} of its table:\n{rule}",
+            i + 1
+        );
+    }
+    let mut judge = format!("({})", answer(spec["otherwise"].as_str().unwrap()));
+    for (i, r) in rules.iter().enumerate().rev() {
+        judge = format!(
+            "(if ({word}Rule{} request) then ({}) else {judge})",
+            i + 1,
+            answer(r["then"].as_str().unwrap())
+        );
+    }
+    assert!(
+        model.contains(&format!("  name: {word}Judge,\n  parameters: [request : {req}],\n  result: Nat,\n  body: {judge}\n")),
+        "{module}'s judge must take its rules in the table's order"
+    );
+    let q = format!("{module}::");
+    let fields = spec["fields"].as_array().unwrap();
+    for prop in spec["properties"].as_array().unwrap() {
+        let num = prop["id"].as_str().unwrap().trim_start_matches("INV-");
+        let mut parts: Vec<String> = fields
+            .iter()
+            .map(|f| {
+                format!(
+                    "((project request {}) <? {})",
+                    f["name"].as_str().unwrap(),
+                    f["values"].as_array().unwrap().len()
+                )
+            })
+            .collect();
+        parts.extend(when(&q, prop));
+        let judged = format!(
+            "(({q}{word}Judge request) =? ({q}{}))",
+            answer(prop["then"].as_str().unwrap())
+        );
+        parts.push(if prop["kind"] == "never" {
+            judged
+        } else {
+            format!("(not {judged})")
+        });
+        assert!(
+            proofs.contains(&format!("  name: {word}BreaksInv{num},\n  parameters: [request : {q}{req}],\n  result: Bool,\n  body: {}\n", conj(&parts))),
+            "{module}Proofs must state guarantee INV-{num} of its table"
+        );
+        assert!(
+            proofs.contains(&format!("  name: {word}Inv{num}Holds,\n  parameters: [request : {q}{req}],\n  statement: (({word}BreaksInv{num} request) = false),\n  proof: linear_arithmetic{{")),
+            "{module}Proofs must prove guarantee INV-{num} with Lean's kernel"
+        );
+    }
+    assert!(
+        read("app/lexlean.toml").contains(&format!("\"src/{module}Proofs.lex.tex\"")),
+        "{module}'s proofs must be a build entrypoint"
+    );
+}
+
+/// `HK-107`: The site carries, as plain files, the registry manifest of each tag of each GGUF model the signed index holds, published only when the manifest names exactly one model whose SHA-256 and size are those of a file the signed record names, and one redirect rule for blobs, so an Ollama client pulls such a model from the published files with no program of the hub answering, and checks every blob against its SHA-256 itself
+#[test]
+fn surface_hk_107() {
+    // Whether a manifest is published is a word of the kernel, proved, and the generator asks it of every tag.
+    word_is_its_table("hubTag", "HK-107");
+    let generator = read("tools/registry.mjs");
+    assert!(
+        generator
+            .contains("if (tagDecision(tagFacts(manifest, record)) !== \"publish\") continue;"),
+        "tools/registry.mjs must publish a manifest only when hubTag says so"
+    );
+    assert!(
+        generator.contains("kappa: kappaOf(bytes)"),
+        "every published manifest must be named by its κ in the root"
+    );
+    // The files sit at the paths the kernel's surface names for a registry client, and the one rule is its blob path.
+    let declared = declared();
+    let lib = read("web/registry.mjs");
+    let colon = |path: &str| path.replace('{', ":").replace('}', "");
+    let manifest = "/v2/{namespace}/{repo}/manifests/{tag}";
+    let blob = "/v2/{namespace}/{repo}/blobs/{digest}";
+    for (method, path) in [("GET", manifest), ("GET", blob), ("HEAD", blob)] {
+        assert!(
+            declared.contains_key(&(method.to_string(), path.to_string())),
+            "the hub's surface must name {method} {path}"
+        );
+    }
+    assert!(
+        lib.contains("export const manifestPath = (repo, tag) => `v2/${repo}/manifests/${tag}`;"),
+        "a manifest must sit at the path the surface names"
+    );
+    let rule = format!(
+        "export const blobRule = (store) => `{0} ${{store}}{0} 302\\n`;",
+        colon(blob)
+    );
+    assert!(
+        lib.contains(&rule),
+        "the one redirect rule must be the surface's blob path, sent to the store by the same path"
+    );
+    // The rule and the generator are tested on every change; the tree a release carries is held to the rule, against
+    // the index it was made from, before the site is assembled.
+    assert!(
+        read(".github/workflows/runner.yml").contains("run: node tests/registry/tree.mjs\n"),
+        "runner.yml must run the registry tree test on every change"
+    );
+    let pages = read(".github/workflows/pages.yml");
+    let at = |needle: &str| {
+        pages
+            .find(needle)
+            .unwrap_or_else(|| panic!("pages.yml must run `{needle}`"))
+    };
+    let built = at("node tools/registry.mjs \"$RUNNER_TEMP/index\" \"$RUNNER_TEMP/registry\"");
+    let checked =
+        at("node tests/registry/tree.mjs \"$RUNNER_TEMP/registry\" \"$RUNNER_TEMP/index\"");
+    let placed = at("cp -r \"$RUNNER_TEMP/registry/.\" \"$RUNNER_TEMP/pages/\"");
+    assert!(
+        built < checked && checked < placed,
+        "the tree must be built, then checked, then placed in the site"
+    );
+}

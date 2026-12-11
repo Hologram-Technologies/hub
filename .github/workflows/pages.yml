@@ -244,6 +244,21 @@ jobs:
       - name: The browse list is only what the signed root names
         shell: bash
         run: node tests/index/shards.mjs "$RUNNER_TEMP/index"
+      - name: Keep Hugging Face's registry answers between runs
+        # A revision's registry manifests do not change, so a release asks only about revisions it has not asked about.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/registry-keep
+          key: registry-${{ hashFiles('tools/registry.mjs', 'web/registry.mjs') }}-${{ github.run_id }}
+          restore-keys: registry-${{ hashFiles('tools/registry.mjs', 'web/registry.mjs') }}-
+      - name: Write the registry manifests of the GGUF models the index holds, as plain files (HK-107)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/registry.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/registry" --keep "$RUNNER_TEMP/registry-keep" --budget 600
+      - name: Every registry manifest is one the index bears out, and the bytes its root names (HK-107)
+        shell: bash
+        run: node tests/registry/tree.mjs "$RUNNER_TEMP/registry" "$RUNNER_TEMP/index"
       - name: Sign the index root as this repository's workflow
         id: indexsig
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -407,6 +422,8 @@ jobs:
           # The index goes in before the two page tools run: both read the
           # models from it, so the pages and the browse list name one set.
           cp -r "$RUNNER_TEMP/index" "$RUNNER_TEMP/pages/data/index"
+          # The registry manifests, their one redirect rule and their root (HK-107), at the paths a registry client asks.
+          cp -r "$RUNNER_TEMP/registry/." "$RUNNER_TEMP/pages/"
           cp -r "$RUNNER_TEMP/uor" "$RUNNER_TEMP/pages/data/uor"
           # The roll, when there is one. It is the largest thing the site
           # carries by a wide margin, so the deploy says how large.
