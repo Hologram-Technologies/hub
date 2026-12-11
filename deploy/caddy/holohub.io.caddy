@@ -33,6 +33,13 @@ holohub.io, hub.uor.foundation {
 		reverse_proxy hub-publish:8790
 	}
 
+	# The containers sweep's rounds, and the descriptor and list blocks they pinned (deploy/publish/containers.mjs).
+	handle /_hologram/containers* {
+		request_header -Authorization
+		request_header -Cookie
+		reverse_proxy hub-publish:8790
+	}
+
 	# The Hugging Face dialect under /via/<source>/, all but SHA256SUMS. The published source names are translated to
 	# the kernel's here rather than added to the proved model.
 	@via_edge {

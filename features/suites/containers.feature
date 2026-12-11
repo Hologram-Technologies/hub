@@ -25,10 +25,10 @@ Feature: containers
     And every file arrives byte-exact, a missing one is EntryNotFoundError, and the holder that altered blocks was refused
 
   @HK-77 @build
-  Scenario: The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason
-    Given a signed index naming a small and a larger repository, one whose record is not the bytes the root names, one holding a file over the packed size, and one Hugging Face cannot serve
+  Scenario: The containers sweep packs the records of the signed index it is given, most downloaded first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason
+    Given a signed index naming a small repository downloaded most and a larger one downloaded less, one whose record is not the bytes the root names, one holding a file over the packed size, and one Hugging Face cannot serve
     When tools/containers-sweep.mjs plans it within a byte budget and runs the plan
-    Then the plan takes repositories smallest first while the budget lasts and names each one left out as RecordMismatch, pack.size or sweep.budget
+    Then the plan takes repositories most downloaded first while the budget lasts and names each one left out as RecordMismatch, pack.size or sweep.budget
     And the run writes each packed revision's descriptor and blocks and names it in pins.json by its chain CID
     And a planned repository that could not be packed is named in skipped.json with its code
 
@@ -74,3 +74,30 @@ Feature: containers
     When kgen.py renders the table into the kernel, prismpm verify proves its guarantees, and tests/containers/kernel.mjs runs web/containers.mjs against the table on every request
     Then every rule, the judge and every guarantee in the kernel are the table's, and Lean proves each guarantee for every request
     And web/containers.mjs answers as the table on every request, and the reader and runner act on that answer
+
+  @HK-84 @build
+  Scenario: The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again
+    Given a first round's pins, and one pin whose commit the signed index has since moved
+    When tools/containers-sweep.mjs plans and runs the next round against the same index
+    Then the revision packed at the commit the index names is carried forward, and none of its bytes is read
+    And the moved one is packed again, and round.json names only what this round packed and the blocks it wrote
+
+  @HK-85 @build
+  Scenario: The publish service pins a containers round only when its statement carries the signature the hub model pins for the containers workflow: each descriptor and list block the round names is fetched over IPFS, checked against its CID and pinned alone, never recursively, and the published pins name each repository at its newest signed revision
+    Given a revision packed lists only, a fake IPFS node that can fetch its blocks, and statements signed by the containers workflow and by another identity
+    When the publish service is asked to pin a round, a round signed earlier, a round with an altered block, and a round that is not its statement's SHA-256
+    Then only the containers workflow's round is pinned, every block checked against its CID and pinned alone
+    And a round signed earlier never moves a repository back, and the altered or mismatched round is refused and publishes nothing
+
+  @HK-86 @build
+  Scenario: The publish service serves a containers block, alone or in a CAR, only from what its node already holds, so a request for any other CID is answered 404 without the node fetching it
+    Given a node holding a pinned round and a CID only the network holds
+    When a block is asked for alone and in a CAR, directly and through the routes
+    Then the held block is answered, the other is 404 or left out of the CAR, and the node never fetches it
+
+  @HK-87 @build
+  Scenario: Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record
+    Given pins for a repository at its record's commit, for another repository borrowing that descriptor, and for a descriptor no one serves
+    When tools/containers-index.mjs checks records at the pinned commit, at a moved commit, and for the other repositories
+    Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
+    And every pin left out is said, and a build that cannot reach the pins indexes every record without one
