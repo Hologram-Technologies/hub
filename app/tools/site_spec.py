@@ -274,7 +274,10 @@ SCREENS = {
     # and labelled as such. Writing waits for Prism ID sign-in and the person's own storage.
     "buckets": {
         "title": "Buckets",
-        "lead": "One address for every bucket: the hub's, checked block by block, and Hugging Face's.",
+        # The page's heading and lead in the plain words Hugging Face's own storage page uses, so nothing here has to
+        # be learned (owner, 2026-12-11). `title` stays the header's word for the section.
+        "heading": "Storage Buckets",
+        "lead": "Storage for AI files. Works with the hf CLI and huggingface_hub, unchanged.",
         "command": f"export HF_ENDPOINT={API}",
         "openPlaceholder": "namespace or namespace/name",
         "open": "Open",
@@ -284,6 +287,9 @@ SCREENS = {
         "start": ["hf buckets ls {ns}", "hf buckets cp hf://buckets/{id}/{path} .", "hf sync hf://buckets/{id} ./{name}"],
         # One bucket's page, in the words Hugging Face's own bucket page uses, so a reader who knows one knows this.
         "sync": "Sync this bucket",
+        # `hf buckets cp` and `hf sync` read through Xet, which the hub does not answer for a bucket it keeps
+        # (measured 2026-12-11: "Could not parse xet file data"), so such a bucket prints the command that works.
+        "fetch": "curl -LO {url}",
         "name": "Name",
         "size": "Size",
         "updatedCol": "Updated",
@@ -298,27 +304,27 @@ SCREENS = {
         "empty": "No public buckets in {ns}.",
         "missing": "No bucket {id}, here or on Hugging Face.",
         "failed": "The bucket could not be read. Try again.",
-        "sources": {"hub": "Checked by holohub", "huggingface": "From Hugging Face"},
+        "sources": {"hub": "Verified", "huggingface": "From Hugging Face"},
         "sourceHints": {
-            "hub": "Every block is checked against its address before a byte is used.",
-            "huggingface": "Passed through as Hugging Face answers it, not checked here.",
+            "hub": "Every byte is verified before it is served.",
+            "huggingface": "Served by Hugging Face.",
         },
         "download": "Download",
         "copy": "Copy the command",
         "objectCommand": f"curl -s {API}/api/v1/objects/{EXAMPLE_OBJECT} | sha256sum",
-        "checkTitle": "Check an object",
-        "checkLead": "Paste an address. The page fetches the object, hashes it here with the address's own hash, and asks the kernel whether these are the addressed bytes.",
+        "checkTitle": "Verify a file",
+        "checkLead": "Paste a file's hash. The page downloads the file and checks that its bytes match.",
         "placeholder": "blake3:... or sha256:...",
         "example": EXAMPLE_OBJECT,
-        "exampleLabel": "Try a Space's manifest",
+        "exampleLabel": "Try an example",
         "check": "Check",
         "verdicts": {
-            "20": "These {size} are exactly the addressed object.",
-            "21": "The bytes received do not match the address. Do not use them.",
-            "0": "The object could not be fetched.",
-            "invalid": "An address is blake3: or sha256: followed by 64 hexadecimal digits.",
+            "20": "Verified: these {size} match the hash.",
+            "21": "The bytes do not match the hash. Do not use them.",
+            "0": "The file could not be fetched.",
+            "invalid": "A hash is blake3: or sha256: followed by 64 hexadecimal digits.",
         },
-        "docs": "How addresses work",
+        "docs": "How verification works",
         "docsRoute": ROUTE["docs"],
     },
     "chrome": {

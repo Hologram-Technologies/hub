@@ -95,3 +95,10 @@ Feature: containers
     Then the info, both pages of the listing and the file's bytes arrive, the next page is asked of holohub.io, and the file is Hugging Face's redirect
     And every passed-through answer is marked x-hub-source: huggingface, carries no cookie, and no credential reached the stand-in
     And a namespace the hub keeps buckets in is never asked of Hugging Face, and the write is refused with 405 and never passed on
+
+  @HK-93 @build
+  Scenario: holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type
+    Given a bucket the hub keeps, a bucket only Hugging Face holds, and the fifteen bucket operations Hugging Face publishes
+    When each operation is asked of holohub.io for each bucket
+    Then every read is served, and every write is refused with 405 MethodNotAllowed and never reaches Hugging Face
+    And a read the hub does not serve for a bucket it keeps is 501 NotImplemented, and for the other bucket is Hugging Face's own answer

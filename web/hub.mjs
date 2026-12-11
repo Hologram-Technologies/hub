@@ -478,8 +478,6 @@ function onClick(event) {
 async function route() {
   const parts = path().replace(/\/+$/, "").split("/").filter(Boolean);
   const main = $("#main");
-  // huggingface.co/storage is where Hugging Face introduces its buckets; the same path here opens ours.
-  if (parts[0] === "storage") parts.splice(0, parts.length, "buckets");
   let section = parts[0] ?? "";
   html.dataset.page = parts.length ? "page" : "landing";
   main.className = "";
@@ -1735,7 +1733,7 @@ function drawBuckets(main) {
   const s = screens.buckets;
   main.innerHTML = `
     <section class="bucket-hero">
-      <h1>${esc(s.title)}</h1>
+      <h1>${esc(s.heading)}</h1>
       <p class="hero-lead">${esc(s.lead)}</p>
       <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" autofocus placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
         <button type="submit" class="button primary">${esc(s.open)}${ICON.right}</button></form>
@@ -1835,7 +1833,7 @@ async function drawBucket(main, ns, name, prefix) {
         <dl class="facts" id="bucket-facts"></dl>
       </aside>
     </div>
-    ${sheet("sync", s.sync, `${copyLine(s.command)}${copyLine(fill(s.start[2], { id, name }))}${copyLine(fill(s.start[1], { id, path: "<path>" }))}`)}`;
+    ${sheet("sync", s.sync, `<div id="sync-lines"></div>`)}`;
   const tree = $("#bucket-tree");
   $("#bucket-filter").addEventListener("input", (event) => {
     const q = event.target.value.trim().toLowerCase();
@@ -1848,7 +1846,12 @@ async function drawBucket(main, ns, name, prefix) {
     ]);
     if (!info.ok) { tree.innerHTML = `<p>${esc(fill(s.missing, { id }))}</p>`; return; }
     const b = await info.json();
-    $("#bucket-source").innerHTML = sourceTag(s, sourceOf(info));
+    const source = sourceOf(info);
+    const resolve = (path) => `${chrome.api}/buckets/${encPath(id)}/resolve/${path}`;
+    const fetchLine = (path, shown = path) => (source === "hub" ? fill(s.fetch, { url: resolve(shown) }) : fill(s.start[1], { id, path }));
+    $("#bucket-source").innerHTML = sourceTag(s, source);
+    $("#sync-lines").innerHTML = source === "hub" ? copyLine(fetchLine("", "<path>"))
+      : `${copyLine(s.command)}${copyLine(fill(s.start[2], { id, name }))}${copyLine(fetchLine("<path>"))}`;
     $("#bucket-facts").innerHTML = [[s.totalSize, bytes(b.size)], [s.filesLabel, String(b.totalFiles ?? 0)], [s.lastUpdated, day(b.updatedAt)]]
       .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
     const entries = r.ok ? await r.json() : [];
@@ -1858,10 +1861,10 @@ async function drawBucket(main, ns, name, prefix) {
       const leaf = e.path.split("/").pop();
       const when = `<span class="when">${esc(day(e.uploadedAt ?? e.mtime))}</span>`;
       if (e.type === "directory") return `<a class="row" data-in data-name="${esc(leaf.toLowerCase())}" href="${href(`buckets/${encPath(id)}/tree/${encPath(e.path)}`)}">${ICON.folder}<span class="name">${esc(leaf)}</span><span></span>${when}<span class="acts">${ICON.right}</span></a>`;
-      const url = `${chrome.api}/buckets/${encPath(id)}/resolve/${encPath(e.path)}`;
+      const url = resolve(encPath(e.path));
       return `<div class="row" data-name="${esc(leaf.toLowerCase())}">${ICON.file}<span class="name">${esc(leaf)}</span><span class="size">${esc(bytes(e.size))}</span>${when}
         <span class="acts"><a class="control square" href="${esc(url)}" download="${esc(leaf)}" title="${esc(s.download)}" aria-label="${esc(s.download)}">${ICON.down}</a>
-        <button type="button" class="control square" data-copy="${esc(fill(s.start[1], { id, path: e.path }))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></span></div>`;
+        <button type="button" class="control square" data-copy="${esc(fetchLine(e.path, encPath(e.path)))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></span></div>`;
     }).join("") || `<p>${esc(fill(s.empty, { ns: id }))}</p>`;
   } catch {
     tree.innerHTML = `<p>${esc(s.failed)}</p>`;

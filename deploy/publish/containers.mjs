@@ -247,14 +247,16 @@ function rangeOf(header, size) {
 // never pass through here. A pagination link is turned back to this origin, so the client keeps asking the hub.
 const RELAYED = ["content-type", "content-length", "content-range", "accept-ranges", "etag", "location", "link", "x-error-code",
   "x-error-message", "x-linked-size", "x-linked-etag", "x-repo-commit", "x-total-count", "x-xet-hash", "cache-control"];
+// paths-info is the one POST that reads; every other one makes, changes or deletes.
+const readsBucket = (req, url) => req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && /\/paths-info$/.test(url.pathname));
+// Every write Hugging Face's bucket API has (create, delete, batch, settings, resource-group, duplicate) is answered
+// here, for a bucket the hub keeps and for one it does not, with the same typed refusal (HK-93).
+function refuseWrite(res) {
+  res.writeHead(405, { "content-type": "application/json", "x-error-code": "MethodNotAllowed" })
+    .end(JSON.stringify({ error: "holohub.io does not yet make, change or delete buckets" }));
+}
 export async function relayHf(req, res, url, { upstream = "https://huggingface.co", origin = "", fetchImpl = fetch } = {}) {
-  // paths-info is the one POST that reads; every other one makes, changes or deletes.
-  const reads = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && /\/paths-info$/.test(url.pathname));
-  if (!reads) {
-    res.writeHead(405, { "content-type": "application/json", "x-error-code": "MethodNotAllowed" })
-      .end(JSON.stringify({ error: "holohub.io does not yet make, change or delete buckets" }));
-    return;
-  }
+  if (!readsBucket(req, url)) { refuseWrite(res); return; }
   const headers = { "accept-encoding": "identity", "user-agent": "holohub.io" };
   for (const h of ["accept", "range", "if-none-match", "content-type"]) if (req.headers[h]) headers[h] = req.headers[h];
   let body;
@@ -317,6 +319,13 @@ export function bucketsRoute(containers, { window = 16, relay = relayHf, origin 
         // RepoNotFound, never Hugging Face's answer for a name someone else may hold there.
         const ours = Object.keys(kept).some((id) => id.startsWith(`${n.ns}/`));
         if (!ours) { await relay(req, res, url, { origin }); return true; }
+        if (!readsBucket(req, url)) { refuseWrite(res); return true; }
+        if ((await hf(req, res, url)) !== false) return true;
+        // A read Hugging Face has and the hub does not serve from its own blocks yet (a Xet token, the event
+        // stream, a resource group): said so by name, never left to fall through as a page that is not there.
+        res.writeHead(501, { "content-type": "application/json", "x-error-code": "NotImplemented" })
+          .end(JSON.stringify({ error: `holohub.io does not serve ${url.pathname.split("/").pop()} for a bucket it keeps` }));
+        return true;
       }
       return (await hf(req, res, url)) !== false;
     } catch (error) {

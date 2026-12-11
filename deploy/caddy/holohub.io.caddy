@@ -115,6 +115,12 @@ holohub.io, hub.uor.foundation {
 		reverse_proxy hub-spaces:8080
 	}
 
+	# Hugging Face's own addresses for storage open the same pages here: /storage introduces buckets, and
+	# /<namespace>/buckets lists a namespace's. Before the model-page rule below, which would read the second as a model.
+	redir /storage /buckets/ 302
+	@nsbuckets path_regexp nsbuckets ^/([^/]+)/buckets/?$
+	redir @nsbuckets /buckets/{re.nsbuckets.1}/ 302
+
 	# A browser following a Hugging Face link to a model page, /<owner>/<name>, gets this site's page for it.
 	@hfpage {
 		header Accept *text/html*

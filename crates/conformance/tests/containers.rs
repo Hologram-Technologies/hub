@@ -498,3 +498,33 @@ fn containers_hk_92() {
     );
     runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
 }
+
+/// `HK-93`: holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type
+#[test]
+fn containers_hk_93() {
+    holds(
+        "deploy/publish/containers.mjs",
+        &[
+            (
+                "if (!readsBucket(req, url)) { refuseWrite(res); return true; }",
+                "refuse a write to a bucket it keeps before any route reads it",
+            ),
+            (
+                "if (!readsBucket(req, url)) { refuseWrite(res); return; }",
+                "refuse a write to a bucket it passes through, never sending it on",
+            ),
+            (
+                "res.writeHead(501, { \"content-type\": \"application/json\", \"x-error-code\": \"NotImplemented\" })",
+                "name a read it does not serve as NotImplemented",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/buckets.mjs",
+        &[(
+            "for (const [method, path, kind] of OPERATIONS) {",
+            "ask every published operation of both buckets",
+        )],
+    );
+    runs_on_every_change("node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}

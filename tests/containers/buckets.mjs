@@ -178,6 +178,32 @@ print(json.dumps(out))
   assert.equal(got.otherFile, new TextDecoder().decode(ELSEWHERE), "a file Hugging Face keeps arrives by its redirect");
   assert.ok(!hfSeen.some((l) => l.includes("hologram/")), "a bucket the hub keeps is never asked of Hugging Face");
   assert.ok(hfSeen.every((l) => l.endsWith(" ")), "no credential goes on to Hugging Face");
+  // HK-93: every bucket operation Hugging Face publishes (huggingface.co/.well-known/openapi.json, read 2026-12-11)
+  // has a typed answer here, for a bucket the hub keeps and for one it passes through.
+  const OPERATIONS = [
+    ["GET", "/api/buckets/{ns}", "read"], ["GET", "/api/buckets/{id}", "read"], ["GET", "/api/buckets/{id}/tree", "read"],
+    ["POST", "/api/buckets/{id}/paths-info", "read"], ["GET", "/buckets/{id}/resolve/{file}", "read"],
+    ["GET", "/api/buckets/{id}/events", "unserved"], ["GET", "/api/buckets/{id}/resource-group", "unserved"],
+    ["GET", "/api/buckets/{id}/xet-read-token", "unserved"], ["GET", "/api/buckets/{id}/xet-write-token", "unserved"],
+    ["POST", "/api/buckets/{id}", "write"], ["DELETE", "/api/buckets/{id}", "write"], ["POST", "/api/buckets/{id}/batch", "write"],
+    ["POST", "/api/buckets/{id}/lfs-files/duplicate", "write"], ["POST", "/api/buckets/{id}/resource-group", "write"],
+    ["PUT", "/api/buckets/{id}/settings", "write"],
+  ];
+  const asked = hfSeen.length;
+  for (const [id, file, kept] of [[BUCKET, "data/notes.txt", true], ["elsewhere/public", "notes.txt", false]]) {
+    for (const [method, path, kind] of OPERATIONS) {
+      const at = path.replace("{ns}", id.split("/")[0]).replace("{id}", id).replace("{file}", file);
+      const r = await fetch(`${base}${at}`, { method, redirect: "manual", ...(method === "POST" || method === "PUT" ? { headers: { "content-type": "application/json" }, body: JSON.stringify({ paths: [file] }) } : {}) });
+      await r.arrayBuffer();
+      const said = `${method} ${at} answered ${r.status} ${r.headers.get("x-error-code") ?? ""}`;
+      if (kind === "write") assert.deepEqual([r.status, r.headers.get("x-error-code")], [405, "MethodNotAllowed"], said);
+      else if (kind === "read") assert.ok(r.status === 200 || r.status === 302, said);
+      else if (kept) assert.deepEqual([r.status, r.headers.get("x-error-code")], [501, "NotImplemented"], said);
+      else assert.equal(r.headers.get("x-hub-source"), "huggingface", said);
+    }
+  }
+  assert.ok(hfSeen.slice(asked).every((l) => l.startsWith("GET ") || l.includes("/paths-info")), "no write reaches Hugging Face");
+  ok("every bucket operation Hugging Face publishes is answered: reads served, the rest refused by name");
   const write = await fetch(`${base}/api/buckets/elsewhere/public`, { method: "DELETE" });
   assert.equal(write.status, 405, "changing a bucket the hub does not keep is refused here, never passed on");
   assert.ok(!hfSeen.some((l) => l.startsWith("DELETE")));
@@ -205,4 +231,4 @@ print(json.dumps(out))
   server?.close();
   await node.close();
 }
-console.log("HK-89, HK-90, HK-92: passed");
+console.log("HK-89, HK-90, HK-92, HK-93: passed");
