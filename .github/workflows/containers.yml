@@ -17,7 +17,7 @@ on:
       budget:
         description: "Bytes of weights one round may read"
         required: false
-        default: "1500000000000"
+        default: "900000000000"
 
 permissions:
   contents: read
@@ -38,7 +38,10 @@ jobs:
     env:
       KUBO: ipfs/kubo@sha256:b293923d66e490e70ced64df42ea7a6cf7eac2740e3fb29101df18070fa7be48
       PEER: /ip4/217.216.66.62/tcp/4001/p2p/12D3KooWHENSS9siRvEJmdtyVdtNqn8C8oXD8re4XBpihLVsNmwB
-      BUDGET: ${{ inputs.budget || '1500000000000' }}
+      # Packing reads every planned byte from Hugging Face: the first round packed 1.5 TB in 5 h 46 min (about 72 MB/s),
+      # left the pin 2 of the job's 350 minutes, and was cancelled. 900 GB packs in about 3.5 h, which leaves the pin
+      # its 1.5 h (--hours below) and some margin.
+      BUDGET: ${{ inputs.budget || '900000000000' }}
     steps:
       - name: Check out the exact event revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
