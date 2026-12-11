@@ -1089,7 +1089,7 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .browse.list > .panel { border-radius: var(--look-panel-radius); }
 .panel.results { display: grid; gap: var(--look-panel-pad); padding: var(--look-panel-pad); min-width: 0; }
 .results .lead { padding: 0; }
-.results .lead h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; line-height: 1.17; }
+.results .lead h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-medium); letter-spacing: -0.02em; line-height: 1.17; }
 .results .results-head .bar { margin: 0; }
 .results .bar .search, .results .sort > button { height: var(--look-field); background: transparent; border-radius: var(--look-row-radius); }
 .results .grid { gap: var(--space-2); }
@@ -1106,4 +1106,36 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .land-title { font-weight: var(--weight-normal); letter-spacing: -0.03em; }
 .model-head, .detail > .panel { border-radius: var(--look-panel-radius); }
 .model-head { gap: var(--space-4); }
-.hero h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }
+.hero h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-medium); letter-spacing: -0.02em; }
+
+/* ---- every page in the list's shape: panels on the page, rows inside panels, one heading size. */
+.panel { border-radius: var(--look-panel-radius); }
+.lead { padding: var(--space-6) 0 var(--space-4); }
+.lead h1, .panel .lead h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-medium); letter-spacing: -0.02em; line-height: 1.17; }
+.panel.results.page { margin-top: var(--space-4); }
+.panel .lead { padding: 0; }
+.results .intro { margin: 0; color: var(--hh-text-dim); font-size: var(--text-sm); }
+.results .card.entry { padding: var(--space-4); row-gap: var(--space-2); }
+.results .card.entry .title { font-size: var(--look-row-title); }
+.results .card .desc { font-size: var(--look-row-meta); line-height: 1.5; }
+.results .lead-end .sort > button { height: var(--look-field); }
+.bucket-hero h1 { font-weight: var(--weight-normal); letter-spacing: -0.03em; }
+.bucket-browse.panel { gap: var(--space-3); }
+.bucket-browse .browse-bar { padding-bottom: 0; border-bottom: 0; }
+.bucket-browse .browse-bar h2 { font-size: var(--look-title); font-weight: var(--weight-medium); letter-spacing: -0.02em; }
+.browse-row, .skill-list > * { border-radius: var(--look-row-radius); background: var(--background); border-color: color-mix(in srgb, var(--foreground) 16%, transparent); }
+.browse-row:hover { background: var(--background); border-color: color-mix(in srgb, var(--foreground) 40%, transparent); }
+.browse-row strong { font-size: var(--look-row-title); letter-spacing: -0.02em; }
+.browse-row .meta { font-size: var(--look-row-meta); }
+.doc .lead { margin-bottom: var(--space-3); }
+
+/* ---- one type scale: tag, count, label, tab, row name, section, title. Two families: sans for words, mono for
+   names, tags, counts and commands. Weights are the two the site ships, regular and medium. */
+.tag { font-size: var(--look-tag); height: calc(var(--look-tag) * 2); padding: 0 var(--space-2); }
+.pill { height: auto; padding: 2px var(--space-2); font-size: var(--look-count); background: color-mix(in srgb, var(--foreground) 12%, transparent); }
+.facet h2 { font-size: var(--look-label); font-weight: var(--weight-normal); }
+.filters .tab { font-size: var(--look-tab); }
+.filters .chip { font-size: var(--look-label); }
+.doc h2, .body h2, .section-head h2, .panel-head { font-family: var(--font-sans); font-size: var(--look-section); font-weight: var(--weight-medium); letter-spacing: -0.02em; }
+.head h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-medium); letter-spacing: -0.02em; }
+.land-title, .bucket-hero h1 { font-family: var(--font-sans); }

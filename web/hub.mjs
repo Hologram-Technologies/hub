@@ -1680,9 +1680,11 @@ async function drawSpaces(main) {
   spacesData ??= fetch(new URL("data/spaces.json", root)).then((r) => r.json());
   const { from, spaces } = await spacesData;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
-    <p class="intro">${esc(s.lead)}</p>
-    <div class="grid spaces" id="cards"></div>
+    <section class="panel results page">
+      <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
+      <p class="intro">${esc(s.lead)}</p>
+      <div class="grid spaces" id="cards"></div>
+    </section>
     ${copied(s, from)}`;
   const draw = (sort) => {
     const list = [...spaces];
@@ -1750,7 +1752,7 @@ function drawBuckets(main) {
       <ul class="works" aria-label="${esc(s.providers)}">${[...s.live.map((p) => [...p, false]), ...s.planned.map((p) => [...p, true])].map(([logo, name, soon]) => `<li${soon ? ` class="soon" title="${esc(s.soon)}"` : ""}>${LOGO[logo]}${esc(name)}</li>`).join("")}<li class="works-label">${esc(s.soon)}</li></ul>
       <p class="hero-note"><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
     </section>
-    <section class="bucket-browse" aria-labelledby="browse-title">
+    <section class="panel results bucket-browse" aria-labelledby="browse-title">
       <div class="browse-bar"><h2 id="browse-title">${esc(s.browse)}</h2><span id="browse-count" class="meta"></span>
         <div class="browse-filter" id="browse-filter" role="group" aria-label="${esc(s.filterBy)}">${[["", s.allSources], ...Object.entries(s.sources)].map(([key, label], i) => `<button type="button" data-source="${esc(key)}" aria-pressed="${i === 0}">${esc(label)}</button>`).join("")}</div></div>
       <div id="browse" class="browse-list" data-fit></div>
@@ -2069,10 +2071,10 @@ function drawDocs(main) {
     ${x.body.map((p) => `<p>${esc(p)}</p>`).join("")}${(x.commands ?? []).map(cmd).join("")}</section>`).join("");
   const toc = [...s.sections.map((x) => [x.id, x.title]), ["record", s.record.title], ["routes", s.endpointsTitle], ["answers", s.answersTitle]];
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1>${copyLine(s.command)}</div>
     <div class="doc-grid">
       <nav class="panel toc" aria-label="On this page">${toc.map(([id, t]) => `<a href="${href("docs/")}#${esc(id)}">${esc(t)}</a>`).join("")}</nav>
       <article class="panel doc">
+        <div class="lead"><h1>${esc(s.title)}</h1></div>
         <p class="intro">${esc(s.lead)}</p>
         ${sections}
         <section id="record"><h2>${esc(s.record.title)}</h2><p>${esc(s.record.lead)}</p>
