@@ -36,7 +36,7 @@ EXAMPLE_OBJECT = next(s["root"] for s in _json.loads((_Path(__file__).resolve().
                                                      .read_text(encoding="utf-8"))["spaces"] if s["id"] == EXAMPLE_SPACE)
 
 # Routes the guest renders, by number. Request `03 nn` asks for route nn.
-ROUTES = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"]
+ROUTES = ["chrome", "home", "models", "model", "docs", "spaces", "buckets", "compute"]
 ROUTE = {name: i for i, name in enumerate(ROUTES)}
 
 # The header. `route` is internal: the renderer asks the guest for that
@@ -47,6 +47,7 @@ ROUTE = {name: i for i, name in enumerate(ROUTES)}
 # because the hub has no accounts.
 NAV = [
     {"label": "Models", "icon": "grid", "route": "models"},
+    {"label": "Compute", "icon": "cpu", "route": "compute"},
     {"label": "Storage", "icon": "bucket", "route": "buckets"},
     {"label": "Docs", "icon": "file", "route": "docs"},
 ]
@@ -336,6 +337,77 @@ SCREENS = {
         },
         "docs": "How verification works",
         "docsRoute": ROUTE["docs"],
+    },
+    # Compute (owner, 2026-12-11): every provider of open-model inference on one page, each with its own published
+    # price and specs, so a reader can compare and choose. The page ranks nothing itself: the reader picks one fact
+    # and hubOrder (HK-103) puts the rows in the order it gives. A fact a provider's pages do not state is written
+    # as `none`, never as zero. The rows are web/providers/rows.json, read from each provider's own pages.
+    "compute": {
+        "title": "Compute",
+        "heading": "Decentralized Compute",
+        "lead": "Run open models on compute nobody owns. Compare every provider by its own published price and specs.",
+        "count": "{n} providers",
+        "status": "Unsigned listing",
+        "statusHint": "Read from each provider's own pages on {date}. Not yet signed.",
+        "endpoint": "One address for all of them: not live yet",
+        "rows": "providers/rows.json",
+        "logos": "providers/logos/",
+        # A provider's own logo, served unchanged (web/providers/logos/SOURCES.json says where each came from). The
+        # tone says what it needs to be seen: a dark logo sits on a light tile, a light one on a dark tile, and one
+        # drawn with no colour of its own takes the page's text colour. No logo is recoloured.
+        "marks": [["0g-compute", "0g-compute.svg", "dark"], ["aethir", "aethir.svg", "own"], ["akash", "akash.svg", "own"], ["antseed", "antseed.svg", "dark"], ["chutes", "chutes.svg", "ink"], ["darkbloom", "darkbloom.svg", "own"], ["engy", "engy.svg", "own"], ["exo", "exo.png", "own"], ["flock", "flock.svg", "light"], ["flop", "flop.svg", "own"], ["gensyn", "gensyn.svg", "light"], ["gonka", "gonka.svg", "own"], ["io-net", "io-net.svg", "own"], ["near-ai", "near-ai.svg", "own"], ["nosana", "nosana.svg", "own"], ["pearl", "pearl.svg", "light"], ["phala", "phala.svg", "own"], ["prime-intellect", "prime-intellect.svg", "light"], ["saladcloud", "saladcloud.svg", "own"], ["terza", "terza.svg", "own"], ["theta-edgecloud", "theta-edgecloud.svg", "own"], ["venice", "venice.svg", "ink"]],
+        "grid": "Providers",
+        "ownership": "Logos belong to their owners. Listing is not endorsement.",
+        "compare": "Compare",
+        "sortBy": "Sort by",
+        # key, label, whether the reader wants the low or the high number first, and the line that says so.
+        "sorts": [
+            ["", "Name", "low", "Sorted by name."],
+            ["price:qwen-3.8-27b", "Price: Qwen 3.8 27B", "low", "Sorted by price for Qwen 3.8 27B, input plus output, lowest first."],
+            ["price:glm-5.3", "Price: GLM 5.3", "low", "Sorted by price for GLM 5.3, input plus output, lowest first."],
+            ["context", "Context", "high", "Sorted by largest context, largest first."],
+            ["evidence", "Evidence", "high", "Sorted by how far a reply can be checked, strongest first."],
+            ["kind", "Runs on", "high", "Sorted by where it runs, your own machine first."],
+        ],
+        "unstated": "A provider that states nothing for this is listed after every one that does.",
+        # The two facts that are words, weakest first, so hubOrder has a whole number to compare.
+        "ranks": {"evidence": ["unchecked", "attested", "checkable", "countersigned", "recomputed"], "kind": ["network", "device"]},
+        "columns": {"provider": "Provider", "kind": "Runs on", "evidence": "Evidence", "pricing": "Priced", "context": "Context", "models": "Models"},
+        "sameModels": [["qwen-3.8-27b", "Qwen 3.8 27B"], ["glm-5.3", "GLM 5.3"]],
+        "perMillion": "$ per million tokens, in / out",
+        "none": "Not stated",
+        "kinds": {"device": "Your machine", "network": "Network"},
+        "evidence": {
+            "recomputed": ["Recomputed", "You can run it again yourself and compare."],
+            "countersigned": ["Countersigned", "A second party signs each reply."],
+            "checkable": ["Checkable", "A reply comes with something you can check."],
+            "attested": ["Attested", "The hardware signs what it ran, and you can check that signature."],
+            "unchecked": ["Unchecked", "You trust the provider that the named model ran."],
+        },
+        "pricing": {"per-token": "Per token", "free": "Free", "token-or-stake": "Own token or stake",
+                    "not-published": "Not published", "per-gpu-hour": "Per GPU hour"},
+        "local": {
+            "ask": "Check this machine",
+            "hint": "Asks the tools you run yourself at their local addresses. Nothing is installed.",
+            "unasked": "Not checked",
+            "use": "Running on this machine",
+            "check": "Running, checks replies",
+            "absent": "Not running",
+            "skip": "Running, not used",
+            "tab": "Runs in this tab",
+            "app": "Desktop app only",
+        },
+        "detail": {
+            "pricing": "Priced", "cheapest": "Its cheapest model", "examples": "Example models", "context": "Largest context",
+            "models": "Models", "free": "Free tier", "payment": "Payment", "hardware": "Hardware", "limits": "Limits",
+            "data": "Prompts and data", "api": "API", "sources": "Sources", "visit": "Visit {name}",
+            "model": "Model", "input": "Input", "output": "Output",
+            "read": "Read from its own pages on {date}.",
+        },
+        "apis": {"openai-compatible": "Compatible with the OpenAI API. Bring your own key."},
+        "priceNote": "Prices are each provider's own list prices, read on {date}. They change: check the source before relying on one.",
+        "close": "Close",
+        "failed": "The provider list could not be read. Try again.",
     },
     "chrome": {
         "brand": "HoloHub",

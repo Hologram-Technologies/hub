@@ -1,0 +1,211 @@
+\begin{lexlean}{HolospaceHubOrder}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: hubOrderFirstStated, parameters: [], result: Nat, body: 0}
+
+definition{name: hubOrderFirstAbsent, parameters: [], result: Nat, body: 1}
+
+definition{name: hubOrderSecondStated, parameters: [], result: Nat, body: 0}
+
+definition{name: hubOrderSecondAbsent, parameters: [], result: Nat, body: 1}
+
+definition{name: hubOrderSizeLess, parameters: [], result: Nat, body: 0}
+
+definition{name: hubOrderSizeEqual, parameters: [], result: Nat, body: 1}
+
+definition{name: hubOrderSizeMore, parameters: [], result: Nat, body: 2}
+
+definition{name: hubOrderWantLow, parameters: [], result: Nat, body: 0}
+
+definition{name: hubOrderWantHigh, parameters: [], result: Nat, body: 1}
+
+definition{name: hubOrderAnswerBefore, parameters: [], result: Nat, body: 0}
+
+definition{name: hubOrderAnswerAfter, parameters: [], result: Nat, body: 1}
+
+definition{name: hubOrderAnswerLevel, parameters: [], result: Nat, body: 2}
+
+structure{
+  name: HubOrderRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [
+    {name: first, type: Nat},
+    {name: second, type: Nat},
+    {name: size, type: Nat},
+    {name: want, type: Nat}
+  ]
+}
+
+definition{
+  name: hubOrderByteAt,
+  parameters: [s : Bytes, i : Nat],
+  result: (Option Nat),
+  body: (match (prim index s i : (Option UInt8))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some b => (ctor Option.some [Nat] (prim to_nat b : Nat))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderParseFirst,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x737461746564 : Bool) then (ctor Option.some [Nat] (hubOrderFirstStated)) else (if (prim equal value 0x616273656e74 : Bool) then (ctor Option.some [Nat] (hubOrderFirstAbsent)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubOrderParseSecond,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x737461746564 : Bool) then (ctor Option.some [Nat] (hubOrderSecondStated)) else (if (prim equal value 0x616273656e74 : Bool) then (ctor Option.some [Nat] (hubOrderSecondAbsent)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubOrderParseSize,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6c657373 : Bool) then (ctor Option.some [Nat] (hubOrderSizeLess)) else (if (prim equal value 0x657175616c : Bool) then (ctor Option.some [Nat] (hubOrderSizeEqual)) else (if (prim equal value 0x6d6f7265 : Bool) then (ctor Option.some [Nat] (hubOrderSizeMore)) else (ctor Option.none [Nat]))))
+}
+
+definition{
+  name: hubOrderParseWant,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6c6f77 : Bool) then (ctor Option.some [Nat] (hubOrderWantLow)) else (if (prim equal value 0x68696768 : Bool) then (ctor Option.some [Nat] (hubOrderWantHigh)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubOrderSliceOf,
+  parameters: [s : Bytes, start : Nat, count : Nat],
+  result: Bytes,
+  body: (match (prim slice s start count : (Option Bytes))
+    | Option.none => 0x
+    | Option.some part => part)
+}
+
+definition{
+  name: hubOrderFieldEnd,
+  parameters: [s : Bytes, i : Nat, fuel : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => i
+    | Nat.succ rest => (match (hubOrderByteAt s i)
+      | Option.none => i
+      | Option.some d => (if (d =? 32) then i else (hubOrderFieldEnd s (i + 1) rest)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: hubOrderDecodeField4,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat],
+  result: (Option HubOrderRequest),
+  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseWant (hubOrderSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubOrderRequest])
+    | Option.some v4 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubOrderRequest] (record HubOrderRequest {first := v1, second := v2, size := v3, want := v4})) else (ctor Option.none [HubOrderRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderDecodeField3,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  result: (Option HubOrderRequest),
+  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseSize (hubOrderSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubOrderRequest])
+    | Option.some v3 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubOrderDecodeField4 s (e + 1) v1 v2 v3) else (ctor Option.none [HubOrderRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderDecodeField2,
+  parameters: [s : Bytes, start : Nat, v1 : Nat],
+  result: (Option HubOrderRequest),
+  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseSecond (hubOrderSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubOrderRequest])
+    | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubOrderDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubOrderRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderDecodeField1,
+  parameters: [s : Bytes, start : Nat],
+  result: (Option HubOrderRequest),
+  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseFirst (hubOrderSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubOrderRequest])
+    | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubOrderDecodeField2 s (e + 1) v1) else (ctor Option.none [HubOrderRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderRule1,
+  parameters: [request : HubOrderRequest],
+  result: Bool,
+  body: (((project request first) =? (hubOrderFirstAbsent)) && ((project request second) =? (hubOrderSecondAbsent)))
+}
+
+definition{
+  name: hubOrderRule2,
+  parameters: [request : HubOrderRequest],
+  result: Bool,
+  body: ((project request first) =? (hubOrderFirstAbsent))
+}
+
+definition{
+  name: hubOrderRule3,
+  parameters: [request : HubOrderRequest],
+  result: Bool,
+  body: ((project request second) =? (hubOrderSecondAbsent))
+}
+
+definition{
+  name: hubOrderRule4,
+  parameters: [request : HubOrderRequest],
+  result: Bool,
+  body: ((project request size) =? (hubOrderSizeEqual))
+}
+
+definition{
+  name: hubOrderRule5,
+  parameters: [request : HubOrderRequest],
+  result: Bool,
+  body: (((project request size) =? (hubOrderSizeLess)) && ((project request want) =? (hubOrderWantLow)))
+}
+
+definition{
+  name: hubOrderRule6,
+  parameters: [request : HubOrderRequest],
+  result: Bool,
+  body: (((project request size) =? (hubOrderSizeMore)) && ((project request want) =? (hubOrderWantHigh)))
+}
+
+definition{
+  name: hubOrderJudge,
+  parameters: [request : HubOrderRequest],
+  result: Nat,
+  body: (if (hubOrderRule1 request) then (hubOrderAnswerLevel) else (if (hubOrderRule2 request) then (hubOrderAnswerAfter) else (if (hubOrderRule3 request) then (hubOrderAnswerBefore) else (if (hubOrderRule4 request) then (hubOrderAnswerLevel) else (if (hubOrderRule5 request) then (hubOrderAnswerBefore) else (if (hubOrderRule6 request) then (hubOrderAnswerBefore) else (hubOrderAnswerAfter)))))))
+}
+
+definition{
+  name: hubOrderEncodeAnswer,
+  parameters: [code : Nat],
+  result: Bytes,
+  body: (if (code =? (hubOrderAnswerBefore)) then 0x6265666f7265 else (if (code =? (hubOrderAnswerAfter)) then 0x6166746572 else (if (code =? (hubOrderAnswerLevel)) then 0x6c6576656c else 0x696e76616c6964)))
+}
+
+definition{
+  name: hubOrderDispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (112 <? (Foundation.Bytes::byteLength value)) then 0x696e76616c6964 else (match (hubOrderDecodeField1 value 0)
+    | Option.none => 0x696e76616c6964
+    | Option.some request => (hubOrderEncodeAnswer (hubOrderJudge request)))),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

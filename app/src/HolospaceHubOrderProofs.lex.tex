@@ -1,0 +1,350 @@
+\begin{lexlean}{HolospaceHubOrderProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubOrder}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubOrderBreaksInv001,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: (((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstAbsent))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+}
+
+theorem{
+  name: hubOrderInv001Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv002,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerAfter)))
+}
+
+theorem{
+  name: hubOrderInv002Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv003,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerLevel)))
+}
+
+theorem{
+  name: hubOrderInv003Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv004,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: (((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeEqual))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+}
+
+theorem{
+  name: hubOrderInv004Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv005,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: (((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeEqual))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerAfter)))
+}
+
+theorem{
+  name: hubOrderInv005Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv006,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: ((((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeMore))) && ((project request want) =? (HolospaceHubOrder::hubOrderWantLow))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+}
+
+theorem{
+  name: hubOrderInv006Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv007,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: ((((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeLess))) && ((project request want) =? (HolospaceHubOrder::hubOrderWantHigh))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+}
+
+theorem{
+  name: hubOrderInv007Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv007 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv007
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv008,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && (not ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore))))
+}
+
+theorem{
+  name: hubOrderInv008Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv008 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv008
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubOrderBreaksInv009,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  result: Bool,
+  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstAbsent))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && (not ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerLevel))))
+}
+
+theorem{
+  name: hubOrderInv009Holds,
+  parameters: [request : HolospaceHubOrder::HubOrderRequest],
+  statement: ((hubOrderBreaksInv009 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubOrder::hubOrderAnswerAfter,
+      HolospaceHubOrder::hubOrderAnswerBefore,
+      HolospaceHubOrder::hubOrderAnswerLevel,
+      HolospaceHubOrder::hubOrderFirstAbsent,
+      HolospaceHubOrder::hubOrderFirstStated,
+      HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderRule1,
+      HolospaceHubOrder::hubOrderRule2,
+      HolospaceHubOrder::hubOrderRule3,
+      HolospaceHubOrder::hubOrderRule4,
+      HolospaceHubOrder::hubOrderRule5,
+      HolospaceHubOrder::hubOrderRule6,
+      HolospaceHubOrder::hubOrderSecondAbsent,
+      HolospaceHubOrder::hubOrderSecondStated,
+      HolospaceHubOrder::hubOrderSizeEqual,
+      HolospaceHubOrder::hubOrderSizeLess,
+      HolospaceHubOrder::hubOrderSizeMore,
+      HolospaceHubOrder::hubOrderWantHigh,
+      HolospaceHubOrder::hubOrderWantLow,
+      hubOrderBreaksInv009
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

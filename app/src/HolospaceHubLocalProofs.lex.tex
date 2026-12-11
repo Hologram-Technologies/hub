@@ -1,0 +1,459 @@
+\begin{lexlean}{HolospaceHubLocalProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubLocal}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubLocalBreaksInv001,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request answers) =? (HolospaceHubLocal::hubLocalAnswersSilent))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse)))
+}
+
+theorem{
+  name: hubLocalInv001Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv002,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request answers) =? (HolospaceHubLocal::hubLocalAnswersSilent))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerCheck)))
+}
+
+theorem{
+  name: hubLocalInv002Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv003,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: (((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request stays) =? (HolospaceHubLocal::hubLocalStaysShared))) && ((project request prompt) =? (HolospaceHubLocal::hubLocalPromptPrivate))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse)))
+}
+
+theorem{
+  name: hubLocalInv003Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv004,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: (((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request stays) =? (HolospaceHubLocal::hubLocalStaysShared))) && ((project request prompt) =? (HolospaceHubLocal::hubLocalPromptPrivate))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerCheck)))
+}
+
+theorem{
+  name: hubLocalInv004Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv005,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request model) =? (HolospaceHubLocal::hubLocalModelAbsent))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse)))
+}
+
+theorem{
+  name: hubLocalInv005Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv006,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request model) =? (HolospaceHubLocal::hubLocalModelAbsent))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerCheck)))
+}
+
+theorem{
+  name: hubLocalInv006Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv007,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request speaks) =? (HolospaceHubLocal::hubLocalSpeaksOther))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse)))
+}
+
+theorem{
+  name: hubLocalInv007Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv007 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv007
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv008,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request speaks) =? (HolospaceHubLocal::hubLocalSpeaksReceipts))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse)))
+}
+
+theorem{
+  name: hubLocalInv008Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv008 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv008
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv009,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: ((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request speaks) =? (HolospaceHubLocal::hubLocalSpeaksChat))) && ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerCheck)))
+}
+
+theorem{
+  name: hubLocalInv009Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv009 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv009
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv010,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: (((((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request answers) =? (HolospaceHubLocal::hubLocalAnswersYes))) && ((project request speaks) =? (HolospaceHubLocal::hubLocalSpeaksChat))) && ((project request stays) =? (HolospaceHubLocal::hubLocalStaysDevice))) && ((project request model) =? (HolospaceHubLocal::hubLocalModelServed))) && (not ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse))))
+}
+
+theorem{
+  name: hubLocalInv010Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv010 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv010
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubLocalBreaksInv011,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  result: Bool,
+  body: (((((((((((project request answers) <? 2) && ((project request speaks) <? 3)) && ((project request stays) <? 3)) && ((project request prompt) <? 2)) && ((project request model) <? 2)) && ((project request answers) =? (HolospaceHubLocal::hubLocalAnswersYes))) && ((project request speaks) =? (HolospaceHubLocal::hubLocalSpeaksChat))) && ((project request stays) =? (HolospaceHubLocal::hubLocalStaysOwn))) && ((project request model) =? (HolospaceHubLocal::hubLocalModelServed))) && (not ((HolospaceHubLocal::hubLocalJudge request) =? (HolospaceHubLocal::hubLocalAnswerUse))))
+}
+
+theorem{
+  name: hubLocalInv011Holds,
+  parameters: [request : HolospaceHubLocal::HubLocalRequest],
+  statement: ((hubLocalBreaksInv011 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubLocal::hubLocalAnswerAbsent,
+      HolospaceHubLocal::hubLocalAnswerCheck,
+      HolospaceHubLocal::hubLocalAnswerSkip,
+      HolospaceHubLocal::hubLocalAnswerUse,
+      HolospaceHubLocal::hubLocalAnswersSilent,
+      HolospaceHubLocal::hubLocalAnswersYes,
+      HolospaceHubLocal::hubLocalJudge,
+      HolospaceHubLocal::hubLocalModelAbsent,
+      HolospaceHubLocal::hubLocalModelServed,
+      HolospaceHubLocal::hubLocalPromptOpen,
+      HolospaceHubLocal::hubLocalPromptPrivate,
+      HolospaceHubLocal::hubLocalRule1,
+      HolospaceHubLocal::hubLocalRule2,
+      HolospaceHubLocal::hubLocalRule3,
+      HolospaceHubLocal::hubLocalRule4,
+      HolospaceHubLocal::hubLocalRule5,
+      HolospaceHubLocal::hubLocalSpeaksChat,
+      HolospaceHubLocal::hubLocalSpeaksOther,
+      HolospaceHubLocal::hubLocalSpeaksReceipts,
+      HolospaceHubLocal::hubLocalStaysDevice,
+      HolospaceHubLocal::hubLocalStaysOwn,
+      HolospaceHubLocal::hubLocalStaysShared,
+      hubLocalBreaksInv011
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

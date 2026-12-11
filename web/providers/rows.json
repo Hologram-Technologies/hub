@@ -1,0 +1,1105 @@
+{
+ "format": "hologram.hub.providers/1",
+ "read": "2026-12-11",
+ "rows": [
+  {
+   "id": "this-device",
+   "name": "This device",
+   "site": "https://holohub.io",
+   "kind": "device",
+   "evidence": "recomputed",
+   "api": null,
+   "summary": "The engine runs here, in this tab or the desktop app; the reader's own run needs no provider.",
+   "source": "https://github.com/Hologram-Technologies/Hologram",
+   "read": "2026-12-11",
+   "pricing": "free",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": "Runs on your own device",
+   "payment": "None",
+   "hardware": "This device",
+   "limits": null,
+   "data": "Nothing leaves the device",
+   "price_note": null,
+   "price_sources": [],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": {
+    "address": null,
+    "speaks": "chat",
+    "stays": "device",
+    "probe": null
+   }
+  },
+  {
+   "id": "0g-compute",
+   "name": "0G Compute",
+   "site": "https://0g.ai",
+   "kind": "network",
+   "evidence": "attested",
+   "api": "openai-compatible",
+   "summary": "Providers listed on chain or behind a router; replies are signed inside an enclave and can be checked with effort.",
+   "source": "https://docs.0g.ai",
+   "read": "2026-12-11",
+   "pricing": "token-or-stake",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "0G token; a deposit is locked per provider",
+   "hardware": null,
+   "limits": "Per provider; 30 requests a minute stated as typical",
+   "data": "Runs in an enclave; no retention statement found",
+   "price_note": "Each provider sets its own price; the live catalogue showed no models when read.",
+   "price_sources": [
+    "https://docs.0g.ai/developer-hub/building-on-0g/compute-network/inference"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "aethir",
+   "name": "Aethir",
+   "site": "https://aethir.com",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway over a GPU network; it checks capacity and quality, not which model ran.",
+   "source": "https://docs.aethir.com",
+   "read": "2026-12-11",
+   "pricing": "not-published",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "Not stated; access by request form",
+   "hardware": "Enterprise GPUs; models not named",
+   "limits": null,
+   "data": null,
+   "price_note": "No prices published.",
+   "price_sources": [
+    "https://aethir.com",
+    "https://docs.aethir.com/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "akash",
+   "name": "Akash",
+   "site": "https://akashml.com",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "AkashML, one gateway over the Akash network; no evidence of which model ran.",
+   "source": "https://akashml.com",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "GPT OSS 20B",
+    "input": 18000,
+    "output": 90000
+   },
+   "examples": [
+    {
+     "model": "GLM 5.3",
+     "input": 190000,
+     "output": 4400000,
+     "context": 1000000
+    },
+    {
+     "model": "Llama 3.3 70B",
+     "input": 200000,
+     "output": 520000,
+     "context": 128000
+    },
+    {
+     "model": "Qwen 3.6 35B A3B",
+     "input": 100000,
+     "output": 900000,
+     "context": 262000
+    }
+   ],
+   "models": 9,
+   "context": 1000000,
+   "free": "Free credit for new accounts on selected models; amount not stated",
+   "payment": "Card; prepaid credits",
+   "hardware": "GPUs from independent Akash providers; models not named",
+   "limits": null,
+   "data": null,
+   "price_note": "No SLA stated.",
+   "price_sources": [
+    "https://akashml.com/pricing"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 225000,
+     "output": 1980000
+    },
+    "glm-5.3": {
+     "input": 190000,
+     "output": 4400000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "antseed",
+   "name": "AntSeed",
+   "site": "https://antseed.com",
+   "kind": "network",
+   "evidence": "attested",
+   "api": "openai-compatible",
+   "summary": "Peer-to-peer sellers found through a public DHT and reached by a local daemon; the node is attested, not the model.",
+   "source": "https://antseed.com/docs",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "Card top-up through its gateway; sellers settled in USDC on Base; 4% protocol fee",
+   "hardware": "Sellers' own hardware; no minimum",
+   "limits": null,
+   "data": "No account. A seller can read prompts unless it runs a verified enclave",
+   "price_note": "A marketplace: each seller sets its price. The site shows one figure a model without saying input or output, so none is listed here.",
+   "price_sources": [
+    "https://antseed.com"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "chutes",
+   "name": "Chutes",
+   "site": "https://chutes.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway over a Bittensor subnet; validators check miners, and the user trusts the validators.",
+   "source": "https://chutes.ai/docs",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "Inkling-2-Mini-TEE",
+    "input": 24100,
+    "output": 96500
+   },
+   "examples": [
+    {
+     "model": "Qwen3.8-27B-TEE",
+     "input": 34000,
+     "output": 1250000,
+     "context": 262144
+    },
+    {
+     "model": "GLM-5.3",
+     "input": 1225000,
+     "output": 3850000,
+     "context": 1048576
+    },
+    {
+     "model": "Kimi-K3-TEE",
+     "input": 1850000,
+     "output": 9500000,
+     "context": 1048576
+    }
+   ],
+   "models": 23,
+   "context": 1048576,
+   "free": null,
+   "payment": "Prepaid credits",
+   "hardware": "Confidential compute (Intel TDX, AMD SEV-SNP); GPU models not named",
+   "limits": null,
+   "data": "Request body encrypted for enclave models; no retention statement read",
+   "price_note": "Prices read from its public model list address, since the pricing page showed no numbers.",
+   "price_sources": [
+    "https://llm.chutes.ai/v1/models",
+    "https://chutes.ai/pricing"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 34000,
+     "output": 1250000
+    },
+    "glm-5.3": {
+     "input": 1225000,
+     "output": 3850000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "darkbloom",
+   "name": "Darkbloom",
+   "site": "https://darkbloom.dev",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "Research preview: Macs attested to one coordinator; the client is given no evidence itself.",
+   "source": "https://docs.darkbloom.dev",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "gpt-oss-20b",
+    "input": 17000,
+    "output": 85000
+   },
+   "examples": [
+    {
+     "model": "qwen4-35b-a3b",
+     "input": 24000,
+     "output": 144000,
+     "context": null
+    },
+    {
+     "model": "glm-5.3-flash",
+     "input": 65000,
+     "output": 180000,
+     "context": null
+    },
+    {
+     "model": "gemma-4-26b",
+     "input": 32878,
+     "output": 120553,
+     "context": null
+    }
+   ],
+   "models": 19,
+   "context": null,
+   "free": null,
+   "payment": "Prepaid balance",
+   "hardware": "Apple Silicon Macs",
+   "limits": null,
+   "data": "Coordinator says it does not log prompts; the provider machine receives plain text",
+   "price_note": "Experimental by its own documents; the catalogue changes as machines join and leave.",
+   "price_sources": [
+    "https://www.darkbloom.ai/pricing",
+    "https://docs.darkbloom.dev/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "decoupled-ai",
+   "name": "Decoupled AI",
+   "site": "https://decoupled.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": null,
+   "summary": "Early peer-to-peer project using the Ollama request shape; no evidence in effect.",
+   "source": "https://gitlab.com/decoupled-ai/d-compute",
+   "read": "2026-12-11",
+   "pricing": "token-or-stake",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "Crypto (Bitcoin Lightning, Solana, Ethereum layer 2); no account",
+   "hardware": "ARM64 CPUs, NVIDIA GPUs, Apple Silicon",
+   "limits": null,
+   "data": "States zero data retention",
+   "price_note": "No prices published; single-node inference only so far.",
+   "price_sources": [
+    "https://decoupled.ai"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "engy",
+   "name": "Engy",
+   "site": "https://engy.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway over a Bittensor subnet; an optional activation fingerprint that a user can re-run.",
+   "source": "https://github.com/hanlinai/engy",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "deepseek-v4-flash-0731",
+    "input": 45000,
+    "output": 90000
+   },
+   "examples": [
+    {
+     "model": "glm-5.3",
+     "input": 980000,
+     "output": 3080000,
+     "context": 327680
+    },
+    {
+     "model": "kimi-k3",
+     "input": 400000,
+     "output": 8250000,
+     "context": 1048576
+    },
+    {
+     "model": "qwen3.8-27b",
+     "input": 45000,
+     "output": 320000,
+     "context": 1001536
+    }
+   ],
+   "models": 11,
+   "context": 1048576,
+   "free": null,
+   "payment": "Pay as you go; method not stated",
+   "hardware": "An open GPU network; types not named",
+   "limits": null,
+   "data": "Gateway says it stores no prompts or outputs; zero-retention flag on requests",
+   "price_note": null,
+   "price_sources": [
+    "https://engy.ai/pricing",
+    "https://api.engy.ai/v1/models"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 45000,
+     "output": 320000
+    },
+    "glm-5.3": {
+     "input": 980000,
+     "output": 3080000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "exo",
+   "name": "EXO",
+   "site": "https://github.com/exo-explore/exo",
+   "kind": "device",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "Open-source tool that joins your own machines into one local cluster; it serves on localhost.",
+   "source": "https://github.com/exo-explore/exo",
+   "read": "2026-12-11",
+   "pricing": "free",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": "Open-source software you run yourself",
+   "payment": "None",
+   "hardware": "Your own machines: Apple silicon Macs; Linux on CPU only",
+   "limits": null,
+   "data": "Runs locally; an offline option uses local models only",
+   "price_note": "Free because it runs on your own hardware.",
+   "price_sources": [
+    "https://github.com/exo-explore/exo"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": {
+    "address": "http://localhost:52415",
+    "speaks": "chat",
+    "stays": "own",
+    "probe": "/v1/models"
+   }
+  },
+  {
+   "id": "flock",
+   "name": "FLock.io",
+   "site": "https://flock.io",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway; no evidence of which model ran was found in its documents.",
+   "source": "https://docs.flock.io",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "DeepSeek V4.1 Flash 1017",
+    "input": 40000,
+    "output": 200000
+   },
+   "examples": [
+    {
+     "model": "GLM-5.3",
+     "input": 1400000,
+     "output": 4400000,
+     "context": 1000000
+    },
+    {
+     "model": "Kimi K3",
+     "input": 3000000,
+     "output": 15000000,
+     "context": 1000000
+    },
+    {
+     "model": "DeepSeek V4.1 Flash 1017",
+     "input": 40000,
+     "output": 200000,
+     "context": null
+    }
+   ],
+   "models": 16,
+   "context": 1000000,
+   "free": "A free filter exists; terms not described",
+   "payment": "Prepaid credits by card or crypto",
+   "hardware": null,
+   "limits": null,
+   "data": "Says the platform halts user data collection; no retention detail",
+   "price_note": "Some models cost double at peak hours, and its pages do not fully agree on prices.",
+   "price_sources": [
+    "https://platform.flock.io/models",
+    "https://docs.flock.io/flock-products/api-platform/api-endpoint.md"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": {
+     "input": 1400000,
+     "output": 4400000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "flop",
+   "name": "FLOP Network",
+   "site": "https://flop.finance",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": null,
+   "summary": "Test network only; activation hashes and sampled re-runs are described on paper.",
+   "source": "https://flop.finance",
+   "read": "2026-12-11",
+   "pricing": "not-published",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "A fee in its own token per session; no rate given",
+   "hardware": "Ordinary GPUs qualify; confidential computing is an optional tier",
+   "limits": null,
+   "data": "Not stated",
+   "price_note": "A draft design and test network; no model list or price.",
+   "price_sources": [
+    "https://flop.finance/intro/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "gensyn",
+   "name": "Gensyn",
+   "site": "https://gensyn.ai",
+   "kind": "device",
+   "evidence": "unchecked",
+   "api": null,
+   "summary": "A local tool for bitwise-reproducible runs, so anyone can run again and compare; no network service.",
+   "source": "https://github.com/gensyn-ai/ree",
+   "read": "2026-12-11",
+   "pricing": "free",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": "A tool you run yourself",
+   "payment": "None",
+   "hardware": "Your own machine with Docker; NVIDIA GPU or Apple silicon, CPU-only is much slower",
+   "limits": null,
+   "data": "Runs locally",
+   "price_note": "Not a hosted service: it makes a run reproducible and gives a receipt others can re-run.",
+   "price_sources": [
+    "https://github.com/gensyn-ai/ree"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": {
+    "address": null,
+    "speaks": "receipts",
+    "stays": "device",
+    "probe": null
+   }
+  },
+  {
+   "id": "gonka",
+   "name": "Gonka",
+   "site": "https://gonka.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "Hosts reached through broker gateways; other hosts re-run a random sample, and the user trusts validators.",
+   "source": "https://gonka.ai/docs",
+   "read": "2026-12-11",
+   "pricing": "token-or-stake",
+   "cheapest": null,
+   "examples": [],
+   "models": 5,
+   "context": null,
+   "free": null,
+   "payment": "Priced in GNK on chain; brokers bill in dollars, crypto or credits at their own prices",
+   "hardware": "Hosts need at least 320 GB of GPU memory a node",
+   "limits": "Set by each broker",
+   "data": "Not stated; depends on the broker",
+   "price_note": "No dollar price is published; its site warned that its bridge is paused.",
+   "price_sources": [
+    "https://gonka.ai/docs/wallet/pricing/",
+    "https://gonka.ai/docs/developer/quickstart/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "io-net",
+   "name": "io.net",
+   "site": "https://io.net",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway; its confidential mode attests the container image, not the weights.",
+   "source": "https://io.net/docs",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "nemotron-3.5-lightning",
+    "input": 51250,
+    "output": 170000
+   },
+   "examples": [
+    {
+     "model": "DeepSeek-R1-0528",
+     "input": 523667,
+     "output": 2205333,
+     "context": 128000
+    },
+    {
+     "model": "Llama-3.3-70B-Instruct",
+     "input": 478600,
+     "output": 1094600,
+     "context": 128000
+    },
+    {
+     "model": "Qwen3-Next-80B-A3B-Instruct",
+     "input": 99250,
+     "output": 1182500,
+     "context": 262144
+    }
+   ],
+   "models": 46,
+   "context": 1048576,
+   "free": "A free plan with light daily access",
+   "payment": "Credits; monthly plans include credits",
+   "hardware": null,
+   "limits": "Daily credit allowances per plan",
+   "data": null,
+   "price_note": "Prices converted from its model list, which gives dollars per token; treat the unit as unconfirmed.",
+   "price_sources": [
+    "https://api.intelligence.io.solutions/api/v1/models",
+    "https://io.net/docs/guides/payment/io-intelligence-payments"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "mesh-llm",
+   "name": "Mesh LLM",
+   "site": "https://github.com/Mesh-LLM/mesh-llm",
+   "kind": "device",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "Open-source tool with a best-effort public mesh; it serves on localhost.",
+   "source": "https://github.com/Mesh-LLM/mesh-llm",
+   "read": "2026-12-11",
+   "pricing": "free",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": "Open-source software you run yourself",
+   "payment": "None stated",
+   "hardware": "Your own machine; the whole model must fit. Metal, CUDA, ROCm, Vulkan or CPU",
+   "limits": null,
+   "data": "Traffic between mesh nodes is encrypted end to end",
+   "price_note": "Free because it runs on your own hardware.",
+   "price_sources": [
+    "https://github.com/Mesh-LLM/mesh-llm"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": {
+    "address": "http://localhost:9337",
+    "speaks": "chat",
+    "stays": "shared",
+    "probe": "/v1/models"
+   }
+  },
+  {
+   "id": "near-ai",
+   "name": "NEAR AI Cloud",
+   "site": "https://near.ai",
+   "kind": "network",
+   "evidence": "attested",
+   "api": "openai-compatible",
+   "summary": "One gateway inside an enclave; processor and GPU attestation and a signature per reply, checkable by the user.",
+   "source": "https://docs.near.ai",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "Qwen 3.8 27B",
+    "input": 40000,
+    "output": 1350000
+   },
+   "examples": [
+    {
+     "model": "GLM 5.3 Flash",
+     "input": 80000,
+     "output": 500000,
+     "context": 1048576
+    },
+    {
+     "model": "Qwen 3.8 27B",
+     "input": 40000,
+     "output": 1350000,
+     "context": 262144
+    },
+    {
+     "model": "DeepSeek V4.1 Flash 1017",
+     "input": 300000,
+     "output": 1200000,
+     "context": 1048576
+    }
+   ],
+   "models": 62,
+   "context": 1048576,
+   "free": null,
+   "payment": "Prepaid credits",
+   "hardware": "Nodes of 8 NVIDIA H200 GPUs with Intel TDX",
+   "limits": null,
+   "data": "Runs in enclaves; says neither it nor the cloud can see or train on your data",
+   "price_note": "The list also holds closed models passed to others with no enclave; only the private tiers run in one.",
+   "price_sources": [
+    "https://near.ai/models",
+    "https://docs.near.ai/cloud/private-inference.md"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 40000,
+     "output": 1350000
+    },
+    "glm-5.3": {
+     "input": 1800000,
+     "output": 5750000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "nosana",
+   "name": "Nosana",
+   "site": "https://nosana.com",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway over a GPU network; no evidence of which model ran.",
+   "source": "https://learn.nosana.com",
+   "read": "2026-12-11",
+   "pricing": "per-gpu-hour",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "Prepaid credits",
+   "hardware": "Community GPUs, priced by the hour: RTX 3060 to H100",
+   "limits": null,
+   "data": null,
+   "price_note": "Inference is billed per token, but no per-model price list was readable; a model is listed only while a GPU serves it.",
+   "price_sources": [
+    "https://nosana.com",
+    "https://learn.nosana.com/llm/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "pearl",
+   "name": "Pearl",
+   "site": "https://pearlresearch.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway; no evidence for the user of which model ran.",
+   "source": "https://pearlresearch.ai",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "Tencent Hy4 Flash",
+    "input": 50000,
+    "output": 200000
+   },
+   "examples": [
+    {
+     "model": "DeepSeek V4 Pro 0813",
+     "input": 1100000,
+     "output": 3300000,
+     "context": 1000000
+    },
+    {
+     "model": "Qwen3.8-27B",
+     "input": 100000,
+     "output": 2000000,
+     "context": 256000
+    },
+    {
+     "model": "GLM-5.3",
+     "input": 500000,
+     "output": 1500000,
+     "context": 1000000
+    }
+   ],
+   "models": 7,
+   "context": 1000000,
+   "free": null,
+   "payment": null,
+   "hardware": "Not listed",
+   "limits": null,
+   "data": "Not described",
+   "price_note": "Its pricing page calls these launch discounts.",
+   "price_sources": [
+    "https://pearlresearch.ai/pricing"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 100000,
+     "output": 2000000
+    },
+    "glm-5.3": {
+     "input": 500000,
+     "output": 1500000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "phala",
+   "name": "Phala",
+   "site": "https://phala.com",
+   "kind": "network",
+   "evidence": "attested",
+   "api": "openai-compatible",
+   "summary": "One gateway inside an enclave; a signed receipt per reply, which by its own statement does not cover the weights.",
+   "source": "https://docs.phala.com",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "qwen4-35b-a3b",
+    "input": 60000,
+    "output": 360000
+   },
+   "examples": [
+    {
+     "model": "qwen3.8-27b",
+     "input": 200000,
+     "output": 2500000,
+     "context": 1000000
+    },
+    {
+     "model": "glm-5.3",
+     "input": 1400000,
+     "output": 4400000,
+     "context": 1048576
+    },
+    {
+     "model": "deepseek-v3.2",
+     "input": 1000000,
+     "output": 1000000,
+     "context": 163840
+    }
+   ],
+   "models": 24,
+   "context": 1048576,
+   "free": null,
+   "payment": "Not stated in the pages read",
+   "hardware": "Intel TDX enclaves with GPU enclaves; GPU models not named",
+   "limits": null,
+   "data": "Gateway stores no request or reply bodies; zero retention is per route and can be required on a request",
+   "price_note": "The list includes models that do not run in an enclave; a filter selects those that do.",
+   "price_sources": [
+    "https://inference.phala.com/v1/models",
+    "https://docs.phala.com/phala-cloud/confidential-ai/overview.md"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 200000,
+     "output": 2500000
+    },
+    "glm-5.3": {
+     "input": 1400000,
+     "output": 4400000
+    }
+   },
+   "local": null
+  },
+  {
+   "id": "prime-intellect",
+   "name": "Prime Intellect",
+   "site": "https://www.primeintellect.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One gateway; its activation-hash library is separate from the product.",
+   "source": "https://docs.primeintellect.ai",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "Inkling 2 Mini (flex)",
+    "input": 37500,
+    "output": 150000
+   },
+   "examples": [
+    {
+     "model": "Qwen4 35B A3B",
+     "input": 60000,
+     "output": 360000,
+     "context": 1000000
+    },
+    {
+     "model": "GLM 5.4",
+     "input": 1200000,
+     "output": 4000000,
+     "context": 1000000
+    },
+    {
+     "model": "Qwen3.8 27B",
+     "input": 240000,
+     "output": 2200000,
+     "context": 262000
+    }
+   ],
+   "models": null,
+   "context": 1000000,
+   "free": null,
+   "payment": "Account balance",
+   "hardware": "Its own GPUs, plus models passed to other providers",
+   "limits": null,
+   "data": null,
+   "price_note": "Prices read from its public serverless table; fast and flex variants cost more and less.",
+   "price_sources": [
+    "https://app.primeintellect.ai/dashboard/inference/serverless",
+    "https://docs.primeintellect.ai/inference/overview.md"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": {
+     "input": 240000,
+     "output": 2200000
+    },
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "saladcloud",
+   "name": "SaladCloud",
+   "site": "https://salad.com",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "Gateway in beta over home GPUs; node reputation only.",
+   "source": "https://docs.salad.com",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "qwen3.5-9b",
+    "input": 70000,
+    "output": 230000
+   },
+   "examples": [
+    {
+     "model": "qwen3.6-35b-a3b",
+     "input": 60000,
+     "output": 950000,
+     "context": null
+    },
+    {
+     "model": "qwen3.6-27b",
+     "input": 290000,
+     "output": 1900000,
+     "context": null
+    },
+    {
+     "model": "qwen3.5-9b",
+     "input": 70000,
+     "output": 230000,
+     "context": null
+    }
+   ],
+   "models": 4,
+   "context": null,
+   "free": "None",
+   "payment": "Prepaid credit",
+   "hardware": "Home and consumer GPUs (RTX class)",
+   "limits": "No concurrency limit stated",
+   "data": "Says data is never used for training; no retention period given",
+   "price_note": "The gateway is in beta.",
+   "price_sources": [
+    "https://docs.salad.com/ai-gateway/reference/pricing.md"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "terza",
+   "name": "Terza",
+   "site": "https://terza.si",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "Early access: a project gateway over a Bittensor subnet; miners serve through their own upstreams.",
+   "source": "https://terza.si/docs",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": null,
+   "payment": "Prepaid in USDC, USDT or TAO",
+   "hardware": "Miners' own upstream capacity; not stated",
+   "limits": null,
+   "data": "Stores no prompt or output for chat; miners process content and their handling is not guaranteed",
+   "price_note": "Prices are live quotes from each miner and change; none were readable.",
+   "price_sources": [
+    "https://terza.si/pricing",
+    "https://terza.si/docs/privacy/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "theta-edgecloud",
+   "name": "Theta EdgeCloud",
+   "site": "https://thetatoken.org",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": null,
+   "summary": "One scheduler over edge nodes; no evidence of which model ran in its documents.",
+   "source": "https://docs.thetatoken.org",
+   "read": "2026-12-11",
+   "pricing": "per-gpu-hour",
+   "cheapest": null,
+   "examples": [],
+   "models": null,
+   "context": null,
+   "free": "A free compute offer is advertised without details",
+   "payment": "Pay as you use; methods not stated",
+   "hardware": "GPUs by the hour: RTX 3090 to H200",
+   "limits": null,
+   "data": null,
+   "price_note": "Per-model prices are shown only after sign-in.",
+   "price_sources": [
+    "https://www.thetaedgecloud.com/"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  },
+  {
+   "id": "venice",
+   "name": "Venice",
+   "site": "https://venice.ai",
+   "kind": "network",
+   "evidence": "unchecked",
+   "api": "openai-compatible",
+   "summary": "One proxy; its enclave models add an attestation and a signature per reply, naming a model id, not weights.",
+   "source": "https://docs.venice.ai",
+   "read": "2026-12-11",
+   "pricing": "per-token",
+   "cheapest": {
+    "model": "gpt-oss-120b",
+    "input": 70000,
+    "output": 300000
+   },
+   "examples": [
+    {
+     "model": "deepseek-v3.2",
+     "input": 260000,
+     "output": 380000,
+     "context": null
+    },
+    {
+     "model": "llama-3.3-70b",
+     "input": 700000,
+     "output": 2800000,
+     "context": null
+    },
+    {
+     "model": "qwen3-5-35b-a3b",
+     "input": 150000,
+     "output": 1000000,
+     "context": null
+    }
+   ],
+   "models": null,
+   "context": null,
+   "free": "No free API use",
+   "payment": "Card or crypto credits; staked DIEM; USDC per request with no account",
+   "hardware": null,
+   "limits": "Per model and tier",
+   "data": "Says it does not store or log prompts; privacy tier differs by model",
+   "price_note": "Cheapest is among the rows read, not the whole list.",
+   "price_sources": [
+    "https://docs.venice.ai/overview/pricing",
+    "https://docs.venice.ai/overview/privacy"
+   ],
+   "same_model": {
+    "qwen-3.8-27b": null,
+    "glm-5.3": null
+   },
+   "local": null
+  }
+ ]
+}

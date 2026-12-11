@@ -31,7 +31,7 @@ const decoder = new TextDecoder();
 async function boot() {
   kernel = await load(new URL("app/app.holo", root).href);
   if (!kernel.identities.verified) throw new Error("the kernel's holo failed its identity check");
-  const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"];
+  const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets", "compute"];
   for (const [i, name] of routes.entries()) screens[name] = JSON.parse(decoder.decode(await kernel.dispatch(new Uint8Array([3, i]))));
   chrome = screens.chrome;
   for (const [key, value] of chrome.look) html.style.setProperty(`--look-${key}`, value);
@@ -512,6 +512,7 @@ async function route() {
     else if (section === "models" && parts.length >= 3) await drawModel(main, `${parts[1]}/${parts[2]}`);
     else if (section === "docs") drawDocs(main);
     else if (section === "spaces") await drawSpaces(main);
+    else if (section === "compute") await drawCompute(main);
     else if (section === "buckets" && parts.length === 1) drawBuckets(main);
     else if (section === "buckets" && parts.length === 2) await drawNamespace(main, parts[1]);
     else if (section === "buckets") await drawBucket(main, parts[1], parts[2], parts[3] === "tree" ? parts.slice(4).join("/") : "");
@@ -694,7 +695,7 @@ function paint(s, q, models, spaces, stored, results, note) {
 }
 
 // ---------------------------------------------------------------- chrome
-const ROUTE_PATH = { 1: "", 2: "models/", 3: "models/", 4: "docs/", 5: "spaces/", 6: "buckets/" };
+const ROUTE_PATH = { 1: "", 2: "models/", 3: "models/", 4: "docs/", 5: "spaces/", 6: "buckets/", 7: "compute/" };
 // The switch carries all three marks and CSS draws the one in use.
 const forTheme = (icon, mode) => ICON[icon].replace('class="i"', `class="i" data-for="${mode}"`);
 function drawChrome() {
@@ -1867,6 +1868,130 @@ function drawBuckets(main) {
     box.className = `verdict ${code === 20 ? "ok" : code === 21 ? "bad" : ""}`;
     box.innerHTML = `<p>${esc(fill(s.verdicts[code] ?? s.verdicts[0], { size: bytes(size) }))}</p>`;
   });
+}
+
+// ---------------------------------------------------------------- compute
+// Every provider of open-model inference, each with its own published price and specs (HK-104). The page ranks
+// nothing itself: the reader picks one fact and web/compute.mjs puts the rows in the order hubOrder gives (HK-103),
+// saying in a line which order that is. What a provider's pages do not state is written in words, never as zero.
+async function drawCompute(main) {
+  const s = screens.compute;
+  const turn = routing;
+  const head = (n) => `<section class="bucket-hero compute-hero">
+      <h1>${esc(s.heading)}</h1>
+      <p class="hero-lead">${esc(s.lead)}</p>
+      <p class="compute-state"><span class="pill" id="compute-count">${n === null ? "" : esc(fill(s.count, { n }))}</span><span class="status wait" id="compute-status">${esc(s.status)}</span><span class="pill quiet">${esc(s.endpoint)}</span></p>
+    </section>`;
+  main.innerHTML = `<div class="bucket-land compute">${head(null)}<section class="panel results compute-table" aria-busy="true"></section></div>`;
+  let listing, C;
+  try {
+    [listing, C] = await Promise.all([
+      fetch(new URL(s.rows, root)).then((r) => { if (!r.ok) throw new Error(s.failed); return r.json(); }),
+      import("./compute.mjs"),
+    ]);
+  } catch {
+    if (turn === routing) $(".compute-table").outerHTML = `<section class="panel note-panel">${esc(s.failed)}</section>`;
+    return;
+  }
+  if (turn !== routing) return;
+  const rows = listing.rows;
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const marks = new Map(s.marks.map(([id, file, tone]) => [id, { file, tone }]));
+  const none = `<span class="unstated">${esc(s.none)}</span>`;
+  const mark = (r) => (marks.has(r.id) ? `<img class="provider-mark ${esc(marks.get(r.id).tone)}" src="${href(s.logos + marks.get(r.id).file)}" alt="" loading="lazy" decoding="async" />` : `<span class="provider-mark text" aria-hidden="true">${esc(r.name.slice(0, 1))}</span>`);
+  const pick = (r) => `${href("compute/")}?provider=${encodeURIComponent(r.id)}`;
+  const price = (p) => (p ? `<span class="num">${esc(C.dollars(p.input))} / ${esc(C.dollars(p.output))}</span>` : none);
+  const size = (n) => (Number.isInteger(n) ? `<span class="num">${esc(context(n))}</span>` : none);
+  const proof = (r) => { const [label, hint] = s.evidence[r.evidence] ?? [r.evidence, ""]; return `<span class="evidence ${esc(r.evidence)}" title="${esc(hint)}">${esc(label)}</span>`; };
+  // What a tool on the person's own machine said when asked. Nothing is asked until the reader presses the button.
+  const asked = new Map();
+  const local = (r) => {
+    if (!r.local) return "";
+    const state = !r.local.address ? (r.local.speaks === "receipts" ? "app" : "tab") : asked.has(r.id) ? C.localStatus(r.local, asked.get(r.id)) : "unasked";
+    return `<span class="local ${state}">${esc(s.local[state])}</span>`;
+  };
+  let sort = s.sorts[0];
+  const table = () => {
+    const [key, , want, line] = sort;
+    const list = C.sorted(rows, key, want, s.ranks);
+    return `<div class="browse-bar"><h2 id="compare-title">${esc(s.compare)}</h2>
+        <div class="browse-filter compute-sorts" role="group" aria-label="${esc(s.sortBy)}">${s.sorts.map(([k, label]) => `<button type="button" data-sort="${esc(k)}" aria-pressed="${k === key}">${esc(label)}</button>`).join("")}</div></div>
+      <p class="sort-line" aria-live="polite">${esc(line)}${key ? ` ${esc(s.unstated)}` : ""}</p>
+      <div class="compare-wrap"><table class="compare" aria-labelledby="compare-title">
+        <thead><tr><th scope="col">${esc(s.columns.provider)}</th><th scope="col">${esc(s.columns.kind)}</th><th scope="col">${esc(s.columns.evidence)}</th><th scope="col">${esc(s.columns.pricing)}</th>${s.sameModels.map(([, label]) => `<th scope="col" class="money" title="${esc(s.perMillion)}">${esc(label)}</th>`).join("")}<th scope="col" class="money">${esc(s.columns.context)}</th><th scope="col" class="money">${esc(s.columns.models)}</th></tr></thead>
+        <tbody>${list.map((r) => `<tr>
+          <th scope="row"><a href="${pick(r)}" data-provider="${esc(r.id)}">${mark(r)}<span>${esc(r.name)}</span></a></th>
+          <td>${esc(s.kinds[r.kind] ?? r.kind)}${local(r)}</td>
+          <td>${proof(r)}</td>
+          <td>${esc(s.pricing[r.pricing] ?? r.pricing)}</td>
+          ${s.sameModels.map(([id]) => `<td class="money">${price(r.same_model?.[id])}</td>`).join("")}
+          <td class="money">${size(r.context)}</td>
+          <td class="money">${Number.isInteger(r.models) ? `<span class="num">${r.models}</span>` : none}</td></tr>`).join("")}</tbody></table></div>
+      <p class="fine">${esc(s.perMillion)}. ${esc(fill(s.priceNote, { date: listing.read }))}</p>
+      <p class="fine local-ask"><button type="button" class="button" id="ask-local">${esc(s.local.ask)}</button><span>${esc(s.local.hint)}</span></p>`;
+  };
+  const pairs = (list) => `<dl class="facts">${list.filter(([, v]) => v !== undefined).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v === null || v === "" ? none : v}</dd></div>`).join("")}</dl>`;
+  const out = (url, label) => `<a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON.external}</a>`;
+  const detail = (r) => {
+    const d = s.detail;
+    const models = [...(r.cheapest ? [{ ...r.cheapest, tag: d.cheapest }] : []), ...r.examples.filter((e) => e.model !== r.cheapest?.model)];
+    return `<p class="provider-head">${mark(r)}<span>${esc(r.summary)}</span></p>
+      <p class="provider-tags">${proof(r)}<span>${esc(s.kinds[r.kind] ?? r.kind)}</span>${local(r)}</p>
+      ${pairs([[d.pricing, esc(s.pricing[r.pricing] ?? r.pricing)], [d.context, Number.isInteger(r.context) ? esc(context(r.context)) : null], [d.models, Number.isInteger(r.models) ? String(r.models) : null],
+        [d.free, r.free && esc(r.free)], [d.payment, r.payment && esc(r.payment)], [d.hardware, r.hardware && esc(r.hardware)], [d.limits, r.limits && esc(r.limits)], [d.data, r.data && esc(r.data)],
+        [d.api, r.api ? esc(s.apis[r.api] ?? r.api) : null]])}
+      ${models.length ? `<table class="compare models"><thead><tr><th scope="col">${esc(d.model)}</th><th scope="col" class="money">${esc(d.input)}</th><th scope="col" class="money">${esc(d.output)}</th></tr></thead>
+        <tbody>${models.map((m) => `<tr><th scope="row">${esc(m.model)}${m.tag ? `<span class="unstated"> ${esc(m.tag)}</span>` : ""}</th><td class="money"><span class="num">${esc(C.dollars(m.input))}</span></td><td class="money"><span class="num">${esc(C.dollars(m.output))}</span></td></tr>`).join("")}</tbody></table>
+        <p class="fine">${esc(s.perMillion)}</p>` : ""}
+      ${r.price_note ? `<p class="fine">${esc(r.price_note)}</p>` : ""}
+      <p class="fine">${esc(fill(d.read, { date: r.read }))}</p>
+      <p class="sheet-foot">${out(r.site, fill(d.visit, { name: r.name }))}${[...new Set([r.source, ...r.price_sources])].filter((u) => /^https:\/\//.test(u ?? "")).map((u) => out(u, new URL(u).hostname + new URL(u).pathname.replace(/\/$/, ""))).join("")}</p>`;
+  };
+  const grid = `<section class="panel results compute-marks" aria-labelledby="marks-title">
+      <div class="browse-bar"><h2 id="marks-title">${esc(s.grid)}</h2></div>
+      <ul class="marks">${C.sorted(rows, "", "low").map((r) => `<li><a href="${pick(r)}" data-provider="${esc(r.id)}" title="${esc(r.name)}">${mark(r)}<span>${esc(r.name)}</span></a></li>`).join("")}</ul>
+      <p class="fine">${esc(s.ownership)}</p></section>`;
+  main.innerHTML = `<div class="bucket-land compute">${head(rows.length)}${grid}
+    <section class="panel results compute-table" id="compute-table">${table()}</section></div>
+    <dialog class="sheet provider" id="provider" aria-labelledby="provider-title"><header><h2 id="provider-title"></h2><button type="button" class="control square" data-close aria-label="${esc(s.close)}" title="${esc(s.close)}">${ICON.close}</button></header><div class="sheet-body"></div></dialog>`;
+  $("#compute-status").title = fill(s.statusHint, { date: listing.read });
+  fit();
+  const sheetEl = $("#provider");
+  const show = (id) => {
+    const r = byId.get(id);
+    if (!r) return;
+    $("#provider-title").textContent = r.name;
+    $(".sheet-body", sheetEl).innerHTML = detail(r);
+    if (!sheetEl.open) sheetEl.showModal();
+  };
+  // A provider that is open is a link: the address says which, and closing it says none.
+  sheetEl.addEventListener("close", () => { if (new URLSearchParams(location.search).has("provider")) history.replaceState(null, "", href("compute/")); });
+  main.addEventListener("click", async (event) => {
+    const a = event.target.closest("a[data-provider]");
+    if (a && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+      event.preventDefault();
+      history.replaceState(null, "", a.getAttribute("href"));
+      show(a.dataset.provider);
+      return;
+    }
+    const by = event.target.closest("[data-sort]");
+    if (by) {
+      sort = s.sorts.find(([k]) => k === by.dataset.sort) ?? s.sorts[0];
+      $("#compute-table").innerHTML = table();
+      fit();
+      return;
+    }
+    if (event.target.closest("#ask-local")) {
+      const tools = rows.filter((r) => r.local?.address);
+      const answers = await Promise.all(tools.map((r) => C.probe(r.local)));
+      if (turn !== routing) return;
+      tools.forEach((r, i) => asked.set(r.id, answers[i]));
+      $("#compute-table").innerHTML = table();
+      fit();
+    }
+  });
+  const open = new URLSearchParams(location.search).get("provider");
+  if (open) show(open);
 }
 
 // The page's own answer as JSON, named in the head, so an agent reading the page reads the API and not the markup.
