@@ -11,8 +11,9 @@ are kept in app/tools/specs/ as the reference tests/containers/kernel.mjs holds 
 kgen.py leaves a blank line before each Proofs module's \end{semanticmodule}; the hub's pinned `lexlean fmt` refuses
 it (LLL1003), so that one line is removed from each rendered Proofs module. It also writes a structure's fields one per
 line, and the pinned formatter puts three short fields on one line (hubFile, hubRange, hubSource), so those are joined.
-Under the hub's pinned LexLean every invariant theorem kgen writes (linear_arithmetic) observes Classical.choice, and
-the policy is exact (LLV7005), so each declares [Classical.choice, Quot.sound, propext], as gen_kernel.py's CLASSICAL do.
+Under the hub's pinned LexLean some invariant theorems kgen writes (linear_arithmetic) observe Classical.choice and some
+do not, and the policy is exact (LLV7005), so each theorem declares what the pinned LexLean observes for it, read from
+`prismpm verify`, as gen_kernel.py's CLASSICAL does per module.
 
 The tools are holospace's at commit 965389af (tools/kernel-words); the rendered modules in app/src are the source (R1).
 """
