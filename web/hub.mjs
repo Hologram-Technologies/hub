@@ -33,6 +33,7 @@ async function boot() {
   const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"];
   for (const [i, name] of routes.entries()) screens[name] = JSON.parse(decoder.decode(await kernel.dispatch(new Uint8Array([3, i]))));
   chrome = screens.chrome;
+  for (const [key, value] of chrome.look) html.style.setProperty(`--look-${key}`, value);
   drawChrome();
   addEventListener("popstate", route);
   document.addEventListener("click", onClick);
@@ -1083,13 +1084,13 @@ async function drawModels(main) {
   const st = readState();
   const order = {};
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span></div>
-    <div class="browse">
+    <div class="browse list">
       <aside class="panel filters" id="filters" aria-label="${esc(s.filters)}">
         <button type="button" class="control square close-filters" id="close-filters" aria-label="${esc(s.close)}">${ICON.close}</button>
         <div id="filters-body"></div>
       </aside>
-      <section class="results">
+      <section class="panel results">
+        <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span></div>
         <div class="results-head"><div class="bar">
           <label class="field search">${ICON.search}<input id="q" type="search" placeholder="${esc(s.search)}" autocomplete="off" aria-label="${esc(s.search)}" /></label>
           <button type="button" class="open-filters" id="open-filters">${ICON.sliders}${esc(s.filters)}</button>

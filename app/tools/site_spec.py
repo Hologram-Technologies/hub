@@ -440,6 +440,19 @@ SCREENS = {
             "select": "Select",
             "close": "esc",
         },
+        # The measures of a list page: one heading size, one row shape, one panel shape. The page sets each as a
+        # CSS property named --look-<key>, so a list is drawn from these and from nowhere else.
+        "look": [
+            ["title", "1.5rem"],
+            ["panel-radius", "0.75rem"],
+            ["panel-pad", "1rem"],
+            ["row-radius", "0.5rem"],
+            ["row-pad", "0.75rem 1rem"],
+            ["row-gap", "0.625rem"],
+            ["row-title", "0.9375rem"],
+            ["row-meta", "0.75rem"],
+            ["field", "2.5rem"],
+        ],
         "proof": "Proved by Lean",
         "proofDetail": "{passed} of {total} examples hold",
         "proofHref": "app/",
