@@ -13,7 +13,7 @@ import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openReader, blocksProvider, rangeProvider, carHeader, carSection } from "../web/containers.mjs";
+import { openReader, blocksProvider, rangeProvider, carHeader, carSection, rangeDecision } from "../web/containers.mjs";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, accept-ranges, content-range, x-hub-kappa, x-hub-revision" };
 
@@ -35,8 +35,7 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
         throw new Error(`a provider is blocks:<url> or range:<url>, not ${s}`);
       });
       const reader = openReader({ providers, cache, log });
-      const p = reader.revision(pin.revision).then((rev) => {
-        if (rev.repo !== pin.repo || rev.commit !== pin.commit) throw new Error(`${pin.revision} does not describe ${pin.repo}@${pin.commit}`);
+      const p = reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => {
         return { reader, rev, pin, byPath: new Map(rev.files.map((f) => [f.path, f])) };
       });
       p.catch(() => opened.delete(pin.revision));
@@ -90,14 +89,18 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
         if (!atRevision(o, rev)) return send(res, 404, null, { "x-error-code": "RevisionNotFound" });
         const f = o.byPath.get(name); if (!f) return send(res, 404, null, { "x-error-code": "EntryNotFound", "x-repo-commit": o.pin.commit });
         const head = { "x-repo-commit": o.pin.commit, etag: `"${etagOf(f)}"`, "x-linked-etag": `"${etagOf(f)}"`, "x-linked-size": String(f.size), "accept-ranges": "bytes", "content-type": "application/octet-stream", "x-hub-kappa": f.kappa.cid, "x-hub-revision": o.pin.revision };
+        // The kernel's hubRange decides how the read is answered (HK-82).
         let a = 0, b = f.size, status = 200;
-        const range = req.headers.range?.match(/^bytes=(\d*)-(\d*)$/);
-        if (range && (range[1] !== "" || range[2] !== "")) {
-          if (range[1] === "") a = Math.max(0, f.size - Number(range[2]));
-          else { a = Number(range[1]); if (range[2] !== "") b = Math.min(f.size, Number(range[2]) + 1); }
-          if (a >= f.size || a >= b) return send(res, 416, null, { ...head, "content-range": `bytes */${f.size}` });
-          status = 206; head["content-range"] = `bytes ${a}-${b - 1}/${f.size}`;
+        const asked = req.headers.range, m2 = asked?.match(/^bytes=(\d*)-(\d*)$/);
+        const header = asked === undefined ? "none" : m2 && (m2[1] !== "" || m2[2] !== "") ? "bytes" : "other";
+        if (header === "bytes") {
+          if (m2[1] === "") a = Math.max(0, f.size - Number(m2[2]));
+          else { a = Number(m2[1]); if (m2[2] !== "") b = Math.min(f.size, Number(m2[2]) + 1); }
         }
+        const answer = rangeDecision({ header, start: header !== "bytes" || a < f.size ? "inside" : "past", order: header !== "bytes" || a < b ? "forward" : "reversed" });
+        if (answer === "unsatisfiable") return send(res, 416, null, { ...head, "content-range": `bytes */${f.size}` });
+        if (answer === "whole") { a = 0; b = f.size; }
+        else { status = 206; head["content-range"] = `bytes ${a}-${b - 1}/${f.size}`; }
         head["content-length"] = String(b - a);
         if (req.method === "HEAD") { res.writeHead(status, { ...CORS, ...head }); return res.end(); }
         res.writeHead(status, { ...CORS, ...head });

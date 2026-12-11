@@ -965,6 +965,9 @@ INVARIANTS += [
 # Proof modules written by hand rather than by this generator: the piece rule
 # (app/src/Pieces.lex.tex, HK-39 to HK-42). They are entrypoints all the same,
 # so the list printed below names them, and pasting it never drops them.
+# The containers words (HK-79 to HK-83): rule tables in app/tools/specs/, rendered by holospace's kgen.py
+# (app/tools/containers_specs.py). Each module's proofs are an entrypoint.
+CONTAINERS_WORDS = ["HolospaceHubBlock", "HolospaceHubDescriptor", "HolospaceHubFile", "HolospaceHubRange", "HolospaceHubSource"]
 HAND_WRITTEN = ["PieceCached", "PiecePersists", "PieceReused", "PieceVerified", "PublishOwner", "ClaimFirst"]
 
 CLASSICAL = {"Complete", "Concur", "Delivery", "Etag", "Healthy", "Servable", "Sound", "Trust",
@@ -1017,7 +1020,8 @@ def main():
     # LexLean requires the entrypoints unique and sorted (LLC0101).
     print("entrypoints = [%s]" % ", ".join(sorted(
         ['"src/Kernel.lex.tex"', '"src/Site.lex.tex"']
-        + ['"src/Proofs/%s.lex.tex"' % n for n in list(modules) + HAND_WRITTEN])))
+        + ['"src/Proofs/%s.lex.tex"' % n for n in list(modules) + HAND_WRITTEN]
+        + ['"src/%sProofs.lex.tex"' % n for n in CONTAINERS_WORDS])))
     with open(os.path.join(HERE, "vectors.json"), "w", newline="\n") as f:
         json.dump([{"request": r.hex(), "response": e.hex()} for r, e in zip(VECTORS, EXPECTED)], f, indent=1)
         f.write("\n")

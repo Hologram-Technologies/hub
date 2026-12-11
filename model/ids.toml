@@ -479,6 +479,36 @@ suite = "containers"
 statement = "A tensor is read by its name from a revision descriptor, across every safetensors file of the revision, as exactly the bytes the tensor index names, each block checked; reading in layer order, embeddings first, then each numbered layer, then the rest, fetches the next tensors ahead while one is used, and a name the index does not hold is refused"
 
 [[id]]
+id = "HK-79"
+level = "build"
+suite = "containers"
+statement = "A block of a file is delivered only when it is the BLAKE3 dag-cbor CID the block list names, a canonical block, and its next link and size are the list's; otherwise it is asked of another provider while one is left, and refused when none is"
+
+[[id]]
+id = "HK-80"
+level = "build"
+suite = "containers"
+statement = "A whole file is released only when every block is in and its bytes are the BLAKE3 the descriptor names, and refused when they are not; a byte range is released once every block it covers is in, each checked against its CID"
+
+[[id]]
+id = "HK-81"
+level = "build"
+suite = "containers"
+statement = "A revision descriptor is used only when it is a hologram.hub.revision/1 whose every file entry is well formed, describing the repository and commit it was pinned for"
+
+[[id]]
+id = "HK-82"
+level = "build"
+suite = "containers"
+statement = "A file read with no Range header, or one that is not a bytes range, is answered whole; a bytes range that starts inside the file and ends after it starts is answered with that part, and any other bytes range as unsatisfiable"
+
+[[id]]
+id = "HK-83"
+level = "build"
+suite = "containers"
+statement = "Blocks a reader does not hold are asked first of its own cache, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left"
+
+[[id]]
 id = "HK-84"
 level = "build"
 suite = "containers"

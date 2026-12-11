@@ -125,6 +125,9 @@ jobs:
       - name: A tensor is read by name, in layer order, with the next ones fetched ahead (HK-78)
         shell: bash
         run: node tests/containers/tensors.mjs
+      - name: The reader and runner carry out the kernel's containers words on every request (HK-79 to HK-83)
+        shell: bash
+        run: node tests/containers/kernel.mjs
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"

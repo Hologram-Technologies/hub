@@ -25,6 +25,124 @@ fn holds(path: &str, needed: &[(&str, &str)]) {
     }
 }
 
+fn cap(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
+}
+
+fn conj(parts: &[String]) -> String {
+    let mut out = parts[0].clone();
+    for x in &parts[1..] {
+        out = format!("({out} && {x})");
+    }
+    out
+}
+
+/// A containers word of the kernel is its rule table, rendered: every rule, the judge and every guarantee's proof in
+/// `app/src/HolospaceHub<Word>*.lex.tex` are exactly what `app/tools/specs/<word>.json` states, the proofs are a build
+/// entrypoint, and `tests/containers/kernel.mjs` (which holds `web/containers.mjs` to the same table on every request)
+/// runs on every change.
+fn word_is_its_table(word: &str, hk: &str) {
+    let spec: serde_json::Value =
+        serde_json::from_str(&read(&format!("app/tools/specs/{word}.json")))
+            .expect("a rule table is JSON");
+    assert_eq!(spec["schema"], "holospace/kernel-spec/1");
+    assert!(
+        spec["title"]
+            .as_str()
+            .unwrap()
+            .ends_with(&format!("({hk})")),
+        "{word} is {hk}"
+    );
+    let module = format!("Holospace{}", cap(word));
+    let model = read(&format!("app/src/{module}.lex.tex"));
+    let proofs = read(&format!("app/src/{module}Proofs.lex.tex"));
+    let req = format!("{}Request", cap(word));
+    let c = |q: &str, f: &str, v: &str| {
+        format!("((project request {f}) =? ({q}{word}{}{}))", cap(f), cap(v))
+    };
+    let when = |q: &str, r: &serde_json::Value| -> Vec<String> {
+        r["when"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|w| {
+                c(
+                    q,
+                    w["field"].as_str().unwrap(),
+                    w["value"].as_str().unwrap(),
+                )
+            })
+            .collect()
+    };
+    let answer = |o: &str| format!("{word}Answer{}", cap(o));
+    let rules = spec["rules"].as_array().unwrap();
+    for (i, r) in rules.iter().enumerate() {
+        let rule = format!(
+            "  name: {word}Rule{},\n  parameters: [request : {req}],\n  result: Bool,\n  body: {}\n}}",
+            i + 1,
+            conj(&when("", r))
+        );
+        assert!(
+            model.contains(&rule),
+            "{module} must hold rule {} of its table:\n{rule}",
+            i + 1
+        );
+    }
+    let mut judge = format!("({})", answer(spec["otherwise"].as_str().unwrap()));
+    for (i, r) in rules.iter().enumerate().rev() {
+        judge = format!(
+            "(if ({word}Rule{} request) then ({}) else {judge})",
+            i + 1,
+            answer(r["then"].as_str().unwrap())
+        );
+    }
+    assert!(
+        model.contains(&format!("  name: {word}Judge,\n  parameters: [request : {req}],\n  result: Nat,\n  body: {judge}\n")),
+        "{module}'s judge must take its rules in the table's order"
+    );
+    let q = format!("{module}::");
+    let fields = spec["fields"].as_array().unwrap();
+    for prop in spec["properties"].as_array().unwrap() {
+        let num = prop["id"].as_str().unwrap().trim_start_matches("INV-");
+        let mut parts: Vec<String> = fields
+            .iter()
+            .map(|f| {
+                format!(
+                    "((project request {}) <? {})",
+                    f["name"].as_str().unwrap(),
+                    f["values"].as_array().unwrap().len()
+                )
+            })
+            .collect();
+        parts.extend(when(&q, prop));
+        let judged = format!(
+            "(({q}{word}Judge request) =? ({q}{}))",
+            answer(prop["then"].as_str().unwrap())
+        );
+        parts.push(if prop["kind"] == "never" {
+            judged
+        } else {
+            format!("(not {judged})")
+        });
+        assert!(
+            proofs.contains(&format!("  name: {word}BreaksInv{num},\n  parameters: [request : {q}{req}],\n  result: Bool,\n  body: {}\n", conj(&parts))),
+            "{module}Proofs must state guarantee INV-{num} of its table"
+        );
+        assert!(
+            proofs.contains(&format!("  name: {word}Inv{num}Holds,\n  parameters: [request : {q}{req}],\n  statement: (({word}BreaksInv{num} request) = false),\n  proof: linear_arithmetic{{")),
+            "{module}Proofs must prove guarantee INV-{num} with Lean's kernel"
+        );
+    }
+    assert!(
+        read("app/lexlean.toml").contains(&format!("\"src/{module}Proofs.lex.tex\"")),
+        "{module}'s proofs must be a build entrypoint"
+    );
+    runs_on_every_change("node tests/containers/kernel.mjs");
+}
+
 fn runs_on_every_change(command: &str) {
     assert!(
         read(".github/workflows/runner.yml").contains(&format!("run: {command}")),
@@ -96,19 +214,19 @@ fn containers_hk_75() {
         "web/containers.mjs",
         &[
             (
-                "const fits = (e, b) => (cidOfBlock(b) === e.cid ? payloadOf(b, e.next, e.size) : null);",
+                "const facts = blockFacts(got[k], entries[at]), d = blockDecision({ ...facts, sources });",
                 "deliver a block only when its CID, shape, next link and size hold",
             ),
             (
-                "if (!data) { s.refused += 1;",
+                "s.refused += 1; log(`refused block ${entries[at].cid} of ${file.path} from ${p.name}`);",
                 "count a wrong block against the provider that sent it",
             ),
             (
-                "const order = []; for (let r = 0; r < rounds; r++) order.push(...rank());",
+                "const p = order[o], sources = o + 1 < order.length ? \"left\" : \"none\";",
                 "ask a failed block of the next provider",
             ),
             (
-                "if (kappaOf(all) !== file.kappa.cid) refuse(\"file.kappa\",",
+                "if (!released(\"whole\", kappaOf(all) === file.kappa.cid ? \"match\" : \"differ\")) refuse(\"file.kappa\",",
                 "release a whole file only when it is its κ",
             ),
             (
@@ -135,7 +253,7 @@ fn containers_hk_76() {
                 "answer with Hugging Face's commit, ETag and size",
             ),
             (
-                "if (rev.repo !== pin.repo || rev.commit !== pin.commit) throw new Error(",
+                "const p = reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => {",
                 "serve a descriptor only for the repository and commit it is pinned to",
             ),
             (
@@ -206,6 +324,71 @@ fn containers_hk_78() {
         ],
     );
     runs_on_every_change("node tests/containers/tensors.mjs");
+}
+
+/// `HK-79`: A block of a file is delivered only when it is the BLAKE3 dag-cbor CID the block list names, a canonical block, and its next link and size are the list's; otherwise it is asked of another provider while one is left, and refused when none is
+#[test]
+fn containers_hk_79() {
+    word_is_its_table("hubBlock", "HK-79");
+    holds(
+        "web/containers.mjs",
+        &[(
+            "const facts = blockFacts(got[k], entries[at]), d = blockDecision({ ...facts, sources });",
+            "judge every block a provider sends with the kernel's hubBlock",
+        )],
+    );
+}
+
+/// `HK-80`: A whole file is released only when every block is in and its bytes are the BLAKE3 the descriptor names, and refused when they are not; a byte range is released once every block it covers is in, each checked against its CID
+#[test]
+fn containers_hk_80() {
+    word_is_its_table("hubFile", "HK-80");
+    holds(
+        "web/containers.mjs",
+        &[(
+            "const released = (read, kappa) => fileDecision({ read, blocks: \"all\", kappa }) === \"release\";",
+            "release what was read only as the kernel's hubFile says",
+        )],
+    );
+}
+
+/// `HK-81`: A revision descriptor is used only when it is a hologram.hub.revision/1 whose every file entry is well formed, describing the repository and commit it was pinned for
+#[test]
+fn containers_hk_81() {
+    word_is_its_table("hubDescriptor", "HK-81");
+    holds(
+        "web/containers.mjs",
+        &[(
+            "if (descriptorDecision({ kind, files, repo, commit }) !== \"accept\") {",
+            "use a descriptor only as the kernel's hubDescriptor says",
+        )],
+    );
+}
+
+/// `HK-82`: A file read with no Range header, or one that is not a bytes range, is answered whole; a bytes range that starts inside the file and ends after it starts is answered with that part, and any other bytes range as unsatisfiable
+#[test]
+fn containers_hk_82() {
+    word_is_its_table("hubRange", "HK-82");
+    holds(
+        "runner/containers.mjs",
+        &[(
+            "const answer = rangeDecision({ header,",
+            "answer a Range header as the kernel's hubRange says",
+        )],
+    );
+}
+
+/// `HK-83`: Blocks a reader does not hold are asked first of its own cache, then of block holders, then of plain HTTPS hosts whose bytes are cut into blocks and checked, and of nothing when no source is left
+#[test]
+fn containers_hk_83() {
+    word_is_its_table("hubSource", "HK-83");
+    holds(
+        "web/containers.mjs",
+        &[(
+            "const d = sourceDecision({ cache: \"none\", holder: holders.length ? \"ready\" : \"none\", host: hosts.length ? \"ready\" : \"none\" });",
+            "choose where to ask as the kernel's hubSource says",
+        )],
+    );
 }
 
 /// `HK-84`: The containers sweep continues from the pins its previous rounds wrote: a revision already packed at the commit the index names is carried forward without reading its bytes again, and one whose commit moved is packed again
