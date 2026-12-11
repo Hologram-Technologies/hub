@@ -43,7 +43,8 @@ holohub.io, hub.uor.foundation {
 	# κ buckets, through read routes compatible with the Hugging Face Hub bucket API (not Hugging Face) (deploy/publish/containers.mjs bucketsRoute, HK-90): only
 	# versions the hub's own buckets workflow signed, read from the blocks the hub's node holds. Before the dialect below,
 	# which would otherwise take every /api/ path.
-	@buckets path /api/buckets /api/buckets/* /buckets/*
+	# Only the API and a file's resolve path: /buckets/ and /buckets/<ns>/<name>/ are this site's pages.
+	@buckets path_regexp buckets ^/(api/buckets(/.*)?|buckets/[^/]+/[^/]+/resolve/.+)$
 	handle @buckets {
 		request_header -Authorization
 		request_header -Cookie

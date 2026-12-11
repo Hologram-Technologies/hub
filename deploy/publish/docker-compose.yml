@@ -17,6 +17,8 @@ services:
     volumes:
       - /root/hub-publish/state:/state
       - /root/hub/ipfs:/disk:ro
+      # The iroh endpoint's public id only, never its key (deploy/iroh/, HK-91).
+      - /root/hub-iroh/state/public:/iroh:ro
     mem_limit: 256m
     cpus: 0.5
     logging:

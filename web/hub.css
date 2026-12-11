@@ -969,3 +969,16 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .photos .none { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--hh-text-dim); }
 .credit { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--hh-text-dim); }
 .credit a { color: var(--hh-text); text-decoration: underline; text-underline-offset: var(--space-1); text-decoration-color: var(--hh-line-focus); }
+
+/* Buckets: a namespace's list and one bucket's files. */
+.bucket-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-3); margin-top: var(--space-4); }
+.card.bucket { display: grid; gap: var(--space-2); align-content: start; }
+.card.bucket strong { overflow-wrap: anywhere; }
+.crumbs a { color: inherit; text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+.bucket-tree { display: grid; margin-top: var(--space-3); }
+.bucket-tree .row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--hh-line, rgba(127, 127, 127, 0.2)); color: inherit; text-decoration: none; }
+.bucket-tree a.row { grid-template-columns: minmax(0, 1fr); }
+.bucket-tree .name { overflow-wrap: anywhere; }
+.bucket-tree .icon-only { padding-inline: var(--space-2); }
+.source-huggingface { opacity: 0.8; }

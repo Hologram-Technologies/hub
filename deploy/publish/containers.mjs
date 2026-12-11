@@ -181,12 +181,22 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
 }
 
 // The routes, for deploy/publish/publish.mjs's server. Answers true when the request was one of them.
-export async function containersRoute(containers, req, send, sendBytes) {
+export async function containersRoute(containers, req, send, sendBytes, { irohAbout = process.env.IROH_ABOUT ?? "/iroh/iroh.json" } = {}) {
   const url = new URL(req.url, "http://x"), path = url.pathname.replace(/\/$/, "");
   if (!path.startsWith("/_hologram/containers")) return false;
   const rest = path.slice("/_hologram/containers".length);
   if (req.method === "GET" && rest === "") { send(200, await containers.pins()); return true; }
   if (req.method === "GET" && rest === "/buckets") { send(200, await containers.buckets()); return true; }
+  // The hub's iroh endpoint (crates/hub-iroh, HK-91): its id, so a peer can ask it for any pinned block by the BLAKE3
+  // its CID names. Read from the one file that endpoint publishes; 404 while it runs nowhere.
+  if (req.method === "GET" && rest === "/iroh") {
+    try {
+      const about = JSON.parse(await readFile(irohAbout, "utf8"));
+      if (!/^[0-9a-f]{64}$/.test(about?.endpoint ?? "")) throw new Error("no endpoint id");
+      send(200, { endpoint: about.endpoint, alpn: about.alpn, hash: "the BLAKE3 digest of the block's CID" });
+    } catch { send(404, { status: "no iroh endpoint runs" }); }
+    return true;
+  }
   if (req.method === "GET" && rest.startsWith("/round/")) {
     const job = containers.status(rest.slice("/round/".length));
     job ? send(200, job) : send(404, { status: "unknown" });
@@ -230,7 +240,45 @@ function rangeOf(header, size) {
  * keeps (HK-90): bucket(id) opens the newest signed version, and every block is read offline, so a bucket is served only
  * from what was pinned. Gives route(req, res) -> false when the path is not the Hub's bucket API.
  */
-export function bucketsRoute(containers, { window = 16 } = {}) {
+// What a bucket the hub does not keep is answered with: Hugging Face's own answer, passed through unchanged, so one
+// HF_ENDPOINT reaches the hub's κ buckets and every public bucket on huggingface.co alike. Nothing the person sent that
+// names them goes on (Caddy has already dropped Authorization and Cookie), the answer is marked `x-hub-source:
+// huggingface` as not checked by the hub, and a file's answer is Hugging Face's redirect to its own CDN, so its bytes
+// never pass through here. A pagination link is turned back to this origin, so the client keeps asking the hub.
+const RELAYED = ["content-type", "content-length", "content-range", "accept-ranges", "etag", "location", "link", "x-error-code",
+  "x-error-message", "x-linked-size", "x-linked-etag", "x-repo-commit", "x-total-count", "x-xet-hash", "cache-control"];
+export async function relayHf(req, res, url, { upstream = "https://huggingface.co", origin = "", fetchImpl = fetch } = {}) {
+  // paths-info is the one POST that reads; every other one makes, changes or deletes.
+  const reads = req.method === "GET" || req.method === "HEAD" || (req.method === "POST" && /\/paths-info$/.test(url.pathname));
+  if (!reads) {
+    res.writeHead(405, { "content-type": "application/json", "x-error-code": "MethodNotAllowed" })
+      .end(JSON.stringify({ error: "holohub.io does not yet make, change or delete buckets" }));
+    return;
+  }
+  const headers = { "accept-encoding": "identity", "user-agent": "holohub.io" };
+  for (const h of ["accept", "range", "if-none-match", "content-type"]) if (req.headers[h]) headers[h] = req.headers[h];
+  let body;
+  if (req.method === "POST") {
+    const parts = [];
+    let size = 0;
+    for await (const c of req) { size += c.length; if (size > 1 << 20) throw new Error("a paths-info request over 1 MiB"); parts.push(c); }
+    body = Buffer.concat(parts);
+  }
+  const up = await fetchImpl(`${upstream}${url.pathname}${url.search}`, { method: req.method, headers, body, redirect: "manual", signal: AbortSignal.timeout(30_000) });
+  const out = { "x-hub-source": "huggingface", "access-control-allow-origin": "*", "access-control-expose-headers": "*" };
+  for (const h of RELAYED) {
+    let v = up.headers.get(h);
+    if (v == null) continue;
+    if (h === "link" && origin) v = v.split(upstream).join(origin);
+    out[h] = v;
+  }
+  res.writeHead(up.status, out);
+  if (req.method === "HEAD" || !up.body) { res.end(); return; }
+  for await (const chunk of up.body) if (!res.write(chunk)) await new Promise((ok) => res.once("drain", ok));
+  res.end();
+}
+
+export function bucketsRoute(containers, { window = 16, relay = relayHf, origin = "https://holohub.io" } = {}) {
   const get = async (cid) => { const b = await containers.block(cid); if (!b) throw new Refused(`the node does not hold ${cid}`); return b; };
   const opened = new Map();
   const bucket = async (id) => {
@@ -254,9 +302,24 @@ export function bucketsRoute(containers, { window = 16 } = {}) {
     r.end();
   }
   const hf = openHf({ bucket, object, bucketsOf });
+  // The bucket, or for a listing the namespace, a request names; null for a path that is not the bucket API.
+  const named = (p) => {
+    const m = /^\/api\/buckets\/([^/]+)(?:\/([^/]+))?/.exec(p) ?? /^\/buckets\/([^/]+)\/([^/]+)\/resolve\//.exec(p);
+    return m ? { ns: decodeURIComponent(m[1]), name: m[2] && decodeURIComponent(m[2]) } : null;
+  };
   return async function route(req, res) {
     const url = new URL(req.url, "http://x");
-    try { return (await hf(req, res, url)) !== false; } catch (error) {
+    try {
+      const n = named(url.pathname.replace(/\/$/, ""));
+      if (n) {
+        const kept = await containers.buckets();
+        // A namespace the hub keeps any bucket in is the hub's alone: a bucket missing from it is the hub's
+        // RepoNotFound, never Hugging Face's answer for a name someone else may hold there.
+        const ours = Object.keys(kept).some((id) => id.startsWith(`${n.ns}/`));
+        if (!ours) { await relay(req, res, url, { origin }); return true; }
+      }
+      return (await hf(req, res, url)) !== false;
+    } catch (error) {
       if (!res.headersSent) res.writeHead(502, { "content-type": "application/json" }).end(JSON.stringify({ error: `the bucket could not be read: ${error?.message ?? error}` }));
       else res.destroy();
       return true;

@@ -13,7 +13,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { bucketsRoute, createContainers } from "../../deploy/publish/containers.mjs";
+import { bucketsRoute, createContainers, relayHf } from "../../deploy/publish/containers.mjs";
 import { bucketRound, Refused } from "../../tools/buckets-round.mjs";
 import { carHeader, carSection, kappaOf } from "../../web/containers.mjs";
 import { putObject, writeBucket } from "../../web/kappa/kappa-bucket.mjs";
@@ -103,10 +103,37 @@ try {
   ok("the publisher keeps a bucket only from the buckets workflow, pins each block alone, and never goes back");
 
   // HK-90: the unchanged huggingface_hub client, pointed here by HF_ENDPOINT alone.
-  const route = bucketsRoute(keeper);
-  server = createServer(async (req, res) => { if (!(await route(req, res))) res.writeHead(404).end(); });
+  // HK-92: a stand-in for huggingface.co, holding one public bucket the hub does not keep. Its file is a redirect to
+  // a "CDN" path of its own, as Hugging Face answers; its namespace listing pages with a Link back to itself.
+  const ELSEWHERE = new TextEncoder().encode("bytes Hugging Face keeps\n");
+  const hfSeen = [];
+  const hfSide = createServer((req, res) => {
+    hfSeen.push(`${req.method} ${req.url} ${req.headers.authorization ?? ""}`);
+    const u = new URL(req.url, "http://x"), at = `http://127.0.0.1:${hfSide.address().port}`;
+    if (u.pathname === "/api/buckets/elsewhere/public") {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ _id: "6b08", id: "elsewhere/public", author: "elsewhere", private: false, createdAt: "2026-11-26T14:35:21.000Z", updatedAt: "2026-11-26T14:36:45.548Z", size: ELSEWHERE.length, totalFiles: 1, repoType: "bucket", cdnRegions: [] }));
+    } else if (u.pathname === "/api/buckets/elsewhere" && !u.searchParams.get("cursor")) {
+      res.writeHead(200, { "content-type": "application/json", link: `<${at}/api/buckets/elsewhere?cursor=2>; rel="next"` }).end(JSON.stringify([{ id: "elsewhere/public", private: false, size: ELSEWHERE.length, totalFiles: 1, createdAt: "2026-11-26T14:35:21.000Z", updatedAt: "2026-11-26T14:35:21.000Z", repoType: "bucket", cdnRegions: [] }]));
+    } else if (u.pathname === "/api/buckets/elsewhere") {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ id: "elsewhere/second", private: false, size: 0, totalFiles: 0, createdAt: "2026-11-26T14:35:21.000Z", updatedAt: "2026-11-26T14:35:21.000Z", repoType: "bucket", cdnRegions: [] }]));
+    } else if (u.pathname === "/api/buckets/elsewhere/public/tree" || u.pathname === "/api/buckets/elsewhere/public/paths-info") {
+      res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify([{ type: "file", path: "notes.txt", size: ELSEWHERE.length, xetHash: "e1", mtime: "2026-11-26T14:36:35.717Z", uploadedAt: "2026-11-26T14:36:45.518Z" }]));
+    } else if (u.pathname === "/buckets/elsewhere/public/resolve/notes.txt") {
+      res.writeHead(302, { location: `${at}/cdn/notes.txt`, "x-linked-size": String(ELSEWHERE.length), "x-linked-etag": '"e1"', "set-cookie": "s=1" }).end();
+    } else if (u.pathname === "/cdn/notes.txt") {
+      res.writeHead(200, { "content-type": "text/plain", "content-length": ELSEWHERE.length }).end(ELSEWHERE);
+    } else {
+      res.writeHead(401, { "content-type": "application/json", "x-error-message": "Invalid username or password." }).end(JSON.stringify({ error: "Invalid username or password." }));
+    }
+  });
+  await new Promise((d) => hfSide.listen(0, "127.0.0.1", d));
+  const upstream = `http://127.0.0.1:${hfSide.address().port}`;
+  let base = "";
+  const route = bucketsRoute(keeper, { relay: (q, r, u, o) => relayHf(q, r, u, { ...o, upstream, origin: base }) });
+  const hubSeen = [];
+  server = createServer(async (req, res) => { hubSeen.push(req.url); if (!(await route(req, res))) res.writeHead(404).end(); });
   await new Promise((d) => server.listen(0, "127.0.0.1", d));
-  const base = `http://127.0.0.1:${server.address().port}`;
+  base = `http://127.0.0.1:${server.address().port}`;
   const script = `
 import json, sys
 from huggingface_hub import HfApi, HfFileSystem
@@ -127,6 +154,10 @@ def err(f):
     except Exception as e: return type(e).__name__
 out["missing"] = err(lambda: api.bucket_info("hologram/absent"))
 out["create"] = err(lambda: api.create_bucket("hologram/new"))
+other = api.bucket_info("elsewhere/public")
+out["other"] = [other.id, other.total_files]
+out["listed"] = sorted(b.id for b in api.list_buckets("elsewhere"))
+out["otherFile"] = fs.cat_file("hf://buckets/elsewhere/public/notes.txt").decode()
 print(json.dumps(out))
 `;
   const env = { ...process.env, HF_ENDPOINT: base, HF_HUB_DISABLE_TELEMETRY: "1", HF_HUB_DISABLE_IMPLICIT_TOKEN: "1", HF_TOKEN: "" };
@@ -141,6 +172,20 @@ print(json.dumps(out))
   assert.equal(got.missing, "BucketNotFoundError", "a bucket the hub does not keep is not found");
   assert.notEqual(got.create, "none", "making a bucket is refused");
   ok("huggingface_hub with HF_ENDPOINT alone lists, reads paths-info and reads with Range; an absent bucket and a new one are refused");
+  assert.deepEqual(got.other, ["elsewhere/public", 1], "a bucket the hub does not keep is Hugging Face's answer");
+  assert.deepEqual(got.listed, ["elsewhere/public", "elsewhere/second"], "a namespace listing pages on");
+  assert.ok(hubSeen.some((u) => u.includes("cursor=2")), "the next page is asked of the hub, not of Hugging Face directly");
+  assert.equal(got.otherFile, new TextDecoder().decode(ELSEWHERE), "a file Hugging Face keeps arrives by its redirect");
+  assert.ok(!hfSeen.some((l) => l.includes("hologram/")), "a bucket the hub keeps is never asked of Hugging Face");
+  assert.ok(hfSeen.every((l) => l.endsWith(" ")), "no credential goes on to Hugging Face");
+  const write = await fetch(`${base}/api/buckets/elsewhere/public`, { method: "DELETE" });
+  assert.equal(write.status, 405, "changing a bucket the hub does not keep is refused here, never passed on");
+  assert.ok(!hfSeen.some((l) => l.startsWith("DELETE")));
+  const head = await fetch(`${base}/buckets/elsewhere/public/resolve/notes.txt`, { redirect: "manual" });
+  assert.equal(head.headers.get("x-hub-source"), "huggingface", "a passed-through answer says it was not checked here");
+  assert.equal(head.headers.get("set-cookie"), null, "Hugging Face's cookies are not passed on");
+  hfSide.close();
+  ok("a bucket the hub does not keep is Hugging Face's own answer, marked as such, paged through the hub, never written");
 
   // HK-90: served only from what the node holds; a block it lost is an error, never a fetch.
   const weights = putObject(FILES["data/weights.bin"]).entry.list;

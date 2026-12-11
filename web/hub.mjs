@@ -484,7 +484,9 @@ async function route() {
     else if (section === "models" && parts.length >= 3) await drawModel(main, `${parts[1]}/${parts[2]}`);
     else if (section === "docs") drawDocs(main);
     else if (section === "spaces") await drawSpaces(main);
-    else if (section === "buckets") drawBuckets(main);
+    else if (section === "buckets" && parts.length === 1) drawBuckets(main);
+    else if (section === "buckets" && parts.length === 2) await drawNamespace(main, parts[1]);
+    else if (section === "buckets") await drawBucket(main, parts[1], parts[2], parts[3] === "tree" ? parts.slice(4).join("/") : "");
     else { section = ""; html.dataset.page = "landing"; await drawHome(main); }
   } catch (error) {
     main.innerHTML = `<section class="panel note-panel">${esc(error.message)}</section>`;
@@ -1695,6 +1697,17 @@ async function drawSpaces(main) {
 // Check an object: the page fetches it from the hub's object store, hashes it
 // with the address's own hash, and the kernel's accept rule (HK-10) says
 // whether these are the addressed bytes.
+// ---------------------------------------------------------------- buckets
+// Storage at one address. The hub answers the Hugging Face bucket API itself
+// for the κ buckets it keeps, every block checked, and passes any other public
+// bucket through from huggingface.co with `x-hub-source: huggingface`; the
+// page shows which of the two each answer was. Nothing here writes.
+const bucketApi = (path) => `${chrome.api}/api/buckets/${path}`;
+const sourceOf = (r) => (r.headers.get("x-hub-source") === "huggingface" ? "huggingface" : "hub");
+const sourceTag = (s, source) => `<span class="pill source-${source}" title="${esc(s.sourceHints[source])}">${esc(s.sources[source])}</span>`;
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+const startLines = (s, vars) => s.start.map((c) => copyLine(fill(c, vars))).join("");
+
 function drawBuckets(main) {
   const s = screens.buckets;
   main.innerHTML = `
@@ -1702,7 +1715,15 @@ function drawBuckets(main) {
     <div class="doc-grid">
       <article class="panel doc">
         <p class="intro">${esc(s.lead)}</p>
+        <section><h2>${esc(s.openTitle)}</h2><p>${esc(s.openLead)}</p>
+          <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
+            <button type="submit" class="button primary">${esc(s.open)}</button></form>
+          <button type="button" class="link" id="open-example">${esc(s.openExampleLabel)}</button>
+        </section>
+        <section><h2>${esc(s.startTitle)}</h2><p>${esc(s.startLead)}</p>${startLines(s, { ns: "<namespace>", id: "<namespace>/<name>", path: "<path>", name: "<name>" })}</section>
+        <section><h2>${esc(s.nextTitle)}</h2><p>${esc(s.next)}</p></section>
         <section><h2>${esc(s.checkTitle)}</h2><p>${esc(s.checkLead)}</p>
+          ${copyLine(s.objectCommand)}
           <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
             <button type="submit" class="button primary">${esc(s.check)}</button></form>
           <button type="button" class="link" id="example">${esc(s.exampleLabel)}</button>
@@ -1711,6 +1732,12 @@ function drawBuckets(main) {
         <p><a class="button" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}${ICON.right}</a></p>
       </article>
     </div>`;
+  const open = (name) => {
+    const clean = name.trim().replace(/^hf:\/\/buckets\//, "").replace(/^\/+|\/+$/g, "");
+    if (clean) go(href(`buckets/${clean.split("/").slice(0, 2).map(encodeURIComponent).join("/")}/`));
+  };
+  $("#open").addEventListener("submit", (event) => { event.preventDefault(); open($("#bucket-name").value); });
+  $("#open-example").addEventListener("click", () => open(s.openExample));
   $("#example").addEventListener("click", () => { $("#address").value = s.example; $("#check").requestSubmit(); });
   $("#check").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1740,6 +1767,60 @@ function drawBuckets(main) {
     box.className = `verdict ${code === 20 ? "ok" : code === 21 ? "bad" : ""}`;
     box.innerHTML = `<p>${esc(fill(s.verdicts[code] ?? s.verdicts[0], { size: bytes(size) }))}</p>`;
   });
+}
+
+async function drawNamespace(main, ns) {
+  const s = screens.buckets;
+  ns = decodeURIComponent(ns);
+  main.innerHTML = `<div class="lead"><h1>${esc(ns)}</h1>${copyLine(fill(s.start[0], { ns }))}</div><div id="buckets-list" class="bucket-list">...</div>`;
+  const list = $("#buckets-list");
+  try {
+    const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+    const rows = r.ok ? await r.json() : [];
+    if (!rows.length) { list.innerHTML = `<p class="panel note-panel">${esc(fill(s.empty, { ns }))}</p>`; return; }
+    const source = sourceOf(r);
+    list.innerHTML = rows.map((b) => `<a class="card entry bucket" data-in href="${href(`buckets/${b.id.split("/").map(encodeURIComponent).join("/")}/`)}">
+      <strong>${esc(b.id.split("/").slice(1).join("/"))}</strong>
+      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}${b.updatedAt ? ` · ${esc(fill(s.updated, { date: day(b.updatedAt) }))}` : ""}</span>
+      ${sourceTag(s, source)}</a>`).join("");
+  } catch {
+    list.innerHTML = `<p class="panel note-panel">${esc(s.failed)}</p>`;
+  }
+}
+
+async function drawBucket(main, ns, name, prefix) {
+  const s = screens.buckets;
+  ns = decodeURIComponent(ns); name = decodeURIComponent(name); prefix = decodeURIComponent(prefix);
+  const id = `${ns}/${name}`;
+  const enc = (p) => p.split("/").map(encodeURIComponent).join("/");
+  const crumbs = [`<a data-in href="${href(`buckets/${enc(ns)}/`)}">${esc(ns)}</a>`, `<a data-in href="${href(`buckets/${enc(id)}/`)}">${esc(name)}</a>`];
+  let at = "";
+  for (const part of prefix.split("/").filter(Boolean)) { at = at ? `${at}/${part}` : part; crumbs.push(`<a data-in href="${href(`buckets/${enc(id)}/tree/${enc(at)}`)}">${esc(part)}</a>`); }
+  main.innerHTML = `<div class="lead"><h1 class="crumbs">${crumbs.join(" / ")}</h1><span id="bucket-source"></span>${copyLine(fill(s.start[2], { id, name }))}</div>
+    <div class="panel"><p id="bucket-about" class="meta"></p><div id="bucket-tree" class="bucket-tree">...</div></div>`;
+  const tree = $("#bucket-tree");
+  try {
+    const [info, r] = await Promise.all([
+      fetch(bucketApi(enc(id)), { signal: AbortSignal.timeout(30000) }),
+      fetch(bucketApi(`${enc(id)}/tree${prefix ? `/${enc(prefix)}` : ""}?recursive=false`), { signal: AbortSignal.timeout(30000) }),
+    ]);
+    if (!info.ok) { tree.innerHTML = `<p>${esc(fill(s.missing, { id }))}</p>`; return; }
+    const b = await info.json();
+    $("#bucket-source").innerHTML = sourceTag(s, sourceOf(info));
+    $("#bucket-about").textContent = `${fill(s.files, { n: b.totalFiles ?? 0 })} · ${bytes(b.size)}${b.updatedAt ? ` · ${fill(s.updated, { date: day(b.updatedAt) })}` : ""}`;
+    const entries = r.ok ? await r.json() : [];
+    entries.sort((x, y) => (x.type === y.type ? x.path.localeCompare(y.path) : x.type === "directory" ? -1 : 1));
+    tree.innerHTML = entries.map((e) => {
+      const leaf = e.path.split("/").pop();
+      if (e.type === "directory") return `<a class="row" data-in href="${href(`buckets/${enc(id)}/tree/${enc(e.path)}`)}"><span>${esc(leaf)}/</span></a>`;
+      const url = `${chrome.api}/buckets/${enc(id)}/resolve/${enc(e.path)}`;
+      return `<div class="row"><span class="name">${esc(leaf)}</span><span class="meta">${esc(bytes(e.size))}</span>
+        <a class="button" href="${esc(url)}" download="${esc(leaf)}">${esc(s.download)}</a>
+        <button type="button" class="button icon-only" data-copy="${esc(fill(s.start[1], { id, path: e.path }))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></div>`;
+    }).join("") || `<p>${esc(fill(s.empty, { ns: id }))}</p>`;
+  } catch {
+    tree.innerHTML = `<p>${esc(s.failed)}</p>`;
+  }
 }
 
 // ---------------------------------------------------------------- signature

@@ -60,6 +60,13 @@ Feature: containers
     When a block is asked for alone and in a CAR, directly and through the routes
     Then the held block is answered, the other is 404 or left out of the CAR, and the node never fetches it
 
+  @HK-87 @build
+  Scenario: Each record of the signed index names its revision descriptor CID when holohub.io pins one for the commit the record names, and only after the index build has read that descriptor and found it is the repository and commit of the record; any other pin is left out of the record
+    Given pins for a repository at its record's commit, for another repository borrowing that descriptor, and for a descriptor no one serves
+    When tools/containers-index.mjs checks records at the pinned commit, at a moved commit, and for the other repositories
+    Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
+    And every pin left out is said, and a build that cannot reach the pins indexes every record without one
+
   @HK-89 @build
   Scenario: holohub.io keeps a κ bucket version only when the hub's own buckets workflow signed it: the round names the bucket and version, every block the version reaches is in the round and hashes to its CID, each block is pinned alone, and a bucket never goes back to a version signed earlier
     Given a bucket of three objects carried in a CAR, a node that is the hub's, and statements signed by each hub workflow
@@ -73,3 +80,10 @@ Feature: containers
     When the client asks for the bucket's info, tree, paths-info, a file and a range of one, an absent bucket, and a new bucket
     Then it gets every file and range byte-exact, BucketNotFoundError for the absent bucket, and a refusal for the new one
     And a file whose block the node lost is never fetched from the network nor served whole
+
+  @HK-91 @build
+  Scenario: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
+    Given a node that pins two hub blocks, a block whose bytes are not its CID, a block it does not hold and a CIDv0
+    When the hub's iroh endpoint syncs from the node and a second endpoint asks it for each block by its CID's BLAKE3
+    Then the two blocks are served byte-exact, and the forged block and the missing one are neither stored nor served
+    And the publish service names the endpoint's id from its public file only, and never its key

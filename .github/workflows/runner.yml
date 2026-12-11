@@ -135,6 +135,9 @@ jobs:
       - name: The publish service pins only signed rounds, block by block, and serves only what it holds (HK-85, HK-86)
         shell: bash
         run: node tests/containers/publish.mjs
+      - name: A record names its revision descriptor only once it is read as that record's (HK-87)
+        shell: bash
+        run: node tests/containers/index.mjs
       - name: Take the kernel an earlier run built from the same inputs
         # The holo is a function of app/, the SDK image prismpm.lock pins, the Justfile and the Rust toolchain, so a build
         # is named by the hash of exactly those files. Every consumer loads it through the kernel, which checks its digests
