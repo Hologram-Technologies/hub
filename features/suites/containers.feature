@@ -66,3 +66,10 @@ Feature: containers
     When tools/containers-index.mjs checks records at the pinned commit, at a moved commit, and for the other repositories
     Then only the record whose repository and commit the descriptor names gets its CID, a stale one is removed
     And every pin left out is said, and a build that cannot reach the pins indexes every record without one
+
+  @HK-91 @build
+  Scenario: holohub.io serves over iroh-blobs exactly the BLAKE3 dag-cbor blocks its IPFS node pins, each under the BLAKE3 hash its CID names, read from the node offline and checked against that hash before it is served, so a peer fetches a block by its CID's digest with every 16 KiB verified, and a block that is not its CID's hash is never served
+    Given a node that pins two hub blocks, a block whose bytes are not its CID, a block it does not hold and a CIDv0
+    When the hub's iroh endpoint syncs from the node and a second endpoint asks it for each block by its CID's BLAKE3
+    Then the two blocks are served byte-exact, and the forged block and the missing one are neither stored nor served
+    And the publish service names the endpoint's id from its public file only, and never its key
