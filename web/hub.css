@@ -1101,3 +1101,9 @@ code { font-family: var(--font-mono); font-size: var(--text-sm); }
 .filters .chip { background: color-mix(in srgb, var(--foreground) 4%, transparent); color: var(--hh-text-dim); }
 .filters .chip:hover { color: var(--hh-text); }
 .filters .tab { font-size: var(--text-xs); font-weight: var(--weight-medium); }
+
+/* The first screen says one thing in two lines; a model's page uses the list's panel shape. */
+.land-title { font-weight: var(--weight-normal); letter-spacing: -0.03em; }
+.model-head, .detail > .panel { border-radius: var(--look-panel-radius); }
+.model-head { gap: var(--space-4); }
+.hero h1 { font-family: var(--font-sans); font-size: var(--look-title); font-weight: var(--weight-semibold); letter-spacing: -0.02em; }

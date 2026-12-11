@@ -931,10 +931,6 @@ async function drawHome(main) {
   main.className = "land";
   main.innerHTML = `
     <div class="land-copy">
-      <a class="land-badge" href="https://github.com/${esc(s.repo)}" rel="noopener">
-        <span class="lockup">${ICON.github}<span class="label">${esc(s.badge)}</span></span>
-        <span class="tally">${marked(ICON.star, "star")}<b class="n" id="gh-stars"></b></span>
-      </a>
       <h1 class="land-title">${s.headline.map((l) => `<span>${esc(l)}</span>`).join(" ")}</h1>
       <p class="land-sub">${esc(s.lead)} <b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span> ${esc(s.tail)}</p>
       <div class="land-actions">
@@ -943,24 +939,7 @@ async function drawHome(main) {
       </div>
     </div>
     <div class="land-marquee" aria-label="Model families"><div class="land-track"><ul>${marks}</ul><ul aria-hidden="true">${marks.replace(/<a /g, '<a tabindex="-1" ')}</ul></div></div>`;
-  stars(s);
 }
-// The badge's count, from GitHub, kept for the session so a page turn costs no request.
-async function stars(s) {
-  const key = `hologram-hub.stars.${s.repo}`;
-  let n = null;
-  try { n = sessionStorage.getItem(key); } catch {}
-  if (n === null) {
-    n = await fetch(`https://api.github.com/repos/${s.repo}`, { headers: { accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : null)).then((j) => (j ? String(j.stargazers_count) : "")).catch(() => "");
-    try { sessionStorage.setItem(key, n); } catch {}
-  }
-  const el = $("#gh-stars");
-  // The tally hides itself while the count is empty, so a repository with no
-  // stars, and a page that could not reach GitHub, show the label alone.
-  if (el && +n > 0) { el.textContent = count(+n); el.closest(".land-badge").setAttribute("aria-label", `${s.badge}, ${fill(s.stars, { n })}`); }
-}
-
 // ---------------------------------------------------------------- catalog
 const facetDefs = () => screens.models.facets.map(([key, param, label, tabs, icon, kind]) => ({ key, param, label, tabs, icon, kind }));
 const chipFacets = () => facetDefs().filter((f) => f.kind !== "range");
@@ -1542,6 +1521,7 @@ async function drawModel(main, id) {
         <div class="who">
           <div class="title-row"><h1>${esc(m.name)}</h1><span class="stats"><span>${ICON.down}<b>${count(m.downloads)}</b></span><span>${ICON.heart}<b>${count(m.likes)}</b></span></span></div>
           <p class="org">${sub.map(esc).join(" · ")}</p>
+          <div class="tags">${tags(m, { full: true })}</div>
         </div>
         <div class="actions">${verified(m) ? `<button type="button" class="button" id="verify">${ICON.seal}${esc(s.verify.label)}</button>` : ""}</div>
       </div>
@@ -1568,7 +1548,7 @@ async function drawModel(main, id) {
     for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
     $(".get", main).innerHTML = copyLine(command(+t.dataset.tool), "command copy");
   });
-  const overview = `<div class="tags">${tags(m, { full: true })}</div><dl class="facts glance">${factRows(s.facts)}</dl>`;
+  const overview = `<dl class="facts glance">${factRows(s.facts)}</dl>`;
   let treeRequest;
   // A model the roll knows and the index has not addressed brought its files
   // with it, from Hugging Face. Asking this hub's API for them would be asking
