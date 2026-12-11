@@ -114,6 +114,21 @@ jobs:
           set -euo pipefail
           python3 -m venv "$RUNNER_TEMP/hf"
           "$RUNNER_TEMP/hf/bin/pip" install --quiet huggingface_hub==2.4.0 hf_xet==1.8.0
+      - name: A revision is packed as UOR Containers blocks from Hugging Face's own bytes (HK-74)
+        shell: bash
+        run: node tests/containers/pack.mjs
+      - name: Only checked blocks are delivered, from holders and plain hosts alike (HK-75)
+        shell: bash
+        run: node tests/containers/read.mjs
+      - name: A tensor is read by name, in layer order, with the next ones fetched ahead (HK-78)
+        shell: bash
+        run: node tests/containers/tensors.mjs
+      - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
+        shell: bash
+        run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"
+      - name: The containers sweep packs smallest first and names everything it left out (HK-77)
+        shell: bash
+        run: node tests/containers/sweep.mjs
       - name: Take the kernel an earlier run built from the same inputs
         # The holo is a function of app/, the SDK image prismpm.lock pins, the Justfile and the Rust toolchain, so a build
         # is named by the hash of exactly those files. Every consumer loads it through the kernel, which checks its digests

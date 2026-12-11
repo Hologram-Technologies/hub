@@ -1,0 +1,41 @@
+Feature: containers
+
+  @HK-74 @build
+  Scenario: Every file of an indexed revision is written as a UOR Containers block chain with a block list over it, and the revision as a hologram.hub.revision/1 descriptor stored as a chain and named by its chain CID; the packer refuses bytes that are not the LFS SHA-256 or git blob the revision names, and the descriptor keeps each file's BLAKE3, git blob id and SHA-256 apart from its chain
+    Given a Hugging Face revision of a safetensors file, files kept in git, a nested path and an empty file, served by a stand-in for Hugging Face's routes
+    When tools/containers-pack.mjs packs it, and again with one file's bytes changed, with a file over the packed size, and with --lists-only
+    Then every file is SI's chain and block list, copied unchanged and held to SOURCE.md's SHA-256, and the descriptor is a chain in UTF-8 path order named by its chain CID
+    And each file keeps its raw BLAKE3 CID, its chain, Hugging Face's git blob id and, for an LFS file, its SHA-256 as separate facts, with the byte span of every tensor
+    And a file whose bytes are not the LFS SHA-256 or git blob Hugging Face names is refused as pack.bytes, a file over the packed size as pack.size before any byte is read, and --lists-only writes no data block
+
+  @HK-75 @build
+  Scenario: A file of a revision descriptor is read from untrusted block providers and plain HTTPS hosts alike: a block is delivered only when its CID, its canonical shape, the next link the block list names and its size hold, a block that fails is asked of the next provider, a whole file is released only when it is the BLAKE3 the descriptor names, and a byte range fetches only the blocks it covers
+    Given a packed revision, block holders that answer honestly, hold half the blocks, alter every third block or forge every block, and plain HTTPS hosts with the right and the wrong bytes
+    When web/containers.mjs reads every file, a byte range and one tensor through them
+    Then every file is its bytes, an altered block is refused and asked of the next provider, and holders of halves together serve every block
+    And a host's bytes are cut into blocks with the next links the list names and checked as a holder's are, and a host's wrong bytes are refused as blocks.unavailable
+    And a range fetches only the blocks it covers, and a whole file whose bytes are not the descriptor's BLAKE3 is refused as file.kappa with its last piece held back
+
+  @HK-76 @build
+  Scenario: The containers runner answers an unchanged Hugging Face client from a revision descriptor: model info, tree and resolve with ranges carry Hugging Face's commit, ETag and size, so huggingface_hub pointed at it with HF_ENDPOINT downloads every file byte-exact from block providers while huggingface.co is not asked
+    Given a packed revision pinned in runner/containers.mjs, three block holders of which one alters blocks, and no other host reachable
+    When model info, tree and resolve are asked with and without ranges, and huggingface_hub with HF_ENDPOINT alone downloads the snapshot and a missing file
+    Then the answers carry Hugging Face's commit, ETag, linked size, the file's BLAKE3 CID and the descriptor's CID, a range is answered 206 and one past the end 416
+    And a missing file, revision or repository is answered with EntryNotFound, RevisionNotFound or RepoNotFound
+    And every file arrives byte-exact, a missing one is EntryNotFoundError, and the holder that altered blocks was refused
+
+  @HK-77 @build
+  Scenario: The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason
+    Given a signed index naming a small and a larger repository, one whose record is not the bytes the root names, one holding a file over the packed size, and one Hugging Face cannot serve
+    When tools/containers-sweep.mjs plans it within a byte budget and runs the plan
+    Then the plan takes repositories smallest first while the budget lasts and names each one left out as RecordMismatch, pack.size or sweep.budget
+    And the run writes each packed revision's descriptor and blocks and names it in pins.json by its chain CID
+    And a planned repository that could not be packed is named in skipped.json with its code
+
+  @HK-78 @build
+  Scenario: A tensor is read by its name from a revision descriptor, across every safetensors file of the revision, as exactly the bytes the tensor index names, each block checked; reading in layer order, embeddings first, then each numbered layer, then the rest, fetches the next tensors ahead while one is used, and a name the index does not hold is refused
+    Given a revision of two safetensors shards whose layers are split across them and out of order, a block holder that alters blocks and an honest one
+    When web/containers.mjs openTensors reads each tensor by name, reads them all with inOrder, and is asked for a name the index does not hold
+    Then the names cover both shards in layer order: embeddings, layers by number, then the rest
+    And each tensor is exactly the bytes its index names, an altered block refused and asked of the next holder
+    And while one tensor is in use exactly the next ones asked for are being fetched, and an unknown name is refused as tensor.unknown

@@ -1,0 +1,209 @@
+//! The `containers` suite: one test per scenario in `features/suites/containers.feature`.
+//!
+//! The behaviour is run by the Node tests under `tests/containers/`, which `runner.yml` runs on every change against
+//! stand-ins for Hugging Face and for block holders that lie. These tests hold fixed what each one is about: the
+//! check that refuses, the code the refusal carries, and the workflow step that runs it.
+
+use std::path::PathBuf;
+
+fn root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("crates/conformance is two below the root")
+        .to_path_buf()
+}
+
+fn read(path: &str) -> String {
+    std::fs::read_to_string(root().join(path)).unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn holds(path: &str, needed: &[(&str, &str)]) {
+    let text = read(path);
+    for (line, why) in needed {
+        assert!(text.contains(line), "{path} must {why}");
+    }
+}
+
+fn runs_on_every_change(command: &str) {
+    assert!(
+        read(".github/workflows/runner.yml").contains(&format!("run: {command}")),
+        "runner.yml must run `{command}` on every change"
+    );
+}
+
+/// `HK-74`: Every file of an indexed revision is written as a UOR Containers block chain with a block list over it, and the revision as a hologram.hub.revision/1 descriptor stored as a chain and named by its chain CID; the packer refuses bytes that are not the LFS SHA-256 or git blob the revision names, and the descriptor keeps each file's BLAKE3, git blob id and SHA-256 apart from its chain
+#[test]
+fn containers_hk_74() {
+    holds(
+        "tools/containers-pack.mjs",
+        &[
+            (
+                "const isTheirs = (s, size, sha256, gitOid) => (s.lfs ? s.lfs.sha256 === sha256 && s.lfs.size === size : s.blobId === gitOid);",
+                "check every file against the hash Hugging Face names for it",
+            ),
+            (
+                "if (!isTheirs(s, bytes.length, sha256, gitOid)) throw notTheirs(s.rfilename);",
+                "refuse a file held whole that is not Hugging Face's bytes",
+            ),
+            (
+                "if (size !== size0 || !isTheirs(s, size, sha.digest(\"hex\"), git.digest(\"hex\"))) throw notTheirs(s.rfilename);",
+                "refuse a streamed file that is not Hugging Face's bytes",
+            ),
+            (
+                "if (partial.size || cvs.some((c) => !c) || Buffer.from(foldTable(cvs, hasher.parent)).toString(\"hex\") !== kappa) throw notTheirs(s.rfilename);",
+                "bind every byte a streamed chain is cut from to the κ its checked pass gave",
+            ),
+            (
+                "const tree = await toTreeStreaming(size, async (a, b) => {",
+                "chain a file too large to hold with SI's streaming builder",
+            ),
+            (
+                "const tree = toTree(bytes);",
+                "write each file as SI's chain and block list",
+            ),
+            (
+                "kappa: new Link(kappaOf(bytes)), gitOid: s.blobId, blocks: new Link(tree.root) };",
+                "keep κ, the git blob id and the chain as separate facts",
+            ),
+            (
+                "const { root, blocks: own } = toBlocks(encode({ kind: REVISION, repo, commit: info.sha, files }));",
+                "store the descriptor as a chain, named by its chain CID",
+            ),
+        ],
+    );
+    holds(
+        "web/containers.mjs",
+        &[(
+            "export const REVISION = \"hologram.hub.revision/1\";",
+            "name the descriptor's kind",
+        )],
+    );
+    holds(
+        "tests/containers/pack.mjs",
+        &[(
+            "assert.equal(got, sha, `web/kappa/${file} is not the copy SOURCE.md names`);",
+            "hold every copied κ module to the SHA-256 SOURCE.md names",
+        )],
+    );
+    runs_on_every_change("node tests/containers/pack.mjs");
+}
+
+/// `HK-75`: A file of a revision descriptor is read from untrusted block providers and plain HTTPS hosts alike: a block is delivered only when its CID, its canonical shape, the next link the block list names and its size hold, a block that fails is asked of the next provider, a whole file is released only when it is the BLAKE3 the descriptor names, and a byte range fetches only the blocks it covers
+#[test]
+fn containers_hk_75() {
+    holds(
+        "web/containers.mjs",
+        &[
+            (
+                "const fits = (e, b) => (cidOfBlock(b) === e.cid ? payloadOf(b, e.next, e.size) : null);",
+                "deliver a block only when its CID, shape, next link and size hold",
+            ),
+            (
+                "if (!data) { s.refused += 1;",
+                "count a wrong block against the provider that sent it",
+            ),
+            (
+                "const order = []; for (let r = 0; r < rounds; r++) order.push(...rank());",
+                "ask a failed block of the next provider",
+            ),
+            (
+                "if (kappaOf(all) !== file.kappa.cid) refuse(\"file.kappa\",",
+                "release a whole file only when it is its κ",
+            ),
+            (
+                "const wanted = list.filter((e) => e.offset < b && e.offset + e.size > a);",
+                "fetch only the blocks a range covers",
+            ),
+            (
+                "return entries.map((e) => blockOf(bytes.subarray(e.offset - a, e.offset - a + e.size), e.next));",
+                "cut a plain host's bytes into blocks with the next links the list names",
+            ),
+        ],
+    );
+    runs_on_every_change("node tests/containers/read.mjs");
+}
+
+/// `HK-76`: The containers runner answers an unchanged Hugging Face client from a revision descriptor: model info, tree and resolve with ranges carry Hugging Face's commit, ETag and size, so huggingface_hub pointed at it with HF_ENDPOINT downloads every file byte-exact from block providers while huggingface.co is not asked
+#[test]
+fn containers_hk_76() {
+    holds(
+        "runner/containers.mjs",
+        &[
+            (
+                "const head = { \"x-repo-commit\": o.pin.commit, etag: `\"${etagOf(f)}\"`, \"x-linked-etag\": `\"${etagOf(f)}\"`, \"x-linked-size\": String(f.size),",
+                "answer with Hugging Face's commit, ETag and size",
+            ),
+            (
+                "if (rev.repo !== pin.repo || rev.commit !== pin.commit) throw new Error(",
+                "serve a descriptor only for the repository and commit it is pinned to",
+            ),
+            (
+                "catch (e) { log(`cut ${repo}/${name}: ${e.message}`); res.destroy(); }",
+                "cut the connection rather than finish a wrong file",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/runner.mjs",
+        &[(
+            "HTTPS_PROXY: \"http://127.0.0.1:9\"",
+            "make every host but the runner unreachable to the client",
+        )],
+    );
+    runs_on_every_change("node tests/containers/runner.mjs \"$RUNNER_TEMP/hf/bin/python\"");
+}
+
+/// `HK-77`: The containers sweep packs the records of the signed index it is given, smallest first within a byte budget, writes each revision descriptor with its blocks, and names every repository or file it did not pack with the reason
+#[test]
+fn containers_hk_77() {
+    holds(
+        "tools/containers-sweep.mjs",
+        &[
+            (
+                "try { rec = await readRecord(index, entry.repo); } catch (e) { skipped.push(",
+                "use a record only when the signed root names its bytes",
+            ),
+            (
+                "rows.sort((a, b) => a.bytes - b.bytes",
+                "pack smallest first",
+            ),
+            (
+                "code: \"sweep.budget\"",
+                "name a repository the budget left out",
+            ),
+            (
+                "await writeFile(join(out, \"skipped.json\"),",
+                "write every repository it did not pack",
+            ),
+        ],
+    );
+    runs_on_every_change("node tests/containers/sweep.mjs");
+}
+
+/// `HK-78`: A tensor is read by its name from a revision descriptor, across every safetensors file of the revision, as exactly the bytes the tensor index names, each block checked; reading in layer order, embeddings first, then each numbered layer, then the rest, fetches the next tensors ahead while one is used, and a name the index does not hold is refused
+#[test]
+fn containers_hk_78() {
+    holds(
+        "web/containers.mjs",
+        &[
+            (
+                "const names = [...at.keys()].sort((a, b) => layerRank(a) - layerRank(b) ||",
+                "list tensors in layer order",
+            ),
+            (
+                "for await (const piece of reader.bytes(t.file, t.start, t.end)) {",
+                "read a tensor through the checked reader, only the bytes its index names",
+            ),
+            (
+                "const info = (name) => at.get(name) ?? refuse(\"tensor.unknown\",",
+                "refuse a name the index does not hold",
+            ),
+            (
+                "for (; next < Math.min(order.length, lead); next++) start(next);",
+                "fetch exactly the next tensors ahead",
+            ),
+        ],
+    );
+    runs_on_every_change("node tests/containers/tensors.mjs");
+}
