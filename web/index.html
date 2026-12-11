@@ -32,23 +32,29 @@
         h.dataset.page = m ? "page" : "landing";
         h.className = t === "light" ? "" : "dark";
         h.style.setProperty("--hh-wallpaper", 'url("' + wall + '")');
-        // Everything the first paint waits for, asked for at once rather than
-        // one import after another. Added here, after the base is known: a
-        // link written in the markup is fetched against the wrong path on a
-        // deep link before this script has run.
-        function ask(rel, href, as) {
-          var l = document.createElement("link");
-          l.rel = rel; l.href = base + href;
-          if (as) { l.as = as; l.crossOrigin = "anonymous"; }
-          document.head.appendChild(l);
-        }
-        ["pieces.mjs", "sigstore.mjs", "browse.mjs", "kept.mjs", "icons.mjs", "skill.mjs", "swarmkey.mjs", "uorkey.mjs", "piece-hash.mjs", "browsekey.mjs", "app/vendor/prism-code/src/browser.mjs", "app/vendor/prism-code/src/blake3.mjs", "app/vendor/prism-code/src/index.mjs", "app/vendor/prism-code/src/errors.mjs", "app/vendor/prism-code/src/archive.mjs", "app/vendor/prism-code/src/core.mjs", "app/vendor/prism-code/src/view.mjs", "app/vendor/prism-code/src/closure.mjs", "app/vendor/prism-code/src/canonical/index.js", "app/vendor/prism-code/src/sha256.mjs", "app/vendor/node-crypto-shim.mjs"].forEach(function (m) { ask("modulepreload", m); });
-        ["app/app.holo", "data/browse/root.json", "data/index/root.json", "data/avatars/index.json"].forEach(function (d) { ask("preload", d, "fetch"); });
       })();
     </script>
     <!-- The prism-code runtime imports node:crypto; in a browser that is the
          shim the proof page ships. An import map must precede every module. -->
     <script type="importmap">{ "imports": { "node:crypto": "./app/vendor/node-crypto-shim.mjs" } }</script>
+    <script>
+      // Everything the first paint waits for, asked for at once rather than
+      // one import after another. Asked here and not above: a module asked
+      // for before the import map makes the browser ignore the map, and the
+      // kernel's runtime then cannot find node:crypto. And here rather than
+      // in the markup: a link written there is fetched against the wrong path
+      // on a deep link, before the base is known.
+      (function () {
+      function ask(rel, href, as) {
+        var l = document.createElement("link");
+        l.rel = rel; l.href = href;
+        if (as) { l.as = as; l.crossOrigin = "anonymous"; }
+        document.head.appendChild(l);
+      }
+      ["pieces.mjs", "sigstore.mjs", "browse.mjs", "kept.mjs", "icons.mjs", "skill.mjs", "swarmkey.mjs", "uorkey.mjs", "piece-hash.mjs", "browsekey.mjs", "app/vendor/prism-code/src/browser.mjs", "app/vendor/prism-code/src/blake3.mjs", "app/vendor/prism-code/src/index.mjs", "app/vendor/prism-code/src/errors.mjs", "app/vendor/prism-code/src/archive.mjs", "app/vendor/prism-code/src/core.mjs", "app/vendor/prism-code/src/view.mjs", "app/vendor/prism-code/src/closure.mjs", "app/vendor/prism-code/src/canonical/index.js", "app/vendor/prism-code/src/sha256.mjs", "app/vendor/node-crypto-shim.mjs"].forEach(function (m) { ask("modulepreload", m); });
+      ["app/app.holo", "data/browse/root.json", "data/index/root.json", "data/avatars/index.json"].forEach(function (d) { ask("preload", d, "fetch"); });
+      })();
+    </script>
     <link rel="icon" href="app/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="app/brand/hologram-warm.css" />
     <link rel="stylesheet" href="tokens.css" />
