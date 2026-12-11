@@ -276,7 +276,7 @@ SCREENS = {
         "title": "Buckets",
         # The page's heading and lead in the plain words Hugging Face's own storage page uses, so nothing here has to
         # be learned (owner, 2026-12-11). `title` stays the header's word for the section.
-        "heading": "Storage",
+        "heading": "Sovereign Storage",
         "lead": "Storage for AI files. Works with the hf CLI and huggingface_hub, unchanged.",
         "command": f"export HF_ENDPOINT={API}",
         "openPlaceholder": "Search buckets, or open namespace/name",
