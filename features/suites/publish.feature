@@ -49,3 +49,19 @@ Feature: publish
     And a release is refused in an unclaimed namespace, by a non-owner, by a revoked key, past the size the hub holds, or when its directory's bytes differ or hold more, and nothing of it is kept
     And the owner's release whose every file is on IPFS as signed is recorded once and its bytes are pinned
     And the ledger is served whole, each entry with its signature, in the order recorded
+
+  @HK-100 @build
+  Scenario: The site carries the model it was generated from: model.json lists every LexLean source of the kernel with its size and SHA-256, the signed site root names the SHA-256 of that list, and a list naming a source whose bytes differ, or missing one, is refused
+    Given this checkout's model: every LexLean source of the kernel, its project file, lock and toolchain
+    When tests/publish/model.mjs lists it, then changes a source, adds one, and names one that is not there
+    Then the model's own list is accepted and its address is the SHA-256 of the list
+    And each changed list is refused, naming the source
+    And pages.yml writes the list into the site, checks it against the checkout and names its SHA-256 in the root it signs
+
+  @HK-101 @build
+  Scenario: The server keeps the signed statement and the Sigstore bundle of the site it publishes and serves both as the bytes it was given, with the model the statement names, so a device can check what holohub.io serves without trusting the server; a statement naming a model that is not a SHA-256 is refused
+    Given a server with a published site, and a site that carries a model list
+    When tests/publish/publish.mjs publishes a statement naming that list, one naming another, and one naming a word
+    Then the first is published, and the server holds its statement and bundle as the bytes it was given
+    And the second is refused once the file list is read, and the third before anything is fetched
+    And GET /_hologram/publish/statement and /bundle serve what is held, to a page on any origin

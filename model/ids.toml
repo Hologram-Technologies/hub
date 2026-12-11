@@ -567,3 +567,15 @@ id = "HK-99"
 level = "build"
 suite = "index"
 statement = "A search in the default order learns where its rows are from one file beside the words instead of one request a row: the places of a word are written in the order of its postings, a page of one word is one read of them, the rows are the ones the order file names, and an order without that file is read as before"
+
+[[id]]
+id = "HK-100"
+level = "build"
+suite = "publish"
+statement = "The site carries the model it was generated from: model.json lists every LexLean source of the kernel with its size and SHA-256, the signed site root names the SHA-256 of that list, and a list naming a source whose bytes differ, or missing one, is refused"
+
+[[id]]
+id = "HK-101"
+level = "build"
+suite = "publish"
+statement = "The server keeps the signed statement and the Sigstore bundle of the site it publishes and serves both as the bytes it was given, with the model the statement names, so a device can check what holohub.io serves without trusting the server; a statement naming a model that is not a SHA-256 is refused"

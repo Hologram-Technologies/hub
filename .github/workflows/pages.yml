@@ -441,6 +441,10 @@ jobs:
               writeFileSync(process.argv[2], JSON.stringify(bundle));
             ' "$SWARM_BUNDLE" "$RUNNER_TEMP/pages/data/swarm/swarm.sigstore.json"
           fi
+      - name: List the model the site is generated from, and check the list against this checkout (HK-100)
+        run: |
+          node tools/model-list.mjs app "$RUNNER_TEMP/pages"
+          node tools/model-list.mjs --check "$RUNNER_TEMP/pages/model.json" app
       - name: List every file of the site with its SHA-256, the list holohub.io is published from (HK-57)
         run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA"
       # ---- holohub.io, published over IPFS from this build (HK-57)
@@ -478,8 +482,9 @@ jobs:
           for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
           docker exec ipfs ipfs swarm peers | grep -q "${PEER##*/}" || { echo "::error::this build's node could not connect to the server's"; exit 1; }
           manifest=$(sha256sum < "$RUNNER_TEMP/pages/site-manifest.json" | cut -c1-64)
-          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s"}\n' \
-            "$root" "$manifest" "$GITHUB_SHA" > "$RUNNER_TEMP/site-root.json"
+          model=$(sha256sum < "$RUNNER_TEMP/pages/model.json" | cut -c1-64)
+          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s","model":"%s"}\n' \
+            "$root" "$manifest" "$GITHUB_SHA" "$model" > "$RUNNER_TEMP/site-root.json"
           echo "site: /ipfs/$root"
       - name: Sign the site root as this repository's workflow
         id: sitesig
