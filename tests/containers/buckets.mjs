@@ -218,13 +218,9 @@ print(json.dumps(out))
   const lost = [...putObject(FILES["data/weights.bin"]).blocks.keys()].find((c) => c !== weights);
   node.local.delete(lost);
   const before = node.fetched.length;
-  let whole = false;
-  try {
-    const r = await fetch(`${base}/buckets/${BUCKET}/resolve/data/weights.bin`);
-    const body = await r.arrayBuffer();
-    whole = r.status === 200 && body.byteLength === FILES["data/weights.bin"].length;
-  } catch { /* the connection is cut once a block is missing */ }
-  assert.equal(whole, false, "a file missing a block is never served whole");
+  const r = await fetch(`${base}/buckets/${BUCKET}/resolve/data/weights.bin`);
+  await r.arrayBuffer();
+  assert.deepEqual([r.status, r.headers.get("x-error-code")], [502, "SourceUnavailable"], "a file missing a block is refused by name before any byte, never begun as a 200");
   assert.equal(node.fetched.length, before, "nothing was fetched from the network");
   ok("a bucket is read only from the blocks the node holds");
 } finally {

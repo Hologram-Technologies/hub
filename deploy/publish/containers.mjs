@@ -295,10 +295,23 @@ export function bucketsRoute(containers, { window = 16, relay = relayHf, origin 
     if (range === "unsatisfiable") { r.writeHead(416, { "content-range": `bytes */${entry.size}` }).end(); return; }
     const base = { "accept-ranges": "bytes", etag: `"${entry.sha256}"`, "content-type": entry.type ?? "application/octet-stream", "x-kappa-list": entry.list, "access-control-allow-origin": "*", ...extra };
     const { start, end } = range ?? { start: 0, end: entry.size };
+    // The first window is read before any header goes out, so a file whose blocks the node has lost is answered as
+    // such, by name, and not as a 200 that is then cut short.
+    const step = window * PAYLOAD;
+    let first = null;
+    if (!head && end > start) {
+      try { first = await readObject(entry, get, { start, end: Math.min(end, start + step) }); }
+      catch (error) {
+        r.writeHead(502, { "content-type": "application/json", "x-error-code": "SourceUnavailable", "access-control-allow-origin": "*" })
+          .end(JSON.stringify({ error: `the file could not be read: ${error?.message ?? error}` }));
+        return;
+      }
+    }
     r.writeHead(range ? 206 : 200, { ...base, "content-length": end - start, ...(range ? { "content-range": `bytes ${start}-${end - 1}/${entry.size}` } : {}) });
     if (head) { r.end(); return; }
-    for (let at = start; at < end; at += window * PAYLOAD) {
-      const part = await readObject(entry, get, { start: at, end: Math.min(end, at + window * PAYLOAD) });
+    if (first && !r.write(first)) await new Promise((ok) => r.once("drain", ok));
+    for (let at = start + step; at < end; at += step) {
+      const part = await readObject(entry, get, { start: at, end: Math.min(end, at + step) });
       if (!r.write(part)) await new Promise((ok) => r.once("drain", ok));
     }
     r.end();
