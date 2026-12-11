@@ -40,7 +40,7 @@ holohub.io, hub.uor.foundation {
 		reverse_proxy hub-publish:8790
 	}
 
-	# κ buckets, as the Hugging Face Hub bucket API's read side (deploy/publish/containers.mjs bucketsRoute, HK-90): only
+	# κ buckets, through read routes compatible with the Hugging Face Hub bucket API (not Hugging Face) (deploy/publish/containers.mjs bucketsRoute, HK-90): only
 	# versions the hub's own buckets workflow signed, read from the blocks the hub's node holds. Before the dialect below,
 	# which would otherwise take every /api/ path.
 	@buckets path /api/buckets /api/buckets/* /buckets/*

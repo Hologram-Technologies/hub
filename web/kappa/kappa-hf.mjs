@@ -1,4 +1,5 @@
-// The Hugging Face Hub bucket API over κ buckets, for the unchanged huggingface_hub client (HF_ENDPOINT=<gateway>).
+// Read routes compatible with the Hugging Face Hub bucket API, served from κ buckets, for the unchanged huggingface_hub
+// client pointed here by HF_ENDPOINT. This gateway is not Hugging Face and answers with no name of theirs.
 // Read side, as huggingface_hub 1.17 calls it:
 //   GET  /api/buckets/<ns>/<name>                     bucket info {id, private, createdAt, size, totalFiles}
 //   GET  /api/buckets/<ns>                            the namespace's buckets (from `bucketsOf`, if given)
