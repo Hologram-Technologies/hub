@@ -101,7 +101,9 @@ jobs:
         run: node tests/runner/index-floor.mjs https://hologram-technologies.github.io/hub/app/app.holo
       - name: holohub.io publishes only a newer signed root whose every file is listed (HK-57)
         shell: bash
-        run: node tests/publish/publish.mjs
+        run: |
+          node tests/publish/model.mjs
+          node tests/publish/publish.mjs
       - name: A release is published only by its namespace's owner, signed with a live passkey (HK-65 to HK-67)
         shell: bash
         run: node tests/publish/release.mjs
@@ -132,6 +134,23 @@ jobs:
       - name: The number of models is the index's own, shown only when its figures agree (HK-105)
         shell: bash
         run: node tests/browse/count.mjs
+      - name: The site's registry manifests are published as the kernel's hubTag says, and pull as Ollama pulls (HK-107)
+        shell: bash
+        run: node tests/registry/tree.mjs
+      - name: The unchanged reader gets a revision over iroh through the device's bridge, and the device then holds it (HK-108, HK-109)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo build --locked -p hub-iroh
+          node tests/containers/iroh.mjs target/debug/hub-iroh
+      - name: A registry client pulls a pinned GGUF model from the device, and one command starts the device with no holder named by hand (HK-110, HK-111)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/containers/registry.mjs
+          node tests/containers/device.mjs target/debug/hub-iroh
+      - name: Every reader has one list of routes, used as the kernel's hubRoute says, and a pinned model reads with no holder at all (HK-112)
+        run: node tests/containers/routes.mjs
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"

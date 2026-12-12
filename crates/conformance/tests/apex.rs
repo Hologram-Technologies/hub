@@ -80,10 +80,13 @@ fn apex_hk_30() {
             && routes.contains("reverse_proxy hub-edge:8787"),
         "the route record must send the Hugging Face dialect to this repository's edge"
     );
-    // OCI and Ollama clients speak /v2/; nothing of this repository's answers it, so the record must not route it.
-    assert!(
-        !routes.contains("/v2"),
-        "the route record must not route /v2: no runner of this repository answers it"
+    // OCI and Ollama clients speak /v2/. The edge answers a manifest and a blob there (HK-106) and nothing else of
+    // this repository's answers under it, so the record routes those two and no other /v2 path.
+    let v2: Vec<&str> = routes.lines().filter(|l| l.contains("/v2")).collect();
+    assert_eq!(
+        v2,
+        [r"	@registry path_regexp registry ^/v2/[^/]+/[^/]+/(manifests|blobs)/[^/]+$"],
+        "the route record may route /v2 only for a registry manifest and a blob, which the edge answers"
     );
     for upstream in routes
         .lines()

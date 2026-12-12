@@ -681,6 +681,14 @@ async function passthrough(request, url, upstreamPath) {
   for (const h of ["mcp-session-id", "mcp-protocol-version", "last-event-id"]) {
     if (request.headers.get(h)) init.headers[h] = request.headers.get(h);
   }
+  // The registry dialect (HK-106): Hugging Face shapes a manifest by the
+  // client's name (llama.cpp is told which file, Ollama is not) and answers a
+  // blob in ranges, so both are passed on, and the answer returns as the bytes
+  // it arrived in, because a blob is named by the SHA-256 of exactly those.
+  const registry = upstreamPath.startsWith("/v2/");
+  if (registry) {
+    for (const h of ["user-agent", "range"]) if (request.headers.get(h)) init.headers[h] = request.headers.get(h);
+  }
   if (request.method === "POST") {
     init.body = await request.text();
     init.headers["content-type"] = request.headers.get("content-type") ?? "application/x-www-form-urlencoded";
@@ -706,6 +714,12 @@ async function passthrough(request, url, upstreamPath) {
   }
   const link = r.headers.get("link");
   if (link) headers.link = link.replaceAll(HF, url.origin);
+  if (registry) {
+    for (const h of ["content-range", "accept-ranges", "docker-content-digest", "etag"]) {
+      if (r.headers.get(h)) headers[h] = r.headers.get(h);
+    }
+    return new Response(request.method === "HEAD" ? null : await r.arrayBuffer(), { status: r.status, headers });
+  }
   let body = await r.text();
   // A HEAD has no body to rewrite; parsing the empty string would throw and turn a 200 into a 502.
   if (r.ok && request.method !== "HEAD" && headers["content-type"].includes("json")) {

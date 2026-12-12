@@ -218,6 +218,14 @@ SURFACE = [
     (("GET",), "/docs/{path}", (), "relay", False, "The documentation as text: llms.txt and Markdown pages"),
     (("GET",), "/{prefix}{namespace}/{repo}/raw/{rev}/{path}", ALL, "relay", False, "One file, its bytes in the answer"),
     (("POST", "GET"), "/mcp", (), "relay", False, "The MCP server, over streamable HTTP, its session carried both ways (HK-73)"),
+    # The registry dialect Ollama and llama.cpp pull a GGUF model in (HK-106).
+    # Hugging Face answers it at /v2/ and shapes the manifest by the client's
+    # name; the model's blob is its redirect to the resolve route, so the bytes
+    # are still the kernel's file decision.
+    (("GET",), "/v2/{namespace}/{repo}/manifests/{tag}", (), "relay", False,
+     "The registry manifest of a GGUF model for a tag, as Ollama and llama.cpp read it (HK-106)"),
+    (("HEAD", "GET"), "/v2/{namespace}/{repo}/blobs/{digest}", (), "relay", False,
+     "A registry blob by its SHA-256: the model as a redirect to the resolve route, the rest as bytes (HK-106)"),
 ]
 # Request `08 method kind operation`: the method's number here, the kind's
 # number (0 for a row that names no repository type), the row's index.

@@ -118,6 +118,9 @@ jobs:
       - name: An MCP client sees huggingface.co's server through the edge, its session carried both ways (HK-73)
         shell: bash
         run: node tests/edge/mcp.mjs http://127.0.0.1:8790/app.holo https://hologram-technologies.github.io/hub/data/index/
+      - name: An Ollama or llama.cpp client pulls a GGUF model through the edge as from huggingface.co (HK-106)
+        shell: bash
+        run: node tests/edge/registry.mjs http://127.0.0.1:8790/app.holo https://hologram-technologies.github.io/hub/data/index/
       - name: A deploy under a running edge leaves no model refused, and bytes no root names are still refused
         shell: bash
         run: node tests/edge/reopen.mjs http://127.0.0.1:8790/app.holo https://hologram-technologies.github.io/hub/data/index/

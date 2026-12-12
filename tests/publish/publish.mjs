@@ -37,7 +37,7 @@ try {
 
   // A site as pages.yml assembles it: files, then the list of them.
   let sites = 0;
-  async function site(files, { tamper } = {}) {
+  async function site(files, { tamper, model } = {}) {
     const dir = join(work, `site-${++sites}`);
     for (const [path, body] of Object.entries(files)) {
       await mkdir(join(dir, path, ".."), { recursive: true });
@@ -50,6 +50,7 @@ try {
     const root = docker("exec", NAME, "ipfs", "add", "-r", "-Q", "--pin=false", "--cid-version=1", "--raw-leaves=true", `/${sites}`);
     const statement = JSON.stringify({
       format: "hologram.hub.site-root/1", root, manifest: createHash("sha256").update(list).digest("hex"), revision: REVISION,
+      ...(model === undefined ? {} : { model }),
     }) + "\n";
     return { root, statement };
   }
@@ -149,6 +150,40 @@ try {
   assert.equal(job.status, "published", job.reason);
   assert.ok(pinned(next.root) && !pinned(first.root), "the replaced root must be unpinned");
   ok("a newer signed root replaces the published one, which is unpinned");
+
+  // 10. The statement and bundle of the published root are kept as given (HK-101).
+  let kept = await publisher.signed();
+  assert.deepEqual([kept.root, kept.statement, kept.bundle], [next.root, next.statement, {}]);
+  ok("the published root's statement and bundle are kept as the bytes they were given");
+
+  // 11. A statement that names the model the site carries is published with it (HK-100, HK-101).
+  const modelList = "{\"format\":\"hologram.hub.model/1\",\"files\":[]}\n";
+  const modelSha = createHash("sha256").update(modelList).digest("hex");
+  facts = { ...FACTS, signedAt: 800 };
+  const withModel = await site({ "index.html": "<p>eight</p>", "model.json": modelList }, { model: modelSha });
+  await publisher.request(withModel.statement, { signed: "by the workflow" });
+  job = await settle(withModel.root);
+  assert.equal(job.status, "published", job.reason);
+  assert.equal((await publisher.published()).model, modelSha);
+  kept = await publisher.signed();
+  assert.deepEqual([kept.root, kept.statement, kept.bundle], [withModel.root, withModel.statement, { signed: "by the workflow" }]);
+  ok("a statement naming the model the site carries is published, and what is published names that model");
+
+  // 12. A statement naming another model than the site's own list is refused.
+  facts = { ...FACTS, signedAt: 900 };
+  const wrongModel = await site({ "index.html": "<p>nine</p>", "model.json": modelList }, { model: "0".repeat(64) });
+  await publisher.request(wrongModel.statement, {});
+  job = await settle(wrongModel.root);
+  assert.deepEqual([job.status, job.reason], ["refused", "model.json is not the model the statement names"]);
+  assert.equal((await publisher.published()).root, withModel.root);
+  assert.equal((await publisher.signed()).root, withModel.root);
+  ok("a statement naming a model the site does not carry is refused, and the published site stands");
+
+  // 13. A model that is not a SHA-256 is refused before anything is fetched.
+  const badModel = await site({ "index.html": "<p>ten</p>" }, { model: "latest" });
+  await refusedWith(publisher.request(badModel.statement, {}), "names a model that is not a SHA-256");
+  assert.equal(publisher.status(badModel.root), null);
+  ok("a statement naming a model that is not a SHA-256 is refused");
 } finally {
   try { docker("rm", "-f", NAME); } catch {}
 }

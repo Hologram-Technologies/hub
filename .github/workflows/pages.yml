@@ -244,6 +244,21 @@ jobs:
       - name: The browse list is only what the signed root names
         shell: bash
         run: node tests/index/shards.mjs "$RUNNER_TEMP/index"
+      - name: Keep Hugging Face's registry answers between runs
+        # A revision's registry manifests do not change, so a release asks only about revisions it has not asked about.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/registry-keep
+          key: registry-${{ hashFiles('tools/registry.mjs', 'web/registry.mjs') }}-${{ github.run_id }}
+          restore-keys: registry-${{ hashFiles('tools/registry.mjs', 'web/registry.mjs') }}-
+      - name: Write the registry manifests of the GGUF models the index holds, as plain files (HK-107)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/registry.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/registry" --keep "$RUNNER_TEMP/registry-keep" --budget 600
+      - name: Every registry manifest is one the index bears out, and the bytes its root names (HK-107)
+        shell: bash
+        run: node tests/registry/tree.mjs "$RUNNER_TEMP/registry" "$RUNNER_TEMP/index"
       - name: Sign the index root as this repository's workflow
         id: indexsig
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -408,6 +423,8 @@ jobs:
           # The index goes in before the two page tools run: both read the
           # models from it, so the pages and the browse list name one set.
           cp -r "$RUNNER_TEMP/index" "$RUNNER_TEMP/pages/data/index"
+          # The registry manifests, their one redirect rule and their root (HK-107), at the paths a registry client asks.
+          cp -r "$RUNNER_TEMP/registry/." "$RUNNER_TEMP/pages/"
           cp -r "$RUNNER_TEMP/uor" "$RUNNER_TEMP/pages/data/uor"
           # The roll, when there is one. It is the largest thing the site
           # carries by a wide margin, so the deploy says how large.
@@ -442,6 +459,10 @@ jobs:
               writeFileSync(process.argv[2], JSON.stringify(bundle));
             ' "$SWARM_BUNDLE" "$RUNNER_TEMP/pages/data/swarm/swarm.sigstore.json"
           fi
+      - name: List the model the site is generated from, and check the list against this checkout (HK-100)
+        run: |
+          node tools/model-list.mjs app "$RUNNER_TEMP/pages"
+          node tools/model-list.mjs --check "$RUNNER_TEMP/pages/model.json" app
       - name: List every file of the site with its SHA-256, the list holohub.io is published from (HK-57)
         run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA"
       # ---- holohub.io, published over IPFS from this build (HK-57)
@@ -479,8 +500,9 @@ jobs:
           for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
           docker exec ipfs ipfs swarm peers | grep -q "${PEER##*/}" || { echo "::error::this build's node could not connect to the server's"; exit 1; }
           manifest=$(sha256sum < "$RUNNER_TEMP/pages/site-manifest.json" | cut -c1-64)
-          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s"}\n' \
-            "$root" "$manifest" "$GITHUB_SHA" > "$RUNNER_TEMP/site-root.json"
+          model=$(sha256sum < "$RUNNER_TEMP/pages/model.json" | cut -c1-64)
+          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s","model":"%s"}\n' \
+            "$root" "$manifest" "$GITHUB_SHA" "$model" > "$RUNNER_TEMP/site-root.json"
           echo "site: /ipfs/$root"
       - name: Sign the site root as this repository's workflow
         id: sitesig
@@ -509,6 +531,20 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf "$RUNNER_TEMP/pages/data/uor"
+          # Nor the places beside the search postings (HK-99, 141 MB measured 2026-12-11): the mirror's index says
+          # it has none, so a search there reads each row's place from the order file, as before HK-99.
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const dir = path.join(process.argv[1], "data", "browse"), at = path.join(dir, "root.json");
+            const root = JSON.parse(fs.readFileSync(at, "utf8"));
+            for (const [name, order] of Object.entries(root.search)) {
+              if (!order.places) continue;
+              for (const f of fs.readdirSync(path.join(dir, order.path))) if (f.endsWith(order.places.suffix)) fs.rmSync(path.join(dir, order.path, f));
+              delete order.places;
+              console.log(`pages mirror: search/${name} keeps no places`);
+            }
+            fs.writeFileSync(at, JSON.stringify(root));
+          ' "$RUNNER_TEMP/pages"
           size=$(du -sm "$RUNNER_TEMP/pages" | cut -f1)
           echo "pages mirror: ${size} MB of the 1024 MB a published Pages site may be"
           if [ "$size" -gt 950 ]; then

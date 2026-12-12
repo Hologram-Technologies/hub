@@ -599,6 +599,18 @@ suite = "index"
 statement = "A search in the default order learns where its rows are from one file beside the words instead of one request a row: the places of a word are written in the order of its postings, a page of one word is one read of them, the rows are the ones the order file names, and an order without that file is read as before"
 
 [[id]]
+id = "HK-100"
+level = "build"
+suite = "publish"
+statement = "The site carries the model it was generated from: model.json lists every LexLean source of the kernel with its size and SHA-256, the signed site root names the SHA-256 of that list, and a list naming a source whose bytes differ, or missing one, is refused"
+
+[[id]]
+id = "HK-101"
+level = "build"
+suite = "publish"
+statement = "The server keeps the signed statement and the Sigstore bundle of the site it publishes and serves both as the bytes it was given, with the model the statement names, so a device can check what holohub.io serves without trusting the server; a statement naming a model that is not a SHA-256 is refused"
+
+[[id]]
 id = "HK-102"
 level = "build"
 suite = "containers"
@@ -621,3 +633,45 @@ id = "HK-105"
 level = "build"
 suite = "containers"
 statement = "The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown"
+
+[[id]]
+id = "HK-106"
+level = "build"
+suite = "surface"
+statement = "The registry routes an Ollama or llama.cpp client asks Hugging Face for a GGUF model, the manifest for a tag and a blob by its SHA-256, are answered at Hugging Face's own paths with its own answer for that client, so a client pointed at the hub pulls the model it would pull from Hugging Face; any other method there is refused as Hugging Face refuses a client with no token"
+
+[[id]]
+id = "HK-107"
+level = "build"
+suite = "surface"
+statement = "The site carries, as plain files, the registry manifest of each tag of each GGUF model the signed index holds, published only when the manifest names exactly one model whose SHA-256 and size are those of a file the signed record names, and one redirect rule for blobs, so an Ollama client pulls such a model from the published files with no program of the hub answering, and checks every blob against its SHA-256 itself"
+
+[[id]]
+id = "HK-108"
+level = "build"
+suite = "containers"
+statement = "A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left"
+
+[[id]]
+id = "HK-109"
+level = "build"
+suite = "containers"
+statement = "A device's iroh program answers the runner's block requests on loopback in the holder form the reader already asks, a block by its CID and a run of blocks as one CAR, bringing each from iroh holders as HK-108 says, and serves over iroh every block it holds; a name that is not a hub block's CID is refused, a block no holder gave is answered as not found, and a block a file names is added only when its BLAKE3 is the one its name gives"
+
+[[id]]
+id = "HK-110"
+level = "build"
+suite = "containers"
+statement = "The device's containers runner answers a registry client for a pinned GGUF model: a tag's manifest is passed on only when the kernel's hubTag bears it out against the pinned revision's descriptor, the model blob is answered with a redirect to the runner's own file route under another host name so its bytes come as checked blocks, any other blob is passed on only when the manifest names it and its bytes are the SHA-256 asked for, and everything else is refused"
+
+[[id]]
+id = "HK-111"
+level = "build"
+suite = "containers"
+statement = "One command starts a device: it reads the pinned revisions and the hub's iroh endpoint from the hub, starts the iroh bridge with that endpoint and any others it is given as holders, and starts the containers runner with the bridge first and the hub's file routes after it, so a Hugging Face or registry client pointed at the device reads checked blocks with no holder named by hand"
+
+[[id]]
+id = "HK-112"
+level = "build"
+suite = "containers"
+statement = "A reader has one list of routes to a model's blocks, in one order: what the device holds, the device's own program, the hub's block holder, holders found by asking a router for the revision's CID, and plain hosts of the file's bytes. A route is used only when the kernel's hubRoute says so: never one that carries a secret, never one that is neither HTTPS nor this machine, and never a found one that points at this machine or into a private network. Every block from every route is checked against its address before it is admitted, so the list decides only who is asked"

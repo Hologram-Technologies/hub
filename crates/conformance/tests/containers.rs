@@ -258,8 +258,8 @@ fn containers_hk_76() {
                 "answer with Hugging Face's commit, ETag and size",
             ),
             (
-                "const p = reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => {",
-                "serve a descriptor only for the repository and commit it is pinned to",
+                "const p = readerFor({ pin, routes: listed, router, cache, fetchImpl, limits, log }).then(({ reader, rev, routes }) => {",
+                "open a descriptor through the reader that binds it to its pin",
             ),
             (
                 "catch (e) { log(`cut ${repo}/${name}: ${e.message}`); res.destroy(); }",
@@ -743,6 +743,254 @@ fn containers_hk_97() {
     assert!(
         read(".github/workflows/runner.yml").contains("run: node tests/containers/publish.mjs"),
         "runner.yml must run the publish test on every change"
+    );
+}
+
+/// `HK-108`: A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left
+#[test]
+fn containers_hk_108() {
+    word_is_its_table("hubSequence", "HK-108");
+    holds(
+        "crates/hub-iroh/src/lib.rs",
+        &[
+            (
+                "let request: iroh_blobs::protocol::GetManyRequest = part.iter().copied().collect();",
+                "name every block still wanted in one iroh request",
+            ),
+            (
+                "match sequence_decision(want.is_empty(), next.is_some()) {",
+                "let the kernel's hubSequence decide what follows each holder",
+            ),
+            (
+                "Next::Refuse => return Err(Refused::Incomplete(want.len())),",
+                "refuse, by how many, when blocks are missing and no holder is left",
+            ),
+            (
+                "let still = missing(store, &part).await?;",
+                "count as fetched only what the store holds, which iroh checked against each hash",
+            ),
+        ],
+    );
+    holds(
+        "crates/hub-iroh/tests/sequence.rs",
+        &[
+            (
+                "/../../app/tools/specs/hubSequence.json",
+                "hold the crate's decision to the rule table on every request",
+            ),
+            (
+                "matches!(refused, Refused::Incomplete(23)),",
+                "show that what a short holder gave is kept and the rest refused with no holder left",
+            ),
+        ],
+    );
+}
+
+/// `HK-109`: A device's iroh program answers the runner's block requests on loopback in the holder form the reader already asks, a block by its CID and a run of blocks as one CAR, bringing each from iroh holders as HK-108 says, and serves over iroh every block it holds; a name that is not a hub block's CID is refused, a block no holder gave is answered as not found, and a block a file names is added only when its BLAKE3 is the one its name gives
+#[test]
+fn containers_hk_109() {
+    holds(
+        "crates/hub-iroh/src/bridge.rs",
+        &[
+            (
+                "if let Some(cid) = path.strip_prefix(\"/ipfs/\") {",
+                "answer a block by its CID, as a blocks holder does",
+            ),
+            (
+                "if path == \"/_car\" {",
+                "answer a run of blocks as one CAR, as a blocks holder does",
+            ),
+            (
+                "match fetch_blocks(store, endpoint, holders, cids).await {",
+                "bring blocks from iroh holders as HK-108 says",
+            ),
+            (
+                "None => refusal(404, \"missing\", \"no holder gave this block\"),",
+                "answer a block no holder gave as not found",
+            ),
+            (
+                "if Hash::new(&bytes) != hash {\n            left += 1;\n            continue;\n        }",
+                "add a file's block only when its BLAKE3 is the one its name gives",
+            ),
+        ],
+    );
+    holds(
+        "crates/hub-iroh/src/main.rs",
+        &[(
+            ".accept(iroh_blobs::ALPN, BlobsProtocol::new(&store, None))\n        .spawn();\n    let port: u16",
+            "serve over iroh every block the bridge holds",
+        )],
+    );
+    // The reader that checks every byte is unchanged: the bridge is only one more blocks holder to it.
+    holds(
+        "tests/containers/iroh.mjs",
+        &[
+            (
+                "providers: [`blocks:${device.url}`]",
+                "give the runner the device's bridge as its only source",
+            ),
+            (
+                "providers: [`blocks:${next.url}`]",
+                "read the revision again from the device that read it",
+            ),
+        ],
+    );
+    assert!(
+        read(".github/workflows/runner.yml").contains(
+            "cargo build --locked -p hub-iroh\n          node tests/containers/iroh.mjs target/debug/hub-iroh\n"
+        ),
+        "runner.yml must build the bridge and run the reader through it on every change"
+    );
+}
+
+/// `HK-110`: The device's containers runner answers a registry client for a pinned GGUF model: a tag's manifest is passed on only when the kernel's hubTag bears it out against the pinned revision's descriptor, the model blob is answered with a redirect to the runner's own file route under another host name so its bytes come as checked blocks, any other blob is passed on only when the manifest names it and its bytes are the SHA-256 asked for, and everything else is refused
+#[test]
+fn containers_hk_110() {
+    holds(
+        "runner/containers.mjs",
+        &[
+            (
+                "if (tagDecision(tagFacts(manifest, { files: o.rev.files })) !== \"publish\") return unknown(\"MANIFEST_UNKNOWN\");",
+                "pass a manifest on only when the kernel's hubTag bears it out against the pinned descriptor",
+            ),
+            (
+                "const file = o.rev.files.find((f) => f.sha256 && `sha256:${f.sha256}` === name && f.path.endsWith(\".gguf\"));",
+                "find the model blob among the descriptor's own files",
+            ),
+            (
+                "location: `${otherName(req.headers.host, server.address().port)}/${o.pin.repo}/resolve/${o.pin.commit}/",
+                "answer the model blob with a redirect to its own file route under the other host name",
+            ),
+            (
+                "if (!named || named.model || named.size > SMALL_BLOB) return unknown(\"BLOB_UNKNOWN\");",
+                "refuse a blob no accepted manifest named, and never ask a model of the store",
+            ),
+            (
+                "if (!bytes || bytes.length !== named.size || `sha256:${sha256Hex(bytes)}` !== name) {",
+                "pass a small blob on only when its bytes are the SHA-256 asked for",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/registry.mjs",
+        &[
+            (
+                "assert.ok(!store.asked.some((p) => p.includes(sha256(model))), \"the model is never asked of the store\");",
+                "show the model's bytes never come from the store",
+            ),
+            (
+                "[404, \"BLOB_UNKNOWN\"], \"a small blob whose bytes are not its SHA-256\");",
+                "show a small blob that is not its SHA-256 is refused",
+            ),
+        ],
+    );
+    assert!(
+        read(".github/workflows/runner.yml")
+            .contains("          node tests/containers/registry.mjs\n"),
+        "runner.yml must run the registry pull against the device's runner on every change"
+    );
+}
+
+/// `HK-111`: One command starts a device: it reads the pinned revisions and the hub's iroh endpoint from the hub, starts the iroh bridge with that endpoint and any others it is given as holders, and starts the containers runner with the bridge first and the hub's file routes after it, so a Hugging Face or registry client pointed at the device reads checked blocks with no holder named by hand
+#[test]
+fn containers_hk_111() {
+    holds(
+        "runner/device.mjs",
+        &[
+            (
+                "const r = await fetchImpl(`${hub}/_hologram/containers`);",
+                "read the pinned revisions from the hub",
+            ),
+            (
+                "const a = await fetchImpl(`${hub}/_hologram/containers/iroh`), about = a.ok ? await a.json() : null;",
+                "read the hub's iroh endpoint from the hub",
+            ),
+            (
+                "const known = [...(holder ? [holder] : []), ...holders];",
+                "give the bridge the hub's endpoint and any others named as holders",
+            ),
+            (
+                "providers.push(`device:${running.url}`);\n    log(`iroh bridge ${running.id} with ${known.length} holders`);\n  }",
+                "ask the bridge first",
+            ),
+            (
+                "for (const r of hubRoutes(hub)) providers.push(`${r.kind}:${r.url}`);",
+                "then the routes every reader of the hub has",
+            ),
+            (
+                "take: cacheDir,",
+                "have the bridge take in what the device already holds",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/device.mjs",
+        &[(
+            "const hub = await hubOf({ iroh: { endpoint: holder.id, addrs: [`127.0.0.1:${udp}`] }, files: false });",
+            "run the device against a hub that serves no file bytes, so every block comes over iroh",
+        )],
+    );
+    assert!(
+        read(".github/workflows/runner.yml")
+            .contains("          node tests/containers/device.mjs target/debug/hub-iroh\n"),
+        "runner.yml must start the device with its bridge on every change"
+    );
+}
+
+/// `HK-112`: A reader has one list of routes to a model's blocks, in one order: what the device holds, the device's own program, the hub's block holder, holders found by asking a router for the revision's CID, and plain hosts of the file's bytes. A route is used only when the kernel's hubRoute says so: never one that carries a secret, never one that is neither HTTPS nor this machine, and never a found one that points at this machine or into a private network. Every block from every route is checked against its address before it is admitted, so the list decides only who is asked
+#[test]
+fn containers_hk_112() {
+    word_is_its_table("hubRoute", "HK-112");
+    holds(
+        "web/routes.mjs",
+        &[(
+            "const rev = await reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit });",
+            "serve a descriptor only for the repository and commit it is pinned to",
+        )],
+    );
+    holds(
+        "web/routes.mjs",
+        &[
+            (
+                "if (routeDecision(routeFacts(url, source)) !== \"use\") { refused.push({ kind, url: String(url), source }); return; }",
+                "use a route only when the kernel's hubRoute says so",
+            ),
+            (
+                "listed(\"device\"); listed(\"blocks\"); listed(\"gateway\");\n  for (const url of found) take(\"gateway\", url, \"found\");\n  listed(\"range\");",
+                "keep the one order: the device, the hub's holder, found holders, plain hosts",
+            ),
+            (
+                "export const hubRoutes = (hub) => [{ kind: \"blocks\", url: `${hub}/_hologram/containers` }, { kind: \"range\", url: hub }];",
+                "start every reader of a hub from its block holder and its file routes",
+            ),
+            (
+                "credentials: \"omit\", signal: AbortSignal.timeout(ms) });",
+                "ask the router without credentials and within a time limit",
+            ),
+            (
+                "if (routeDecision(routeFacts(router, \"listed\")) !== \"use\" || !/^[a-z2-7]{20,120}$/.test(cid ?? \"\")) return none;",
+                "never ask a router hubRoute refuses",
+            ),
+        ],
+    );
+    holds(
+        "runner/containers.mjs",
+        &[(
+            "const p = readerFor({ pin, routes: listed, router, cache, fetchImpl, limits, log }).then(({ reader, rev, routes }) => {",
+            "open every revision through the one reader the browser uses too",
+        )],
+    );
+    holds(
+        "web/routes.mjs",
+        &[(
+            "const { used, refused } = admit({ routes, found: holders });\n  for (const r of refused) log(`route refused (${r.source}): ${r.url}`);\n  const reader = openReader({ providers: providersOf(used, pin, fetchImpl, limits), cache, log });",
+            "give the reader only the routes admitted, listed and found alike",
+        )],
+    );
+    assert!(
+        read(".github/workflows/runner.yml")
+            .contains("        run: node tests/containers/routes.mjs\n"),
+        "runner.yml must hold web/routes.mjs to the hubRoute table on every change"
     );
 }
 

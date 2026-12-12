@@ -82,6 +82,15 @@ holohub.io, hub.uor.foundation {
 		reverse_proxy hub-edge:8787
 	}
 
+	# The registry dialect an Ollama or llama.cpp client pulls a GGUF model in (HK-106): a manifest for a tag and a blob
+	# by its SHA-256, and nothing else under /v2/. The edge asks the kernel, as for every other operation.
+	@registry path_regexp registry ^/v2/[^/]+/[^/]+/(manifests|blobs)/[^/]+$
+	handle @registry {
+		request_header -Authorization
+		request_header -Cookie
+		reverse_proxy hub-edge:8787
+	}
+
 	# The Spaces (HK-27), from deploy/spaces/ on this server rather than Pages: their runtime is past the Pages budget.
 	@spaceapp {
 		path_regexp spaceapp ^/spaces/[^/]+/
