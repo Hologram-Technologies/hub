@@ -13,10 +13,10 @@ import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openReader, carHeader, carSection, rangeDecision } from "../web/containers.mjs";
+import { carHeader, carSection, rangeDecision } from "../web/containers.mjs";
 import { createHash } from "node:crypto";
 import { modelOf, tagDecision, tagFacts } from "../web/registry.mjs";
-import { admit, findHolders, providersOf } from "../web/routes.mjs";
+import { readerFor } from "../web/routes.mjs";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, accept-ranges, content-range, x-hub-kappa, x-hub-revision" };
 
@@ -35,7 +35,7 @@ const otherName = (hostHeader, port) => `http://${/^localhost(:|$)/i.test(hostHe
 // device:<url>, blocks:<url>, gateway:<url> or range:<url>, and `router`, when given, is asked who else provides each
 // revision's CID. The kernel's hubRoute decides which are used; a refused one is logged and never asked.
 const KIND = /^(device|blocks|gateway|range):(.+)$/;
-export async function serveContainers({ pins, providers: spec, router = null, cacheDir, port = 0, host = "127.0.0.1", registry = "https://huggingface.co", fetchImpl = fetch, log = () => {} }) {
+export async function serveContainers({ pins, providers: spec, router = null, limits = undefined, cacheDir, port = 0, host = "127.0.0.1", registry = "https://huggingface.co", fetchImpl = fetch, log = () => {} }) {
   const listed = spec.map((s) => { const m = KIND.exec(s); if (!m) throw new Error(`a provider is device:, blocks:, gateway: or range:<url>, not ${s}`); return { kind: m[1], url: m[2] }; });
   await mkdir(cacheDir, { recursive: true });
   const cache = {
@@ -47,12 +47,7 @@ export async function serveContainers({ pins, providers: spec, router = null, ca
   function open(repo) {
     const pin = byRepo.get(repo.toLowerCase()); if (!pin) return null;
     if (!opened.has(pin.revision)) {
-      const p = (router ? findHolders({ router, cid: pin.revision, fetchImpl }) : Promise.resolve({ holders: [] })).then(({ holders }) => {
-        const { used, refused } = admit({ routes: listed, found: holders });
-        for (const r of refused) log(`route refused (${r.source}): ${r.url}`);
-        const reader = openReader({ providers: providersOf(used, pin), cache, log });
-        return reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => ({ reader, rev, routes: used }));
-      }).then(({ reader, rev, routes }) => {
+      const p = readerFor({ pin, routes: listed, router, cache, fetchImpl, limits, log }).then(({ reader, rev, routes }) => {
         return { reader, rev, pin, routes, byPath: new Map(rev.files.map((f) => [f.path, f])) };
       });
       p.catch(() => opened.delete(pin.revision));
@@ -159,7 +154,15 @@ export async function serveContainers({ pins, providers: spec, router = null, ca
         if (req.method === "HEAD") { res.writeHead(status, { ...CORS, ...head }); return res.end(); }
         res.writeHead(status, { ...CORS, ...head });
         // A failed block or a whole file that is not its κ cuts the connection: a client never holds a complete wrong file.
-        try { for await (const piece of o.reader.bytes(f, a, b)) if (!res.write(piece)) await new Promise((ok) => res.once("drain", ok)); res.end(); }
+        // A client that hangs up ends the read: nothing more is fetched for it, and nothing waits on a drain that
+        // will never come.
+        try {
+          for await (const piece of o.reader.bytes(f, a, b)) {
+            if (res.destroyed) break;
+            if (!res.write(piece)) await new Promise((ok) => { const go = () => { res.off("drain", go); res.off("close", go); ok(); }; res.once("drain", go); res.once("close", go); });
+          }
+          if (!res.destroyed) res.end();
+        }
         catch (e) { log(`cut ${repo}/${name}: ${e.message}`); res.destroy(); }
         return;
       }

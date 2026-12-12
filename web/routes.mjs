@@ -6,7 +6,7 @@
 // The order is always the same: what the device holds, the device's own program, the hub's block holder, holders
 // found by asking a router for the revision's CID, then plain hosts of the file's bytes. The reader's hubSource word
 // (HK-83) walks it; a model with no holder at all still reads, from the plain hosts, checked block by block.
-import { blocksProvider, rangeProvider } from "./containers.mjs";
+import { blocksProvider, openReader, rangeProvider } from "./containers.mjs";
 
 export class RouteRefused extends Error { constructor(code, message) { super(message); this.code = code; } }
 const refuse = (code, message) => { throw new RouteRefused(code, message); };
@@ -90,18 +90,54 @@ export function gatewayProvider(name, base, fetchImpl = fetch, parallel = 8) {
   return {
     name, kind: "blocks", one,
     async many(_file, entries) {
-      const out = new Array(entries.length); let next = 0;
+      // A holder without the first block of a run is not asked for the rest: a hub that keeps lists and no weights
+      // costs one request a run, not one a block.
+      const out = new Array(entries.length).fill(null); let next = 1;
+      out[0] = await one(entries[0].cid); if (!out[0]) return out;
       await Promise.all(Array.from({ length: Math.min(parallel, entries.length) }, async () => { while (next < entries.length) { const i = next++; out[i] = await one(entries[i].cid); } }));
       return out;
     },
   };
 }
 
-/** The reader's providers for the used routes of one pinned revision, in order. */
-export function providersOf(used, pin, fetchImpl = fetch) {
+/**
+ * A fetch that gives up: `first` ms for the answer to start, `whole` ms for all of it. A route that never answers,
+ * or starts and stalls, then fails like any other, and the reader asks the next one. The limits are for the largest
+ * thing asked of a route (a run of blocks, about 32 MB), so they cut off a dead route, not a slow one.
+ */
+export function timed(fetchImpl = fetch, { first = 15_000, whole = 180_000, rest = 60_000 } = {}) {
+  // A route cut off for silence is left alone for `rest` ms: a dead route costs its limit once, not once a run.
+  const resting = new Map();
+  return async (url, init = {}) => {
+    const origin = new URL(url).origin;
+    if ((resting.get(origin) ?? 0) > Date.now()) throw new RouteRefused("route.resting", `${origin} gave no answer a moment ago`);
+    const stop = new AbortController();
+    const started = setTimeout(() => stop.abort(new RouteRefused("route.silent", `no answer from ${new URL(url).origin} in ${first} ms`)), first);
+    const ended = setTimeout(() => stop.abort(new RouteRefused("route.stalled", `${new URL(url).origin} did not finish in ${whole} ms`)), whole);
+    const done = () => { clearTimeout(started); clearTimeout(ended); };
+    try {
+      const r = await fetchImpl(url, { ...init, signal: init.signal ? AbortSignal.any([init.signal, stop.signal]) : stop.signal });
+      clearTimeout(started);
+      // The body is read here, under the same limit, so a route that stalls mid-answer is cut off too.
+      const body = r.status === 204 || r.status === 304 || init.method === "HEAD" ? null : await r.arrayBuffer();
+      return new Response(body, { status: r.status, statusText: r.statusText, headers: r.headers });
+    } catch (e) {
+      if (!stop.signal.aborted) throw e;
+      resting.set(origin, Date.now() + rest); throw stop.signal.reason;
+    } finally { done(); }
+  };
+}
+
+/** The reader's providers for the used routes of one pinned revision, in order. Every route is asked under a time limit. */
+export function providersOf(used, pin, plainFetch = fetch, limits = undefined) {
+  // A single block is small, so a holder asked a block a request gets a shorter limit than one asked a whole run.
+  const fetchImpl = timed(plainFetch, limits), oneBlock = timed(plainFetch, limits ?? { first: 8_000, whole: 30_000 });
   return used.map((r) => {
     if (r.kind === "range") return rangeProvider(`range ${r.url}`, (f) => `${r.url}/${pin.repo}/resolve/${pin.commit}/${f.path.split("/").map(encodeURIComponent).join("/")}`, fetchImpl);
-    if (r.kind === "gateway") return gatewayProvider(`gateway ${r.url}`, r.url, fetchImpl);
+    // A page on another origin cannot send a holder's batch form (a JSON POST needs a preflight the holder does not
+    // answer), so there a holder is asked a block a request, which any origin may do.
+    const batch = typeof location === "undefined" || new URL(r.url).origin === location.origin;
+    if (r.kind === "gateway" || !batch) return gatewayProvider(`${r.kind} ${r.url}`, r.url, oneBlock);
     return blocksProvider(`${r.kind} ${r.url}`, r.url, fetchImpl);
   });
 }
@@ -116,7 +152,7 @@ export function httpsOf(multiaddr) {
 
 /**
  * Who provides a CID, as the router answers (Delegated Routing V1, GET /routing/v1/providers/{cid}): the HTTPS
- * addresses of the peers that say they serve blocks over HTTP. The answer is only a list of whom to ask. A router
+ * addresses its peers list. The answer is only a list of whom to ask. A router
  * that does not answer in time, or answers anything else, gives no holders: a lookup never fails a read.
  */
 export async function findHolders({ router = ROUTER, cid, fetchImpl = fetch, ms = 2500, most = 8 }) {
@@ -132,10 +168,59 @@ export async function findHolders({ router = ROUTER, cid, fetchImpl = fetch, ms 
   const peers = Array.isArray(body?.Providers) ? body.Providers : [];
   const holders = []; let other = 0;
   for (const p of peers) {
-    const urls = p?.Schema === "peer" && Array.isArray(p.Protocols) && p.Protocols.includes("transport-ipfs-gateway-http") && Array.isArray(p.Addrs)
-      ? p.Addrs.map(httpsOf).filter(Boolean) : [];
+    // A peer that lists an HTTPS address says by it that it serves blocks over HTTP; what it sends is checked anyway.
+    const urls = p?.Schema === "peer" && Array.isArray(p.Addrs) ? p.Addrs.map(httpsOf).filter(Boolean) : [];
     if (!urls.length) { other += 1; continue; }
-    for (const u of urls) if (!holders.includes(u) && holders.length < most) holders.push(u);
+    // Only an address hubRoute would use takes one of the few places: a router cannot crowd real holders out with
+    // addresses that will be refused.
+    for (const u of urls) if (!holders.includes(u) && holders.length < most && routeDecision(routeFacts(u, "found")) === "use") holders.push(u);
   }
   return { holders, other, answered: true };
+}
+
+/**
+ * The reader of one pinned revision, for the browser and the device alike: the listed routes, and what the router
+ * names for the revision's CID, admitted by hubRoute and handed to the reader in the one order. `pin` is
+ * `{repo, commit, revision}`; `cache` is `{get(cid), put(cid, bytes)}`. Resolves with the reader, the revision's
+ * descriptor (checked against the pin) and the routes used.
+ */
+export async function readerFor({ pin, routes, router = null, cache, fetchImpl = fetch, limits = undefined, log = () => {} }) {
+  const { holders } = router ? await findHolders({ router, cid: pin.revision, fetchImpl }) : { holders: [] };
+  const { used, refused } = admit({ routes, found: holders });
+  for (const r of refused) log(`route refused (${r.source}): ${r.url}`);
+  const reader = openReader({ providers: providersOf(used, pin, fetchImpl, limits), cache, log });
+  const rev = await reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit });
+  return { reader, rev, routes: used };
+}
+
+/** A block cache in the browser's own storage (Cache Storage), so what a page has read it reads again offline. */
+export async function browserCache(name = "hub-blocks-1") {
+  const store = await caches.open(name), key = (cid) => `/ipfs/${cid}`;
+  return {
+    get: async (cid) => { const r = await store.match(key(cid)); return r ? new Uint8Array(await r.arrayBuffer()) : null; },
+    put: async (cid, bytes) => { await store.put(key(cid), new Response(bytes, { headers: { "content-type": "application/vnd.ipld.raw" } })); },
+  };
+}
+
+/**
+ * Opens a model of a hub in a page: reads the hub's pin for the repository and returns `{pin, rev, bytes(path, from, to)}`
+ * whose bytes are checked blocks. Resolves with null when the hub pins no revision of it (the model is not yet
+ * addressed by blocks).
+ */
+export async function openModel({ hub = typeof location === "undefined" ? "https://holohub.io" : location.origin, repo, router = ROUTER, cache, fetchImpl = fetch, log = () => {} }) {
+  const r = await fetchImpl(`${hub}/_hologram/containers`);
+  const pins = r.ok ? await r.json().catch(() => null) : null;
+  if (!pins || typeof pins !== "object") refuse("hub.pins", `${hub} did not say which revisions it pins (${r.status})`);
+  const found = Object.values(pins).find((p) => typeof p?.repo === "string" && p.repo.toLowerCase() === String(repo).toLowerCase());
+  if (!found || !/^[0-9a-f]{40}$/.test(found.commit ?? "") || typeof found.revision !== "string") return null;
+  const pin = { repo: found.repo, commit: found.commit, revision: found.revision };
+  const { reader, rev, routes } = await readerFor({ pin, routes: hubRoutes(hub), router, cache: cache ?? await browserCache(), fetchImpl, log });
+  const byPath = new Map(rev.files.map((f) => [f.path, f]));
+  return {
+    pin, rev, routes, files: rev.files, stats: () => Object.fromEntries(reader.stats),
+    async *bytes(path, from = 0, to = undefined) {
+      const f = byPath.get(path); if (!f) refuse("file.unknown", `${pin.repo} has no file ${path}`);
+      yield* reader.bytes(f, from, to ?? f.size);
+    },
+  };
 }

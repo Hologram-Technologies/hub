@@ -253,8 +253,8 @@ fn containers_hk_76() {
                 "answer with Hugging Face's commit, ETag and size",
             ),
             (
-                "return reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => ({ reader, rev, routes: used }));",
-                "serve a descriptor only for the repository and commit it is pinned to",
+                "const p = readerFor({ pin, routes: listed, router, cache, fetchImpl, limits, log }).then(({ reader, rev, routes }) => {",
+                "open a descriptor through the reader that binds it to its pin",
             ),
             (
                 "catch (e) { log(`cut ${repo}/${name}: ${e.message}`); res.destroy(); }",
@@ -938,6 +938,13 @@ fn containers_hk_112() {
     word_is_its_table("hubRoute", "HK-112");
     holds(
         "web/routes.mjs",
+        &[(
+            "const rev = await reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit });",
+            "serve a descriptor only for the repository and commit it is pinned to",
+        )],
+    );
+    holds(
+        "web/routes.mjs",
         &[
             (
                 "if (routeDecision(routeFacts(url, source)) !== \"use\") { refused.push({ kind, url: String(url), source }); return; }",
@@ -964,7 +971,14 @@ fn containers_hk_112() {
     holds(
         "runner/containers.mjs",
         &[(
-            "const { used, refused } = admit({ routes: listed, found: holders });\n        for (const r of refused) log(`route refused (${r.source}): ${r.url}`);\n        const reader = openReader({ providers: providersOf(used, pin), cache, log });",
+            "const p = readerFor({ pin, routes: listed, router, cache, fetchImpl, limits, log }).then(({ reader, rev, routes }) => {",
+            "open every revision through the one reader the browser uses too",
+        )],
+    );
+    holds(
+        "web/routes.mjs",
+        &[(
+            "const { used, refused } = admit({ routes, found: holders });\n  for (const r of refused) log(`route refused (${r.source}): ${r.url}`);\n  const reader = openReader({ providers: providersOf(used, pin, fetchImpl, limits), cache, log });",
             "give the reader only the routes admitted, listed and found alike",
         )],
     );

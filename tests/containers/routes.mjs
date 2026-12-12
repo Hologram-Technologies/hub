@@ -80,8 +80,8 @@ const CID = "bafyr4ia6spmzca5cmdyw5ug26bzeh7o6lehm6dgqqxcadgq3lh4ck7meqe";
     { Schema: "peer", ID: "d", Protocols: ["transport-ipfs-gateway-http"], Addrs: ["/ip4/10.0.0.9/tcp/443/https", "/dns4/gw.example/tcp/443/https"] },
     { Schema: "bitswap", ID: "e", Protocols: ["transport-ipfs-gateway-http"], Addrs: ["/dns4/old.example/tcp/443/https"] }, null, "text"] };
   const got = await findHolders({ router: "https://router.example/", cid: CID, fetchImpl: router(200, peers) });
-  assert.deepEqual(got, { holders: ["https://gw.example", "https://10.0.0.9"], other: 5, answered: true }, "the lookup only lists whom to ask");
-  assert.deepEqual(admit({ found: got.holders }).used.map((r) => r.url), ["https://gw.example"], "and hubRoute refuses the private one");
+  assert.deepEqual(got, { holders: ["https://gw.example", "https://quiet.example"], other: 4, answered: true }, "the lookup lists only whom hubRoute would let the reader ask");
+  assert.deepEqual(admit({ found: got.holders }).used.map((r) => r.url), ["https://gw.example", "https://quiet.example"], "and hubRoute refuses the private one");
   assert.equal(asked[0].url, `https://router.example/routing/v1/providers/${CID}`);
   assert.equal(asked[0].init.credentials, "omit", "the router is asked without credentials");
   assert.deepEqual(await findHolders({ router: "https://router.example", cid: CID, fetchImpl: router(404, "") }), { holders: [], other: 0, answered: true });
@@ -124,7 +124,11 @@ try {
   await read(viaGateway);
   assert.equal(quiet.asked.filter((p) => p.includes("/resolve/")).length, 0, "a holder with the blocks is asked before any plain host");
   const p = gatewayProvider("g", gw.url); assert.equal(await p.one("bafyr4iaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), null, "a block the gateway lacks is a miss, not an error");
-  ok("a gateway holder is asked a block a request, before any plain host");
+  const before = hubBlocks.asked.one;
+  const lacking = [..."abcde"].map((c) => ({ cid: `bafyr4i${c.repeat(52)}` }));
+  assert.deepEqual(await gatewayProvider("h", hubBlocks.url).many(null, lacking), [null, null, null, null, null]);
+  assert.equal(hubBlocks.asked.one - before, 1, "a holder without the first block of a run is asked once, not once a block");
+  ok("a gateway holder is asked a block a request, before any plain host; one that lacks a run costs one request");
 
   // A hostile holder first in the list: its blocks are refused and the read still ends byte-exact.
   const liar = await holder(all, "forge"); closing.push(liar.close);
@@ -136,6 +140,35 @@ try {
   assert.deepEqual(logged.filter((m) => m.startsWith("route refused")).sort(), ["route refused (listed): http://10.9.9.9:1", "route refused (listed): https://k:s@host.example"]);
   ok("a holder that forges every block is refused block by block and the files still read; a listed route hubRoute refuses is never asked");
   await assert.rejects(serveContainers({ pins: [pin], providers: ["torrent:https://x.example"], cacheDir: join(dir, "d") }), /a provider is/);
+
+  // Routes that never answer, or start and stall, ahead of the good ones: each is cut off and the files still read.
+  const silent = createServer(() => {}); await new Promise((go) => silent.listen(0, "127.0.0.1", go)); closing.push(() => { silent.closeAllConnections(); silent.close(); });
+  const stall = createServer((_q, r) => { r.writeHead(200, { "content-length": "100000" }); r.write("x"); }); await new Promise((go) => stall.listen(0, "127.0.0.1", go)); closing.push(() => { stall.closeAllConnections(); stall.close(); });
+  const at = (srv) => `http://127.0.0.1:${srv.address().port}`;
+  const patient = await serveContainers({ pins: [pin], providers: [`gateway:${at(silent)}`, `blocks:${at(stall)}`, `blocks:${hubBlocks.url}`, `range:${at(stall)}`, `range:${host.url}`], limits: { first: 300, whole: 600 }, cacheDir: join(dir, "e") });
+  closing.push(patient.close);
+  const began = Date.now(); await read(patient);
+  assert.ok(Date.now() - began < 30_000, "dead routes cost their time limit, not the read");
+  const { timed } = await import("../../web/routes.mjs");
+  let calls = 0; const never = timed((_u, init) => { calls += 1; return new Promise((_ok, no) => { const alive = setInterval(() => {}, 1000); init.signal.addEventListener("abort", () => { clearInterval(alive); no(new Error("cut")); }); }); }, { first: 50, whole: 100, rest: 5000 });
+  await assert.rejects(never("https://dead.example/ipfs/x"), (e) => e.code === "route.silent");
+  await assert.rejects(never("https://dead.example/ipfs/y"), (e) => e.code === "route.resting");
+  assert.equal(calls, 1, "a route cut off for silence is not asked again for a while");
+  ok("a route that never answers, or starts and stalls, is cut off at its time limit and the files still read");
+
+  // A router that floods its answer with addresses hubRoute refuses cannot crowd a real holder out.
+  const flood = { Providers: [...Array.from({ length: 500 }, (_, i) => ({ Schema: "peer", ID: `x${i}`, Addrs: [`/ip4/10.0.${i >> 8}.${i & 255}/tcp/443/https`, "/ip4/127.0.0.1/tcp/443/https"] })), { Schema: "peer", ID: "real", Addrs: ["/dns4/real.example/tcp/443/https"] }] };
+  assert.deepEqual((await findHolders({ router: "https://router.example", cid: CID, fetchImpl: async () => new Response(JSON.stringify(flood)) })).holders, ["https://real.example"]);
+
+  // A client that hangs up ends its read: the device is asked for nothing more on its behalf.
+  const counted = await fakeHub(); closing.push(counted.close);
+  const cut = await serveContainers({ pins: [pin], providers: [`blocks:${hubBlocks.url}`, `range:${counted.url}`], cacheDir: join(dir, "f") }); closing.push(cut.close);
+  const gone = new AbortController();
+  const first = await fetch(`http://127.0.0.1:${cut.port}/${REPO}/resolve/main/model.safetensors`, { signal: gone.signal }); await first.body.getReader().read(); gone.abort();
+  await new Promise((go) => setTimeout(go, 300)); const after = counted.asked.length; await new Promise((go) => setTimeout(go, 500));
+  assert.equal(counted.asked.length, after, "nothing more is fetched for a client that has gone");
+  await read(cut);
+  ok("a flooding router cannot crowd out a real holder, and a client that hangs up ends its read");
 } finally {
   for (const close of closing.reverse()) await Promise.resolve(close()).catch(() => {});
   await rm(dir, { recursive: true, force: true }).catch(() => {});
