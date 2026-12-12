@@ -627,3 +627,9 @@ id = "HK-108"
 level = "build"
 suite = "containers"
 statement = "A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left"
+
+[[id]]
+id = "HK-109"
+level = "build"
+suite = "containers"
+statement = "A device's iroh program answers the runner's block requests on loopback in the holder form the reader already asks, a block by its CID and a run of blocks as one CAR, bringing each from iroh holders as HK-108 says, and serves over iroh every block it holds; a name that is not a hub block's CID is refused, a block no holder gave is answered as not found, and a block a file names is added only when its BLAKE3 is the one its name gives"

@@ -64,6 +64,7 @@ model does not sanction.
 | `HK-93` | `build` | holohub.io answers every bucket operation Hugging Face publishes, for a bucket it keeps and for one it passes through: each read it serves as HK-90 and HK-92 say, and each operation it does not serve with a typed refusal, 405 for a write and 501 NotImplemented for a read, never an answer without a type |
 | `HK-97` | `build` | A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does |
 | `HK-108` | `build` | A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left |
+| `HK-109` | `build` | A device's iroh program answers the runner's block requests on loopback in the holder form the reader already asks, a block by its CID and a run of blocks as one CAR, bringing each from iroh holders as HK-108 says, and serves over iroh every block it holds; a name that is not a hub block's CID is refused, a block no holder gave is answered as not found, and a block a file names is added only when its BLAKE3 is the one its name gives |
 
 ## index
 

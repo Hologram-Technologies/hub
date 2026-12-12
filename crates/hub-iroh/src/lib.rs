@@ -10,6 +10,8 @@
 //! BLAKE3 dag-cbor block the store does not hold yet offline, and adds it only when its BLAKE3 is the CID's digest.
 //! The binary binds an endpoint with a key kept across restarts and serves the store.
 
+pub mod bridge;
+
 use std::time::Duration;
 
 use data_encoding::BASE32_NOPAD;
@@ -31,6 +33,8 @@ pub enum Refused {
     Store(String),
     /// Blocks a list names are still missing and no holder is left to ask: how many.
     Incomplete(usize),
+    /// The text is not a holder: an endpoint id, or `id@ip:port`.
+    NotAHolder(String),
 }
 
 impl std::fmt::Display for Refused {
@@ -42,6 +46,7 @@ impl std::fmt::Display for Refused {
                 write!(f, "the node's block {c} is not the BLAKE3 its CID names")
             }
             Refused::Store(why) => write!(f, "the blob store: {why}"),
+            Refused::NotAHolder(h) => write!(f, "{h} is not an endpoint id or id@ip:port"),
             Refused::Incomplete(n) => {
                 write!(f, "{n} listed blocks are missing and no holder is left")
             }
