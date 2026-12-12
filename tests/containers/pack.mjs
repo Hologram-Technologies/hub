@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { packRevision, tensorsOf } from "../../tools/containers-pack.mjs";
-import { blockOf, cidOfBlock, ContainersError, decode, encode, kappaOf, Link, REVISION } from "../../web/containers.mjs";
+import { blockOf, cidOfBlock, ContainersError, decode, encode, kappaOf, Link, openReader, REVISION } from "../../web/containers.mjs";
 import { fromBlocks, PAYLOAD } from "../../web/kappa/kappa-blocks.mjs";
 import { blocksOf, fromTree } from "../../web/kappa/kappa-tree.mjs";
 import { COMMIT, FILES, REPO, fakeHub, ok } from "./fixture.mjs";
@@ -14,16 +14,27 @@ import { COMMIT, FILES, REPO, fakeHub, ok } from "./fixture.mjs";
 // The κ code is SI's, unchanged: each copy is the bytes SOURCE.md names.
 const source = await readFile(new URL("../../web/kappa/SOURCE.md", import.meta.url), "utf8");
 const named = [];
-for (const [, file, sha] of source.matchAll(/^\| `(kappa-[a-z-]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
-  named.push(file);
+for (const [, file, sha] of source.matchAll(/^\| `((?:storage\/)?kappa-[a-z-]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
   const got = createHash("sha256").update(await readFile(new URL(`../../web/kappa/${file}`, import.meta.url))).digest("hex");
   assert.equal(got, sha, `web/kappa/${file} is not the copy SOURCE.md names`);
+  named.push(file);
 }
-// Every copy in the folder is one SOURCE.md names, so none can be added or left behind unchecked.
-const held = (await readdir(new URL("../../web/kappa/", import.meta.url))).filter((f) => /^kappa-.*\.mjs$/.test(f)).sort();
+// Every copy in the two folders is one SOURCE.md names, so none can be added or left behind unchecked.
+const copies = async (dir) => (await readdir(new URL(`../../web/kappa/${dir}`, import.meta.url))).filter((f) => /^kappa-.*\.mjs$/.test(f)).map((f) => dir + f);
+const held = [...await copies(""), ...await copies("storage/")].sort();
 assert.deepEqual(named.sort(), held, "SOURCE.md names exactly the copies web/kappa/ holds");
-assert.equal(held.length, 11, "eleven copies");
+assert.equal(held.filter((f) => !f.startsWith("storage/")).length, 5, "the five copies the hub's blocks are read with");
+assert.equal(held.filter((f) => f.startsWith("storage/")).length, 11, "the eleven copies of the storage set");
 ok("web/kappa/ holds SI's κ code unchanged, by the SHA-256 SOURCE.md names");
+
+// Blocks holohub.io holds today still read: a change to the block code that cannot read them would lose every model.
+const kept = JSON.parse(await readFile(new URL("./held.json", import.meta.url), "utf8"));
+const keptBlock = (cid) => (kept.blocks[cid] ? new Uint8Array(Buffer.from(kept.blocks[cid], "base64")) : null);
+const keptReader = openReader({ providers: [{ name: "kept", kind: "blocks", one: async (cid) => keptBlock(cid), many: async (_file, entries) => entries.map((e) => keptBlock(e.cid)) }], cache: { get: async () => null, put: async () => {} } });
+const keptRev = await keptReader.revision(kept.pin.revision, { repo: kept.pin.repo, commit: kept.pin.commit });
+const keptParts = []; for await (const piece of keptReader.bytes(keptRev.files.find((f) => f.path === kept.path))) keptParts.push(piece);
+assert.equal(createHash("sha256").update(Buffer.concat(keptParts)).digest("hex"), kept.sha256, "a file of a revision the hub holds reads from its recorded blocks");
+ok("a revision holohub.io holds today reads from its recorded blocks");
 
 // The fast block writer is byte for byte SI's encoder, with and without a next link and at every length form.
 const next = cidOfBlock(encode({ data: new Uint8Array([1, 2, 3]) }));
