@@ -6,23 +6,19 @@
 \importmodule{Foundation.View.Text.V1.Model}
 \title{Text application model}
 \begin{semanticmodule}
-definition{name: hubOrderFirstStated, parameters: [], result: Nat, body: 0}
+definition{name: hubOrderStatedBoth, parameters: [], result: Nat, body: 0}
 
-definition{name: hubOrderFirstAbsent, parameters: [], result: Nat, body: 1}
+definition{name: hubOrderStatedFirst, parameters: [], result: Nat, body: 1}
 
-definition{name: hubOrderSecondStated, parameters: [], result: Nat, body: 0}
+definition{name: hubOrderStatedSecond, parameters: [], result: Nat, body: 2}
 
-definition{name: hubOrderSecondAbsent, parameters: [], result: Nat, body: 1}
+definition{name: hubOrderStatedNeither, parameters: [], result: Nat, body: 3}
 
-definition{name: hubOrderSizeLess, parameters: [], result: Nat, body: 0}
+definition{name: hubOrderLeadFirst, parameters: [], result: Nat, body: 0}
 
-definition{name: hubOrderSizeEqual, parameters: [], result: Nat, body: 1}
+definition{name: hubOrderLeadLevel, parameters: [], result: Nat, body: 1}
 
-definition{name: hubOrderSizeMore, parameters: [], result: Nat, body: 2}
-
-definition{name: hubOrderWantLow, parameters: [], result: Nat, body: 0}
-
-definition{name: hubOrderWantHigh, parameters: [], result: Nat, body: 1}
+definition{name: hubOrderLeadSecond, parameters: [], result: Nat, body: 2}
 
 definition{name: hubOrderAnswerBefore, parameters: [], result: Nat, body: 0}
 
@@ -34,12 +30,7 @@ structure{
   name: HubOrderRequest,
   type_parameters: [],
   parameters: [],
-  fields: [
-    {name: first, type: Nat},
-    {name: second, type: Nat},
-    {name: size, type: Nat},
-    {name: want, type: Nat}
-  ]
+  fields: [{name: stated, type: Nat}, {name: lead, type: Nat}]
 }
 
 definition{
@@ -53,31 +44,17 @@ definition{
 }
 
 definition{
-  name: hubOrderParseFirst,
+  name: hubOrderParseStated,
   parameters: [value : Bytes],
   result: (Option Nat),
-  body: (if (prim equal value 0x737461746564 : Bool) then (ctor Option.some [Nat] (hubOrderFirstStated)) else (if (prim equal value 0x616273656e74 : Bool) then (ctor Option.some [Nat] (hubOrderFirstAbsent)) else (ctor Option.none [Nat])))
+  body: (if (prim equal value 0x626f7468 : Bool) then (ctor Option.some [Nat] (hubOrderStatedBoth)) else (if (prim equal value 0x6669727374 : Bool) then (ctor Option.some [Nat] (hubOrderStatedFirst)) else (if (prim equal value 0x7365636f6e64 : Bool) then (ctor Option.some [Nat] (hubOrderStatedSecond)) else (if (prim equal value 0x6e656974686572 : Bool) then (ctor Option.some [Nat] (hubOrderStatedNeither)) else (ctor Option.none [Nat])))))
 }
 
 definition{
-  name: hubOrderParseSecond,
+  name: hubOrderParseLead,
   parameters: [value : Bytes],
   result: (Option Nat),
-  body: (if (prim equal value 0x737461746564 : Bool) then (ctor Option.some [Nat] (hubOrderSecondStated)) else (if (prim equal value 0x616273656e74 : Bool) then (ctor Option.some [Nat] (hubOrderSecondAbsent)) else (ctor Option.none [Nat])))
-}
-
-definition{
-  name: hubOrderParseSize,
-  parameters: [value : Bytes],
-  result: (Option Nat),
-  body: (if (prim equal value 0x6c657373 : Bool) then (ctor Option.some [Nat] (hubOrderSizeLess)) else (if (prim equal value 0x657175616c : Bool) then (ctor Option.some [Nat] (hubOrderSizeEqual)) else (if (prim equal value 0x6d6f7265 : Bool) then (ctor Option.some [Nat] (hubOrderSizeMore)) else (ctor Option.none [Nat]))))
-}
-
-definition{
-  name: hubOrderParseWant,
-  parameters: [value : Bytes],
-  result: (Option Nat),
-  body: (if (prim equal value 0x6c6f77 : Bool) then (ctor Option.some [Nat] (hubOrderWantLow)) else (if (prim equal value 0x68696768 : Bool) then (ctor Option.some [Nat] (hubOrderWantHigh)) else (ctor Option.none [Nat])))
+  body: (if (prim equal value 0x6669727374 : Bool) then (ctor Option.some [Nat] (hubOrderLeadFirst)) else (if (prim equal value 0x6c6576656c : Bool) then (ctor Option.some [Nat] (hubOrderLeadLevel)) else (if (prim equal value 0x7365636f6e64 : Bool) then (ctor Option.some [Nat] (hubOrderLeadSecond)) else (ctor Option.none [Nat]))))
 }
 
 definition{
@@ -103,32 +80,12 @@ definition{
 }
 
 definition{
-  name: hubOrderDecodeField4,
-  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat],
-  result: (Option HubOrderRequest),
-  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseWant (hubOrderSliceOf s start (prim subtract e start : Nat)))
-    | Option.none => (ctor Option.none [HubOrderRequest])
-    | Option.some v4 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubOrderRequest] (record HubOrderRequest {first := v1, second := v2, size := v3, want := v4})) else (ctor Option.none [HubOrderRequest])))),
-  axioms: [Quot.sound, propext]
-}
-
-definition{
-  name: hubOrderDecodeField3,
-  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
-  result: (Option HubOrderRequest),
-  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseSize (hubOrderSliceOf s start (prim subtract e start : Nat)))
-    | Option.none => (ctor Option.none [HubOrderRequest])
-    | Option.some v3 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubOrderDecodeField4 s (e + 1) v1 v2 v3) else (ctor Option.none [HubOrderRequest])))),
-  axioms: [Quot.sound, propext]
-}
-
-definition{
   name: hubOrderDecodeField2,
   parameters: [s : Bytes, start : Nat, v1 : Nat],
   result: (Option HubOrderRequest),
-  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseSecond (hubOrderSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseLead (hubOrderSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubOrderRequest])
-    | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubOrderDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubOrderRequest])))),
+    | Option.some v2 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubOrderRequest] (record HubOrderRequest {stated := v1, lead := v2})) else (ctor Option.none [HubOrderRequest])))),
   axioms: [Quot.sound, propext]
 }
 
@@ -136,7 +93,7 @@ definition{
   name: hubOrderDecodeField1,
   parameters: [s : Bytes, start : Nat],
   result: (Option HubOrderRequest),
-  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseFirst (hubOrderSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubOrderFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubOrderParseStated (hubOrderSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubOrderRequest])
     | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubOrderDecodeField2 s (e + 1) v1) else (ctor Option.none [HubOrderRequest])))),
   axioms: [Quot.sound, propext]
@@ -146,49 +103,42 @@ definition{
   name: hubOrderRule1,
   parameters: [request : HubOrderRequest],
   result: Bool,
-  body: (((project request first) =? (hubOrderFirstAbsent)) && ((project request second) =? (hubOrderSecondAbsent)))
+  body: ((project request stated) =? (hubOrderStatedNeither))
 }
 
 definition{
   name: hubOrderRule2,
   parameters: [request : HubOrderRequest],
   result: Bool,
-  body: ((project request first) =? (hubOrderFirstAbsent))
+  body: ((project request stated) =? (hubOrderStatedSecond))
 }
 
 definition{
   name: hubOrderRule3,
   parameters: [request : HubOrderRequest],
   result: Bool,
-  body: ((project request second) =? (hubOrderSecondAbsent))
+  body: ((project request stated) =? (hubOrderStatedFirst))
 }
 
 definition{
   name: hubOrderRule4,
   parameters: [request : HubOrderRequest],
   result: Bool,
-  body: ((project request size) =? (hubOrderSizeEqual))
+  body: ((project request lead) =? (hubOrderLeadLevel))
 }
 
 definition{
   name: hubOrderRule5,
   parameters: [request : HubOrderRequest],
   result: Bool,
-  body: (((project request size) =? (hubOrderSizeLess)) && ((project request want) =? (hubOrderWantLow)))
-}
-
-definition{
-  name: hubOrderRule6,
-  parameters: [request : HubOrderRequest],
-  result: Bool,
-  body: (((project request size) =? (hubOrderSizeMore)) && ((project request want) =? (hubOrderWantHigh)))
+  body: ((project request lead) =? (hubOrderLeadFirst))
 }
 
 definition{
   name: hubOrderJudge,
   parameters: [request : HubOrderRequest],
   result: Nat,
-  body: (if (hubOrderRule1 request) then (hubOrderAnswerLevel) else (if (hubOrderRule2 request) then (hubOrderAnswerAfter) else (if (hubOrderRule3 request) then (hubOrderAnswerBefore) else (if (hubOrderRule4 request) then (hubOrderAnswerLevel) else (if (hubOrderRule5 request) then (hubOrderAnswerBefore) else (if (hubOrderRule6 request) then (hubOrderAnswerBefore) else (hubOrderAnswerAfter)))))))
+  body: (if (hubOrderRule1 request) then (hubOrderAnswerLevel) else (if (hubOrderRule2 request) then (hubOrderAnswerAfter) else (if (hubOrderRule3 request) then (hubOrderAnswerBefore) else (if (hubOrderRule4 request) then (hubOrderAnswerLevel) else (if (hubOrderRule5 request) then (hubOrderAnswerBefore) else (hubOrderAnswerAfter))))))
 }
 
 definition{

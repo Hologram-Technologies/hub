@@ -6,7 +6,7 @@
 //   node tests/compute/words.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { dollars, fact, localDecision, localStatus, orderDecision, probe, sorted } from "../../web/compute.mjs";
+import { dollars, fact, goesOf, localDecision, localStatus, orderDecision, orderFacts, probe, sorted } from "../../web/compute.mjs";
 
 const ok = (text) => console.log(`ok - ${text}`);
 const decisions = { hubLocal: localDecision, hubOrder: orderDecision };
@@ -25,6 +25,21 @@ for (const [word, decide] of Object.entries(decisions)) {
   for (const { request, response } of spec.examples) assert.equal(decide(Object.fromEntries(spec.fields.map((f, i) => [f.name, request.split(" ")[i]]))), response);
   ok(`${word} answers as its rule table on all ${n} requests and keeps its ${spec.properties.length} guarantees`);
 }
+
+// The facts the page gives the words: a private prompt bound for shared machines is withheld, and the stated number
+// the reader wants first leads.
+assert.equal(goesOf("shared", "private"), "withheld");
+for (const stays of ["device", "own"]) assert.equal(goesOf(stays, "private"), stays);
+for (const stays of ["device", "own", "shared"]) assert.equal(goesOf(stays, "open"), stays);
+assert.deepEqual(orderFacts(1, 2, "low"), { stated: "both", lead: "first" });
+assert.deepEqual(orderFacts(1, 2, "high"), { stated: "both", lead: "second" });
+assert.deepEqual(orderFacts(3, 2, "high"), { stated: "both", lead: "first" });
+assert.deepEqual(orderFacts(3, 2, "low"), { stated: "both", lead: "second" });
+assert.deepEqual(orderFacts(2, 2, "low"), { stated: "both", lead: "level" });
+assert.deepEqual(orderFacts(0, null, "low"), { stated: "first", lead: "level" });
+assert.deepEqual(orderFacts(null, 0, "high"), { stated: "second", lead: "level" });
+assert.deepEqual(orderFacts(null, null, "low"), { stated: "neither", lead: "level" });
+ok("a private prompt for shared machines is withheld, and the number the reader wants first leads");
 
 // The published rows: money is a whole number or nothing, and nothing is never a number.
 const { format, rows } = JSON.parse(await readFile(new URL("../../web/providers/rows.json", import.meta.url), "utf8"));

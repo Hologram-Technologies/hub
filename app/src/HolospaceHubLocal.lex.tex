@@ -16,15 +16,13 @@ definition{name: hubLocalSpeaksReceipts, parameters: [], result: Nat, body: 1}
 
 definition{name: hubLocalSpeaksOther, parameters: [], result: Nat, body: 2}
 
-definition{name: hubLocalStaysDevice, parameters: [], result: Nat, body: 0}
+definition{name: hubLocalGoesDevice, parameters: [], result: Nat, body: 0}
 
-definition{name: hubLocalStaysOwn, parameters: [], result: Nat, body: 1}
+definition{name: hubLocalGoesOwn, parameters: [], result: Nat, body: 1}
 
-definition{name: hubLocalStaysShared, parameters: [], result: Nat, body: 2}
+definition{name: hubLocalGoesShared, parameters: [], result: Nat, body: 2}
 
-definition{name: hubLocalPromptOpen, parameters: [], result: Nat, body: 0}
-
-definition{name: hubLocalPromptPrivate, parameters: [], result: Nat, body: 1}
+definition{name: hubLocalGoesWithheld, parameters: [], result: Nat, body: 3}
 
 definition{name: hubLocalModelServed, parameters: [], result: Nat, body: 0}
 
@@ -45,8 +43,7 @@ structure{
   fields: [
     {name: answers, type: Nat},
     {name: speaks, type: Nat},
-    {name: stays, type: Nat},
-    {name: prompt, type: Nat},
+    {name: goes, type: Nat},
     {name: model, type: Nat}
   ]
 }
@@ -76,17 +73,10 @@ definition{
 }
 
 definition{
-  name: hubLocalParseStays,
+  name: hubLocalParseGoes,
   parameters: [value : Bytes],
   result: (Option Nat),
-  body: (if (prim equal value 0x646576696365 : Bool) then (ctor Option.some [Nat] (hubLocalStaysDevice)) else (if (prim equal value 0x6f776e : Bool) then (ctor Option.some [Nat] (hubLocalStaysOwn)) else (if (prim equal value 0x736861726564 : Bool) then (ctor Option.some [Nat] (hubLocalStaysShared)) else (ctor Option.none [Nat]))))
-}
-
-definition{
-  name: hubLocalParsePrompt,
-  parameters: [value : Bytes],
-  result: (Option Nat),
-  body: (if (prim equal value 0x6f70656e : Bool) then (ctor Option.some [Nat] (hubLocalPromptOpen)) else (if (prim equal value 0x70726976617465 : Bool) then (ctor Option.some [Nat] (hubLocalPromptPrivate)) else (ctor Option.none [Nat])))
+  body: (if (prim equal value 0x646576696365 : Bool) then (ctor Option.some [Nat] (hubLocalGoesDevice)) else (if (prim equal value 0x6f776e : Bool) then (ctor Option.some [Nat] (hubLocalGoesOwn)) else (if (prim equal value 0x736861726564 : Bool) then (ctor Option.some [Nat] (hubLocalGoesShared)) else (if (prim equal value 0x7769746868656c64 : Bool) then (ctor Option.some [Nat] (hubLocalGoesWithheld)) else (ctor Option.none [Nat])))))
 }
 
 definition{
@@ -119,22 +109,12 @@ definition{
 }
 
 definition{
-  name: hubLocalDecodeField5,
-  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat, v4 : Nat],
-  result: (Option HubLocalRequest),
-  body: (let e : Nat := (hubLocalFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubLocalParseModel (hubLocalSliceOf s start (prim subtract e start : Nat)))
-    | Option.none => (ctor Option.none [HubLocalRequest])
-    | Option.some v5 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubLocalRequest] (record HubLocalRequest {answers := v1, speaks := v2, stays := v3, prompt := v4, model := v5})) else (ctor Option.none [HubLocalRequest])))),
-  axioms: [Quot.sound, propext]
-}
-
-definition{
   name: hubLocalDecodeField4,
   parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat],
   result: (Option HubLocalRequest),
-  body: (let e : Nat := (hubLocalFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubLocalParsePrompt (hubLocalSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubLocalFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubLocalParseModel (hubLocalSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubLocalRequest])
-    | Option.some v4 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubLocalDecodeField5 s (e + 1) v1 v2 v3 v4) else (ctor Option.none [HubLocalRequest])))),
+    | Option.some v4 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubLocalRequest] (record HubLocalRequest {answers := v1, speaks := v2, goes := v3, model := v4})) else (ctor Option.none [HubLocalRequest])))),
   axioms: [Quot.sound, propext]
 }
 
@@ -142,7 +122,7 @@ definition{
   name: hubLocalDecodeField3,
   parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
   result: (Option HubLocalRequest),
-  body: (let e : Nat := (hubLocalFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubLocalParseStays (hubLocalSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubLocalFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubLocalParseGoes (hubLocalSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubLocalRequest])
     | Option.some v3 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubLocalDecodeField4 s (e + 1) v1 v2 v3) else (ctor Option.none [HubLocalRequest])))),
   axioms: [Quot.sound, propext]
@@ -186,7 +166,7 @@ definition{
   name: hubLocalRule3,
   parameters: [request : HubLocalRequest],
   result: Bool,
-  body: (((project request stays) =? (hubLocalStaysShared)) && ((project request prompt) =? (hubLocalPromptPrivate)))
+  body: ((project request goes) =? (hubLocalGoesWithheld))
 }
 
 definition{

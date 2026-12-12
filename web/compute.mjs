@@ -7,24 +7,35 @@
 // row that states it.
 
 // What is done with an AI tool running on the person's own machine.
-export function localDecision({ answers, speaks, stays, prompt, model }) {
+export function localDecision({ answers, speaks, goes, model }) {
   if (answers === "silent") return "absent";
   if (speaks === "other") return "skip";
-  if (stays === "shared" && prompt === "private") return "skip";
+  if (goes === "withheld") return "skip";
   if (model === "absent") return "skip";
   if (speaks === "receipts") return "check";
   return "use";
 }
 
+// Where a prompt sent to a tool goes: where the tool runs, or nowhere when that is machines shared with others and
+// the person keeps the prompt private.
+export const goesOf = (stays, prompt) => (stays === "shared" && prompt === "private" ? "withheld" : stays);
+
 // Which of two providers is listed first, by one fact.
-export function orderDecision({ first, second, size, want }) {
-  if (first === "absent" && second === "absent") return "level";
-  if (first === "absent") return "after";
-  if (second === "absent") return "before";
-  if (size === "equal") return "level";
-  if (size === "less" && want === "low") return "before";
-  if (size === "more" && want === "high") return "before";
+export function orderDecision({ stated, lead }) {
+  if (stated === "neither") return "level";
+  if (stated === "second") return "after";
+  if (stated === "first") return "before";
+  if (lead === "level") return "level";
+  if (lead === "first") return "before";
   return "after";
+}
+
+// Which of two providers state a fact, and which stated number the reader wants first: the lower for "low", the
+// higher for "high". Equal numbers, or a missing one, lead neither.
+export function orderFacts(x, y, want) {
+  const stated = x !== null && y !== null ? "both" : x !== null ? "first" : y !== null ? "second" : "neither";
+  const lead = x === null || y === null || x === y ? "level" : (x < y ? want === "low" : want === "high") ? "first" : "second";
+  return { stated, lead };
 }
 
 // The whole number a row states for a fact, or null when its pages state none. `ranks` are the page's own two
@@ -42,7 +53,6 @@ export function fact(row, key, ranks = {}) {
   return null;
 }
 
-const stated = (n) => (n === null ? "absent" : "stated");
 const byName = (a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : a.name.toLowerCase() > b.name.toLowerCase() ? 1 : 0);
 
 // The rows in the order one fact gives, ties by name. With no fact chosen, by name alone.
@@ -50,8 +60,7 @@ export function sorted(rows, key, want, ranks) {
   if (!key) return [...rows].sort(byName);
   return [...rows].sort((a, b) => {
     const x = fact(a, key, ranks), y = fact(b, key, ranks);
-    const size = x === null || y === null || x === y ? "equal" : x < y ? "less" : "more";
-    const answer = orderDecision({ first: stated(x), second: stated(y), size, want });
+    const answer = orderDecision(orderFacts(x, y, want));
     return answer === "before" ? -1 : answer === "after" ? 1 : byName(a, b);
   });
 }
@@ -82,7 +91,7 @@ export async function probe(local, get = fetch) {
 // what it shows as usable is usable whatever the person types.
 export function localStatus(local, asked) {
   return localDecision({
-    answers: asked.answers, speaks: local.speaks, stays: local.stays, prompt: "private",
+    answers: asked.answers, speaks: local.speaks, goes: goesOf(local.stays, "private"),
     model: asked.models.length ? "served" : "absent",
   });
 }

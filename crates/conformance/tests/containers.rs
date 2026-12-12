@@ -1002,11 +1002,11 @@ fn containers_hk_102() {
         "web/compute.mjs",
         &[
             (
-                "if (stays === \"shared\" && prompt === \"private\") return \"skip\";",
+                "export const goesOf = (stays, prompt) => (stays === \"shared\" && prompt === \"private\" ? \"withheld\" : stays);",
                 "never send a private prompt to shared machines",
             ),
             (
-                "answers: asked.answers, speaks: local.speaks, stays: local.stays, prompt: \"private\",",
+                "answers: asked.answers, speaks: local.speaks, goes: goesOf(local.stays, \"private\"),",
                 "judge what the page shows as for a private prompt",
             ),
             (
@@ -1025,11 +1025,11 @@ fn containers_hk_103() {
         "web/compute.mjs",
         &[
             (
-                "const answer = orderDecision({ first: stated(x), second: stated(y), size, want });",
+                "const answer = orderDecision(orderFacts(x, y, want));",
                 "order two rows only as the kernel's hubOrder says",
             ),
             (
-                "const stated = (n) => (n === null ? \"absent\" : \"stated\");",
+                "const stated = x !== null && y !== null ? \"both\" : x !== null ? \"first\" : y !== null ? \"second\" : \"neither\";",
                 "read a fact that is not stated as absent, never as a number",
             ),
             (

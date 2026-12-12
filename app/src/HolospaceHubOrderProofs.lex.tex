@@ -9,7 +9,7 @@ definition{
   name: hubOrderBreaksInv001,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: (((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstAbsent))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+  body: (((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedSecond))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
 }
 
 theorem{
@@ -21,22 +21,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv001
     ]
   },
@@ -47,7 +44,7 @@ definition{
   name: hubOrderBreaksInv002,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerAfter)))
+  body: (((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedNeither))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
 }
 
 theorem{
@@ -59,22 +56,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv002
     ]
   },
@@ -85,7 +79,7 @@ definition{
   name: hubOrderBreaksInv003,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerLevel)))
+  body: (((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedFirst))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerAfter)))
 }
 
 theorem{
@@ -97,22 +91,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv003
     ]
   },
@@ -123,7 +114,7 @@ definition{
   name: hubOrderBreaksInv004,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: (((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeEqual))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+  body: (((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedFirst))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerLevel)))
 }
 
 theorem{
@@ -135,22 +126,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv004
     ]
   },
@@ -161,7 +149,7 @@ definition{
   name: hubOrderBreaksInv005,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: (((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeEqual))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerAfter)))
+  body: ((((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedBoth))) && ((project request lead) =? (HolospaceHubOrder::hubOrderLeadLevel))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
 }
 
 theorem{
@@ -173,22 +161,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv005
     ]
   },
@@ -199,7 +184,7 @@ definition{
   name: hubOrderBreaksInv006,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: ((((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeMore))) && ((project request want) =? (HolospaceHubOrder::hubOrderWantLow))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+  body: ((((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedBoth))) && ((project request lead) =? (HolospaceHubOrder::hubOrderLeadLevel))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerAfter)))
 }
 
 theorem{
@@ -211,22 +196,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv006
     ]
   },
@@ -237,7 +219,7 @@ definition{
   name: hubOrderBreaksInv007,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: ((((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondStated))) && ((project request size) =? (HolospaceHubOrder::hubOrderSizeLess))) && ((project request want) =? (HolospaceHubOrder::hubOrderWantHigh))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
+  body: ((((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedBoth))) && ((project request lead) =? (HolospaceHubOrder::hubOrderLeadSecond))) && ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore)))
 }
 
 theorem{
@@ -249,22 +231,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv007
     ]
   },
@@ -275,7 +254,7 @@ definition{
   name: hubOrderBreaksInv008,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstStated))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && (not ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore))))
+  body: ((((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedBoth))) && ((project request lead) =? (HolospaceHubOrder::hubOrderLeadFirst))) && (not ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerBefore))))
 }
 
 theorem{
@@ -287,22 +266,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv008
     ]
   },
@@ -313,7 +289,7 @@ definition{
   name: hubOrderBreaksInv009,
   parameters: [request : HolospaceHubOrder::HubOrderRequest],
   result: Bool,
-  body: ((((((((project request first) <? 2) && ((project request second) <? 2)) && ((project request size) <? 3)) && ((project request want) <? 2)) && ((project request first) =? (HolospaceHubOrder::hubOrderFirstAbsent))) && ((project request second) =? (HolospaceHubOrder::hubOrderSecondAbsent))) && (not ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerLevel))))
+  body: (((((project request stated) <? 4) && ((project request lead) <? 3)) && ((project request stated) =? (HolospaceHubOrder::hubOrderStatedNeither))) && (not ((HolospaceHubOrder::hubOrderJudge request) =? (HolospaceHubOrder::hubOrderAnswerLevel))))
 }
 
 theorem{
@@ -325,22 +301,19 @@ theorem{
       HolospaceHubOrder::hubOrderAnswerAfter,
       HolospaceHubOrder::hubOrderAnswerBefore,
       HolospaceHubOrder::hubOrderAnswerLevel,
-      HolospaceHubOrder::hubOrderFirstAbsent,
-      HolospaceHubOrder::hubOrderFirstStated,
       HolospaceHubOrder::hubOrderJudge,
+      HolospaceHubOrder::hubOrderLeadFirst,
+      HolospaceHubOrder::hubOrderLeadLevel,
+      HolospaceHubOrder::hubOrderLeadSecond,
       HolospaceHubOrder::hubOrderRule1,
       HolospaceHubOrder::hubOrderRule2,
       HolospaceHubOrder::hubOrderRule3,
       HolospaceHubOrder::hubOrderRule4,
       HolospaceHubOrder::hubOrderRule5,
-      HolospaceHubOrder::hubOrderRule6,
-      HolospaceHubOrder::hubOrderSecondAbsent,
-      HolospaceHubOrder::hubOrderSecondStated,
-      HolospaceHubOrder::hubOrderSizeEqual,
-      HolospaceHubOrder::hubOrderSizeLess,
-      HolospaceHubOrder::hubOrderSizeMore,
-      HolospaceHubOrder::hubOrderWantHigh,
-      HolospaceHubOrder::hubOrderWantLow,
+      HolospaceHubOrder::hubOrderStatedBoth,
+      HolospaceHubOrder::hubOrderStatedFirst,
+      HolospaceHubOrder::hubOrderStatedNeither,
+      HolospaceHubOrder::hubOrderStatedSecond,
       hubOrderBreaksInv009
     ]
   },
