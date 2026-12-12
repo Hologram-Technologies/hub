@@ -14,10 +14,23 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openReader, blocksProvider, rangeProvider, carHeader, carSection, rangeDecision } from "../web/containers.mjs";
+import { createHash } from "node:crypto";
+import { modelOf, tagDecision, tagFacts } from "../web/registry.mjs";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, accept-ranges, content-range, x-hub-kappa, x-hub-revision" };
 
-export async function serveContainers({ pins, providers: spec, cacheDir, port = 0, host = "127.0.0.1", log = () => {} }) {
+// A registry client (Ollama) asks for a tag's manifest and then for each blob by SHA-256 (HK-110). The manifest and the
+// small blobs beside the model (its template, parameters, configuration) are not files of the repository, so they are
+// asked of a registry store, and nothing of them is trusted: the manifest is passed on only when the kernel's hubTag
+// bears it out against the pinned descriptor, and a small blob only when its bytes are the SHA-256 asked for. The
+// model itself never comes from the store: its blob is a redirect to this runner's own file route, so its bytes are
+// the descriptor's blocks, checked. Ollama follows a blob only to another host name, so the redirect names this
+// same runner by the other of its two loopback names.
+const SMALL_BLOB = 1 << 20;
+const sha256Hex = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const otherName = (hostHeader, port) => `http://${/^localhost(:|$)/i.test(hostHeader ?? "") ? "127.0.0.1" : "localhost"}:${port}`;
+
+export async function serveContainers({ pins, providers: spec, cacheDir, port = 0, host = "127.0.0.1", registry = "https://huggingface.co", fetchImpl = fetch, log = () => {} }) {
   await mkdir(cacheDir, { recursive: true });
   const cache = {
     get: async (cid) => { try { return new Uint8Array(await readFile(join(cacheDir, cid))); } catch { return null; } },
@@ -82,6 +95,43 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
         return send(res, 200, { _id: o.pin.repo, id: o.pin.repo, modelId: o.pin.repo, author: o.pin.repo.split("/")[0], sha: o.pin.commit, private: false, gated: false, disabled: false, tags: [], siblings: o.rev.files.map((f) => ({ rfilename: f.path, size: f.size, blobId: f.gitOid, ...lfs(f) })) });
       }
 
+      m = path.match(/^\/v2\/([\w.-]+\/[\w.-]+)\/(manifests|blobs)\/([^/]+)$/);
+      if (m) {
+        const [, repo, kind, name] = m; const o = await open(repo);
+        const unknown = (code) => send(res, 404, { errors: [{ code, message: "not served by this device" }] });
+        if (!o) return unknown("NAME_UNKNOWN");
+        if (kind === "manifests") {
+          if (req.method !== "GET") return send(res, 405, { errors: [{ code: "UNSUPPORTED" }] });
+          let bytes = null, manifest = null;
+          try {
+            const r = await fetchImpl(`${registry}/v2/${o.pin.repo}/manifests/${encodeURIComponent(name)}`, { headers: { "user-agent": "ollama/0 (holohub device)" } });
+            if (r.status === 200) { bytes = new Uint8Array(await r.arrayBuffer()); manifest = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); }
+          } catch { manifest = null; }
+          if (tagDecision(tagFacts(manifest, { files: o.rev.files })) !== "publish") return unknown("MANIFEST_UNKNOWN");
+          o.blobs ??= new Map();
+          for (const b of [manifest.config, ...manifest.layers]) o.blobs.set(b.digest, { size: b.size, model: b === modelOf(manifest) });
+          res.writeHead(200, { ...CORS, "content-type": manifest.mediaType ?? "application/vnd.docker.distribution.manifest.v2+json", "content-length": String(bytes.length), "docker-content-digest": `sha256:${sha256Hex(bytes)}` });
+          return res.end(bytes);
+        }
+        if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { errors: [{ code: "UNSUPPORTED" }] });
+        const file = o.rev.files.find((f) => f.sha256 && `sha256:${f.sha256}` === name && f.path.endsWith(".gguf"));
+        if (file) {
+          res.writeHead(307, { ...CORS, location: `${otherName(req.headers.host, server.address().port)}/${o.pin.repo}/resolve/${o.pin.commit}/${file.path.split("/").map(encodeURIComponent).join("/")}`, "docker-content-digest": name });
+          return res.end();
+        }
+        const named = o.blobs?.get(name);
+        if (!named || named.model || named.size > SMALL_BLOB) return unknown("BLOB_UNKNOWN");
+        let bytes = null;
+        try {
+          const r = await fetchImpl(`${registry}/v2/${o.pin.repo}/blobs/${name}`, { headers: { "user-agent": "ollama/0 (holohub device)" }, redirect: "follow" });
+          if (r.status === 200) bytes = new Uint8Array(await r.arrayBuffer());
+        } catch { bytes = null; }
+        if (!bytes || bytes.length !== named.size || `sha256:${sha256Hex(bytes)}` !== name) { log(`refused blob ${name} of ${repo}: the store's bytes are not its SHA-256`); return unknown("BLOB_UNKNOWN"); }
+        const a = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range ?? ""), from = a ? Math.min(Number(a[1]), bytes.length) : 0, to = a && a[2] !== "" ? Math.min(Number(a[2]) + 1, bytes.length) : bytes.length;
+        res.writeHead(a ? 206 : 200, { ...CORS, "content-type": "application/octet-stream", "content-length": String(to - from), "accept-ranges": "bytes", "docker-content-digest": name, ...(a ? { "content-range": `bytes ${from}-${to - 1}/${bytes.length}` } : {}) });
+        return res.end(req.method === "HEAD" ? undefined : bytes.subarray(from, to));
+      }
+
       m = path.match(/^\/([\w.-]+\/[\w.-]+)\/(?:resolve|raw)\/([^/]+)\/(.+)$/);
       if (m) {
         const [, repo, rev, name] = m; const o = await open(repo);
@@ -113,13 +163,22 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
     } catch (e) { log(`error: ${e.message}`); if (!res.headersSent) send(res, 502, { error: e.message }, { "x-error-message": "no provider sent the descriptor" }); else res.destroy(); }
   });
   await new Promise((ok) => server.listen(port, host, ok));
-  return { server, port: server.address().port, stats: async () => Object.fromEntries(await Promise.all([...opened.values()].map(async (p) => { const o = await p; return [o.pin.repo, Object.fromEntries(o.reader.stats)]; }))) };
+  // "localhost" may be ::1 to a client: the same answers there, when this machine has it, so the model blob's
+  // redirect reaches this runner by either loopback name.
+  let six = null;
+  if (host === "127.0.0.1") {
+    six = createServer((req, res) => server.emit("request", req, res));
+    await new Promise((ok) => { six.once("error", () => { six = null; ok(); }); six.listen(server.address().port, "::1", ok); });
+    // The second listener lives and dies with the first: a caller that closes only `server` leaves nothing open.
+    six?.unref(); server.once("close", () => { six?.close(); six?.closeAllConnections?.(); });
+  }
+  return { server, close: async () => { six?.close(); six?.closeAllConnections?.(); server.close(); server.closeAllConnections?.(); }, port: server.address().port, stats: async () => Object.fromEntries(await Promise.all([...opened.values()].map(async (p) => { const o = await p; return [o.pin.repo, Object.fromEntries(o.reader.stats)]; }))) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [pinsFile, port = "8790", cacheDir = ".containers-cache"] = process.argv.slice(2);
   if (!pinsFile) { console.error("usage: node runner/containers.mjs <pins.json> [port] [cache dir]"); process.exit(64); }
   const providers = (process.env.CONTAINERS_PROVIDERS ?? "range:https://holohub.io").split(",").map((s) => s.trim()).filter(Boolean);
-  const { port: at } = await serveContainers({ pins: JSON.parse(await readFile(pinsFile, "utf8")), providers, cacheDir, port: Number(port), log: (m) => console.error(m) });
+  const { port: at } = await serveContainers({ pins: JSON.parse(await readFile(pinsFile, "utf8")), providers, cacheDir, port: Number(port), registry: process.env.CONTAINERS_REGISTRY ?? "https://huggingface.co", log: (m) => console.error(m) });
   console.error(`containers runner on http://127.0.0.1:${at}, providers: ${providers.join(", ")}`);
 }

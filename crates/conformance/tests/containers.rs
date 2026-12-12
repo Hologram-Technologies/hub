@@ -837,3 +837,93 @@ fn containers_hk_109() {
         "runner.yml must build the bridge and run the reader through it on every change"
     );
 }
+
+/// `HK-110`: The device's containers runner answers a registry client for a pinned GGUF model: a tag's manifest is passed on only when the kernel's hubTag bears it out against the pinned revision's descriptor, the model blob is answered with a redirect to the runner's own file route under another host name so its bytes come as checked blocks, any other blob is passed on only when the manifest names it and its bytes are the SHA-256 asked for, and everything else is refused
+#[test]
+fn containers_hk_110() {
+    holds(
+        "runner/containers.mjs",
+        &[
+            (
+                "if (tagDecision(tagFacts(manifest, { files: o.rev.files })) !== \"publish\") return unknown(\"MANIFEST_UNKNOWN\");",
+                "pass a manifest on only when the kernel's hubTag bears it out against the pinned descriptor",
+            ),
+            (
+                "const file = o.rev.files.find((f) => f.sha256 && `sha256:${f.sha256}` === name && f.path.endsWith(\".gguf\"));",
+                "find the model blob among the descriptor's own files",
+            ),
+            (
+                "location: `${otherName(req.headers.host, server.address().port)}/${o.pin.repo}/resolve/${o.pin.commit}/",
+                "answer the model blob with a redirect to its own file route under the other host name",
+            ),
+            (
+                "if (!named || named.model || named.size > SMALL_BLOB) return unknown(\"BLOB_UNKNOWN\");",
+                "refuse a blob no accepted manifest named, and never ask a model of the store",
+            ),
+            (
+                "if (!bytes || bytes.length !== named.size || `sha256:${sha256Hex(bytes)}` !== name) {",
+                "pass a small blob on only when its bytes are the SHA-256 asked for",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/registry.mjs",
+        &[
+            (
+                "assert.ok(!store.asked.some((p) => p.includes(sha256(model))), \"the model is never asked of the store\");",
+                "show the model's bytes never come from the store",
+            ),
+            (
+                "[404, \"BLOB_UNKNOWN\"], \"a small blob whose bytes are not its SHA-256\");",
+                "show a small blob that is not its SHA-256 is refused",
+            ),
+        ],
+    );
+    assert!(
+        read(".github/workflows/runner.yml")
+            .contains("          node tests/containers/registry.mjs\n"),
+        "runner.yml must run the registry pull against the device's runner on every change"
+    );
+}
+
+/// `HK-111`: One command starts a device: it reads the pinned revisions and the hub's iroh endpoint from the hub, starts the iroh bridge with that endpoint and any others it is given as holders, and starts the containers runner with the bridge first and the hub's file routes after it, so a Hugging Face or registry client pointed at the device reads checked blocks with no holder named by hand
+#[test]
+fn containers_hk_111() {
+    holds(
+        "runner/device.mjs",
+        &[
+            (
+                "const r = await fetchImpl(`${hub}/_hologram/containers`);",
+                "read the pinned revisions from the hub",
+            ),
+            (
+                "const a = await fetchImpl(`${hub}/_hologram/containers/iroh`), about = a.ok ? await a.json() : null;",
+                "read the hub's iroh endpoint from the hub",
+            ),
+            (
+                "const known = [...(holder ? [holder] : []), ...holders];",
+                "give the bridge the hub's endpoint and any others named as holders",
+            ),
+            (
+                "providers.push(`blocks:${running.url}`);\n    log(`iroh bridge ${running.id} with ${known.length} holders`);\n  }\n  providers.push(`range:${hub}`);",
+                "ask the bridge first and the hub's file routes after it",
+            ),
+            (
+                "take: cacheDir,",
+                "have the bridge take in what the device already holds",
+            ),
+        ],
+    );
+    holds(
+        "tests/containers/device.mjs",
+        &[(
+            "const hub = await hubOf({ iroh: { endpoint: holder.id, addrs: [`127.0.0.1:${udp}`] }, files: false });",
+            "run the device against a hub that serves no file bytes, so every block comes over iroh",
+        )],
+    );
+    assert!(
+        read(".github/workflows/runner.yml")
+            .contains("          node tests/containers/device.mjs target/debug/hub-iroh\n"),
+        "runner.yml must start the device with its bridge on every change"
+    );
+}

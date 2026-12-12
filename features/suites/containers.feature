@@ -156,3 +156,15 @@ Feature: containers
     Given the fixture HK-109 needs
     When the suite exercises HK-109
     Then A device's iroh program answers the runner's block requests on loopback in the holder form the reader already asks, a block by its CID and a run of blocks as one CAR, bringing each from iroh holders as HK-108 says, and serves over iroh every block it holds; a name that is not a hub block's CID is refused, a block no holder gave is answered as not found, and a block a file names is added only when its BLAKE3 is the one its name gives
+
+  @HK-110 @build
+  Scenario: The device's containers runner answers a registry client for a pinned GGUF model: a tag's manifest is passed on only when the kernel's hubTag bears it out against the pinned revision's descriptor, the model blob is answered with a redirect to the runner's own file route under another host name so its bytes come as checked blocks, any other blob is passed on only when the manifest names it and its bytes are the SHA-256 asked for, and everything else is refused
+    Given the fixture HK-110 needs
+    When the suite exercises HK-110
+    Then The device's containers runner answers a registry client for a pinned GGUF model: a tag's manifest is passed on only when the kernel's hubTag bears it out against the pinned revision's descriptor, the model blob is answered with a redirect to the runner's own file route under another host name so its bytes come as checked blocks, any other blob is passed on only when the manifest names it and its bytes are the SHA-256 asked for, and everything else is refused
+
+  @HK-111 @build
+  Scenario: One command starts a device: it reads the pinned revisions and the hub's iroh endpoint from the hub, starts the iroh bridge with that endpoint and any others it is given as holders, and starts the containers runner with the bridge first and the hub's file routes after it, so a Hugging Face or registry client pointed at the device reads checked blocks with no holder named by hand
+    Given the fixture HK-111 needs
+    When the suite exercises HK-111
+    Then One command starts a device: it reads the pinned revisions and the hub's iroh endpoint from the hub, starts the iroh bridge with that endpoint and any others it is given as holders, and starts the containers runner with the bridge first and the hub's file routes after it, so a Hugging Face or registry client pointed at the device reads checked blocks with no holder named by hand

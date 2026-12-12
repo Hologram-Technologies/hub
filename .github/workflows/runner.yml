@@ -137,6 +137,12 @@ jobs:
           set -euo pipefail
           cargo build --locked -p hub-iroh
           node tests/containers/iroh.mjs target/debug/hub-iroh
+      - name: A registry client pulls a pinned GGUF model from the device, and one command starts the device with no holder named by hand (HK-110, HK-111)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/containers/registry.mjs
+          node tests/containers/device.mjs target/debug/hub-iroh
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
         shell: bash
         run: node tests/containers/runner.mjs "$RUNNER_TEMP/hf/bin/python"
