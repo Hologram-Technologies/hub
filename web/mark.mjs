@@ -2,7 +2,7 @@
 // each resting at its own brightness while a wave of light runs across the mark and the whole mark breathes, as Hologram
 // OS's cover draws it (Hologram-Technologies/hologram-os, assets/banner.svg, MIT; each dot's resting brightness, peak
 // brightness and place in the wave are the cover's). The dots carry no style of their own: their brightness comes from
-// the stylesheet's rules, so a page whose policy refuses inline styles (the proof page) shows the same mark.
+// the stylesheet's rules, so a page whose policy refuses inline styles shows the same mark.
 // tools/mark.mjs writes markSvg() and markCss() into the pages and stylesheets that cannot import this file.
 
 /** [cx, cy, r, resting brightness, peak brightness, place in the wave in seconds], in the logomark's order. */
