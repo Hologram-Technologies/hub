@@ -6,19 +6,17 @@
 \importmodule{Foundation.View.Text.V1.Model}
 \title{Text application model}
 \begin{semanticmodule}
-definition{name: hubRouteSourceListed, parameters: [], result: Nat, body: 0}
+definition{name: hubRouteOriginListed, parameters: [], result: Nat, body: 0}
 
-definition{name: hubRouteSourceFound, parameters: [], result: Nat, body: 1}
+definition{name: hubRouteOriginFound, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRouteOriginInward, parameters: [], result: Nat, body: 2}
 
 definition{name: hubRouteFormHttps, parameters: [], result: Nat, body: 0}
 
 definition{name: hubRouteFormLoopback, parameters: [], result: Nat, body: 1}
 
 definition{name: hubRouteFormOther, parameters: [], result: Nat, body: 2}
-
-definition{name: hubRoutePlacePublic, parameters: [], result: Nat, body: 0}
-
-definition{name: hubRoutePlacePrivate, parameters: [], result: Nat, body: 1}
 
 definition{name: hubRouteSecretNone, parameters: [], result: Nat, body: 0}
 
@@ -32,12 +30,7 @@ structure{
   name: HubRouteRequest,
   type_parameters: [],
   parameters: [],
-  fields: [
-    {name: source, type: Nat},
-    {name: form, type: Nat},
-    {name: place, type: Nat},
-    {name: secret, type: Nat}
-  ]
+  fields: [{name: origin, type: Nat}, {name: form, type: Nat}, {name: secret, type: Nat}]
 }
 
 definition{
@@ -51,10 +44,10 @@ definition{
 }
 
 definition{
-  name: hubRouteParseSource,
+  name: hubRouteParseOrigin,
   parameters: [value : Bytes],
   result: (Option Nat),
-  body: (if (prim equal value 0x6c6973746564 : Bool) then (ctor Option.some [Nat] (hubRouteSourceListed)) else (if (prim equal value 0x666f756e64 : Bool) then (ctor Option.some [Nat] (hubRouteSourceFound)) else (ctor Option.none [Nat])))
+  body: (if (prim equal value 0x6c6973746564 : Bool) then (ctor Option.some [Nat] (hubRouteOriginListed)) else (if (prim equal value 0x666f756e64 : Bool) then (ctor Option.some [Nat] (hubRouteOriginFound)) else (if (prim equal value 0x696e77617264 : Bool) then (ctor Option.some [Nat] (hubRouteOriginInward)) else (ctor Option.none [Nat]))))
 }
 
 definition{
@@ -62,13 +55,6 @@ definition{
   parameters: [value : Bytes],
   result: (Option Nat),
   body: (if (prim equal value 0x6874747073 : Bool) then (ctor Option.some [Nat] (hubRouteFormHttps)) else (if (prim equal value 0x6c6f6f706261636b : Bool) then (ctor Option.some [Nat] (hubRouteFormLoopback)) else (if (prim equal value 0x6f74686572 : Bool) then (ctor Option.some [Nat] (hubRouteFormOther)) else (ctor Option.none [Nat]))))
-}
-
-definition{
-  name: hubRouteParsePlace,
-  parameters: [value : Bytes],
-  result: (Option Nat),
-  body: (if (prim equal value 0x7075626c6963 : Bool) then (ctor Option.some [Nat] (hubRoutePlacePublic)) else (if (prim equal value 0x70726976617465 : Bool) then (ctor Option.some [Nat] (hubRoutePlacePrivate)) else (ctor Option.none [Nat])))
 }
 
 definition{
@@ -101,22 +87,12 @@ definition{
 }
 
 definition{
-  name: hubRouteDecodeField4,
-  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat, v3 : Nat],
-  result: (Option HubRouteRequest),
-  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseSecret (hubRouteSliceOf s start (prim subtract e start : Nat)))
-    | Option.none => (ctor Option.none [HubRouteRequest])
-    | Option.some v4 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubRouteRequest] (record HubRouteRequest {source := v1, form := v2, place := v3, secret := v4})) else (ctor Option.none [HubRouteRequest])))),
-  axioms: [Quot.sound, propext]
-}
-
-definition{
   name: hubRouteDecodeField3,
   parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
   result: (Option HubRouteRequest),
-  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParsePlace (hubRouteSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseSecret (hubRouteSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubRouteRequest])
-    | Option.some v3 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubRouteDecodeField4 s (e + 1) v1 v2 v3) else (ctor Option.none [HubRouteRequest])))),
+    | Option.some v3 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubRouteRequest] (record HubRouteRequest {origin := v1, form := v2, secret := v3})) else (ctor Option.none [HubRouteRequest])))),
   axioms: [Quot.sound, propext]
 }
 
@@ -134,7 +110,7 @@ definition{
   name: hubRouteDecodeField1,
   parameters: [s : Bytes, start : Nat],
   result: (Option HubRouteRequest),
-  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseSource (hubRouteSliceOf s start (prim subtract e start : Nat)))
+  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseOrigin (hubRouteSliceOf s start (prim subtract e start : Nat)))
     | Option.none => (ctor Option.none [HubRouteRequest])
     | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubRouteDecodeField2 s (e + 1) v1) else (ctor Option.none [HubRouteRequest])))),
   axioms: [Quot.sound, propext]
@@ -158,21 +134,14 @@ definition{
   name: hubRouteRule3,
   parameters: [request : HubRouteRequest],
   result: Bool,
-  body: (((project request source) =? (hubRouteSourceFound)) && ((project request form) =? (hubRouteFormLoopback)))
-}
-
-definition{
-  name: hubRouteRule4,
-  parameters: [request : HubRouteRequest],
-  result: Bool,
-  body: (((project request source) =? (hubRouteSourceFound)) && ((project request place) =? (hubRoutePlacePrivate)))
+  body: ((project request origin) =? (hubRouteOriginInward))
 }
 
 definition{
   name: hubRouteJudge,
   parameters: [request : HubRouteRequest],
   result: Nat,
-  body: (if (hubRouteRule1 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule2 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule3 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule4 request) then (hubRouteAnswerRefuse) else (hubRouteAnswerUse)))))
+  body: (if (hubRouteRule1 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule2 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule3 request) then (hubRouteAnswerRefuse) else (hubRouteAnswerUse))))
 }
 
 definition{

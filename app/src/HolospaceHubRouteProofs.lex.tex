@@ -9,7 +9,7 @@ definition{
   name: hubRouteBreaksInv001,
   parameters: [request : HolospaceHubRoute::HubRouteRequest],
   result: Bool,
-  body: (((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretCarried))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+  body: ((((((project request origin) <? 3) && ((project request form) <? 3)) && ((project request secret) <? 2)) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretCarried))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
 }
 
 theorem{
@@ -24,16 +24,14 @@ theorem{
       HolospaceHubRoute::hubRouteFormLoopback,
       HolospaceHubRoute::hubRouteFormOther,
       HolospaceHubRoute::hubRouteJudge,
-      HolospaceHubRoute::hubRoutePlacePrivate,
-      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteOriginFound,
+      HolospaceHubRoute::hubRouteOriginInward,
+      HolospaceHubRoute::hubRouteOriginListed,
       HolospaceHubRoute::hubRouteRule1,
       HolospaceHubRoute::hubRouteRule2,
       HolospaceHubRoute::hubRouteRule3,
-      HolospaceHubRoute::hubRouteRule4,
       HolospaceHubRoute::hubRouteSecretCarried,
       HolospaceHubRoute::hubRouteSecretNone,
-      HolospaceHubRoute::hubRouteSourceFound,
-      HolospaceHubRoute::hubRouteSourceListed,
       hubRouteBreaksInv001
     ]
   },
@@ -44,7 +42,7 @@ definition{
   name: hubRouteBreaksInv002,
   parameters: [request : HolospaceHubRoute::HubRouteRequest],
   result: Bool,
-  body: (((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request form) =? (HolospaceHubRoute::hubRouteFormOther))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+  body: ((((((project request origin) <? 3) && ((project request form) <? 3)) && ((project request secret) <? 2)) && ((project request form) =? (HolospaceHubRoute::hubRouteFormOther))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
 }
 
 theorem{
@@ -59,16 +57,14 @@ theorem{
       HolospaceHubRoute::hubRouteFormLoopback,
       HolospaceHubRoute::hubRouteFormOther,
       HolospaceHubRoute::hubRouteJudge,
-      HolospaceHubRoute::hubRoutePlacePrivate,
-      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteOriginFound,
+      HolospaceHubRoute::hubRouteOriginInward,
+      HolospaceHubRoute::hubRouteOriginListed,
       HolospaceHubRoute::hubRouteRule1,
       HolospaceHubRoute::hubRouteRule2,
       HolospaceHubRoute::hubRouteRule3,
-      HolospaceHubRoute::hubRouteRule4,
       HolospaceHubRoute::hubRouteSecretCarried,
       HolospaceHubRoute::hubRouteSecretNone,
-      HolospaceHubRoute::hubRouteSourceFound,
-      HolospaceHubRoute::hubRouteSourceListed,
       hubRouteBreaksInv002
     ]
   },
@@ -79,7 +75,7 @@ definition{
   name: hubRouteBreaksInv003,
   parameters: [request : HolospaceHubRoute::HubRouteRequest],
   result: Bool,
-  body: ((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceFound))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormLoopback))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+  body: ((((((project request origin) <? 3) && ((project request form) <? 3)) && ((project request secret) <? 2)) && ((project request origin) =? (HolospaceHubRoute::hubRouteOriginInward))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
 }
 
 theorem{
@@ -94,16 +90,14 @@ theorem{
       HolospaceHubRoute::hubRouteFormLoopback,
       HolospaceHubRoute::hubRouteFormOther,
       HolospaceHubRoute::hubRouteJudge,
-      HolospaceHubRoute::hubRoutePlacePrivate,
-      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteOriginFound,
+      HolospaceHubRoute::hubRouteOriginInward,
+      HolospaceHubRoute::hubRouteOriginListed,
       HolospaceHubRoute::hubRouteRule1,
       HolospaceHubRoute::hubRouteRule2,
       HolospaceHubRoute::hubRouteRule3,
-      HolospaceHubRoute::hubRouteRule4,
       HolospaceHubRoute::hubRouteSecretCarried,
       HolospaceHubRoute::hubRouteSecretNone,
-      HolospaceHubRoute::hubRouteSourceFound,
-      HolospaceHubRoute::hubRouteSourceListed,
       hubRouteBreaksInv003
     ]
   },
@@ -114,7 +108,7 @@ definition{
   name: hubRouteBreaksInv004,
   parameters: [request : HolospaceHubRoute::HubRouteRequest],
   result: Bool,
-  body: ((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceFound))) && ((project request place) =? (HolospaceHubRoute::hubRoutePlacePrivate))) && ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse)))
+  body: ((((((((project request origin) <? 3) && ((project request form) <? 3)) && ((project request secret) <? 2)) && ((project request origin) =? (HolospaceHubRoute::hubRouteOriginFound))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormHttps))) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretNone))) && (not ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse))))
 }
 
 theorem{
@@ -129,16 +123,14 @@ theorem{
       HolospaceHubRoute::hubRouteFormLoopback,
       HolospaceHubRoute::hubRouteFormOther,
       HolospaceHubRoute::hubRouteJudge,
-      HolospaceHubRoute::hubRoutePlacePrivate,
-      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteOriginFound,
+      HolospaceHubRoute::hubRouteOriginInward,
+      HolospaceHubRoute::hubRouteOriginListed,
       HolospaceHubRoute::hubRouteRule1,
       HolospaceHubRoute::hubRouteRule2,
       HolospaceHubRoute::hubRouteRule3,
-      HolospaceHubRoute::hubRouteRule4,
       HolospaceHubRoute::hubRouteSecretCarried,
       HolospaceHubRoute::hubRouteSecretNone,
-      HolospaceHubRoute::hubRouteSourceFound,
-      HolospaceHubRoute::hubRouteSourceListed,
       hubRouteBreaksInv004
     ]
   },
@@ -149,7 +141,7 @@ definition{
   name: hubRouteBreaksInv005,
   parameters: [request : HolospaceHubRoute::HubRouteRequest],
   result: Bool,
-  body: ((((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceFound))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormHttps))) && ((project request place) =? (HolospaceHubRoute::hubRoutePlacePublic))) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretNone))) && (not ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse))))
+  body: ((((((((project request origin) <? 3) && ((project request form) <? 3)) && ((project request secret) <? 2)) && ((project request origin) =? (HolospaceHubRoute::hubRouteOriginListed))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormLoopback))) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretNone))) && (not ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse))))
 }
 
 theorem{
@@ -164,52 +156,15 @@ theorem{
       HolospaceHubRoute::hubRouteFormLoopback,
       HolospaceHubRoute::hubRouteFormOther,
       HolospaceHubRoute::hubRouteJudge,
-      HolospaceHubRoute::hubRoutePlacePrivate,
-      HolospaceHubRoute::hubRoutePlacePublic,
+      HolospaceHubRoute::hubRouteOriginFound,
+      HolospaceHubRoute::hubRouteOriginInward,
+      HolospaceHubRoute::hubRouteOriginListed,
       HolospaceHubRoute::hubRouteRule1,
       HolospaceHubRoute::hubRouteRule2,
       HolospaceHubRoute::hubRouteRule3,
-      HolospaceHubRoute::hubRouteRule4,
       HolospaceHubRoute::hubRouteSecretCarried,
       HolospaceHubRoute::hubRouteSecretNone,
-      HolospaceHubRoute::hubRouteSourceFound,
-      HolospaceHubRoute::hubRouteSourceListed,
       hubRouteBreaksInv005
-    ]
-  },
-  axioms: [Quot.sound, propext]
-}
-
-definition{
-  name: hubRouteBreaksInv006,
-  parameters: [request : HolospaceHubRoute::HubRouteRequest],
-  result: Bool,
-  body: (((((((((project request source) <? 2) && ((project request form) <? 3)) && ((project request place) <? 2)) && ((project request secret) <? 2)) && ((project request source) =? (HolospaceHubRoute::hubRouteSourceListed))) && ((project request form) =? (HolospaceHubRoute::hubRouteFormLoopback))) && ((project request secret) =? (HolospaceHubRoute::hubRouteSecretNone))) && (not ((HolospaceHubRoute::hubRouteJudge request) =? (HolospaceHubRoute::hubRouteAnswerUse))))
-}
-
-theorem{
-  name: hubRouteInv006Holds,
-  parameters: [request : HolospaceHubRoute::HubRouteRequest],
-  statement: ((hubRouteBreaksInv006 request) = false),
-  proof: linear_arithmetic{
-    definitions: [
-      HolospaceHubRoute::hubRouteAnswerRefuse,
-      HolospaceHubRoute::hubRouteAnswerUse,
-      HolospaceHubRoute::hubRouteFormHttps,
-      HolospaceHubRoute::hubRouteFormLoopback,
-      HolospaceHubRoute::hubRouteFormOther,
-      HolospaceHubRoute::hubRouteJudge,
-      HolospaceHubRoute::hubRoutePlacePrivate,
-      HolospaceHubRoute::hubRoutePlacePublic,
-      HolospaceHubRoute::hubRouteRule1,
-      HolospaceHubRoute::hubRouteRule2,
-      HolospaceHubRoute::hubRouteRule3,
-      HolospaceHubRoute::hubRouteRule4,
-      HolospaceHubRoute::hubRouteSecretCarried,
-      HolospaceHubRoute::hubRouteSecretNone,
-      HolospaceHubRoute::hubRouteSourceFound,
-      HolospaceHubRoute::hubRouteSourceListed,
-      hubRouteBreaksInv006
     ]
   },
   axioms: [Quot.sound, propext]

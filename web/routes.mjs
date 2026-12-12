@@ -16,11 +16,10 @@ export const ROUTER = "https://delegated-ipfs.dev";
 const KINDS = ["device", "blocks", "gateway", "range"];
 
 // Whether a route to bytes is used.
-export function routeDecision({ source, form, place, secret }) {
+export function routeDecision({ origin, form, secret }) {
   if (secret === "carried") return "refuse";
   if (form === "other") return "refuse";
-  if (source === "found" && form === "loopback") return "refuse";
-  if (source === "found" && place === "private") return "refuse";
+  if (origin === "inward") return "refuse";
   return "use";
 }
 
@@ -44,10 +43,13 @@ function placeOf(hostname) {
 
 // The facts hubRoute judges by. A route that does not read as a URL is in no form the reader asks.
 export function routeFacts(url, source) {
-  let u; try { u = new URL(url); } catch { return { source, form: "other", place: "private", secret: "none" }; }
+  // A route a router gave stands as found only when its host is a public one; to this machine or a private network it
+  // stands as inward. A listed route is the hub's or the device's own choice, wherever it points.
+  const origin = (inward) => source === "listed" ? "listed" : inward ? "inward" : "found";
+  let u; try { u = new URL(url); } catch { return { origin: origin(true), form: "other", secret: "none" }; }
   const { loop, place } = placeOf(u.hostname);
   const form = u.protocol === "https:" ? "https" : u.protocol === "http:" && loop ? "loopback" : "other";
-  return { source, form, place, secret: u.username || u.password || u.search || u.hash ? "carried" : "none" };
+  return { origin: origin(loop || place === "private"), form, secret: u.username || u.password || u.search || u.hash ? "carried" : "none" };
 }
 
 /** A route's address without a trailing slash: the form every reader appends a path to. */

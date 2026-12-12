@@ -33,22 +33,24 @@ for (const { request, response } of spec.examples) assert.equal(routeDecision(Ob
 ok(`hubRoute answers as its rule table on all ${n} requests and keeps its ${spec.properties.length} guarantees`);
 
 // 2. The facts, read off an address.
-const facts = (url, source = "found") => { const f = routeFacts(url, source); return `${f.form} ${f.place} ${f.secret}`; };
+const facts = (url, source = "found") => { const f = routeFacts(url, source); return `${f.origin} ${f.form} ${f.secret}`; };
 for (const [url, want] of [
-  ["https://holohub.io/_hologram/containers", "https public none"], ["https://gateway.example.org:8443/x/", "https public none"],
-  ["https://8.8.8.8", "https public none"], ["https://[2606:4700::1111]", "https public none"],
-  ["http://127.0.0.1:8791", "loopback private none"], ["http://localhost:8791", "loopback private none"], ["http://[::1]:8791", "loopback private none"],
-  ["https://127.0.0.1", "https private none"], ["https://localhost", "https private none"],
-  ["https://10.0.0.7", "https private none"], ["https://172.16.9.1", "https private none"], ["https://172.32.9.1", "https public none"],
-  ["https://192.168.1.10", "https private none"], ["https://169.254.169.254", "https private none"], ["https://100.64.0.1", "https private none"],
-  ["https://0.0.0.0", "https private none"], ["https://[fd00::1]", "https private none"], ["https://[fe80::1]", "https private none"],
-  ["https://[::ffff:10.0.0.1]", "https private none"], ["https://printer", "https private none"], ["https://nas.local", "https private none"],
-  ["https://db.internal", "https private none"], ["https://2130706433", "https private none"], ["https://0x7f000001", "https private none"],
-  ["http://holohub.io", "other public none"], ["http://10.0.0.7:8080", "other private none"], ["ftp://holohub.io/x", "other public none"],
-  ["file:///etc/passwd", "other private none"], ["not a url", "other private none"], ["", "other private none"],
-  ["https://user:pw@holohub.io", "https public carried"], ["https://holohub.io/?token=1", "https public carried"], ["https://holohub.io/#k", "https public carried"],
+  ["https://holohub.io/_hologram/containers", "found https none"], ["https://gateway.example.org:8443/x/", "found https none"],
+  ["https://8.8.8.8", "found https none"], ["https://[2606:4700::1111]", "found https none"],
+  ["http://127.0.0.1:8791", "inward loopback none"], ["http://localhost:8791", "inward loopback none"], ["http://[::1]:8791", "inward loopback none"],
+  ["https://127.0.0.1", "inward https none"], ["https://localhost", "inward https none"],
+  ["https://10.0.0.7", "inward https none"], ["https://172.16.9.1", "inward https none"], ["https://172.32.9.1", "found https none"],
+  ["https://192.168.1.10", "inward https none"], ["https://169.254.169.254", "inward https none"], ["https://100.64.0.1", "inward https none"],
+  ["https://0.0.0.0", "inward https none"], ["https://[fd00::1]", "inward https none"], ["https://[fe80::1]", "inward https none"],
+  ["https://[::ffff:10.0.0.1]", "inward https none"], ["https://printer", "inward https none"], ["https://nas.local", "inward https none"],
+  ["https://db.internal", "inward https none"], ["https://2130706433", "inward https none"], ["https://0x7f000001", "inward https none"],
+  ["http://holohub.io", "found other none"], ["http://10.0.0.7:8080", "inward other none"], ["ftp://holohub.io/x", "found other none"],
+  ["file:///etc/passwd", "inward other none"], ["not a url", "inward other none"], ["", "inward other none"],
+  ["https://user:pw@holohub.io", "found https carried"], ["https://holohub.io/?token=1", "found https carried"], ["https://holohub.io/#k", "found https carried"],
 ]) assert.equal(facts(url), want, url);
-ok("the facts of a route are read off its address: its form, whether its host is private, and whether it carries a secret");
+assert.deepEqual(routeFacts("http://127.0.0.1:8791", "listed"), { origin: "listed", form: "loopback", secret: "none" });
+assert.deepEqual(routeFacts("https://10.0.0.7", "listed"), { origin: "listed", form: "https", secret: "none" });
+ok("the facts of a route are read off its address: its form, whether a found one points inward, and whether it carries a secret");
 
 // 3. The one order, and what a router's answer may add.
 {
