@@ -8,7 +8,10 @@
 //   GET | HEAD /buckets/<ns>/<name>/resolve/<path>    the file's bytes, with Range (HfFileSystem reads this way)
 // Each file carries its κ list CID and SHA-256 beside the fields the client reads. `xetHash` is empty: these files are
 // not in Xet storage, so the client's Xet transfers (download_bucket_files, `hf buckets cp/sync`) are not served here.
+// Writes (make, delete, settings, batch, lfs-files/duplicate) answer 405 MethodNotAllowed; the reads not served here
+// (events, resource-group, xet-read-token, xet-write-token) answer 501 NotImplemented.
 // Bucket versions carry no time, so createdAt is the epoch.
+const WRITES = ["batch", "settings", "lfs-files/duplicate"], UNSERVED = ["events", "resource-group", "xet-read-token", "xet-write-token"];
 const EPOCH = "1970-01-01T00:00:00.000Z", PAGE = 1000;
 
 function answer(r, status, body, headers = {}) { r.writeHead(status, { "content-type": "application/json", ...headers }).end(JSON.stringify(body)); }
@@ -31,7 +34,7 @@ export function openHf({ bucket, object, bucketsOf = null }) {
   }
   async function body(q) { const parts = []; let n = 0; for await (const c of q) { n += c.length; if (n > 4 << 20) throw Object.assign(new Error("request too large"), { status: 413 }); parts.push(c); } return JSON.parse(Buffer.concat(parts).toString() || "{}"); }
   return async function hf(q, r, url) {
-    const api = /^\/api\/buckets\/([^/]+)(?:\/([^/]+)(?:\/(tree|paths-info)(?:\/(.*))?)?)?$/.exec(url.pathname);
+    const api = /^\/api\/buckets\/([^/]+)(?:\/([^/]+)(?:\/(tree|paths-info|batch|events|settings|resource-group|lfs-files\/duplicate|xet-read-token|xet-write-token)(?:\/(.*))?)?)?$/.exec(url.pathname);
     const raw = !api && /^\/buckets\/([^/]+)\/([^/]+)\/resolve\/(.+)$/.exec(url.pathname);
     if (!api && !raw) return false;
     const ns = decodeURIComponent((api ?? raw)[1]), name = (api ?? raw)[2] && decodeURIComponent((api ?? raw)[2]), id = `${ns}/${name}`;
@@ -41,9 +44,10 @@ export function openHf({ bucket, object, bucketsOf = null }) {
       for (const each of ids) { const b = await bucket(each); if (b) out.push(await info(each, b)); }
       return answer(r, 200, out);
     }
-    if (api && !api[3] && q.method === "POST") return answer(r, 501, { error: "this gateway makes no buckets; a bucket is a signed κ version" }, { "x-error-code": "NotImplemented" });
-    if (api && !api[3] && q.method === "PUT") return answer(r, 501, { error: "bucket settings are not served here" }, { "x-error-code": "NotImplemented" });
-    if (api && !api[3] && q.method === "DELETE") return answer(r, 501, { error: "a bucket is not deleted here" }, { "x-error-code": "NotImplemented" });
+    // Every call that makes, changes or deletes is refused by name; paths-info is the one POST that reads.
+    const reads = q.method === "GET" || q.method === "HEAD" || (q.method === "POST" && api?.[3] === "paths-info");
+    if (!reads || WRITES.includes(api?.[3])) return answer(r, 405, { error: "this gateway does not make, change or delete buckets; a bucket changes by a new signed κ version" }, { "x-error-code": "MethodNotAllowed" });
+    if (UNSERVED.includes(api?.[3])) return answer(r, 501, { error: `${api[3]} is not served here` }, { "x-error-code": "NotImplemented" });
     const b = await bucket(id);
     if (!b) return missing(r, "RepoNotFound", `no bucket ${id}`);
     if (raw) {

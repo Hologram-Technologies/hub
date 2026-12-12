@@ -4,7 +4,7 @@
 //   node tests/containers/pack.mjs
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { packRevision, tensorsOf } from "../../tools/containers-pack.mjs";
 import { blockOf, cidOfBlock, ContainersError, decode, encode, kappaOf, Link, REVISION } from "../../web/containers.mjs";
 import { fromBlocks, PAYLOAD } from "../../web/kappa/kappa-blocks.mjs";
@@ -13,11 +13,16 @@ import { COMMIT, FILES, REPO, fakeHub, ok } from "./fixture.mjs";
 
 // The κ code is SI's, unchanged: each copy is the bytes SOURCE.md names.
 const source = await readFile(new URL("../../web/kappa/SOURCE.md", import.meta.url), "utf8");
-for (const [, file, sha] of source.matchAll(/^\| `(kappa-[a-z]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
+const named = [];
+for (const [, file, sha] of source.matchAll(/^\| `(kappa-[a-z-]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
+  named.push(file);
   const got = createHash("sha256").update(await readFile(new URL(`../../web/kappa/${file}`, import.meta.url))).digest("hex");
   assert.equal(got, sha, `web/kappa/${file} is not the copy SOURCE.md names`);
 }
-assert.equal((source.match(/^\| `kappa-/gm) ?? []).length, 5, "SOURCE.md names the five copies");
+// Every copy in the folder is one SOURCE.md names, so none can be added or left behind unchecked.
+const held = (await readdir(new URL("../../web/kappa/", import.meta.url))).filter((f) => /^kappa-.*\.mjs$/.test(f)).sort();
+assert.deepEqual(named.sort(), held, "SOURCE.md names exactly the copies web/kappa/ holds");
+assert.equal(held.length, 11, "eleven copies");
 ok("web/kappa/ holds SI's κ code unchanged, by the SHA-256 SOURCE.md names");
 
 // The fast block writer is byte for byte SI's encoder, with and without a next link and at every length form.

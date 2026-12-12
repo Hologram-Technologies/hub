@@ -18,7 +18,7 @@ const refuse = (code, message) => { throw Object.assign(new Error(message), { co
 const varint = (n) => { const out = []; do { let b = n & 0x7f; n >>>= 7; if (n) b |= 0x80; out.push(b); } while (n); return out; };
 function readVarint(bytes, at) {
   let n = 0, shift = 0;
-  for (let i = at; i < bytes.length && i < at + 4; i += 1) { n |= (bytes[i] & 0x7f) << shift; if (!(bytes[i] & 0x80)) return [n >>> 0, i + 1]; shift += 7; }
+  for (let i = at; i < bytes.length && i < at + 4; i += 1) { n |= (bytes[i] & 0x7f) << shift; if (!(bytes[i] & 0x80)) { if (i > at && bytes[i] === 0) refuse("cid.varint", "a varint is in its shortest form"); return [n >>> 0, i + 1]; } shift += 7; }
   refuse("cid.varint", "a varint does not end");
 }
 function base32(bytes) {
@@ -62,3 +62,6 @@ export function labelOfCid(cid) {
 
 /** Either spelling, as a κ label. */
 export const asLabel = (any) => (LABEL.test(String(any)) ? String(any) : labelOfCid(any).label);
+
+/** The binary form of a CIDv1 given as base32 text, after the same checks labelOfCid makes. */
+export function bytesOfCid(cid) { labelOfCid(cid); return unbase32(String(cid).slice(1)); }

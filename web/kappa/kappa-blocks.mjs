@@ -6,6 +6,10 @@
 // 262144 bytes counted from its end, so only the first block may be short; each block links to the next by CID, and the
 // object is named by the CID of its first block. A reader checks every block against the κ it was reached by.
 //
+// A structured value (an index node, a bucket node, a signed record) is carried the specification's way: its canonical
+// DAG-CBOR is the payload of one { data } block (wrap, unwrap), so a strict reader of the specification accepts every
+// block made here. A chain is read in the specification's sequence layout only: full payloads but the first.
+//
 // Canonical DAG-CBOR here: maps with text keys only, sorted by the length of the key's encoding then bytewise; integers
 // in their shortest form; no floats, no indefinite lengths, no tags but 42 (a CID link, its bytes prefixed by 0x00).
 import { blake3, toHex } from "./hash.mjs";
@@ -111,6 +115,23 @@ export function decode(bytes) {
   return v;
 }
 
+/**
+ * A structured value as one block: { data: the value's canonical DAG-CBOR }, with no next. This is how the UOR
+ * Containers specification carries structured data, so every block stored is a { data, next? } block. The value's
+ * encoding must fit one payload.
+ */
+export function wrap(value) {
+  const data = encode(value);
+  if (data.length > PAYLOAD) refuse("blocks.size", `a wrapped value is at most ${PAYLOAD} bytes; this one is ${data.length}`);
+  return encode({ data });
+}
+/** The value a wrapped block carries; refused unless the block is exactly { data } holding canonical DAG-CBOR. */
+export function unwrap(bytes) {
+  const block = decode(bytes);
+  if (!block || typeof block !== "object" || Object.keys(block).join() !== "data" || !(block.data instanceof Uint8Array) || block.data.length > PAYLOAD) refuse("blocks.shape", "a wrapped value is one { data } block");
+  return decode(block.data);
+}
+
 /** The κ (as a dag-cbor CID) of a block's bytes. */
 export const cidOfBlock = (bytes) => cidOf(`blake3:${toHex(blake3(bytes))}`, "dag-cbor");
 
@@ -140,7 +161,7 @@ export async function fromBlocks(root, get) {
     const block = decode(bytes);
     const keys = Object.keys(block);
     if (!(block.data instanceof Uint8Array) || keys.some((k) => k !== "data" && k !== "next")) refuse("blocks.shape", "a block is { data, next? }");
-    if (block.data.length > PAYLOAD || (!first && block.data.length !== PAYLOAD && block.next) || (block.next && !block.data.length)) refuse("blocks.size", "payloads are full but the first, and never empty before a next");
+    if (block.data.length > PAYLOAD || (!first && block.data.length !== PAYLOAD) || (block.next && !block.data.length)) refuse("blocks.size", "every payload but the first is full, and none is empty before a next");
     parts.push(block.data);
     cid = block.next ? block.next.cid : null; first = false;
   }

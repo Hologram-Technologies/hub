@@ -1,6 +1,7 @@
 // κ buckets: a mutable namespace of keys over immutable κ objects, like an S3 bucket or a Hugging Face bucket, with no
 // limit on the number of keys.
-// A bucket version is canonical DAG-CBOR { kind: "hologram.bucket/2", root, count, size, parent? }. `root` links a
+// A bucket version is { kind: "hologram.bucket/3", root, count, size, parent? }, and like every node here it is stored
+// as one { data } block whose payload is its canonical DAG-CBOR (kappa-blocks.mjs wrap), the UOR Containers way. `root` links a
 // tree of key ranges whose leaves hold the entries in key order: key -> { list, size, sha256, type? }, where `list`
 // is the object's block list (kappa-tree.mjs) and sha256 the hex SHA-256 of its bytes, for S3 checksums and OCI
 // digests. Every link is a DAG-CBOR link, so pinning a version on IPFS pins every node and object it names.
@@ -13,11 +14,11 @@
 // Every node read is checked: by CID, by shape and key order, and against the first key, count and size its parent
 // gives for it. Keys sort by their UTF-8 bytes, as S3 lists them. Every change makes a new version naming its parent;
 // the current one is what a channel (kappa-channel.mjs) promotes, signed k of n. Copy and move name the same object.
-import { encode, decode, cidOfBlock, Link } from "./kappa-blocks.mjs";
+import { wrap, unwrap, cidOfBlock, Link } from "./kappa-blocks.mjs";
 import { toTree, fromTree } from "./kappa-tree.mjs";
 import { sha256HexSync, blake3 } from "./hash.mjs";
 
-export const BUCKET_KIND = "hologram.bucket/2";
+export const BUCKET_KIND = "hologram.bucket/3";
 const refuse = (code, message) => { throw Object.assign(new Error(message), { code }); };
 const enc = new TextEncoder();
 const checkKey = (key) => { if (typeof key !== "string" || !key.length || (key.length > 341 && enc.encode(key).length > 1024) || key.includes("\0")) refuse("bucket.key", "a key is 1 to 1024 bytes of text"); return key; };
@@ -41,9 +42,9 @@ const byKey = (a, b) => compareKeys(a[0], b[0]);
 const ends = (level, key) => { const k = enc.encode(key), b = new Uint8Array(k.length + 1); b[0] = level; b.set(k, 1); const h = blake3(b); return ((h[0] | (h[1] << 8)) % AVERAGE) === 0; };
 const weight = (level, [key, v]) => enc.encode(key).length + (level ? 70 : 150 + (v.type ? enc.encode(v.type).length : 0));
 const entryOut = (e) => ({ list: new Link(e.list), size: e.size, sha256: e.sha256, ...(e.type ? { type: e.type } : {}) });
-const checkEntry = (key, e) => { if (!e || typeof e.list !== "string" || !Number.isSafeInteger(e.size) || e.size < 0 || !HEX64.test(e.sha256 ?? "") || (e.type !== undefined && typeof e.type !== "string")) refuse("bucket.shape", `entry ${key} is { list, size, sha256, type? }`); return e; };
+const checkEntry = (key, e) => { if (!e || typeof e.list !== "string" || !Number.isSafeInteger(e.size) || e.size < 0 || !HEX64.test(e.sha256 ?? "") || (e.type !== undefined && (typeof e.type !== "string" || e.type.length > 255))) refuse("bucket.shape", `entry ${key} is { list, size, sha256, type? }, type at most 255 characters`); return e; };
 const totals = (level, items) => items.reduce((t, [, v]) => ({ count: t.count + (level ? v.count : 1), size: t.size + v.size }), { count: 0, size: 0 });
-const nodeBytes = (level, items) => encode({ level, items: items.map(([k, v]) => [k, level ? { node: new Link(v.node), count: v.count, size: v.size } : entryOut(v)]) });
+const nodeBytes = (level, items) => wrap({ level, items: items.map(([k, v]) => [k, level ? { node: new Link(v.node), count: v.count, size: v.size } : entryOut(v)]) });
 
 /** One level's items cut into nodes by the boundary rule; made(cid, bytes, item for the level above) for each node. */
 function chunker(level, made) {
@@ -55,7 +56,7 @@ function chunker(level, made) {
   };
 }
 function versionBlock(root, t, parent) {
-  const bytes = encode({ kind: BUCKET_KIND, root: new Link(root), count: t.count, size: t.size, ...(parent ? { parent: new Link(parent) } : {}) });
+  const bytes = wrap({ kind: BUCKET_KIND, root: new Link(root), count: t.count, size: t.size, ...(parent ? { parent: new Link(parent) } : {}) });
   return [cidOfBlock(bytes), bytes];
 }
 // Builds a tree bottom up from one level's whole item list; gives the root (the only node of the lowest level that has
@@ -117,7 +118,7 @@ export function writeBucket(entries, parent = null) {
 function reader(get, { ahead = 16 } = {}) {
   const cache = new Map(), local = new Map();
   const parse = (cid, bytes) => {
-    const n = decode(bytes);
+    const n = unwrap(bytes);
     if (!n || Object.keys(n).sort().join() !== "items,level" || !Number.isSafeInteger(n.level) || n.level < 0 || n.level > 40 || !Array.isArray(n.items)) refuse("bucket.shape", `node ${cid} is { level, items }`);
     const items = n.items.map((it, i) => {
       if (!Array.isArray(it) || it.length !== 2) refuse("bucket.shape", `node ${cid}: an item is [key, value]`);
@@ -183,7 +184,7 @@ const above = (p) => { const c = p.charCodeAt(p.length - 1); return c < 0xd7ff ?
 export async function openBucket(version, get, options = {}) {
   const bytes = await get(version, "node");
   if (!bytes || cidOfBlock(bytes) !== version) refuse("bucket.kappa", `version ${version} is missing or not its κ`);
-  const v = decode(bytes), keys = Object.keys(v ?? {}).sort().join();
+  const v = unwrap(bytes), keys = Object.keys(v ?? {}).sort().join();
   if (v?.kind !== BUCKET_KIND || (keys !== "count,kind,root,size" && keys !== "count,kind,parent,root,size") || !(v.root instanceof Link) || !Number.isSafeInteger(v.count) || !Number.isSafeInteger(v.size)) refuse("bucket.shape", `a bucket version is { kind: "${BUCKET_KIND}", root, count, size, parent? }`);
   const rd = reader(get, options), root = await rd.load(v.root.cid);
   if (root.count !== v.count || root.size !== v.size) refuse("bucket.shape", "count or size does not match the tree");
@@ -288,7 +289,7 @@ export async function editBucket(version, ops, get, options = {}) {
   // A root with one child is not a root: the tree is as high as its lowest level with a single node.
   while (top.level > 0 && top.items.length === 1) top = await rd.load(top.items[0][1].node);
   // Keep only new nodes the new root reaches (a collapse leaves the nodes above it unreached).
-  const kept = new Map(), walk = (c) => { const x = blocks.get(c); if (!x || kept.has(c)) return; kept.set(c, x); const n = decode(x); if (n.level) for (const [, v] of n.items) walk(v.node.cid); };
+  const kept = new Map(), walk = (c) => { const x = blocks.get(c); if (!x || kept.has(c)) return; kept.set(c, x); const n = unwrap(x); if (n.level) for (const [, v] of n.items) walk(v.node.cid); };
   walk(top.cid);
   const [cid, bytes] = versionBlock(top.cid, top, version); kept.set(cid, bytes);
   return { version: cid, blocks: kept };
