@@ -14,17 +14,20 @@ import { COMMIT, FILES, REPO, fakeHub, ok } from "./fixture.mjs";
 // The κ code is SI's, unchanged: each copy is the bytes SOURCE.md names.
 const source = await readFile(new URL("../../web/kappa/SOURCE.md", import.meta.url), "utf8");
 const named = [];
-for (const [, file, sha] of source.matchAll(/^\| `((?:storage\/)?kappa-[a-z-]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
+for (const [, file, sha] of source.matchAll(/^\| `((?:storage\/)?kappa-[a-z-]+\.mjs|site\/[a-z0-9/._-]+\.mjs)` \|[^|]+\|[^|]+\| `([0-9a-f]{64})` \|$/gm)) {
   const got = createHash("sha256").update(await readFile(new URL(`../../web/kappa/${file}`, import.meta.url))).digest("hex");
   assert.equal(got, sha, `web/kappa/${file} is not the copy SOURCE.md names`);
   named.push(file);
 }
 // Every copy in the two folders is one SOURCE.md names, so none can be added or left behind unchecked.
 const copies = async (dir) => (await readdir(new URL(`../../web/kappa/${dir}`, import.meta.url))).filter((f) => /^kappa-.*\.mjs$/.test(f)).map((f) => dir + f);
-const held = [...await copies(""), ...await copies("storage/")].sort();
+// The site set is every file of the loader's closure, in its own subfolders too.
+const all = async (dir) => (await readdir(new URL(`../../web/kappa/${dir}`, import.meta.url), { recursive: true })).map((f) => f.replace(/\\/g, "/")).filter((f) => f.endsWith(".mjs")).map((f) => dir + f);
+const held = [...await copies(""), ...await copies("storage/"), ...await all("site/")].sort();
 assert.deepEqual(named.sort(), held, "SOURCE.md names exactly the copies web/kappa/ holds");
-assert.equal(held.filter((f) => !f.startsWith("storage/")).length, 5, "the five copies the hub's blocks are read with");
+assert.equal(held.filter((f) => !f.startsWith("storage/") && !f.startsWith("site/")).length, 5, "the five copies the hub's blocks are read with");
 assert.equal(held.filter((f) => f.startsWith("storage/")).length, 11, "the eleven copies of the storage set");
+assert.equal(held.filter((f) => f.startsWith("site/")).length, 13, "the thirteen files of the site set");
 ok("web/kappa/ holds SI's κ code unchanged, by the SHA-256 SOURCE.md names");
 
 // Blocks holohub.io holds today still read: a change to the block code that cannot read them would lose every model.

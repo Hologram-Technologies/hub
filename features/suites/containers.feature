@@ -206,3 +206,11 @@ Feature: containers
     Then each model is joined by its stated id, else by an exact catalogue id, spelled as the catalogue spells it
     And an unknown id, a near name, a stated id pointing elsewhere and an unread list give no route and no error
     And the published rows are the reader's shape, read over HTTPS
+
+  @HK-117 @build
+  Scenario: holohub.io is one κ-addressed, self-verifying object: the built site is packed as one bucket version, and the site's channel, pinned by its first promotion, names the current one through promotions each signed by one of its three keys (the publish workflow's and two kept offline); a publish builds on the promotion a mirror names only after checking that it descends from the first, and never starts a channel; every mirror serves the blocks, the loader and each page's own text, and may leave large data to other mirrors; a visitor's loader opens the version the channel names from whichever mirror holds each block, checks every block against its κ, passes over a mirror that changes a byte, and refuses a promotion signed by a key the channel does not name
+    Given three keys, a first promotion signed by an offline one, and a small site with a large data file
+    When tests/site/object.mjs publishes the site twice with the workflow's key through tools/site/object.mjs and opens it with kappa-site.mjs openSite
+    Then each publish is the next promotion, and a mirror serves the blocks, the loader and each page's own text, leaving the data to another mirror
+    And the visitor opens the version the channel names, reading each block from whichever mirror holds it, past one that flips a byte of every block
+    And a key the channel does not name signs nothing, and a promotion it signed is refused

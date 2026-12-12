@@ -155,6 +155,9 @@ jobs:
       - name: A model's routes are joined exactly from the providers' own lists (HK-113)
         shell: bash
         run: node tests/stream/routes.mjs
+      - name: holohub.io is one κ object, published by the workflow's key and opened from any mirror (HK-117)
+        shell: bash
+        run: node tests/site/object.mjs
       - name: Every loading screen shows the one H mark web/mark.mjs gives
         shell: bash
         run: node tools/mark.mjs --check

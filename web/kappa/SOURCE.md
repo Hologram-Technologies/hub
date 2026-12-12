@@ -50,3 +50,25 @@ It is a separate set, not an update of the five copies above, because the later 
 `storage/hash.mjs` is the hub's own and re-exports `hash.mjs`. No page or route of the hub calls the storage set yet, so the hub claims no behaviour from it.
 
 Hologram's own tests for the blocks, CID, tree, sources, providers, storage, upload and namespace modules pass against the storage set with the hub's hasher (run outside this repository; the upload and namespace tests also need Hologram's Prism ID module, which is not copied).
+
+## The site set, in `site/`
+
+`site/` holds the code that makes holohub.io one κ-addressed, self-verifying object (HK-117): the built site packed as one bucket version, a channel of promotions signed by its keys naming the current one, the files every mirror serves, and the loader and service worker a visitor's browser runs, which checks every block against its κ and moves only along promotions that descend from what it already holds. It is the import closure of `kappa-site-sw.mjs` and `kappa-site-build.mjs`, copied unchanged and complete in itself, with holospace's own hasher (its WebAssembly carried in `hash/wasm.mjs`), because the loader runs on its own in the visitor's browser and is served from `.kappa/loader/` exactly as these files are.
+
+| File | holospace path | Commit | SHA-256 |
+| --- | --- | --- | --- |
+| `site/kappa-site.mjs` | `shell/kappa-site.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `8b461e658b5c2bdd9c4f3ca5919461242bc187f89807fa079bf1ed3b3bb41a37` |
+| `site/kappa-site-build.mjs` | `shell/kappa-site-build.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `02a726677f8c603aa8f68ea20819374db47e85b1c432ce7ef2204917596f3011` |
+| `site/kappa-site-sw.mjs` | `shell/kappa-site-sw.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `4ac7bd3999b6e3bc716f972f601f9ad5d4319a2e4760c0b64b47ad66fbefe477` |
+| `site/kappa-channel.mjs` | `shell/kappa-channel.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `9dbafc81100cab5e54340fb27dc550b838bbedf4352b15f4cc35ad5e920e05e5` |
+| `site/kappa-sources.mjs` | `shell/kappa-sources.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `01923d7b1bc7e86aecaaf0e1853d6960ce5ecf1162c4e8c94514b7aedf9b9307` |
+| `site/kappa-bucket.mjs` | `shell/kappa-bucket.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `7a5051074c5301dfc57a279f615db7709218bb247f187f21c5907990809489d8` |
+| `site/kappa-tree.mjs` | `shell/kappa-tree.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `545982f0d938b4a08eea82f557e8af883d333bb208138ec4d29de1d37dad2f24` |
+| `site/kappa-blocks.mjs` | `shell/kappa-blocks.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `b6f6ad7cf6b7d193c9e31f423fadc3d23613058ed81fadee2fccead9fb9754b2` |
+| `site/kappa-cid.mjs` | `shell/kappa-cid.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `11412b8e828ba18ab06c0d73da16ad09fc83126adcd2af40dee6d50cb9a4f850` |
+| `site/hash.mjs` | `shell/hash.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `25695d4a186101ae6c3384dff254ef28acb8018a14ea314cd483f32f4fee3b4f` |
+| `site/hash/wasm.mjs` | `shell/hash/wasm.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `d88ce37206b2786f423cdd22eaa8b9e6c56b685336a03b543b97f9f7ac0f511a` |
+| `site/vendor/prism-code/src/blake3.mjs` | `shell/vendor/prism-code/src/blake3.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `940183ee281c83de71869ba0e5d09baf5f6a7818aeffc98ea9b3e3eda241b9eb` |
+| `site/vendor/prism-code/src/sha256.mjs` | `shell/vendor/prism-code/src/sha256.mjs` | `1660e7f63245be03de0e984778ba7d452f639d37` (main) | `db76486568f68112fb56690600a0c3646a57dd933439568e0ee8a30252273795` |
+
+Every copy above is byte-identical to holospace's main at the commit named, where PR 323 landed.

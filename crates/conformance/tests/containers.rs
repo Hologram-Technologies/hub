@@ -1113,3 +1113,22 @@ fn containers_hk_113() {
         "the publish must build the routes from the published rows"
     );
 }
+
+/// `HK-117`: holohub.io is one κ-addressed, self-verifying object: the built site is packed as one bucket version, and the site's channel, pinned by its first promotion, names the current one through promotions each signed by one of its three keys (the publish workflow's and two kept offline); a publish builds on the promotion a mirror names only after checking that it descends from the first, and never starts a channel; every mirror serves the blocks, the loader and each page's own text, and may leave large data to other mirrors; a visitor's loader opens the version the channel names from whichever mirror holds each block, checks every block against its κ, passes over a mirror that changes a byte, and refuses a promotion signed by a key the channel does not name
+#[test]
+fn containers_hk_117() {
+    runs_on_every_change("node tests/site/object.mjs");
+    holds(
+        "tools/site/object.mjs",
+        &[
+            (
+                "if (tip !== channel.channel) await channels.advance(tip, get);",
+                "check that the mirror's promotion descends from the pinned first one",
+            ),
+            (
+                "if (!answered && !rest.includes(\"--first\")) refuse(",
+                "never build on the first promotion because a mirror is down",
+            ),
+        ],
+    );
+}

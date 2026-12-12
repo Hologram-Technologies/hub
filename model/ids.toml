@@ -681,3 +681,9 @@ id = "HK-113"
 level = "build"
 suite = "containers"
 statement = "A model page knows which providers serve its model, joined exactly from each provider's public model list: by the Hugging Face id the provider states for a model, else by the provider's own id only when that is exactly an id the catalogue holds; a list that could not be read gives no route, nothing is guessed from a similar name, and the published routes name their format and the stream contract"
+
+[[id]]
+id = "HK-117"
+level = "build"
+suite = "containers"
+statement = "holohub.io is one κ-addressed, self-verifying object: the built site is packed as one bucket version, and the site's channel, pinned by its first promotion, names the current one through promotions each signed by one of its three keys (the publish workflow's and two kept offline); a publish builds on the promotion a mirror names only after checking that it descends from the first, and never starts a channel; every mirror serves the blocks, the loader and each page's own text, and may leave large data to other mirrors; a visitor's loader opens the version the channel names from whichever mirror holds each block, checks every block against its κ, passes over a mirror that changes a byte, and refuses a promotion signed by a key the channel does not name"
