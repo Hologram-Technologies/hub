@@ -461,7 +461,86 @@ button.spec-x { margin-left: auto; width: 2.25rem; padding: 0; border: 0; border
 button.spec-x:hover { background: var(--accent); color: var(--foreground); }
 .spec-x svg { width: 0.875rem; height: 0.875rem; }
 .spec-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-6) var(--space-12); scrollbar-width: thin; }
-.spec-wait { margin: var(--space-6) 0; font-size: var(--text-14); color: var(--muted-foreground); }
+/* The spec's wait shows the H mark, as every loading screen of the hub does (web/mark.mjs). */
+.loading { display: grid; place-items: center; min-height: 200px; color: var(--foreground); }
+.loading .hmark { width: 40px; height: 40px; }
+/* The H mark: written by tools/mark.mjs from web/mark.mjs. */
+.hmark { overflow: visible; shape-rendering: geometricPrecision; animation: hmark-breathe 4.6s ease-in-out infinite; }
+.hmark circle { fill: currentColor; opacity: var(--b); animation: hmark-pulse 2.8s ease-in-out var(--d) infinite; }
+@keyframes hmark-pulse { 0% { opacity: var(--b); } 30% { opacity: var(--p); } 60%, 100% { opacity: var(--b); } }
+@keyframes hmark-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012); } }
+@media (prefers-reduced-motion: reduce) { .hmark, .hmark circle { animation: none; } }
+.hmark circle:nth-child(1) { --b: 0.14; --p: 0.74; --d: -2.62s; }
+.hmark circle:nth-child(2) { --b: 0.14; --p: 0.74; --d: -2.41s; }
+.hmark circle:nth-child(3) { --b: 0.14; --p: 0.74; --d: -2.4s; }
+.hmark circle:nth-child(4) { --b: 0.23; --p: 0.83; --d: -2.05s; }
+.hmark circle:nth-child(5) { --b: 0.51; --p: 0.96; --d: -2.38s; }
+.hmark circle:nth-child(6) { --b: 0.14; --p: 0.74; --d: -2.39s; }
+.hmark circle:nth-child(7) { --b: 0.47; --p: 0.92; --d: -2.54s; }
+.hmark circle:nth-child(8) { --b: 0.14; --p: 0.74; --d: -2.55s; }
+.hmark circle:nth-child(9) { --b: 0.29; --p: 0.89; --d: -1.85s; }
+.hmark circle:nth-child(10) { --b: 0.3; --p: 0.9; --d: -1.85s; }
+.hmark circle:nth-child(11) { --b: 0.14; --p: 0.74; --d: -2.86s; }
+.hmark circle:nth-child(12) { --b: 0.63; --p: 1; --d: -1.91s; }
+.hmark circle:nth-child(13) { --b: 0.14; --p: 0.74; --d: -2.86s; }
+.hmark circle:nth-child(14) { --b: 0.43; --p: 1; --d: -1.46s; }
+.hmark circle:nth-child(15) { --b: 0.63; --p: 1; --d: -1.9s; }
+.hmark circle:nth-child(16) { --b: 0.47; --p: 1; --d: -1.33s; }
+.hmark circle:nth-child(17) { --b: 0.47; --p: 1; --d: -1.32s; }
+.hmark circle:nth-child(18) { --b: 0.56; --p: 1; --d: -2.18s; }
+.hmark circle:nth-child(19) { --b: 0.56; --p: 1; --d: -2.19s; }
+.hmark circle:nth-child(20) { --b: 0.72; --p: 1; --d: -1.52s; }
+.hmark circle:nth-child(21) { --b: 0.73; --p: 1; --d: -1.5s; }
+.hmark circle:nth-child(22) { --b: 0.14; --p: 0.74; --d: -2.61s; }
+.hmark circle:nth-child(23) { --b: 0.62; --p: 1; --d: -0.88s; }
+.hmark circle:nth-child(24) { --b: 0.14; --p: 0.74; --d: -2.61s; }
+.hmark circle:nth-child(25) { --b: 0.62; --p: 1; --d: -1.93s; }
+.hmark circle:nth-child(26) { --b: 0.89; --p: 1; --d: -0.85s; }
+.hmark circle:nth-child(27) { --b: 0.63; --p: 1; --d: -0.85s; }
+.hmark circle:nth-child(28) { --b: 0.62; --p: 1; --d: -1.94s; }
+.hmark circle:nth-child(29) { --b: 0.79; --p: 1; --d: -1.26s; }
+.hmark circle:nth-child(30) { --b: 1; --p: 1; --d: -0.3s; }
+.hmark circle:nth-child(31) { --b: 0.14; --p: 0.74; --d: -2.48s; }
+.hmark circle:nth-child(32) { --b: 0.14; --p: 0.74; --d: -2.48s; }
+.hmark circle:nth-child(33) { --b: 0.79; --p: 1; --d: -1.27s; }
+.hmark circle:nth-child(34) { --b: 0.95; --p: 1; --d: -0.61s; }
+.hmark circle:nth-child(35) { --b: 0.95; --p: 1; --d: -0.62s; }
+.hmark circle:nth-child(36) { --b: 0.64; --p: 1; --d: -1.84s; }
+.hmark circle:nth-child(37) { --b: 0.64; --p: 1; --d: -1.85s; }
+.hmark circle:nth-child(38) { --b: 1; --p: 1; --d: -0.3s; }
+.hmark circle:nth-child(39) { --b: 0.79; --p: 1; --d: -1.26s; }
+.hmark circle:nth-child(40) { --b: 0.79; --p: 1; --d: -1.27s; }
+.hmark circle:nth-child(41) { --b: 0.14; --p: 0.74; --d: -2.48s; }
+.hmark circle:nth-child(42) { --b: 0.14; --p: 0.74; --d: -2.47s; }
+.hmark circle:nth-child(43) { --b: 0.63; --p: 1; --d: -0.84s; }
+.hmark circle:nth-child(44) { --b: 0.62; --p: 1; --d: -1.94s; }
+.hmark circle:nth-child(45) { --b: 0.89; --p: 1; --d: -0.85s; }
+.hmark circle:nth-child(46) { --b: 0.62; --p: 1; --d: -1.93s; }
+.hmark circle:nth-child(47) { --b: 0.14; --p: 0.74; --d: -2.61s; }
+.hmark circle:nth-child(48) { --b: 0.62; --p: 1; --d: -0.87s; }
+.hmark circle:nth-child(49) { --b: 0.73; --p: 1; --d: -1.51s; }
+.hmark circle:nth-child(50) { --b: 0.73; --p: 1; --d: -1.51s; }
+.hmark circle:nth-child(51) { --b: 0.14; --p: 0.74; --d: -2.61s; }
+.hmark circle:nth-child(52) { --b: 0.47; --p: 1; --d: -1.32s; }
+.hmark circle:nth-child(53) { --b: 0.56; --p: 1; --d: -2.18s; }
+.hmark circle:nth-child(54) { --b: 0.56; --p: 1; --d: -2.19s; }
+.hmark circle:nth-child(55) { --b: 0.47; --p: 1; --d: -1.32s; }
+.hmark circle:nth-child(56) { --b: 0.14; --p: 0.74; --d: -2.86s; }
+.hmark circle:nth-child(57) { --b: 0.63; --p: 1; --d: -1.9s; }
+.hmark circle:nth-child(58) { --b: 0.63; --p: 1; --d: -1.91s; }
+.hmark circle:nth-child(59) { --b: 0.14; --p: 0.74; --d: -2.86s; }
+.hmark circle:nth-child(60) { --b: 0.43; --p: 1; --d: -1.46s; }
+.hmark circle:nth-child(61) { --b: 0.47; --p: 0.92; --d: -2.54s; }
+.hmark circle:nth-child(62) { --b: 0.29; --p: 0.89; --d: -1.85s; }
+.hmark circle:nth-child(63) { --b: 0.14; --p: 0.74; --d: -2.54s; }
+.hmark circle:nth-child(64) { --b: 0.29; --p: 0.89; --d: -1.86s; }
+.hmark circle:nth-child(65) { --b: 0.51; --p: 0.96; --d: -2.38s; }
+.hmark circle:nth-child(66) { --b: 0.23; --p: 0.83; --d: -2.04s; }
+.hmark circle:nth-child(67) { --b: 0.14; --p: 0.74; --d: -2.37s; }
+.hmark circle:nth-child(68) { --b: 0.14; --p: 0.74; --d: -2.41s; }
+.hmark circle:nth-child(69) { --b: 0.14; --p: 0.74; --d: -2.42s; }
+.hmark circle:nth-child(70) { --b: 0.14; --p: 0.74; --d: -2.62s; }
+/* End of the H mark. */
 
 /* Phone and small tablet, under 840 px: focus mode. The surface takes the
  * screen; one bar along the bottom holds the result, then the actions, within

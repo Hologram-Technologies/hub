@@ -143,6 +143,9 @@ jobs:
           set -euo pipefail
           node tests/containers/registry.mjs
           node tests/containers/device.mjs target/debug/hub-iroh
+      - name: Every loading screen shows the one H mark web/mark.mjs gives
+        shell: bash
+        run: node tools/mark.mjs --check
       - name: Every reader has one list of routes, used as the kernel's hubRoute says, and a pinned model reads with no holder at all (HK-112)
         run: node tests/containers/routes.mjs
       - name: A Hugging Face client downloads through the containers runner, byte-exact, from block holders (HK-76)
