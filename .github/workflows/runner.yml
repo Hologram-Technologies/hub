@@ -149,6 +149,9 @@ jobs:
           set -euo pipefail
           node tests/containers/registry.mjs
           node tests/containers/device.mjs target/debug/hub-iroh
+      - name: The proof page's frame is the one frame.lock names
+        shell: bash
+        run: node bootstrap/frame-sync.mjs --check
       - name: Every loading screen shows the one H mark web/mark.mjs gives
         shell: bash
         run: node tools/mark.mjs --check

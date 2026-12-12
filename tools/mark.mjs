@@ -1,5 +1,6 @@
-// Writes the H mark (web/mark.mjs) into the files that cannot import it: the boot screen of the two page shells, the
-// proof page's spec panel, and the rules in the two stylesheets. `--check` changes nothing and fails if any copy differs,
+// Writes the H mark (web/mark.mjs) into the files that cannot import it: the boot screen of the two page shells and
+// the rules in the hub's stylesheet. The proof page's frame (site/) is not among them: it is synced from its own
+// source and locked by frame.lock, so it keeps that source's wait. `--check` changes nothing and fails if any copy differs,
 // so the mark has one source.
 //
 //   node tools/mark.mjs           write every copy
@@ -13,9 +14,7 @@ const svg = markSvg(), css = markCss();
 const copies = [
   ["web/index.html", /<svg class="hmark"[^]*?<\/svg>/, svg],
   ["web/404.html", /<svg class="hmark"[^]*?<\/svg>/, svg],
-  ["site/page.template.html", /<svg class="hmark"[^]*?<\/svg>/, svg],
   ["web/hub.css", /\/\* The H mark: written by tools\/mark\.mjs[^]*?\/\* End of the H mark\. \*\//, CSS_START + css + CSS_END],
-  ["site/prism-page.css", /\/\* The H mark: written by tools\/mark\.mjs[^]*?\/\* End of the H mark\. \*\//, CSS_START + css + CSS_END],
 ];
 const check = process.argv.includes("--check");
 let stale = [];
