@@ -45,6 +45,11 @@ fn conj(parts: &[String]) -> String {
 /// entrypoint, and `tests/containers/kernel.mjs` (which holds `web/containers.mjs` to the same table on every request)
 /// runs on every change.
 fn word_is_its_table(word: &str, hk: &str) {
+    word_is_its_table_run_by(word, hk, "node tests/containers/kernel.mjs");
+}
+
+/// The same for a word whose reference test is another file.
+fn word_is_its_table_run_by(word: &str, hk: &str, command: &str) {
     let spec: serde_json::Value =
         serde_json::from_str(&read(&format!("app/tools/specs/{word}.json")))
             .expect("a rule table is JSON");
@@ -140,7 +145,7 @@ fn word_is_its_table(word: &str, hk: &str) {
         read("app/lexlean.toml").contains(&format!("\"src/{module}Proofs.lex.tex\"")),
         "{module}'s proofs must be a build entrypoint"
     );
-    runs_on_every_change("node tests/containers/kernel.mjs");
+    runs_on_every_change(command);
 }
 
 fn runs_on_every_change(command: &str) {
@@ -987,4 +992,100 @@ fn containers_hk_112() {
             .contains("        run: node tests/containers/routes.mjs\n"),
         "runner.yml must hold web/routes.mjs to the hubRoute table on every change"
     );
+}
+
+/// `HK-102`: A tool running on the person's own machine is used with no setup: when it answers, takes chat requests and has the model, the request goes to it, and a private prompt goes to it only when the prompt stays on the person's own machines; a tool that re-runs a model and gives a receipt is used to check a reply; a tool that does not answer is shown as not running
+#[test]
+fn containers_hk_102() {
+    word_is_its_table_run_by("hubLocal", "HK-102", "node tests/compute/words.mjs");
+    holds(
+        "web/compute.mjs",
+        &[
+            (
+                "export const goesOf = (stays, prompt) => (stays === \"shared\" && prompt === \"private\" ? \"withheld\" : stays);",
+                "never send a private prompt to shared machines",
+            ),
+            (
+                "answers: asked.answers, speaks: local.speaks, goes: goesOf(local.stays, \"private\"),",
+                "judge what the page shows as for a private prompt",
+            ),
+            (
+                "return { answers: \"silent\", models: [] };",
+                "read any failure to answer as silence",
+            ),
+        ],
+    );
+}
+
+/// `HK-103`: Two providers are ordered by one fact the reader chose: the one whose pages state it comes before one whose pages do not, a missing fact is never read as zero, equal numbers and two missing facts stay level, and otherwise the lower number comes first when the reader wants low and the higher when the reader wants high
+#[test]
+fn containers_hk_103() {
+    word_is_its_table_run_by("hubOrder", "HK-103", "node tests/compute/words.mjs");
+    holds(
+        "web/compute.mjs",
+        &[
+            (
+                "const answer = orderDecision(orderFacts(x, y, want));",
+                "order two rows only as the kernel's hubOrder says",
+            ),
+            (
+                "const stated = x !== null && y !== null ? \"both\" : x !== null ? \"first\" : y !== null ? \"second\" : \"neither\";",
+                "read a fact that is not stated as absent, never as a number",
+            ),
+            (
+                "if (!Number.isInteger(millionths)) return null;",
+                "write no price where none is stated",
+            ),
+        ],
+    );
+}
+
+/// `HK-105`: The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown
+#[test]
+fn containers_hk_105() {
+    word_is_its_table_run_by("hubCount", "HK-105", "node tests/browse/count.mjs");
+    holds(
+        "web/count.mjs",
+        &[
+            (
+                "orders: orders.length > 0 && orders.every((o) => o.rows === n) ? \"agree\" : \"differ\",",
+                "hold every sort order to the number of rows",
+            ),
+            (
+                "listed: root.roll?.counts?.listed === n ? \"agree\" : \"differ\",",
+                "hold the roll's listed count to the number of rows",
+            ),
+            (
+                "export const modelCount = (root) => (countDecision(countFacts(root)) === \"show\" ? root.rows.count : null);",
+                "show the number only as the kernel's hubCount says",
+            ),
+            (
+                "const tenths = Math.floor((n * 10) / unit);",
+                "write a short count that never says more than the count",
+            ),
+        ],
+    );
+    holds(
+        "web/hub.mjs",
+        &[
+            (
+                "const count = shortCount;",
+                "write every count by the one rule",
+            ),
+            (
+                "const models = source ? source.models : list.length;",
+                "take the home button's number from the one rule",
+            ),
+            (
+                "const whole = source && !byHub && total === source.total ? source.models : total;",
+                "take the Models pill's number from the same rule",
+            ),
+        ],
+    );
+    for workflow in [".github/workflows/pages.yml", ".github/workflows/roll.yml"] {
+        assert!(
+            read(workflow).contains("node tests/browse/count.mjs \""),
+            "{workflow} must hold the built index to the count rule before it is published"
+        );
+    }
 }

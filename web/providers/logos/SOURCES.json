@@ -1,0 +1,235 @@
+{
+ "note": "Each file is the provider's own logo, fetched from the address in `from` on the date given and served unchanged. Logos belong to their owners.",
+ "logos": [
+  {
+   "id": "0g-compute",
+   "file": "0g-compute.svg",
+   "from": "https://0g.ai/assets/home-2026-footer-logo-black.svg",
+   "how": "linked-svg",
+   "bytes": 1142,
+   "date": "2026-12-11",
+   "terms_url": "https://0g.ai/brandkit",
+   "terms_note": "Brand kit lists misuse: no stretching, no unapproved colours or drop shadows, no rotation."
+  },
+  {
+   "id": "aethir",
+   "file": "aethir.svg",
+   "from": "https://aethir.com/icon.svg",
+   "how": "favicon-svg",
+   "bytes": 986,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "akash",
+   "file": "akash.svg",
+   "from": "https://akashml.com/favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 4588,
+   "date": "2026-12-11",
+   "terms_url": "https://akash.network/brand/resources/",
+   "terms_note": "Logos and brand elements are to be used without any changes."
+  },
+  {
+   "id": "antseed",
+   "file": "antseed.svg",
+   "from": "https://antseed.com/site/assets/home/icons/ant-mark.svg",
+   "how": "favicon-svg",
+   "bytes": 5102,
+   "date": "2026-12-11",
+   "terms_url": "https://antseed.com/brand/",
+   "terms_note": "Never stretch or recolour the logo."
+  },
+  {
+   "id": "chutes",
+   "file": "chutes.svg",
+   "from": "https://chutes.ai/",
+   "how": "inline-svg",
+   "bytes": 483,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "darkbloom",
+   "file": "darkbloom.svg",
+   "from": "https://www.darkbloom.ai/favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 404,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "decoupled-ai",
+   "file": null,
+   "note": "no SVG or PNG logo on its own site"
+  },
+  {
+   "id": "engy",
+   "file": "engy.svg",
+   "from": "https://engy.ai/icon.svg",
+   "how": "favicon-svg",
+   "bytes": 333,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "exo",
+   "file": "exo.png",
+   "from": "https://exolabs.net/apple-touch-icon.png",
+   "how": "png",
+   "bytes": 10167,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "flock",
+   "file": "flock.svg",
+   "from": "https://www.flock.io/_next/static/immutable/media/flock-logo-2.2ufo6v4dc4v5_.svg",
+   "how": "linked-svg",
+   "bytes": 2257,
+   "date": "2026-12-11",
+   "terms_url": "https://logo.flock.io/",
+   "terms_note": null
+  },
+  {
+   "id": "flop",
+   "file": "flop.svg",
+   "from": "https://flop.finance/assets/flop-chip-favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 2131,
+   "date": "2026-12-11",
+   "terms_url": "https://flop.finance/media/",
+   "terms_note": null
+  },
+  {
+   "id": "gensyn",
+   "file": "gensyn.svg",
+   "from": "https://www.gensyn.ai/_next/static/media/gensynLogoDark.bdd939b0.svg",
+   "how": "linked-svg",
+   "bytes": 533,
+   "date": "2026-12-11",
+   "terms_url": "https://brand.gensyn.ai/",
+   "terms_note": null
+  },
+  {
+   "id": "gonka",
+   "file": "gonka.svg",
+   "from": "https://gonka.ai/favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 1015,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "io-net",
+   "file": "io-net.svg",
+   "from": "https://io.net/icons/favicon-source.svg",
+   "how": "favicon-svg",
+   "bytes": 1559,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "mesh-llm",
+   "file": null,
+   "note": "wordmark PNG of 79 kB; the name is shown in text"
+  },
+  {
+   "id": "near-ai",
+   "file": "near-ai.svg",
+   "from": "https://near.ai/favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 900,
+   "date": "2026-12-11",
+   "terms_url": "https://near.ai/brand",
+   "terms_note": "Brand guidelines v2 list: don't recolor, invert, outline, crop, add effects or change spacing."
+  },
+  {
+   "id": "nosana",
+   "file": "nosana.svg",
+   "from": "https://nosana.com/favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 1608,
+   "date": "2026-12-11",
+   "terms_url": "https://nosana.com/brand-assets",
+   "terms_note": null
+  },
+  {
+   "id": "pearl",
+   "file": "pearl.svg",
+   "from": "https://pearlresearch.ai/brand/logos/logotype-oyster.svg",
+   "how": "linked-svg",
+   "bytes": 1974,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "phala",
+   "file": "phala.svg",
+   "from": "https://phala.com/home/logo.svg",
+   "how": "linked-svg",
+   "bytes": 1894,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "prime-intellect",
+   "file": "prime-intellect.svg",
+   "from": "https://www.primeintellect.ai/backgrounds/refactor/logo.svg",
+   "how": "linked-svg",
+   "bytes": 18905,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "saladcloud",
+   "file": "saladcloud.svg",
+   "from": "https://salad.com/img/favicon.svg",
+   "how": "favicon-svg",
+   "bytes": 2500,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "terza",
+   "file": "terza.svg",
+   "from": "https://terza.si/icon.svg",
+   "how": "favicon-svg",
+   "bytes": 246,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "theta-edgecloud",
+   "file": "theta-edgecloud.svg",
+   "from": "https://www.thetaedgecloud.com/images/landing-v2/uploads/theta-logo.svg",
+   "how": "linked-svg",
+   "bytes": 1776,
+   "date": "2026-12-11",
+   "terms_url": null,
+   "terms_note": null
+  },
+  {
+   "id": "venice",
+   "file": "venice.svg",
+   "from": "https://venice.ai/",
+   "how": "inline-svg",
+   "bytes": 4371,
+   "date": "2026-12-11",
+   "terms_url": "https://venice.ai/brand",
+   "terms_note": "Do not redraw, stretch, alter kerning, or recolor into low-contrast combinations."
+  }
+ ]
+}

@@ -145,6 +145,30 @@ Feature: containers
     Then the block and the description carry Access-Control-Allow-Origin for every origin
     And the bucket map carries none
 
+  @HK-102 @build
+  Scenario: A tool running on the person's own machine is used with no setup: when it answers, takes chat requests and has the model, the request goes to it, and a private prompt goes to it only when the prompt stays on the person's own machines; a tool that re-runs a model and gives a receipt is used to check a reply; a tool that does not answer is shown as not running
+    Given the hubLocal rule table, and every combination of whether a tool answers, what it speaks, where a prompt stays, whether the prompt is private and whether it has the model
+    When tests/compute/words.mjs asks web/compute.mjs for each, and asks a tool that refuses, answers badly, or has no address
+    Then every answer is the table's, and each of its 11 guarantees holds on every request
+    And a tool that does not answer is not running, and a shared mesh is never shown as usable for what a person types
+    And HolospaceHubLocal and its proofs are the table, rule by rule and guarantee by guarantee
+
+  @HK-103 @build
+  Scenario: Two providers are ordered by one fact the reader chose: the one whose pages state it comes before one whose pages do not, a missing fact is never read as zero, equal numbers and two missing facts stay level, and otherwise the lower number comes first when the reader wants low and the higher when the reader wants high
+    Given the hubOrder rule table, and the published provider rows
+    When tests/compute/words.mjs asks web/compute.mjs for every combination, then orders the rows by price, by context, by evidence and by no fact
+    Then every answer is the table's, and each of its 9 guarantees holds on every request
+    And no provider without a price is ahead of one with a price, the cheaper is ahead of the dearer, and equal or missing facts are in name order
+    And a price of zero is a price while a missing price is nothing, written and ordered as nothing
+
+  @HK-105 @build
+  Scenario: The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown
+    Given the hubCount rule table, and index roots whose figures agree, and roots where a sort order or the roll says another number
+    When tests/browse/count.mjs asks web/count.mjs for every combination, for each root, and for twenty thousand counts in short
+    Then every answer is the table's and each of its 4 guarantees holds, and a root whose figures disagree shows no number
+    And a short count never says more than the count
+    And the home button and the Models pill take that one number, and a built index is held to the rule before it is published
+
   @HK-108 @build
   Scenario: A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left
     Given the fixture HK-108 needs

@@ -611,6 +611,30 @@ suite = "publish"
 statement = "The server keeps the signed statement and the Sigstore bundle of the site it publishes and serves both as the bytes it was given, with the model the statement names, so a device can check what holohub.io serves without trusting the server; a statement naming a model that is not a SHA-256 is refused"
 
 [[id]]
+id = "HK-102"
+level = "build"
+suite = "containers"
+statement = "A tool running on the person's own machine is used with no setup: when it answers, takes chat requests and has the model, the request goes to it, and a private prompt goes to it only when the prompt stays on the person's own machines; a tool that re-runs a model and gives a receipt is used to check a reply; a tool that does not answer is shown as not running"
+
+[[id]]
+id = "HK-103"
+level = "build"
+suite = "containers"
+statement = "Two providers are ordered by one fact the reader chose: the one whose pages state it comes before one whose pages do not, a missing fact is never read as zero, equal numbers and two missing facts stay level, and otherwise the lower number comes first when the reader wants low and the higher when the reader wants high"
+
+[[id]]
+id = "HK-104"
+level = "build"
+suite = "surface"
+statement = "The Compute page lists every inference provider with the price and specs its own pages state, puts them in the order hubOrder gives for the one fact the reader chose and says which order that is, writes a fact that is not stated in words and never as zero, and asks a tool on the person's own machine nothing until the reader presses the button"
+
+[[id]]
+id = "HK-105"
+level = "build"
+suite = "containers"
+statement = "The number of models a page shows is the number of rows in the published browse index, and it is shown only when every sort order of that index lists exactly that many rows and the roll it was built from listed exactly that many; otherwise no number is shown"
+
+[[id]]
 id = "HK-106"
 level = "build"
 suite = "surface"

@@ -15,6 +15,7 @@
 // and `tests/roll/published.mjs` refuses to publish one that is not.
 
 import { kept, nothingKept } from "./kept.mjs";
+import { modelCount } from "./count.mjs";
 import { QUICK_ROWS, QUICK_SHOWN, bucketOf, suggests, words } from "./browsekey.mjs";
 
 export { words };
@@ -274,6 +275,8 @@ export async function openBrowse(base, storeFor = async () => nothingKept) {
   return {
     checked: false,
     total: root.rows.count,
+    // The number a page may show for the whole catalogue, or null (HK-105).
+    models: modelCount(root),
     pageSize: root.pageSize,
     dictionaries: root.dictionaries,
     buckets: root.buckets,

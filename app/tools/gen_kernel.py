@@ -971,6 +971,10 @@ INVARIANTS += [
 # and the route word (HK-112, app/tools/route_specs.py).
 CONTAINERS_WORDS = ["HolospaceHubBlock", "HolospaceHubDescriptor", "HolospaceHubFile", "HolospaceHubRange", "HolospaceHubRoute", "HolospaceHubSequence", "HolospaceHubSource",
                     "HolospaceHubTag"]
+# The compute words (HK-102, HK-103), written the same way (app/tools/compute_specs.py).
+COMPUTE_WORDS = ["HolospaceHubLocal", "HolospaceHubOrder"]
+# The count word (HK-105), written the same way (app/tools/count_specs.py).
+COUNT_WORDS = ["HolospaceHubCount"]
 HAND_WRITTEN = ["PieceCached", "PiecePersists", "PieceReused", "PieceVerified", "PublishOwner", "ClaimFirst"]
 
 CLASSICAL = {"Complete", "Concur", "Delivery", "Etag", "Healthy", "Servable", "Sound", "Trust",
@@ -1024,7 +1028,7 @@ def main():
     print("entrypoints = [%s]" % ", ".join(sorted(
         ['"src/Kernel.lex.tex"', '"src/Site.lex.tex"']
         + ['"src/Proofs/%s.lex.tex"' % n for n in list(modules) + HAND_WRITTEN]
-        + ['"src/%sProofs.lex.tex"' % n for n in CONTAINERS_WORDS])))
+        + ['"src/%sProofs.lex.tex"' % n for n in CONTAINERS_WORDS + COMPUTE_WORDS + COUNT_WORDS])))
     with open(os.path.join(HERE, "vectors.json"), "w", newline="\n") as f:
         json.dump([{"request": r.hex(), "response": e.hex()} for r, e in zip(VECTORS, EXPECTED)], f, indent=1)
         f.write("\n")

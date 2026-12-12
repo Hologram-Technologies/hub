@@ -695,3 +695,104 @@ fn surface_hk_107() {
         "the tree must be built, then checked, then placed in the site"
     );
 }
+
+/// `HK-104`: The Compute page lists every inference provider with the price and specs its own pages state, puts them in the order hubOrder gives for the one fact the reader chose and says which order that is, writes a fact that is not stated in words and never as zero, and asks a tool on the person's own machine nothing until the reader presses the button
+#[test]
+fn surface_hk_104() {
+    let page = read("web/hub.mjs");
+    for (line, why) in [
+        (
+            "const list = C.sorted(rows, key, want, s.ranks);",
+            "order the rows only through web/compute.mjs",
+        ),
+        (
+            "<p class=\"sort-line\" aria-live=\"polite\">${esc(line)}${key ? ` ${esc(s.unstated)}` : \"\"}</p>",
+            "say which order the table is in",
+        ),
+        (
+            "const none = `<span class=\"unstated\">${esc(s.none)}</span>`;",
+            "write a fact that is not stated in the screen's words",
+        ),
+        (
+            "const price = (p) => (p ? `<span class=\"num\">${esc(C.dollars(p.input))} / ${esc(C.dollars(p.output))}</span>` : none);",
+            "write a missing price as not stated",
+        ),
+        (
+            "if (event.target.closest(\"#ask-local\")) {",
+            "ask a tool on this machine only from the button",
+        ),
+    ] {
+        assert!(page.contains(line), "web/hub.mjs must {why}");
+    }
+    assert_eq!(
+        page.matches("C.probe(").count(),
+        1,
+        "web/hub.mjs must ask a local tool in one place only, the button's"
+    );
+    let screen = read("app/tools/site_spec.py");
+    for needed in [
+        "\"none\": \"Not stated\",",
+        "\"rows\": \"providers/rows.json\",",
+        "{\"label\": \"Compute\", \"icon\": \"cpu\", \"route\": \"compute\"},",
+    ] {
+        assert!(
+            screen.contains(needed),
+            "the Compute screen must hold: {needed}"
+        );
+    }
+    // Every logo the screen names is a file with a recorded source and nothing that runs or calls out.
+    let sources: Value = serde_json::from_str(&read("web/providers/logos/SOURCES.json"))
+        .expect("SOURCES.json is JSON");
+    let recorded: BTreeSet<String> = sources["logos"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|l| {
+            l["from"]
+                .as_str()
+                .is_some_and(|f| f.starts_with("https://"))
+        })
+        .filter_map(|l| l["file"].as_str().map(String::from))
+        .collect();
+    let marks = screen
+        .lines()
+        .find(|l| l.trim_start().starts_with("\"marks\": [["))
+        .expect("the Compute screen names its logos");
+    let named: Vec<&str> = marks
+        .split('"')
+        .filter(|w| w.ends_with(".svg") || w.ends_with(".png"))
+        .collect();
+    assert!(
+        named.len() >= 20,
+        "the Compute screen names the providers' logos"
+    );
+    for file in named {
+        assert!(
+            recorded.contains(file),
+            "{file} must have a recorded source"
+        );
+        if file.ends_with(".svg") {
+            let svg = read(&format!("web/providers/logos/{file}")).to_lowercase();
+            for bad in [
+                "<script",
+                "javascript:",
+                "<foreignobject",
+                "onload=",
+                "onclick=",
+                "href=\"http",
+                "url(http",
+                "data:",
+            ] {
+                assert!(!svg.contains(bad), "{file} must hold no `{bad}`");
+            }
+        }
+    }
+    assert!(
+        read("tools/web-routes.mjs").contains("\"buckets\", \"compute\"];"),
+        "tools/web-routes.mjs must give the Compute page its own address"
+    );
+    assert!(
+        read(".github/workflows/runner.yml").contains("run: node tests/compute/words.mjs"),
+        "runner.yml must run tests/compute/words.mjs"
+    );
+}

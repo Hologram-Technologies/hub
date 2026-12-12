@@ -128,6 +128,12 @@ jobs:
       - name: The reader and runner carry out the kernel's containers words on every request (HK-79 to HK-83)
         shell: bash
         run: node tests/containers/kernel.mjs
+      - name: The Compute page carries out the kernel's compute words on every request (HK-102, HK-103)
+        shell: bash
+        run: node tests/compute/words.mjs
+      - name: The number of models is the index's own, shown only when its figures agree (HK-105)
+        shell: bash
+        run: node tests/browse/count.mjs
       - name: The site's registry manifests are published as the kernel's hubTag says, and pull as Ollama pulls (HK-107)
         shell: bash
         run: node tests/registry/tree.mjs
