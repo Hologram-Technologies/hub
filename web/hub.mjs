@@ -12,6 +12,7 @@ import { openBrowse } from "./browse.mjs";
 import { deviceStore } from "./kept.mjs";
 import { shortCount } from "./count.mjs";
 import { ICON, LOGO, art } from "./icons.mjs";
+import { loading } from "./mark.mjs";
 import { found, skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
 import { isBlake3Label, isUorLabel, uorDigestHex, uorShardOf } from "./uorkey.mjs";
@@ -508,6 +509,10 @@ async function route() {
     }
   };
   mark(section);
+  // A page whose data is still on the way shows the H mark rather than an empty page, but only after a moment, so a
+  // page drawn at once never flashes it.
+  const mine = routing;
+  const wait = setTimeout(() => { if (mine === routing && !main.childElementCount) main.innerHTML = loading("Loading"); }, 180);
   try {
     if (!parts.length) await drawHome(main);
     else if (section === "models" && parts.length === 1) await drawModels(main);
@@ -521,6 +526,8 @@ async function route() {
     else { section = ""; html.dataset.page = "landing"; await drawHome(main); }
   } catch (error) {
     main.innerHTML = `<section class="panel note-panel">${esc(error.message)}</section>`;
+  } finally {
+    clearTimeout(wait);
   }
   mark(section);
 }
@@ -1145,7 +1152,7 @@ async function drawModels(main) {
     const cards = $("#cards");
     if (cards && s.searching && !cards.querySelector(".card")) {
       cards.setAttribute("aria-busy", "true");
-      cards.innerHTML = `<p class="note">${esc(s.searching)}</p>`;
+      cards.innerHTML = loading(s.searching);
     }
     let shown, total, pages, pre = null;
     // Only the addressed index can answer where bytes are held or whether
@@ -1650,7 +1657,7 @@ async function drawModel(main, id) {
         </tbody></table></div></section>`).join("")}`;
   };
   const show = async (i) => {
-    $("#tab").innerHTML = i ? `<p class="note">...</p>` : overview;
+    $("#tab").innerHTML = i ? loading("Loading", true) : overview;
     if (i === 1) $("#tab").innerHTML = await filesTab();
     if (i === 2) $("#tab").innerHTML = await tensorsTab();
     if (i === 3) $("#tab").innerHTML = await uorTab();
