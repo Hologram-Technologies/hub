@@ -1,0 +1,3945 @@
+[
+ {
+  "provider": "OpenRouter",
+  "address": "https://openrouter.ai/api/v1",
+  "models": [
+   {
+    "id": "aion-labs/aion-2.0",
+    "hf": null
+   },
+   {
+    "id": "aion-labs/aion-3.0",
+    "hf": null
+   },
+   {
+    "id": "aion-labs/aion-3.0-mini",
+    "hf": null
+   },
+   {
+    "id": "aion-labs/aion-3.5",
+    "hf": null
+   },
+   {
+    "id": "aion-labs/aion-3.5-mini",
+    "hf": null
+   },
+   {
+    "id": "aion-labs/aion-rp-llama-3.1-8b",
+    "hf": "aion-labs/Aion-RP-Llama-3.1-8B"
+   },
+   {
+    "id": "amazon/ergo-1.0",
+    "hf": "Amazon-FMR/Ergo"
+   },
+   {
+    "id": "amazon/ergo-1.0:tee",
+    "hf": "Amazon-FMR/Ergo"
+   },
+   {
+    "id": "amazon/nova-2-lite-v1",
+    "hf": null
+   },
+   {
+    "id": "amazon/nova-lite-v1",
+    "hf": null
+   },
+   {
+    "id": "amazon/nova-micro-v1",
+    "hf": null
+   },
+   {
+    "id": "amazon/nova-pro-v1",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5.1",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5.1:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5.2",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5.2:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-4.5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-4.5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-5.5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-5.5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-mythos-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-mythos-5.1",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-mythos-5.2",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.1",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.1:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.6",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.6:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.7",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.7:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.8",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4.8:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5.5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5.5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-4.5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-4.6",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-4.6:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5.5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5.5:batch",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5:batch",
+    "hf": null
+   },
+   {
+    "id": "baidu/ernie-5.5-flash-preview",
+    "hf": "baidu/ERNIE-5.5-Flash-Preview"
+   },
+   {
+    "id": "baidu/ernie-light-dt-1.0-intl",
+    "hf": null
+   },
+   {
+    "id": "bytedance-seed/seed-2-1-turbo",
+    "hf": null
+   },
+   {
+    "id": "bytedance-seed/seed-2.0-lite",
+    "hf": null
+   },
+   {
+    "id": "bytedance-seed/seed-2.0-mini",
+    "hf": null
+   },
+   {
+    "id": "bytedance/ui-tars-1.5-7b",
+    "hf": "ByteDance-Seed/UI-TARS-1.5-7B"
+   },
+   {
+    "id": "cognitivecomputations/dolphin-mistral-24b-venice-edition",
+    "hf": "cognitivecomputations/Dolphin-Mistral-24B-Venice-Edition"
+   },
+   {
+    "id": "cohere/command-a",
+    "hf": "CohereForAI/c4ai-command-a-03-2025"
+   },
+   {
+    "id": "cohere/command-a-plus",
+    "hf": "CohereLabs/command-a-plus-05-2026-bf16"
+   },
+   {
+    "id": "cohere/command-r-08-2024",
+    "hf": "CohereLabs/c4ai-command-r-08-2024"
+   },
+   {
+    "id": "cohere/command-r-plus-08-2024",
+    "hf": "CohereLabs/c4ai-command-r-plus-08-2024"
+   },
+   {
+    "id": "cohere/command-r7b-12-2024",
+    "hf": "CohereLabs/c4ai-command-r7b-12-2024"
+   },
+   {
+    "id": "deepseek/deepseek-chat",
+    "hf": "deepseek-ai/DeepSeek-V3"
+   },
+   {
+    "id": "deepseek/deepseek-chat-v3-0324",
+    "hf": "deepseek-ai/DeepSeek-V3-0324"
+   },
+   {
+    "id": "deepseek/deepseek-chat-v3.1",
+    "hf": "deepseek-ai/DeepSeek-V3.1"
+   },
+   {
+    "id": "deepseek/deepseek-r1-0528",
+    "hf": "deepseek-ai/DeepSeek-R1-0528"
+   },
+   {
+    "id": "deepseek/deepseek-v3.1-terminus",
+    "hf": "deepseek-ai/DeepSeek-V3.1-Terminus"
+   },
+   {
+    "id": "deepseek/deepseek-v3.2",
+    "hf": "deepseek-ai/DeepSeek-V3.2"
+   },
+   {
+    "id": "deepseek/deepseek-v3.2-exp",
+    "hf": "deepseek-ai/DeepSeek-V3.2-Exp"
+   },
+   {
+    "id": "deepseek/deepseek-v4-flash",
+    "hf": "deepseek-ai/DeepSeek-V4-Flash"
+   },
+   {
+    "id": "deepseek/deepseek-v4-flash-0731",
+    "hf": "deepseek-ai/DeepSeek-V4-Flash-0731"
+   },
+   {
+    "id": "deepseek/deepseek-v4-flash-0731:batch",
+    "hf": "deepseek-ai/DeepSeek-V4-Flash-0731"
+   },
+   {
+    "id": "deepseek/deepseek-v4-flash-vision-exp",
+    "hf": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp"
+   },
+   {
+    "id": "deepseek/deepseek-v4-pro",
+    "hf": "deepseek-ai/DeepSeek-V4-Pro"
+   },
+   {
+    "id": "deepseek/deepseek-v4-pro-0813",
+    "hf": "deepseek-ai/DeepSeek-V4-Pro-0813"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash-1017",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash-1017:batch",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash-1017:tee",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash:batch",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash"
+   },
+   {
+    "id": "elorian/glimpse",
+    "hf": null
+   },
+   {
+    "id": "fireworks/ember-1",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-2.5-flash-image",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-2.5-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-2.5-pro-preview",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3-flash-preview",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3-flash-preview:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3-pro-image",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3-pro-image-preview",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-image",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-image-preview",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite-image",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite-image:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite-preview",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-pro-preview",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-pro-preview-customtools",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-pro-preview:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.5-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.5-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.5-flash-lite:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.5-flash:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.6-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.6-flash:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.7-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.7-flash:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.8-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.8-flash:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-argon",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-argon:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-carbon",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-carbon:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-hydrogen",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-hydrogen:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-neon",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-neon:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-nano-banana-2.1",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-nano-banana-2.1:batch",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-nano-banana-3",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-omni-1.1-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-omni-1.2-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-2-27b-it",
+    "hf": "google/gemma-2-27b-it"
+   },
+   {
+    "id": "google/gemma-3-12b-it",
+    "hf": "google/gemma-3-12b-it"
+   },
+   {
+    "id": "google/gemma-3-27b-it",
+    "hf": "google/gemma-3-27b-it"
+   },
+   {
+    "id": "google/gemma-3-4b-it",
+    "hf": "google/gemma-3-4b-it"
+   },
+   {
+    "id": "google/gemma-4-26b-a4b-it",
+    "hf": "google/gemma-4-26B-A4B-it"
+   },
+   {
+    "id": "google/gemma-4-26b-a4b-it:free",
+    "hf": "google/gemma-4-26B-A4B-it"
+   },
+   {
+    "id": "google/gemma-4-26b-a4b-it:tee",
+    "hf": "google/gemma-4-26B-A4B-it"
+   },
+   {
+    "id": "google/gemma-4-31b-it",
+    "hf": "google/gemma-4-31B-it"
+   },
+   {
+    "id": "google/gemma-4-31b-it:free",
+    "hf": "google/gemma-4-31B-it"
+   },
+   {
+    "id": "google/gemma-4-31b-it:tee",
+    "hf": "google/gemma-4-31B-it"
+   },
+   {
+    "id": "google/lyria-3-clip-preview",
+    "hf": null
+   },
+   {
+    "id": "google/lyria-3-pro-preview",
+    "hf": null
+   },
+   {
+    "id": "gryphe/mythomax-l2-13b",
+    "hf": "Gryphe/MythoMax-L2-13b"
+   },
+   {
+    "id": "ibm-granite/granite-4.2-8b",
+    "hf": "ibm-granite/granite-4.2-8b"
+   },
+   {
+    "id": "inclusionai/ling-3.0-flash",
+    "hf": "inclusionAI/Ling-3.0-flash"
+   },
+   {
+    "id": "inclusionai/ling-3.0-flash-vl",
+    "hf": "inclusionAI/Ling-3.0-flash-VL"
+   },
+   {
+    "id": "inclusionai/ling-3.1-flash",
+    "hf": "inclusionAI/Ling-3.1-flash"
+   },
+   {
+    "id": "inclusionai/ling-3.2-air",
+    "hf": "inclusionAI/Ling-3.2-air"
+   },
+   {
+    "id": "inclusionai/ling-3.2-flash",
+    "hf": "inclusionAI/Ling-3.2-flash"
+   },
+   {
+    "id": "inclusionai/lingsante-3.1-air-vl",
+    "hf": "inclusionAI/LingSante-3.1-air-VL"
+   },
+   {
+    "id": "inference-net/schematron-v2-small",
+    "hf": "inference-net/schematron-v2-llama-3.2-3b"
+   },
+   {
+    "id": "inference-net/schematron-v2-turbo",
+    "hf": "inference-net/schematron-v2-granite-4.0-h-micro"
+   },
+   {
+    "id": "kt/midm-k-3.0-pro",
+    "hf": null
+   },
+   {
+    "id": "liquid/lfm-2.5-24b-a2b",
+    "hf": "LiquidAI/LFM2.5-24B-A2B"
+   },
+   {
+    "id": "liquid/lfm-3-1.7b",
+    "hf": "LiquidAI/LFM3-1.7B"
+   },
+   {
+    "id": "liquid/lfm-3-1.7b:free",
+    "hf": "LiquidAI/LFM3-1.7B"
+   },
+   {
+    "id": "meta-llama/llama-3.1-70b-instruct",
+    "hf": "meta-llama/Meta-Llama-3.1-70B-Instruct"
+   },
+   {
+    "id": "meta-llama/llama-3.1-8b-instruct",
+    "hf": "meta-llama/Meta-Llama-3.1-8B-Instruct"
+   },
+   {
+    "id": "meta-llama/llama-3.2-3b-instruct",
+    "hf": "meta-llama/Llama-3.2-3B-Instruct"
+   },
+   {
+    "id": "meta-llama/llama-3.3-70b-instruct",
+    "hf": "meta-llama/Llama-3.3-70B-Instruct"
+   },
+   {
+    "id": "meta-llama/llama-4-maverick",
+    "hf": "meta-llama/Llama-4-Maverick-17B-128E-Instruct"
+   },
+   {
+    "id": "meta-llama/llama-4-scout",
+    "hf": "meta-llama/Llama-4-Scout-17B-16E-Instruct"
+   },
+   {
+    "id": "meta-llama/llama-guard-4-12b",
+    "hf": "meta-llama/Llama-Guard-4-12B"
+   },
+   {
+    "id": "meta/muse-ember",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-ember-1.1:free",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-glimmer-30b",
+    "hf": "meta-models/Muse-Glimmer-30B"
+   },
+   {
+    "id": "meta/muse-glimmer-30b:batch",
+    "hf": "meta-models/Muse-Glimmer-30B"
+   },
+   {
+    "id": "meta/muse-spark-1.1",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-spark-1.2",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-spark-1.2-contributor",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-spark-1.3",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-spark-1.3-contributor",
+    "hf": null
+   },
+   {
+    "id": "meta/muse-spark-open",
+    "hf": "meta-models/Muse-Spark-Open-816B-A42B"
+   },
+   {
+    "id": "meta/muse-wonder",
+    "hf": null
+   },
+   {
+    "id": "microsoft/phi-4",
+    "hf": "microsoft/phi-4"
+   },
+   {
+    "id": "minimax/minimax-m2.5",
+    "hf": "MiniMaxAI/MiniMax-M2.5"
+   },
+   {
+    "id": "minimax/minimax-m2.7",
+    "hf": "MiniMaxAI/MiniMax-M2.7"
+   },
+   {
+    "id": "minimax/minimax-m3",
+    "hf": "MiniMaxAI/Minimax-M3"
+   },
+   {
+    "id": "minimax/minimax-m3.1-flash",
+    "hf": "MiniMaxAI/MiniMax-M3.1-Flash"
+   },
+   {
+    "id": "minimax/minimax-m3:batch",
+    "hf": "MiniMaxAI/Minimax-M3"
+   },
+   {
+    "id": "minimax/minimax-m4",
+    "hf": null
+   },
+   {
+    "id": "mistralai/codestral-2508",
+    "hf": null
+   },
+   {
+    "id": "mistralai/codestral-2508:batch",
+    "hf": null
+   },
+   {
+    "id": "mistralai/ministral-14b-2512",
+    "hf": "mistralai/Ministral-3-14B-Instruct-2512"
+   },
+   {
+    "id": "mistralai/ministral-3b-2512",
+    "hf": "mistralai/Ministral-3-3B-Instruct-2512"
+   },
+   {
+    "id": "mistralai/ministral-8b-2512",
+    "hf": "mistralai/Ministral-3-8B-Instruct-2512"
+   },
+   {
+    "id": "mistralai/ministral-8b-2512:batch",
+    "hf": "mistralai/Ministral-3-8B-Instruct-2512"
+   },
+   {
+    "id": "mistralai/mistral-large-2512",
+    "hf": "mistralai/Mistral-Large-3-675B-Instruct-2512"
+   },
+   {
+    "id": "mistralai/mistral-large-2512:batch",
+    "hf": "mistralai/Mistral-Large-3-675B-Instruct-2512"
+   },
+   {
+    "id": "mistralai/mistral-large-4-0",
+    "hf": "mistralai/Mistral-Large-4-1T-A52B"
+   },
+   {
+    "id": "mistralai/mistral-medium-3-5",
+    "hf": "mistralai/Mistral-Medium-3.5-128B"
+   },
+   {
+    "id": "mistralai/mistral-medium-3-5:batch",
+    "hf": "mistralai/Mistral-Medium-3.5-128B"
+   },
+   {
+    "id": "mistralai/mistral-nemo",
+    "hf": "mistralai/Mistral-Nemo-Instruct-2407"
+   },
+   {
+    "id": "mistralai/mistral-small-24b-instruct-2501",
+    "hf": "mistralai/Mistral-Small-24B-Instruct-2501"
+   },
+   {
+    "id": "mistralai/mistral-small-2603",
+    "hf": "mistralai/Mistral-Small-4-119B-2603"
+   },
+   {
+    "id": "mistralai/mistral-small-2603:batch",
+    "hf": "mistralai/Mistral-Small-4-119B-2603"
+   },
+   {
+    "id": "mistralai/mistral-small-3.1-24b-instruct",
+    "hf": "mistralai/Mistral-Small-3.1-24B-Instruct-2503"
+   },
+   {
+    "id": "mistralai/mistral-small-3.2-24b-instruct",
+    "hf": "mistralai/Mistral-Small-3.2-24B-Instruct-2506"
+   },
+   {
+    "id": "mistralai/pixtral-large-2502",
+    "hf": null
+   },
+   {
+    "id": "mistralai/voxtral-small-24b-2507",
+    "hf": "mistralai/Voxtral-Small-24B-2507"
+   },
+   {
+    "id": "moonshotai/kimi-k2.5",
+    "hf": "moonshotai/Kimi-K2.5"
+   },
+   {
+    "id": "moonshotai/kimi-k2.6",
+    "hf": "moonshotai/Kimi-K2.6"
+   },
+   {
+    "id": "moonshotai/kimi-k2.7-code",
+    "hf": "moonshotai/Kimi-K2.7-Code"
+   },
+   {
+    "id": "moonshotai/kimi-k3",
+    "hf": "moonshotai/Kimi-K3"
+   },
+   {
+    "id": "moonshotai/kimi-k3.1-pro",
+    "hf": "moonshotai/Kimi-K3.1-Pro"
+   },
+   {
+    "id": "moonshotai/kimi-k3.1-pro:batch",
+    "hf": "moonshotai/Kimi-K3.1-Pro"
+   },
+   {
+    "id": "moonshotai/kimi-k3:batch",
+    "hf": "moonshotai/Kimi-K3"
+   },
+   {
+    "id": "morph/morph-v3-fast",
+    "hf": null
+   },
+   {
+    "id": "morph/morph-v3-fast:batch",
+    "hf": null
+   },
+   {
+    "id": "morph/morph-v3-large",
+    "hf": null
+   },
+   {
+    "id": "morph/morph-v3-large:batch",
+    "hf": null
+   },
+   {
+    "id": "motif-technologies/motif-3",
+    "hf": "Motif-Technologies/Motif-3"
+   },
+   {
+    "id": "nousresearch/hermes-4-405b",
+    "hf": "NousResearch/Hermes-4-405B"
+   },
+   {
+    "id": "nvidia/nemotron-3-nano-30b-a3b",
+    "hf": "nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "hf": "nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3-super-120b-a12b",
+    "hf": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-FP8"
+   },
+   {
+    "id": "nvidia/nemotron-3-ultra-550b-a55b",
+    "hf": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "hf": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3.5-lightning",
+    "hf": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3.5-lightning:free",
+    "hf": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3.5-super-vl",
+    "hf": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+   },
+   {
+    "id": "nvidia/nemotron-3.5-super-vl:free",
+    "hf": "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16"
+   },
+   {
+    "id": "nvidia/switchyard",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1-mini:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1-nano",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o-2024-05-13",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o-2024-08-06",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o-2024-11-20",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o-mini-2024-07-18",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o-mini:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4o:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5-nano",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.1",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.1-codex",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.1-codex-max",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.1-codex-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.1:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2-chat",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2-codex",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.3-codex",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-image-2",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-mini:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-nano",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-nano:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.5",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.5-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.5-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.5:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-cyber",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-luna",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-luna-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-luna-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-luna:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-sol-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-sol-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-sol:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-terra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-terra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-terra-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-terra:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-astra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-astra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-astra-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-astra:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-luna",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-luna-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-luna-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-luna:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-sol-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-sol-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-sol:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-sol-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-sol-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-sol:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-terra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-terra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-terra-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-terra:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-astra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-astra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-astra-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-astra:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-sol-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-sol-pro:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-sol:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.3-astra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.3-astra:batch",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-audio",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-audio-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-chat-latest",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-oss-120b",
+    "hf": "openai/gpt-oss-120b"
+   },
+   {
+    "id": "openai/gpt-oss-120b:batch",
+    "hf": "openai/gpt-oss-120b"
+   },
+   {
+    "id": "openai/gpt-oss-20b",
+    "hf": "openai/gpt-oss-20b"
+   },
+   {
+    "id": "openai/gpt-oss-20b:batch",
+    "hf": "openai/gpt-oss-20b"
+   },
+   {
+    "id": "openai/gpt-oss-safeguard-20b",
+    "hf": "openai/gpt-oss-safeguard-20b"
+   },
+   {
+    "id": "openrouter/auto",
+    "hf": null
+   },
+   {
+    "id": "openrouter/auto-beta",
+    "hf": null
+   },
+   {
+    "id": "openrouter/auto-code",
+    "hf": null
+   },
+   {
+    "id": "openrouter/bodybuilder",
+    "hf": null
+   },
+   {
+    "id": "openrouter/free",
+    "hf": null
+   },
+   {
+    "id": "openrouter/fusion",
+    "hf": null
+   },
+   {
+    "id": "openrouter/pareto-code",
+    "hf": null
+   },
+   {
+    "id": "particle-ai/particle-1",
+    "hf": null
+   },
+   {
+    "id": "perceptron/perceptron-mk1",
+    "hf": null
+   },
+   {
+    "id": "perceptron/perceptron-mk1.5",
+    "hf": null
+   },
+   {
+    "id": "perplexity/sonar",
+    "hf": null
+   },
+   {
+    "id": "perplexity/sonar-deep-research",
+    "hf": null
+   },
+   {
+    "id": "perplexity/sonar-pro",
+    "hf": null
+   },
+   {
+    "id": "perplexity/sonar-pro-search",
+    "hf": null
+   },
+   {
+    "id": "perplexity/sonar-reasoning-pro",
+    "hf": null
+   },
+   {
+    "id": "prism-ml/ternary-bonsai-2-27b",
+    "hf": "prism-ml/Ternary-Bonsai-2-27B-gguf"
+   },
+   {
+    "id": "prism-ml/ternary-bonsai-2-9b",
+    "hf": "prism-ml/Ternary-Bonsai-2-9B-gguf"
+   },
+   {
+    "id": "qwen/qwen-2.5-72b-instruct",
+    "hf": "Qwen/Qwen2.5-72B-Instruct"
+   },
+   {
+    "id": "qwen/qwen-2.5-coder-32b-instruct",
+    "hf": "Qwen/Qwen2.5-Coder-32B-Instruct"
+   },
+   {
+    "id": "qwen/qwen-plus",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen2.5-vl-72b-instruct",
+    "hf": "Qwen/Qwen2.5-VL-72B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-14b",
+    "hf": "Qwen/Qwen3-14B"
+   },
+   {
+    "id": "qwen/qwen3-235b-a22b-2507",
+    "hf": "Qwen/Qwen3-235B-A22B-Instruct-2507"
+   },
+   {
+    "id": "qwen/qwen3-30b-a3b",
+    "hf": "Qwen/Qwen3-30B-A3B"
+   },
+   {
+    "id": "qwen/qwen3-30b-a3b-instruct-2507",
+    "hf": "Qwen/Qwen3-30B-A3B-Instruct-2507"
+   },
+   {
+    "id": "qwen/qwen3-32b",
+    "hf": "Qwen/Qwen3-32B"
+   },
+   {
+    "id": "qwen/qwen3-coder",
+    "hf": "Qwen/Qwen3-Coder-480B-A35B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-coder-30b-a3b-instruct",
+    "hf": "Qwen/Qwen3-Coder-30B-A3B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-coder-flash",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3-coder-next",
+    "hf": "Qwen/Qwen3-Coder-Next"
+   },
+   {
+    "id": "qwen/qwen3-next-80b-a3b-instruct",
+    "hf": "Qwen/Qwen3-Next-80B-A3B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-vl-235b-a22b-instruct",
+    "hf": "Qwen/Qwen3-VL-235B-A22B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-vl-30b-a3b-instruct",
+    "hf": "Qwen/Qwen3-VL-30B-A3B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-vl-8b-instruct",
+    "hf": "Qwen/Qwen3-VL-8B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3.5-122b-a10b",
+    "hf": "Qwen/Qwen3.5-122B-A10B"
+   },
+   {
+    "id": "qwen/qwen3.5-27b",
+    "hf": "Qwen/Qwen3.5-27B"
+   },
+   {
+    "id": "qwen/qwen3.5-27b:tee",
+    "hf": "Qwen/Qwen3.5-27B"
+   },
+   {
+    "id": "qwen/qwen3.5-35b-a3b",
+    "hf": "Qwen/Qwen3.5-35B-A3B"
+   },
+   {
+    "id": "qwen/qwen3.5-397b-a17b",
+    "hf": "Qwen/Qwen3.5-397B-A17B"
+   },
+   {
+    "id": "qwen/qwen3.5-9b",
+    "hf": "Qwen/Qwen3.5-9B"
+   },
+   {
+    "id": "qwen/qwen3.5-flash-02-23",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.5-plus-02-15",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.5-plus-20260420",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.6-27b",
+    "hf": "Qwen/Qwen3.6-27B"
+   },
+   {
+    "id": "qwen/qwen3.6-27b:tee",
+    "hf": "Qwen/Qwen3.6-27B"
+   },
+   {
+    "id": "qwen/qwen3.6-35b-a3b",
+    "hf": "Qwen/Qwen3.6-35B-A3B"
+   },
+   {
+    "id": "qwen/qwen3.6-flash",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.6-plus",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.7-flash",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.7-max",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.7-plus",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.7-plus:batch",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.8-2.4t-a95b",
+    "hf": "Qwen/Qwen3.8-2.4T-A95B"
+   },
+   {
+    "id": "qwen/qwen3.8-27b",
+    "hf": "Qwen/Qwen3.8-27B"
+   },
+   {
+    "id": "qwen/qwen3.8-27b:batch",
+    "hf": "Qwen/Qwen3.8-27B"
+   },
+   {
+    "id": "qwen/qwen3.8-27b:tee",
+    "hf": "Qwen/Qwen3.8-27B"
+   },
+   {
+    "id": "qwen/qwen3.8-flash",
+    "hf": "Qwen/Qwen3.8-Flash-Next"
+   },
+   {
+    "id": "qwen/qwen3.8-max-0902",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.8-max-0902:batch",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.8-max-prime",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen3.8-omni-flash",
+    "hf": null
+   },
+   {
+    "id": "qwen/qwen4-35b-a3b",
+    "hf": "Qwen/Qwen4-35B-A3B"
+   },
+   {
+    "id": "qwen/qwen4-35b-a3b:tee",
+    "hf": "Qwen/Qwen4-35B-A3B"
+   },
+   {
+    "id": "qwen/qwen4-max",
+    "hf": null
+   },
+   {
+    "id": "radixark/daisyrose-27b",
+    "hf": "RadixArk/DaisyRose-27B"
+   },
+   {
+    "id": "recursive/flint-v1.1:free",
+    "hf": "RecursiveSI/flint-v1.1"
+   },
+   {
+    "id": "reflection/beam-1.0-501b-a23b",
+    "hf": "reflection/Beam-1.0-501B-A23B"
+   },
+   {
+    "id": "rekaai/reka-edge",
+    "hf": "RekaAI/reka-edge-2603"
+   },
+   {
+    "id": "rekaai/reka-flash-3",
+    "hf": "RekaAI/reka-flash-3"
+   },
+   {
+    "id": "relace/relace-apply-3",
+    "hf": null
+   },
+   {
+    "id": "relace/relace-search",
+    "hf": null
+   },
+   {
+    "id": "ricursiveai/ripple-65b-preview",
+    "hf": "ricursiveAI/Ripple-65B-Preview"
+   },
+   {
+    "id": "sakana/fugu-max",
+    "hf": null
+   },
+   {
+    "id": "sakana/fugu-ultra",
+    "hf": null
+   },
+   {
+    "id": "sakana/fugu-ultra-v2",
+    "hf": null
+   },
+   {
+    "id": "sakana/sakana-namazu",
+    "hf": null
+   },
+   {
+    "id": "sao10k/l3-lunaris-8b",
+    "hf": "Sao10K/L3-8B-Lunaris-v1"
+   },
+   {
+    "id": "scaledown/extract",
+    "hf": null
+   },
+   {
+    "id": "scaledown/summarize",
+    "hf": null
+   },
+   {
+    "id": "scaledown/toolcall:free",
+    "hf": null
+   },
+   {
+    "id": "stepfun/step-3.7-flash",
+    "hf": "stepfun-ai/Step-3.7-Flash"
+   },
+   {
+    "id": "stepfun/step-5",
+    "hf": "stepfun-ai/Step-5"
+   },
+   {
+    "id": "tencent/hy-mt2-1.8b",
+    "hf": "tencent/Hy-MT2-1.8B"
+   },
+   {
+    "id": "tencent/hy-mt2-30b-a3b",
+    "hf": "tencent/Hy-MT2-30B-A3B"
+   },
+   {
+    "id": "tencent/hy-mt2-7b",
+    "hf": "tencent/Hy-MT2-7B"
+   },
+   {
+    "id": "tencent/hy4",
+    "hf": "tencent/Hy4"
+   },
+   {
+    "id": "tencent/hy4-flash",
+    "hf": "tencent/Hy4-flash"
+   },
+   {
+    "id": "thedrummer/cydonia-24b-v4.1",
+    "hf": "thedrummer/cydonia-24b-v4.1"
+   },
+   {
+    "id": "thedrummer/skyfall-36b-v2",
+    "hf": "TheDrummer/Skyfall-36B-v2"
+   },
+   {
+    "id": "thedrummer/unslopnemo-12b",
+    "hf": "TheDrummer/UnslopNemo-12B-v4.1"
+   },
+   {
+    "id": "thinkingmachines/inkling",
+    "hf": "thinkingmachines/Inkling"
+   },
+   {
+    "id": "thinkingmachines/inkling-2-mini",
+    "hf": "thinkingmachines/Inkling-2-Mini"
+   },
+   {
+    "id": "thinkingmachines/inkling-2-mini:tee",
+    "hf": "thinkingmachines/Inkling-2-Mini"
+   },
+   {
+    "id": "thinkingmachines/inkling-2-small",
+    "hf": "thinkingmachines/Inkling-2-Small"
+   },
+   {
+    "id": "thinkingmachines/inkling-small",
+    "hf": "thinkingmachines/Inkling-Small"
+   },
+   {
+    "id": "thinkingmachines/inkling-small:batch",
+    "hf": "thinkingmachines/Inkling-Small"
+   },
+   {
+    "id": "tngtech/deepseek-r1t2-chimera",
+    "hf": "tngtech/DeepSeek-TNG-R1T2-Chimera"
+   },
+   {
+    "id": "typesafe/jev-router",
+    "hf": null
+   },
+   {
+    "id": "upstage/solar-mini-4-5",
+    "hf": null
+   },
+   {
+    "id": "upstage/solar-pro-4-contributor",
+    "hf": null
+   },
+   {
+    "id": "upstage/solar-pro4",
+    "hf": null
+   },
+   {
+    "id": "writer/palmyra-x5",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.20",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.20-multi-agent",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.3",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.3:batch",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.5",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.6",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.6:batch",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.7",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.7:batch",
+    "hf": null
+   },
+   {
+    "id": "xiaomi/mimo-v2.6-flash",
+    "hf": "XiaomiMiMo/MiMo-V2.6-Flash-RL"
+   },
+   {
+    "id": "xiaomi/mimo-v2.6-flash-mopd",
+    "hf": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD"
+   },
+   {
+    "id": "xiaomi/mimo-v2.6-pro",
+    "hf": "XiaomiMiMo/MiMo-V2.6-Pro-RL"
+   },
+   {
+    "id": "xiaomi/mimo-v2.6-pro-ultraspeed",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-4.5",
+    "hf": "zai-org/GLM-4.5"
+   },
+   {
+    "id": "z-ai/glm-4.5-air",
+    "hf": "zai-org/GLM-4.5-Air"
+   },
+   {
+    "id": "z-ai/glm-4.5v",
+    "hf": "zai-org/GLM-4.5V"
+   },
+   {
+    "id": "z-ai/glm-4.6",
+    "hf": "zai-org/GLM-4.6"
+   },
+   {
+    "id": "z-ai/glm-4.6v",
+    "hf": "zai-org/GLM-4.6V"
+   },
+   {
+    "id": "z-ai/glm-4.7",
+    "hf": "zai-org/GLM-4.7"
+   },
+   {
+    "id": "z-ai/glm-4.7-flash",
+    "hf": "zai-org/GLM-4.7-Flash"
+   },
+   {
+    "id": "z-ai/glm-5",
+    "hf": "zai-org/GLM-5"
+   },
+   {
+    "id": "z-ai/glm-5-turbo",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-5.1",
+    "hf": "zai-org/GLM-5.1"
+   },
+   {
+    "id": "z-ai/glm-5.1:tee",
+    "hf": "zai-org/GLM-5.1"
+   },
+   {
+    "id": "z-ai/glm-5.2",
+    "hf": "zai-org/GLM-5.2"
+   },
+   {
+    "id": "z-ai/glm-5.3",
+    "hf": "zai-org/GLM-5.3"
+   },
+   {
+    "id": "z-ai/glm-5.3-flash",
+    "hf": "zai-org/GLM-5.3-Flash"
+   },
+   {
+    "id": "z-ai/glm-5.3-flash:batch",
+    "hf": "zai-org/GLM-5.3-Flash"
+   },
+   {
+    "id": "z-ai/glm-5.3-flash:tee",
+    "hf": "zai-org/GLM-5.3-Flash"
+   },
+   {
+    "id": "z-ai/glm-5.3-flashx",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-5.3-flashx-legal",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-5.3-prime",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-5.3:batch",
+    "hf": "zai-org/GLM-5.3"
+   },
+   {
+    "id": "z-ai/glm-5.4",
+    "hf": "zai-org/GLM-5.4"
+   },
+   {
+    "id": "z-ai/glm-5v-turbo",
+    "hf": null
+   },
+   {
+    "id": "~anthropic/claude-fable-latest",
+    "hf": null
+   },
+   {
+    "id": "~anthropic/claude-haiku-latest",
+    "hf": null
+   },
+   {
+    "id": "~anthropic/claude-opus-latest",
+    "hf": null
+   },
+   {
+    "id": "~anthropic/claude-sonnet-latest",
+    "hf": null
+   },
+   {
+    "id": "~deepseek/deepseek-flash-latest",
+    "hf": null
+   },
+   {
+    "id": "~deepseek/deepseek-flash-latest:tee",
+    "hf": null
+   },
+   {
+    "id": "~deepseek/deepseek-pro-latest",
+    "hf": null
+   },
+   {
+    "id": "~deepseek/deepseek-v4-flash-latest",
+    "hf": null
+   },
+   {
+    "id": "~google/gemini-carbon-latest",
+    "hf": null
+   },
+   {
+    "id": "~google/gemini-flash-latest",
+    "hf": null
+   },
+   {
+    "id": "~google/gemini-hydrogen-latest",
+    "hf": null
+   },
+   {
+    "id": "~google/gemini-neon-latest",
+    "hf": null
+   },
+   {
+    "id": "~google/gemini-pro-latest",
+    "hf": null
+   },
+   {
+    "id": "~moonshotai/kimi-latest",
+    "hf": null
+   },
+   {
+    "id": "~moonshotai/kimi-pro-latest",
+    "hf": null
+   },
+   {
+    "id": "~openai/gpt-astra-latest",
+    "hf": null
+   },
+   {
+    "id": "~openai/gpt-luna-latest",
+    "hf": null
+   },
+   {
+    "id": "~openai/gpt-mini-latest",
+    "hf": null
+   },
+   {
+    "id": "~openai/gpt-sol-latest",
+    "hf": null
+   },
+   {
+    "id": "~openai/gpt-terra-latest",
+    "hf": null
+   },
+   {
+    "id": "~recursive/flint-latest:free",
+    "hf": null
+   },
+   {
+    "id": "~unbiased/pareto-latest",
+    "hf": null
+   },
+   {
+    "id": "~x-ai/grok-latest",
+    "hf": null
+   },
+   {
+    "id": "~z-ai/glm-flash-latest",
+    "hf": null
+   },
+   {
+    "id": "~z-ai/glm-flash-latest:tee",
+    "hf": null
+   },
+   {
+    "id": "~z-ai/glm-latest",
+    "hf": null
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "DeepInfra",
+  "address": "https://api.deepinfra.com/v1/openai",
+  "models": [
+   {
+    "id": "BAAI/bge-base-en-v1.5",
+    "hf": null
+   },
+   {
+    "id": "BAAI/bge-en-icl",
+    "hf": null
+   },
+   {
+    "id": "BAAI/bge-large-en-v1.5",
+    "hf": null
+   },
+   {
+    "id": "BAAI/bge-m3",
+    "hf": null
+   },
+   {
+    "id": "BAAI/bge-m3-multi",
+    "hf": null
+   },
+   {
+    "id": "BAAI/bge-m3-multi-8k",
+    "hf": null
+   },
+   {
+    "id": "Bria/Bria-3.2",
+    "hf": null
+   },
+   {
+    "id": "Bria/Bria-3.2-vector",
+    "hf": null
+   },
+   {
+    "id": "Bria/blur_background",
+    "hf": null
+   },
+   {
+    "id": "Bria/erase_foreground",
+    "hf": null
+   },
+   {
+    "id": "Bria/expand",
+    "hf": null
+   },
+   {
+    "id": "Bria/fibo-2.0",
+    "hf": null
+   },
+   {
+    "id": "Bria/fibo_edit",
+    "hf": null
+   },
+   {
+    "id": "Bria/fibo_edit-1.5",
+    "hf": null
+   },
+   {
+    "id": "Bria/remove_background",
+    "hf": null
+   },
+   {
+    "id": "Bria/remove_background_guided",
+    "hf": null
+   },
+   {
+    "id": "ByteDance/Seed-2.0-code",
+    "hf": null
+   },
+   {
+    "id": "ByteDance/Seed-2.0-pro",
+    "hf": null
+   },
+   {
+    "id": "ByteDance/Seedance-2.0",
+    "hf": null
+   },
+   {
+    "id": "ByteDance/Seedream-4",
+    "hf": null
+   },
+   {
+    "id": "Lightricks/LTX-2.3-Fast",
+    "hf": null
+   },
+   {
+    "id": "Lightricks/LTX-2.3-Pro",
+    "hf": null
+   },
+   {
+    "id": "Lightricks/LTX-2.5-Fast",
+    "hf": null
+   },
+   {
+    "id": "Lightricks/LTX-2.5-Pro",
+    "hf": null
+   },
+   {
+    "id": "MiniMaxAI/MiniMax-M3",
+    "hf": null
+   },
+   {
+    "id": "Pixverse/Pixverse-6-T2V",
+    "hf": null
+   },
+   {
+    "id": "Pixverse/Pixverse-T2V",
+    "hf": null
+   },
+   {
+    "id": "Pixverse/Pixverse-T2V-HD",
+    "hf": null
+   },
+   {
+    "id": "PrunaAI/p-image",
+    "hf": null
+   },
+   {
+    "id": "PrunaAI/p-video",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen2.5-72B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-14B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-30B-A3B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-32B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-ASR-0.6B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-ASR-1.7B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-Coder-480B-A35B-Instruct-Turbo",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-Embedding-0.6B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-Embedding-4B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-Embedding-8B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-TTS",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-TTS-VoiceDesign",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-VL-235B-A22B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-27B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-35B-A3B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-397B-A17B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-9B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.6-27B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.6-35B-A3B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.7-Max",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-27B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-Flash",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-Max",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen4-35B-A3B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen4-Max",
+    "hf": null
+   },
+   {
+    "id": "RadixArk/DaisyRose-27B",
+    "hf": null
+   },
+   {
+    "id": "ResembleAI/chatterbox-multilingual",
+    "hf": null
+   },
+   {
+    "id": "ResembleAI/chatterbox-turbo",
+    "hf": null
+   },
+   {
+    "id": "Wan-AI/Wan2.2-T2V-A14B",
+    "hf": null
+   },
+   {
+    "id": "XiaomiMiMo/MiMo-V2.5-tts",
+    "hf": null
+   },
+   {
+    "id": "XiaomiMiMo/MiMo-V2.5-tts-voicedesign",
+    "hf": null
+   },
+   {
+    "id": "XiaomiMiMo/MiMo-V2.6-Flash",
+    "hf": null
+   },
+   {
+    "id": "XiaomiMiMo/MiMo-V2.6-Pro",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-4-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4-7",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4-8",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-4-6",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5-5",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-1-dev",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-1-schnell",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-1.1-pro",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-2-dev",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-2-klein-4b",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-2-klein-9b",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-2-max",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX-2-pro",
+    "hf": null
+   },
+   {
+    "id": "bosonai/HiggsAudioV2.5",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-R1-0528",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V3",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V3.1",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V3.2",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Flash",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Flash-Vision-Exp",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Pro",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Pro-0813",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-2.5-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-2.5-pro",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3-pro-image",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-pro",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.5-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.7-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-3-12b-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-3-27b-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-3-4b-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-26B-A4B-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-31B-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-31B-it-Ultra",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-31B-it-turbo",
+    "hf": null
+   },
+   {
+    "id": "google/nano-banana-2",
+    "hf": null
+   },
+   {
+    "id": "google/nano-banana-2-lite",
+    "hf": null
+   },
+   {
+    "id": "google/nano-banana-pro",
+    "hf": null
+   },
+   {
+    "id": "google/veo-3.1",
+    "hf": null
+   },
+   {
+    "id": "google/veo-3.1-fast",
+    "hf": null
+   },
+   {
+    "id": "hexgrad/Kokoro-82M",
+    "hf": null
+   },
+   {
+    "id": "inclusionAI/Ling-3.2-flash",
+    "hf": null
+   },
+   {
+    "id": "inclusionAI/LingSante-3.1-air-VL",
+    "hf": null
+   },
+   {
+    "id": "intfloat/e5-base-v2",
+    "hf": null
+   },
+   {
+    "id": "intfloat/e5-large-v2",
+    "hf": null
+   },
+   {
+    "id": "intfloat/multilingual-e5-large",
+    "hf": null
+   },
+   {
+    "id": "intfloat/multilingual-e5-large-instruct",
+    "hf": null
+   },
+   {
+    "id": "inworld-ai/realtime-tts-2",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-Guard-4-12B",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+    "hf": null
+   },
+   {
+    "id": "meta-models/Muse-Glimmer-30B",
+    "hf": null
+   },
+   {
+    "id": "mistralai/Mistral-Nemo-Instruct-2407",
+    "hf": null
+   },
+   {
+    "id": "mistralai/Mistral-Small-24B-Instruct-2501",
+    "hf": null
+   },
+   {
+    "id": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "hf": null
+   },
+   {
+    "id": "mistralai/Voxtral-Mini-3B-2507",
+    "hf": null
+   },
+   {
+    "id": "mistralai/Voxtral-Small-24B-2507",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K2.6",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K3",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K3.1-Pro",
+    "hf": null
+   },
+   {
+    "id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",
+    "hf": null
+   },
+   {
+    "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+    "hf": null
+   },
+   {
+    "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning",
+    "hf": null
+   },
+   {
+    "id": "nvidia/NVIDIA-Nemotron-3.5-Super-VL",
+    "hf": null
+   },
+   {
+    "id": "nvidia/Nemotron-3.5-ASR-Streaming-Multilingual-0.6b",
+    "hf": null
+   },
+   {
+    "id": "nvidia/llama-nemotron-embed-vl-1b-v2",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-oss-120b",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-oss-120b-Ultra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-oss-20b",
+    "hf": null
+   },
+   {
+    "id": "openai/whisper-large-v3",
+    "hf": null
+   },
+   {
+    "id": "openai/whisper-large-v3-turbo",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/all-MiniLM-L12-v2",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/all-mpnet-base-v2",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/clip-ViT-B-32",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/clip-ViT-B-32-multilingual-v1",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/multi-qa-mpnet-base-dot-v1",
+    "hf": null
+   },
+   {
+    "id": "sentence-transformers/paraphrase-MiniLM-L6-v2",
+    "hf": null
+   },
+   {
+    "id": "sesame/csm-1b",
+    "hf": null
+   },
+   {
+    "id": "shibing624/text2vec-base-chinese",
+    "hf": null
+   },
+   {
+    "id": "tencent/Hy4",
+    "hf": null
+   },
+   {
+    "id": "tencent/Hy4-flash",
+    "hf": null
+   },
+   {
+    "id": "thenlper/gte-base",
+    "hf": null
+   },
+   {
+    "id": "thenlper/gte-large",
+    "hf": null
+   },
+   {
+    "id": "thinkingmachines/Inkling-2-Mini",
+    "hf": null
+   },
+   {
+    "id": "thinkingmachines/Inkling-2-Small",
+    "hf": null
+   },
+   {
+    "id": "thinkingmachines/Inkling-Small",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-4.6",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-4.7",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.2",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.3",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.3-Flash",
+    "hf": null
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Venice",
+  "address": "https://api.venice.ai/api/v1",
+  "models": [
+   {
+    "id": "abliteration-abliterated-model-large-flash",
+    "hf": null
+   },
+   {
+    "id": "abliteration-abliterated-model-large-v2",
+    "hf": null
+   },
+   {
+    "id": "aion-labs-aion-3-0",
+    "hf": null
+   },
+   {
+    "id": "aion-labs-aion-3-0-mini",
+    "hf": null
+   },
+   {
+    "id": "aion-labs-aion-3-5",
+    "hf": null
+   },
+   {
+    "id": "aion-labs-aion-3-5-mini",
+    "hf": null
+   },
+   {
+    "id": "amazon-ergo-1-0",
+    "hf": null
+   },
+   {
+    "id": "claude-fable-5",
+    "hf": null
+   },
+   {
+    "id": "claude-fable-5-1",
+    "hf": null
+   },
+   {
+    "id": "claude-fable-5-2",
+    "hf": null
+   },
+   {
+    "id": "claude-haiku-5-5",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-4-5",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-4-6",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-4-7",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-4-8",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-5",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-5-5",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-5-5-fast",
+    "hf": null
+   },
+   {
+    "id": "claude-opus-5-fast",
+    "hf": null
+   },
+   {
+    "id": "claude-sonnet-4-6",
+    "hf": null
+   },
+   {
+    "id": "claude-sonnet-5",
+    "hf": null
+   },
+   {
+    "id": "claude-sonnet-5-5",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v3.2",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-1-flash",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-1-flash-1017",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-1-flash-1017-ultrafast",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-1-flash-1017-uncensored",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-1-flash-uncensored",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-flash",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-flash-0731",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-flash-0731-fast",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-pro",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4-pro-0813",
+    "hf": null
+   },
+   {
+    "id": "e2ee-deepseek-v4-1-flash-1017",
+    "hf": null
+   },
+   {
+    "id": "e2ee-deepseek-v4-1-flash-1017-abliterated",
+    "hf": null
+   },
+   {
+    "id": "e2ee-gemma-4-26b-a4b-uncensored-p",
+    "hf": null
+   },
+   {
+    "id": "e2ee-glm-5-3-flash",
+    "hf": null
+   },
+   {
+    "id": "e2ee-glm-5-3-p",
+    "hf": null
+   },
+   {
+    "id": "e2ee-kimi-k3-1-pro-p",
+    "hf": null
+   },
+   {
+    "id": "e2ee-qwen-2-5-7b-p",
+    "hf": null
+   },
+   {
+    "id": "e2ee-qwen3-6-35b-a3b",
+    "hf": null
+   },
+   {
+    "id": "e2ee-qwen3-8-27b",
+    "hf": null
+   },
+   {
+    "id": "e2ee-qwen3-vl-30b-a3b-p",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-1-pro-preview",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-5-flash",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-5-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-6-flash",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-7-flash",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-8-flash",
+    "hf": null
+   },
+   {
+    "id": "gemini-3-flash-preview",
+    "hf": null
+   },
+   {
+    "id": "gemini-4-argon",
+    "hf": null
+   },
+   {
+    "id": "gemini-4-carbon",
+    "hf": null
+   },
+   {
+    "id": "gemini-4-hydrogen",
+    "hf": null
+   },
+   {
+    "id": "gemini-4-neon",
+    "hf": null
+   },
+   {
+    "id": "glm-5-3-flash-uncensored",
+    "hf": null
+   },
+   {
+    "id": "google-gemma-3-27b-it",
+    "hf": null
+   },
+   {
+    "id": "google-gemma-4-26b-a4b-it",
+    "hf": null
+   },
+   {
+    "id": "google-gemma-4-31b-it",
+    "hf": null
+   },
+   {
+    "id": "grok-4-20",
+    "hf": null
+   },
+   {
+    "id": "grok-4-20-multi-agent",
+    "hf": null
+   },
+   {
+    "id": "grok-4-3",
+    "hf": null
+   },
+   {
+    "id": "grok-4-5",
+    "hf": null
+   },
+   {
+    "id": "grok-4-6",
+    "hf": null
+   },
+   {
+    "id": "grok-4-7",
+    "hf": null
+   },
+   {
+    "id": "hy4",
+    "hf": null
+   },
+   {
+    "id": "inkling-2-mini",
+    "hf": null
+   },
+   {
+    "id": "kimi-k2-6",
+    "hf": null
+   },
+   {
+    "id": "kimi-k3",
+    "hf": null
+   },
+   {
+    "id": "kimi-k3-1-pro",
+    "hf": null
+   },
+   {
+    "id": "kimi-k3-1-pro-highspeed",
+    "hf": null
+   },
+   {
+    "id": "kimi-k3-fast-api",
+    "hf": null
+   },
+   {
+    "id": "llama-3.2-3b",
+    "hf": null
+   },
+   {
+    "id": "llama-3.3-70b",
+    "hf": null
+   },
+   {
+    "id": "minimax-m3-1-flash",
+    "hf": null
+   },
+   {
+    "id": "minimax-m3-preview",
+    "hf": null
+   },
+   {
+    "id": "minimax-m4",
+    "hf": null
+   },
+   {
+    "id": "mistral-small-3-2-24b-instruct",
+    "hf": null
+   },
+   {
+    "id": "muse-spark-open",
+    "hf": null
+   },
+   {
+    "id": "muse-wonder",
+    "hf": null
+   },
+   {
+    "id": "nvidia-nemotron-3-5-lightning-30b-a3b",
+    "hf": null
+   },
+   {
+    "id": "nvidia-nemotron-3-5-super-vl-120b-a12b",
+    "hf": null
+   },
+   {
+    "id": "nvidia-nemotron-3-ultra-550b-a55b",
+    "hf": null
+   },
+   {
+    "id": "olafangensan-glm-4.7-flash-heretic",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-4o-2024-11-20",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-4o-mini-2024-07-18",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-52",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-53-codex",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-54",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-54-mini",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-54-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-55",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-55-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-56-luna",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-56-luna-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-56-sol",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-56-sol-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-56-terra",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-56-terra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-6-astra",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-6-astra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-6-luna",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-6-sol",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-61-sol",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-61-sol-ultrafast",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-61-terra",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-62-astra",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-62-astra-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-62-sol",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-62-sol-pro",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-63-astra",
+    "hf": null
+   },
+   {
+    "id": "openai-gpt-oss-120b",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-6-plus",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-7-max",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-7-plus",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-8-2-4t-a95b",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-8-27b",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-8-flash",
+    "hf": null
+   },
+   {
+    "id": "qwen-3-8-max",
+    "hf": null
+   },
+   {
+    "id": "qwen-4-35b-a3b",
+    "hf": null
+   },
+   {
+    "id": "qwen-4-max",
+    "hf": null
+   },
+   {
+    "id": "qwen3-235b-a22b-instruct-2507",
+    "hf": null
+   },
+   {
+    "id": "qwen3-5-35b-a3b",
+    "hf": null
+   },
+   {
+    "id": "qwen3-5-397b-a17b",
+    "hf": null
+   },
+   {
+    "id": "qwen3-6-27b",
+    "hf": null
+   },
+   {
+    "id": "qwen3-6-35b-a3b",
+    "hf": null
+   },
+   {
+    "id": "qwen3-coder-480b-a35b-instruct-turbo",
+    "hf": null
+   },
+   {
+    "id": "qwen3-next-80b",
+    "hf": null
+   },
+   {
+    "id": "qwen3-vl-235b-a22b",
+    "hf": null
+   },
+   {
+    "id": "seed-2-1-turbo",
+    "hf": null
+   },
+   {
+    "id": "venice-uncensored-1-2",
+    "hf": null
+   },
+   {
+    "id": "venice-uncensored-role-play",
+    "hf": null
+   },
+   {
+    "id": "xiaomi-mimo-v2-6-flash",
+    "hf": null
+   },
+   {
+    "id": "z-ai-glm-5-3",
+    "hf": null
+   },
+   {
+    "id": "z-ai-glm-5-3-flash",
+    "hf": null
+   },
+   {
+    "id": "z-ai-glm-5-turbo",
+    "hf": null
+   },
+   {
+    "id": "z-ai-glm-5v-turbo",
+    "hf": null
+   },
+   {
+    "id": "zai-org-glm-4.6",
+    "hf": null
+   },
+   {
+    "id": "zai-org-glm-4.7",
+    "hf": null
+   },
+   {
+    "id": "zai-org-glm-5-2",
+    "hf": null
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "NEAR AI Cloud",
+  "address": "https://cloud-api.near.ai/v1",
+  "models": [
+   {
+    "id": "Qwen/Qwen3-Embedding-0.6B",
+    "hf": "Qwen/Qwen3-Embedding-0.6B"
+   },
+   {
+    "id": "Qwen/Qwen3-Reranker-0.6B",
+    "hf": "Qwen/Qwen3-Reranker-0.6B"
+   },
+   {
+    "id": "Qwen/Qwen3-VL-30B-A3B-Instruct",
+    "hf": "Qwen/Qwen3-VL-30B-A3B-Instruct"
+   },
+   {
+    "id": "Qwen/Qwen3.6-35B-A3B-FP8",
+    "hf": "Qwen/Qwen3.6-35B-A3B-FP8"
+   },
+   {
+    "id": "Qwen/Qwen3.8-27B",
+    "hf": "Qwen/Qwen3.8-27B-FP8"
+   },
+   {
+    "id": "Qwen/Qwen3.8-27B-abliterated",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5-1",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-fable-5-2",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-4-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-haiku-5-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4-6",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4-7",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-4-8",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-opus-5-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-4-6",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5",
+    "hf": null
+   },
+   {
+    "id": "anthropic/claude-sonnet-5-5",
+    "hf": null
+   },
+   {
+    "id": "black-forest-labs/FLUX.2-klein-4B",
+    "hf": "black-forest-labs/FLUX.2-klein-4B"
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017-abliterated",
+    "hf": null
+   },
+   {
+    "id": "deepseek/deepseek-v3.2",
+    "hf": null
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash-1017",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   },
+   {
+    "id": "google/gemini-2.5-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.1-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.5-flash-lite",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-3.8-flash",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-carbon",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-hydrogen",
+    "hf": null
+   },
+   {
+    "id": "google/gemini-4-neon",
+    "hf": null
+   },
+   {
+    "id": "levanto/sage-2",
+    "hf": null
+   },
+   {
+    "id": "levanto/sage2",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/kimi-k2.6",
+    "hf": "moonshotai/Kimi-K2.6"
+   },
+   {
+    "id": "moonshotai/kimi-k3",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/kimi-k3.1-pro",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-4.1-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5-nano",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.1",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.2",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-mini",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.4-nano",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.5",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-luna",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-5.6-terra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-astra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-luna",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.1-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-astra",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.2-sol",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-6.3-astra",
+    "hf": null
+   },
+   {
+    "id": "openai/privacy-filter",
+    "hf": null
+   },
+   {
+    "id": "openai/whisper-large-v3",
+    "hf": "openai/whisper-large-v3"
+   },
+   {
+    "id": "typesafe/jev-1.13",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.6",
+    "hf": null
+   },
+   {
+    "id": "x-ai/grok-4.7",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-5.3",
+    "hf": null
+   },
+   {
+    "id": "z-ai/glm-5.3-flash",
+    "hf": "zai-org/GLM-5.3-Flash"
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Featherless",
+  "address": "https://api.featherless.ai/v1",
+  "models": [
+   {
+    "id": "Amazon-FMR/Ergo",
+    "hf": null
+   },
+   {
+    "id": "LumineResearch/Lumine2",
+    "hf": null
+   },
+   {
+    "id": "MiniMaxAI/MiniMax-M3.1-Flash",
+    "hf": null
+   },
+   {
+    "id": "OBLITERATUS/Qwen3.8-27B-OBLITERATED",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen2.5-0.5B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-0.6B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-8B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-Embedding-0.6B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3-TTS-12Hz-1.7B-Base",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-2B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-4B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-9B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-27B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-Flash-Next",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen4-35B-A3B",
+    "hf": null
+   },
+   {
+    "id": "RadixArk/DaisyRose-27B",
+    "hf": null
+   },
+   {
+    "id": "ResembleAI/chatterbox",
+    "hf": null
+   },
+   {
+    "id": "TheDrummer/Artemis-31B-v1.2",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-3-12b-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-3-4b-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-26B-A4B",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-26B-A4B-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-31B-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-E2B-it",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-E4B",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-E4B-it",
+    "hf": null
+   },
+   {
+    "id": "google/medgemma-4b-it",
+    "hf": null
+   },
+   {
+    "id": "hexgrad/Kokoro-82M",
+    "hf": null
+   },
+   {
+    "id": "huihui-ai/Huihui-Qwen3.8-27B-abliterated",
+    "hf": null
+   },
+   {
+    "id": "inclusionAI/Ling-3.2-air",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.1-8B",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.1-8B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.2-1B",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.2-1B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.2-3B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Llama-3.3-70B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "meta-llama/Meta-Llama-3-8B-Instruct",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K3",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K3.1-Pro",
+    "hf": null
+   },
+   {
+    "id": "nvidia/Nemotron-Cascade-14B-Thinking",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-oss-120b",
+    "hf": null
+   },
+   {
+    "id": "openai/gpt-oss-20b",
+    "hf": null
+   },
+   {
+    "id": "tencent/Hy4",
+    "hf": null
+   },
+   {
+    "id": "tencent/Hy4-flash",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.3",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.3-Flash",
+    "hf": null
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Phala",
+  "address": "https://inference.phala.com/v1",
+  "models": [
+   {
+    "id": "ath-maas/ovisocr3",
+    "hf": "ATH-MaaS/OvisOCR3"
+   },
+   {
+    "id": "black-forest-labs/flux.2-klein-4b",
+    "hf": "black-forest-labs/FLUX.2-klein-4B"
+   },
+   {
+    "id": "deepseek/deepseek-v3.2",
+    "hf": "deepseek-ai/DeepSeek-V3.2"
+   },
+   {
+    "id": "deepseek/deepseek-v4-flash-0731",
+    "hf": "deepseek-ai/DeepSeek-V4-Flash-0731"
+   },
+   {
+    "id": "deepseek/deepseek-v4.1-flash-1017",
+    "hf": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+   },
+   {
+    "id": "google/gemma-4-31b-it",
+    "hf": "google/gemma-4-31B-it"
+   },
+   {
+    "id": "jaredpalmer/kev-4b",
+    "hf": "jaredpalmer/kev-4b"
+   },
+   {
+    "id": "meta-llama/llama-3.3-70b-instruct",
+    "hf": "meta-llama/Llama-3.3-70B-Instruct"
+   },
+   {
+    "id": "mistralai/voxtral-small-24b-2507",
+    "hf": "mistralai/Voxtral-Small-24B-2507"
+   },
+   {
+    "id": "moonshotai/kimi-k2.6",
+    "hf": "moonshotai/Kimi-K2.6"
+   },
+   {
+    "id": "moonshotai/kimi-k3",
+    "hf": "moonshotai/Kimi-K3"
+   },
+   {
+    "id": "moonshotai/kimi-k3.1-pro",
+    "hf": "moonshotai/Kimi-K3.1-Pro"
+   },
+   {
+    "id": "openai/gpt-oss-120b",
+    "hf": "openai/gpt-oss-120b"
+   },
+   {
+    "id": "openai/whisper-large-v3",
+    "hf": "openai/whisper-large-v3"
+   },
+   {
+    "id": "paddlepaddle/paddleocr-vl-1.6",
+    "hf": "PaddlePaddle/PaddleOCR-VL-1.6"
+   },
+   {
+    "id": "phala/deepseek-v4.1-flash-1017-uncensored",
+    "hf": "PhalaCloud/DeepSeek-V4.1-Flash-1017-Uncensored-LoRA"
+   },
+   {
+    "id": "phala/gemma-4-26b-a4b-uncensored",
+    "hf": null
+   },
+   {
+    "id": "phala/glm-5.3-uncensored",
+    "hf": "PhalaCloud/GLM-5.3-NVFP4-Uncensored-LoRA"
+   },
+   {
+    "id": "phala/qwen3.8-27b-uncensored",
+    "hf": "PhalaCloud/Qwen3.8-27B-Uncensored-LoRA"
+   },
+   {
+    "id": "phala/qwen4-35b-a3b-uncensored",
+    "hf": "PhalaCloud/Qwen4-35B-A3B-Uncensored-LoRA"
+   },
+   {
+    "id": "qwen/qwen-2.5-7b-instruct",
+    "hf": "Qwen/Qwen2.5-7B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3-asr-0.6b",
+    "hf": "Qwen/Qwen3-ASR-0.6B"
+   },
+   {
+    "id": "qwen/qwen3-asr-1.7b",
+    "hf": "Qwen/Qwen3-ASR-1.7B"
+   },
+   {
+    "id": "qwen/qwen3-vl-30b-a3b-instruct",
+    "hf": "Qwen/Qwen3-VL-30B-A3B-Instruct"
+   },
+   {
+    "id": "qwen/qwen3.5-27b",
+    "hf": "Qwen/Qwen3.5-27B"
+   },
+   {
+    "id": "qwen/qwen3.5-397b-a17b",
+    "hf": "Qwen/Qwen3.5-397B-A17B"
+   },
+   {
+    "id": "qwen/qwen3.6-27b",
+    "hf": "Qwen/Qwen3.6-27B"
+   },
+   {
+    "id": "qwen/qwen3.6-35b-a3b",
+    "hf": "Qwen/Qwen3.6-35B-A3B"
+   },
+   {
+    "id": "qwen/qwen3.8-27b",
+    "hf": "Qwen/Qwen3.8-27B"
+   },
+   {
+    "id": "qwen/qwen4-35b-a3b",
+    "hf": "Qwen/Qwen4-35B-A3B"
+   },
+   {
+    "id": "xiaomi/xiaomi-ocr-0",
+    "hf": "xiaomi-research/Xiaomi-OCR-0"
+   },
+   {
+    "id": "z-ai/glm-5.1",
+    "hf": "zai-org/GLM-5.1"
+   },
+   {
+    "id": "z-ai/glm-5.2",
+    "hf": "zai-org/GLM-5.2"
+   },
+   {
+    "id": "z-ai/glm-5.3",
+    "hf": "zai-org/GLM-5.3"
+   },
+   {
+    "id": "z-ai/glm-5.3-flash",
+    "hf": "zai-org/GLM-5.3-Flash"
+   },
+   {
+    "id": "z-ai/glm-ocr",
+    "hf": "zai-org/GLM-OCR"
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Chutes",
+  "address": "https://llm.chutes.ai/v1",
+  "models": [
+   {
+    "id": "Amazon-FMR/Ergo-TEE",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.5-27B-TEE",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.6-27B-TEE",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-2.4T-A95B",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-27B-TEE",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen3.8-Max-0902",
+    "hf": null
+   },
+   {
+    "id": "Qwen/Qwen4-35B-A3B-TEE",
+    "hf": "Qwen/Qwen4-35B-A3B"
+   },
+   {
+    "id": "Qwen/Qwen4-Max",
+    "hf": null
+   },
+   {
+    "id": "coder3101/gemma-4-31B-it-heretic-TEE",
+    "hf": null
+   },
+   {
+    "id": "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-TEE",
+    "hf": null
+   },
+   {
+    "id": "dealignai/GLM-5.3-Flash-UNCENSORED-TEE",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4-Pro-0813",
+    "hf": null
+   },
+   {
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "hf": null
+   },
+   {
+    "id": "google/gemma-4-26B-A4B-it-TEE",
+    "hf": "google/gemma-4-26B-A4B-it"
+   },
+   {
+    "id": "google/gemma-4-31B-turbo-TEE",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K2.7-Code",
+    "hf": null
+   },
+   {
+    "id": "moonshotai/Kimi-K3-TEE",
+    "hf": null
+   },
+   {
+    "id": "orcarouter/Qwen3.8-27B-Uncensored-TEE",
+    "hf": null
+   },
+   {
+    "id": "thinkingmachines/Inkling-2-Mini-TEE",
+    "hf": "thinkingmachines/Inkling-2-Mini"
+   },
+   {
+    "id": "zai-org/GLM-5.1-TEE",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.2-Fast",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.2-TEE",
+    "hf": null
+   },
+   {
+    "id": "zai-org/GLM-5.3",
+    "hf": null
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Engy",
+  "address": "https://api.engy.ai/v1",
+  "models": [
+   {
+    "id": "deepseek-v4-flash-0731",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4.1-flash",
+    "hf": null
+   },
+   {
+    "id": "deepseek-v4.1-flash-1017",
+    "hf": null
+   },
+   {
+    "id": "ergo-1.0",
+    "hf": null
+   },
+   {
+    "id": "glm-5.2",
+    "hf": null
+   },
+   {
+    "id": "glm-5.3",
+    "hf": null
+   },
+   {
+    "id": "glm-5.3-flash",
+    "hf": null
+   },
+   {
+    "id": "kimi-k3",
+    "hf": null
+   },
+   {
+    "id": "kimi-k3.1-pro",
+    "hf": null
+   },
+   {
+    "id": "qwen3.6-35b-a3b",
+    "hf": null
+   },
+   {
+    "id": "qwen3.8-27b",
+    "hf": null
+   },
+   {
+    "id": "qwen4-35b-a3b",
+    "hf": null
+   }
+  ],
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Fireworks",
+  "address": "https://api.fireworks.ai/inference/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Together",
+  "address": "https://api.together.xyz/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Groq",
+  "address": "https://api.groq.com/openai/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Cerebras",
+  "address": "https://api.cerebras.ai/v1",
+  "models": null,
+  "status": 403,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "AkashML",
+  "address": "https://api.akashml.com/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "FLock.io",
+  "address": "https://api.flock.io/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Nosana",
+  "address": "https://inference.nosana.com/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Hyperbolic",
+  "address": "https://api.hyperbolic.xyz/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ },
+ {
+  "provider": "Mistral",
+  "address": "https://api.mistral.ai/v1",
+  "models": null,
+  "status": 401,
+  "read": "2026-12-12"
+ }
+]

@@ -1089,3 +1089,27 @@ fn containers_hk_105() {
         );
     }
 }
+
+/// `HK-113`: A model page knows which providers serve its model, joined exactly from each provider's public model list: by the Hugging Face id the provider states for a model, else by the provider's own id only when that is exactly an id the catalogue holds; a list that could not be read gives no route, nothing is guessed from a similar name, and the published routes name their format and the stream contract
+#[test]
+fn containers_hk_113() {
+    runs_on_every_change("node tests/stream/routes.mjs");
+    holds(
+        "tools/stream-routes.mjs",
+        &[
+            (
+                "const id = stated ?? (typeof m.hf === \"string\" ? null : known(m.id.toLowerCase()));",
+                "join by the stated id, and by the provider's own id only when none is stated",
+            ),
+            (
+                "if (!Array.isArray(row?.models) || typeof row.provider !== \"string\") continue;",
+                "give no route for a list that could not be read",
+            ),
+        ],
+    );
+    assert!(
+        read(".github/workflows/pages.yml")
+            .contains("node tools/stream-routes.mjs web/providers/stream-rows.json"),
+        "the publish must build the routes from the published rows"
+    );
+}

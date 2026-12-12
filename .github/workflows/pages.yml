@@ -365,6 +365,8 @@ jobs:
           node tests/browse/count.mjs "$RUNNER_TEMP/browse"
           node tests/browse/quick.mjs "$RUNNER_TEMP/browse"
           node tests/browse/kept.mjs
+          node tests/stream/routes.mjs
+          node tools/stream-routes.mjs web/providers/stream-rows.json "$RUNNER_TEMP/browse" "$RUNNER_TEMP/stream-routes.json"
 
       - name: Take the swarm address snapshot the nightly run left
         # Written by `.github/workflows/swarm.yml`, not here: a full catalog
@@ -431,6 +433,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/roll/root.json" ]; then
             cp -r "$RUNNER_TEMP/roll" "$RUNNER_TEMP/pages/data/roll"
             cp -r "$RUNNER_TEMP/browse" "$RUNNER_TEMP/pages/data/browse"
+            mkdir -p "$RUNNER_TEMP/pages/data/stream" && cp "$RUNNER_TEMP/stream-routes.json" "$RUNNER_TEMP/pages/data/stream/routes.json"
             echo "roll: $(du -sh "$RUNNER_TEMP/pages/data/roll" | cut -f1), index $(du -sh "$RUNNER_TEMP/pages/data/browse" | cut -f1)"
           fi
           node tools/web-routes.mjs "$RUNNER_TEMP/pages"
