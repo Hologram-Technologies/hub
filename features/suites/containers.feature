@@ -144,3 +144,9 @@ Feature: containers
     When the block, the iroh endpoint's description and the bucket map are each read
     Then the block and the description carry Access-Control-Allow-Origin for every origin
     And the bucket map carries none
+
+  @HK-108 @build
+  Scenario: A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left
+    Given the fixture HK-108 needs
+    When the suite exercises HK-108
+    Then A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left

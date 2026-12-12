@@ -740,3 +740,43 @@ fn containers_hk_97() {
         "runner.yml must run the publish test on every change"
     );
 }
+
+/// `HK-108`: A peer fetches every block a file's block list names from a holder in one iroh request, each block checked against the BLAKE3 its CID names as it streams and kept only then; when a holder gives only some, the checked blocks are kept and the rest are asked of the next holder, and the fetch is refused when blocks are missing and no holder is left
+#[test]
+fn containers_hk_108() {
+    word_is_its_table("hubSequence", "HK-108");
+    holds(
+        "crates/hub-iroh/src/lib.rs",
+        &[
+            (
+                "let request: iroh_blobs::protocol::GetManyRequest = part.iter().copied().collect();",
+                "name every block still wanted in one iroh request",
+            ),
+            (
+                "match sequence_decision(want.is_empty(), next.is_some()) {",
+                "let the kernel's hubSequence decide what follows each holder",
+            ),
+            (
+                "Next::Refuse => return Err(Refused::Incomplete(want.len())),",
+                "refuse, by how many, when blocks are missing and no holder is left",
+            ),
+            (
+                "let still = missing(store, &part).await?;",
+                "count as fetched only what the store holds, which iroh checked against each hash",
+            ),
+        ],
+    );
+    holds(
+        "crates/hub-iroh/tests/sequence.rs",
+        &[
+            (
+                "/../../app/tools/specs/hubSequence.json",
+                "hold the crate's decision to the rule table on every request",
+            ),
+            (
+                "matches!(refused, Refused::Incomplete(23)),",
+                "show that what a short holder gave is kept and the rest refused with no holder left",
+            ),
+        ],
+    );
+}
