@@ -1,0 +1,164 @@
+\begin{lexlean}{HolospaceHubRoute}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: hubRouteOriginListed, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRouteOriginFound, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRouteOriginInward, parameters: [], result: Nat, body: 2}
+
+definition{name: hubRouteFormHttps, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRouteFormLoopback, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRouteFormOther, parameters: [], result: Nat, body: 2}
+
+definition{name: hubRouteSecretNone, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRouteSecretCarried, parameters: [], result: Nat, body: 1}
+
+definition{name: hubRouteAnswerUse, parameters: [], result: Nat, body: 0}
+
+definition{name: hubRouteAnswerRefuse, parameters: [], result: Nat, body: 1}
+
+structure{
+  name: HubRouteRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: origin, type: Nat}, {name: form, type: Nat}, {name: secret, type: Nat}]
+}
+
+definition{
+  name: hubRouteByteAt,
+  parameters: [s : Bytes, i : Nat],
+  result: (Option Nat),
+  body: (match (prim index s i : (Option UInt8))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some b => (ctor Option.some [Nat] (prim to_nat b : Nat))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteParseOrigin,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6c6973746564 : Bool) then (ctor Option.some [Nat] (hubRouteOriginListed)) else (if (prim equal value 0x666f756e64 : Bool) then (ctor Option.some [Nat] (hubRouteOriginFound)) else (if (prim equal value 0x696e77617264 : Bool) then (ctor Option.some [Nat] (hubRouteOriginInward)) else (ctor Option.none [Nat]))))
+}
+
+definition{
+  name: hubRouteParseForm,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6874747073 : Bool) then (ctor Option.some [Nat] (hubRouteFormHttps)) else (if (prim equal value 0x6c6f6f706261636b : Bool) then (ctor Option.some [Nat] (hubRouteFormLoopback)) else (if (prim equal value 0x6f74686572 : Bool) then (ctor Option.some [Nat] (hubRouteFormOther)) else (ctor Option.none [Nat]))))
+}
+
+definition{
+  name: hubRouteParseSecret,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6e6f6e65 : Bool) then (ctor Option.some [Nat] (hubRouteSecretNone)) else (if (prim equal value 0x63617272696564 : Bool) then (ctor Option.some [Nat] (hubRouteSecretCarried)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubRouteSliceOf,
+  parameters: [s : Bytes, start : Nat, count : Nat],
+  result: Bytes,
+  body: (match (prim slice s start count : (Option Bytes))
+    | Option.none => 0x
+    | Option.some part => part)
+}
+
+definition{
+  name: hubRouteFieldEnd,
+  parameters: [s : Bytes, i : Nat, fuel : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => i
+    | Nat.succ rest => (match (hubRouteByteAt s i)
+      | Option.none => i
+      | Option.some d => (if (d =? 32) then i else (hubRouteFieldEnd s (i + 1) rest)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: hubRouteDecodeField3,
+  parameters: [s : Bytes, start : Nat, v1 : Nat, v2 : Nat],
+  result: (Option HubRouteRequest),
+  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseSecret (hubRouteSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubRouteRequest])
+    | Option.some v3 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubRouteRequest] (record HubRouteRequest {origin := v1, form := v2, secret := v3})) else (ctor Option.none [HubRouteRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteDecodeField2,
+  parameters: [s : Bytes, start : Nat, v1 : Nat],
+  result: (Option HubRouteRequest),
+  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseForm (hubRouteSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubRouteRequest])
+    | Option.some v2 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubRouteDecodeField3 s (e + 1) v1 v2) else (ctor Option.none [HubRouteRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteDecodeField1,
+  parameters: [s : Bytes, start : Nat],
+  result: (Option HubRouteRequest),
+  body: (let e : Nat := (hubRouteFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubRouteParseOrigin (hubRouteSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubRouteRequest])
+    | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubRouteDecodeField2 s (e + 1) v1) else (ctor Option.none [HubRouteRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubRouteRule1,
+  parameters: [request : HubRouteRequest],
+  result: Bool,
+  body: ((project request secret) =? (hubRouteSecretCarried))
+}
+
+definition{
+  name: hubRouteRule2,
+  parameters: [request : HubRouteRequest],
+  result: Bool,
+  body: ((project request form) =? (hubRouteFormOther))
+}
+
+definition{
+  name: hubRouteRule3,
+  parameters: [request : HubRouteRequest],
+  result: Bool,
+  body: ((project request origin) =? (hubRouteOriginInward))
+}
+
+definition{
+  name: hubRouteJudge,
+  parameters: [request : HubRouteRequest],
+  result: Nat,
+  body: (if (hubRouteRule1 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule2 request) then (hubRouteAnswerRefuse) else (if (hubRouteRule3 request) then (hubRouteAnswerRefuse) else (hubRouteAnswerUse))))
+}
+
+definition{
+  name: hubRouteEncodeAnswer,
+  parameters: [code : Nat],
+  result: Bytes,
+  body: (if (code =? (hubRouteAnswerUse)) then 0x757365 else (if (code =? (hubRouteAnswerRefuse)) then 0x726566757365 else 0x696e76616c6964))
+}
+
+definition{
+  name: hubRouteDispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (112 <? (Foundation.Bytes::byteLength value)) then 0x696e76616c6964 else (match (hubRouteDecodeField1 value 0)
+    | Option.none => 0x696e76616c6964
+    | Option.some request => (hubRouteEncodeAnswer (hubRouteJudge request)))),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

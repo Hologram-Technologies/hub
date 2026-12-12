@@ -13,9 +13,10 @@ import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openReader, blocksProvider, rangeProvider, carHeader, carSection, rangeDecision } from "../web/containers.mjs";
+import { carHeader, carSection, rangeDecision } from "../web/containers.mjs";
 import { createHash } from "node:crypto";
 import { modelOf, tagDecision, tagFacts } from "../web/registry.mjs";
+import { readerFor } from "../web/routes.mjs";
 
 const CORS = { "access-control-allow-origin": "*", "access-control-expose-headers": "x-repo-commit, x-linked-etag, x-linked-size, etag, x-error-code, x-error-message, accept-ranges, content-range, x-hub-kappa, x-hub-revision" };
 
@@ -30,7 +31,12 @@ const SMALL_BLOB = 1 << 20;
 const sha256Hex = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const otherName = (hostHeader, port) => `http://${/^localhost(:|$)/i.test(hostHeader ?? "") ? "127.0.0.1" : "localhost"}:${port}`;
 
-export async function serveContainers({ pins, providers: spec, cacheDir, port = 0, host = "127.0.0.1", registry = "https://huggingface.co", fetchImpl = fetch, log = () => {} }) {
+// The reader's sources are one list of routes (HK-112, web/routes.mjs): `providers` are the listed ones, as
+// device:<url>, blocks:<url>, gateway:<url> or range:<url>, and `router`, when given, is asked who else provides each
+// revision's CID. The kernel's hubRoute decides which are used; a refused one is logged and never asked.
+const KIND = /^(device|blocks|gateway|range):(.+)$/;
+export async function serveContainers({ pins, providers: spec, router = null, limits = undefined, cacheDir, port = 0, host = "127.0.0.1", registry = "https://huggingface.co", fetchImpl = fetch, log = () => {} }) {
+  const listed = spec.map((s) => { const m = KIND.exec(s); if (!m) throw new Error(`a provider is device:, blocks:, gateway: or range:<url>, not ${s}`); return { kind: m[1], url: m[2] }; });
   await mkdir(cacheDir, { recursive: true });
   const cache = {
     get: async (cid) => { try { return new Uint8Array(await readFile(join(cacheDir, cid))); } catch { return null; } },
@@ -41,15 +47,8 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
   function open(repo) {
     const pin = byRepo.get(repo.toLowerCase()); if (!pin) return null;
     if (!opened.has(pin.revision)) {
-      const providers = spec.map((s) => {
-        const at = s.slice(s.indexOf(":") + 1);
-        if (s.startsWith("blocks:")) return blocksProvider(`blocks ${at}`, at);
-        if (s.startsWith("range:")) return rangeProvider(`range ${at}`, (f) => `${at}/${pin.repo}/resolve/${pin.commit}/${f.path.split("/").map(encodeURIComponent).join("/")}`);
-        throw new Error(`a provider is blocks:<url> or range:<url>, not ${s}`);
-      });
-      const reader = openReader({ providers, cache, log });
-      const p = reader.revision(pin.revision, { repo: pin.repo, commit: pin.commit }).then((rev) => {
-        return { reader, rev, pin, byPath: new Map(rev.files.map((f) => [f.path, f])) };
+      const p = readerFor({ pin, routes: listed, router, cache, fetchImpl, limits, log }).then(({ reader, rev, routes }) => {
+        return { reader, rev, pin, routes, byPath: new Map(rev.files.map((f) => [f.path, f])) };
       });
       p.catch(() => opened.delete(pin.revision));
       opened.set(pin.revision, p);
@@ -155,7 +154,15 @@ export async function serveContainers({ pins, providers: spec, cacheDir, port = 
         if (req.method === "HEAD") { res.writeHead(status, { ...CORS, ...head }); return res.end(); }
         res.writeHead(status, { ...CORS, ...head });
         // A failed block or a whole file that is not its κ cuts the connection: a client never holds a complete wrong file.
-        try { for await (const piece of o.reader.bytes(f, a, b)) if (!res.write(piece)) await new Promise((ok) => res.once("drain", ok)); res.end(); }
+        // A client that hangs up ends the read: nothing more is fetched for it, and nothing waits on a drain that
+        // will never come.
+        try {
+          for await (const piece of o.reader.bytes(f, a, b)) {
+            if (res.destroyed) break;
+            if (!res.write(piece)) await new Promise((ok) => { const go = () => { res.off("drain", go); res.off("close", go); ok(); }; res.once("drain", go); res.once("close", go); });
+          }
+          if (!res.destroyed) res.end();
+        }
         catch (e) { log(`cut ${repo}/${name}: ${e.message}`); res.destroy(); }
         return;
       }
@@ -179,6 +186,6 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [pinsFile, port = "8790", cacheDir = ".containers-cache"] = process.argv.slice(2);
   if (!pinsFile) { console.error("usage: node runner/containers.mjs <pins.json> [port] [cache dir]"); process.exit(64); }
   const providers = (process.env.CONTAINERS_PROVIDERS ?? "range:https://holohub.io").split(",").map((s) => s.trim()).filter(Boolean);
-  const { port: at } = await serveContainers({ pins: JSON.parse(await readFile(pinsFile, "utf8")), providers, cacheDir, port: Number(port), registry: process.env.CONTAINERS_REGISTRY ?? "https://huggingface.co", log: (m) => console.error(m) });
+  const { port: at } = await serveContainers({ pins: JSON.parse(await readFile(pinsFile, "utf8")), providers, cacheDir, port: Number(port), registry: process.env.CONTAINERS_REGISTRY ?? "https://huggingface.co", router: process.env.CONTAINERS_ROUTER || null, log: (m) => console.error(m) });
   console.error(`containers runner on http://127.0.0.1:${at}, providers: ${providers.join(", ")}`);
 }

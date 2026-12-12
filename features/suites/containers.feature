@@ -168,3 +168,9 @@ Feature: containers
     Given the fixture HK-111 needs
     When the suite exercises HK-111
     Then One command starts a device: it reads the pinned revisions and the hub's iroh endpoint from the hub, starts the iroh bridge with that endpoint and any others it is given as holders, and starts the containers runner with the bridge first and the hub's file routes after it, so a Hugging Face or registry client pointed at the device reads checked blocks with no holder named by hand
+
+  @HK-112 @build
+  Scenario: A reader has one list of routes to a model's blocks, in one order: what the device holds, the device's own program, the hub's block holder, holders found by asking a router for the revision's CID, and plain hosts of the file's bytes. A route is used only when the kernel's hubRoute says so: never one that carries a secret, never one that is neither HTTPS nor this machine, and never a found one that points at this machine or into a private network. Every block from every route is checked against its address before it is admitted, so the list decides only who is asked
+    Given the fixture HK-112 needs
+    When the suite exercises HK-112
+    Then A reader has one list of routes to a model's blocks, in one order: what the device holds, the device's own program, the hub's block holder, holders found by asking a router for the revision's CID, and plain hosts of the file's bytes. A route is used only when the kernel's hubRoute says so: never one that carries a secret, never one that is neither HTTPS nor this machine, and never a found one that points at this machine or into a private network. Every block from every route is checked against its address before it is admitted, so the list decides only who is asked

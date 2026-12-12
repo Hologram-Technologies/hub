@@ -72,9 +72,9 @@ try {
   // The hub serves no file bytes here: every block of every file can only come over iroh, from the endpoint it names.
   const hub = await hubOf({ iroh: { endpoint: holder.id, addrs: [`127.0.0.1:${udp}`] }, files: false });
   closing.push(hub.close);
-  const device = await startDevice({ hub: hub.url, port: 18822, state: join(dir, "device"), bridge: bin, env: { RELAY: "off" } });
+  const device = await startDevice({ hub: hub.url, port: 18822, state: join(dir, "device"), bridge: bin, router: null, env: { RELAY: "off" } });
   closing.push(device.close);
-  assert.deepEqual(device.providers, [`blocks:${device.bridge.url}`, `range:${hub.url}`], "the bridge is asked first, the hub's file routes after it");
+  assert.deepEqual(device.providers, [`device:${device.bridge.url}`, `blocks:${hub.url}/_hologram/containers`, `range:${hub.url}`], "the one order: the device's program, the hub's block holder, the hub's file routes");
   assert.equal(device.holder, `${holder.id}@127.0.0.1:${udp}`);
   for (const [path, bytes] of Object.entries(FILES)) {
     const r = await fetch(`http://127.0.0.1:${device.port}/${REPO}/resolve/main/${path}`);
@@ -86,7 +86,7 @@ try {
 
   // Started again with a hub that names no endpoint and serves no bytes: the device reads what it holds.
   const quiet = await hubOf({ files: false }); closing.push(quiet.close);
-  const again = await startDevice({ hub: quiet.url, port: 18824, state: join(dir, "device"), bridge: bin, env: { RELAY: "off" } });
+  const again = await startDevice({ hub: quiet.url, port: 18824, state: join(dir, "device"), bridge: bin, router: null, env: { RELAY: "off" } });
   closing.push(again.close);
   const r = await fetch(`http://127.0.0.1:${again.port}/${REPO}/resolve/main/model.safetensors`);
   assert.equal(sha256(new Uint8Array(await r.arrayBuffer())), sha256(FILES["model.safetensors"]));
