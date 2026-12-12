@@ -198,3 +198,11 @@ Feature: containers
     Given the fixture HK-112 needs
     When the suite exercises HK-112
     Then A reader has one list of routes to a model's blocks, in one order: what the device holds, the device's own program, the hub's block holder, holders found by asking a router for the revision's CID, and plain hosts of the file's bytes. A route is used only when the kernel's hubRoute says so: never one that carries a secret, never one that is neither HTTPS nor this machine, and never a found one that points at this machine or into a private network. Every block from every route is checked against its address before it is admitted, so the list decides only who is asked
+
+  @HK-113 @build
+  Scenario: A model page knows which providers serve its model, joined exactly from each provider's public model list: by the Hugging Face id the provider states for a model, else by the provider's own id only when that is exactly an id the catalogue holds; a list that could not be read gives no route, nothing is guessed from a similar name, and the published routes name their format and the stream contract
+    Given provider rows with stated Hugging Face ids, provider ids, unknown ids, near names, an unread list and duplicates, and the published rows
+    When tests/stream/routes.mjs joins them with tools/stream-routes.mjs against a catalogue
+    Then each model is joined by its stated id, else by an exact catalogue id, spelled as the catalogue spells it
+    And an unknown id, a near name, a stated id pointing elsewhere and an unread list give no route and no error
+    And the published rows are the reader's shape, read over HTTPS
