@@ -807,21 +807,15 @@ section.uor h3 { margin: var(--space-6) 0 var(--space-2); font-size: var(--text-
    The hub's own parts, in the same tokens and controls.
    ====================================================================================================== */
 
-/* The first screen until the kernel has drawn the page: black, and the H mark assembling dot by dot as Hologram's own
-   boot splash draws it (Hologram's shell/plymouth/build.mjs: the small dots fade in from the centre outward, then the
-   large ones pop in with a brief glow and settle). It sits in #main, so the first screen the kernel draws replaces it. */
+/* The first screen until the kernel has drawn the page: black, and the H mark animated as Hologram OS's cover
+   (Hologram-Technologies/hologram-os, assets/banner.svg): each dot rests at its own brightness and a wave of light runs
+   across the mark, while the whole mark breathes. It sits in #main, so the first screen the kernel draws replaces it. */
 .boot { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: #000; }
-.boot svg { width: 132px; height: 132px; overflow: visible; }
-.boot circle { fill: #fff; opacity: 0.4; transform-box: fill-box; transform-origin: center; animation: boot-dot 252ms cubic-bezier(0.45, 0, 0.55, 1) var(--d) both; }
-.boot circle.b { opacity: 1; animation: boot-big 280ms linear var(--d) both; }
-@keyframes boot-dot { from { opacity: 0; transform: scale(0.2); } to { opacity: 0.4; transform: scale(1); } }
-@keyframes boot-big {
-  0% { opacity: 0; transform: scale(0.3); filter: drop-shadow(0 0 0 rgba(214, 232, 255, 0)); }
-  40% { opacity: 1; }
-  55% { transform: scale(1.18); filter: drop-shadow(0 0 3.2px rgba(214, 232, 255, 0.55)); }
-  100% { opacity: 1; transform: scale(1); filter: drop-shadow(0 0 3.2px rgba(214, 232, 255, 0.28)); }
-}
-@media (prefers-reduced-motion: reduce) { .boot circle, .boot circle.b { animation: none; } .boot circle.b { filter: drop-shadow(0 0 3.2px rgba(214, 232, 255, 0.28)); } }
+.boot svg { width: 88px; height: 88px; overflow: visible; shape-rendering: geometricPrecision; animation: boot-breathe 4.6s ease-in-out infinite; }
+.boot circle { fill: #fff; opacity: var(--b); animation: boot-pulse 2.8s ease-in-out var(--d) infinite; }
+@keyframes boot-pulse { 0% { opacity: var(--b); } 30% { opacity: var(--p); } 60%, 100% { opacity: var(--b); } }
+@keyframes boot-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.012); } }
+@media (prefers-reduced-motion: reduce) { .boot svg, .boot circle { animation: none; } }
 .note-panel { margin-top: var(--space-6); color: var(--hh-text-dim); }
 .dim { color: var(--hh-text-dim); }
 code { font-family: var(--font-mono); font-size: var(--text-sm); }
