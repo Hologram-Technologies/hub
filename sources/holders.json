@@ -2,7 +2,7 @@
  "format": "hologram.hub.holders/1",
  "read": {
   "from": "each host directly: ModelScope's model API and its X-Linked-Etag per LFS file, its bytes per small file; IPFS pins carried from the previous record for the same revision",
-  "written": "2026-11-30T14:40:43Z",
+  "written": "2026-12-14T06:28:28Z",
   "by": "tools/holders.mjs"
  },
  "kept": "Only what tools/index.mjs uses: each source with a resolve base, its kind and the files it lacks; sha256 is of what this run observed for the release.",
@@ -13,7 +13,7 @@
    "sha256": "8f624b63abf45a8a74517a149351534e5da84b6676aa84a9dedcf106729fc709"
   },
   "0ppxnhximxr/snapref-v2a": {
-   "revision": "e6d6a21e4d56faae4454a1cc9bfd065d87358bf2",
+   "revision": "51312bf2e33cc4a7691892a8c61de94ecd9921f2",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -23,7 +23,7 @@
      ]
     }
    ],
-   "sha256": "fea569cb77f51dec80204fef1374b77ae158d048f23fcc64c5ac34f407a886fb"
+   "sha256": "a1b6a052c6c9ed4fb169961f048de8f97ba774868bd0fa5f8590c6772a7e5e14"
   },
   "ACE-Step/Ace-Step1.5": {
    "revision": "19671f406d603126926c1b7e2adc169acbcade22",
@@ -95,9 +95,9 @@
    "sha256": "6c4c10ae877aa62fe0ed268ac90a9b9c51ef6fcb45cd322ae6a77940d62b55f3"
   },
   "AtomicChat/DeepSeek-V4.1-Flash-1017-Uncensored-GSQ-RCO-GGUF": {
-   "revision": "4f1d2f730cff977961db81789e81bfc0d3e6dd2e",
+   "revision": "15a1bbebf3dfdd2213ea889c748c2f245e812e3c",
    "sources": [],
-   "sha256": "3526608945ff6ca9dd8065b20a40b5ff88b2b816760a5dbb6f08967316ce79f5"
+   "sha256": "34b1cf294874bd610e7c0e875fd13ea40610446abdaa9a36cd37be926d88a897"
   },
   "AtomicChat/LFM3-1.7B-Uncensored-GGUF": {
    "revision": "3ad712542eb9de349dbd28f2739b69c925cdec7d",
@@ -142,7 +142,8 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/BAAI/bge-m3/resolve/master/",
      "missing": [
-      "imgs/.DS_Store"
+      "imgs/.DS_Store",
+      "onnx/tokenizer.json"
      ]
     },
     {
@@ -151,7 +152,7 @@
      "missing": []
     }
    ],
-   "sha256": "fdbfab23619e33ff978cc3ecb61367fa3250afc5e9e9cc92789cbf5e5ab52345"
+   "sha256": "bbf8793e2da5e0e052bf1c9ccae4a1b98d6a8f38ff911bf31becded63b96d5eb"
   },
   "BAAI/bge-small-en-v1.5": {
    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
@@ -192,39 +193,26 @@
      "resolve": "https://modelscope.cn/models/Cactus-Compute/cactus/resolve/master/",
      "missing": [
       ".gitattributes",
-      "releases/4.2.2/LICENSE",
       "releases/4.2.2/android-arm64/cactus",
-      "releases/4.2.2/android-arm64/cactus.h",
       "releases/4.2.2/android-arm64/libcactus.a",
       "releases/4.2.2/android-armv7/cactus",
-      "releases/4.2.2/android-armv7/cactus.h",
       "releases/4.2.2/android-armv7/libcactus.a",
       "releases/4.2.2/android-riscv64/cactus",
-      "releases/4.2.2/android-riscv64/cactus.h",
       "releases/4.2.2/android-riscv64/libcactus.a",
-      "releases/4.2.2/ios-arm64/cactus.h",
       "releases/4.2.2/ios-arm64/libcactus.a",
-      "releases/4.2.2/ios-sim-arm64/cactus.h",
       "releases/4.2.2/ios-sim-arm64/libcactus.a",
       "releases/4.2.2/linux-arm64/cactus",
-      "releases/4.2.2/linux-arm64/cactus.h",
       "releases/4.2.2/linux-arm64/libcactus.a",
       "releases/4.2.2/linux-armv7/cactus",
-      "releases/4.2.2/linux-armv7/cactus.h",
       "releases/4.2.2/linux-armv7/libcactus.a",
       "releases/4.2.2/linux-mipsel/cactus",
-      "releases/4.2.2/linux-mipsel/cactus.h",
       "releases/4.2.2/linux-mipsel/libcactus.a",
       "releases/4.2.2/linux-riscv64/cactus",
-      "releases/4.2.2/linux-riscv64/cactus.h",
       "releases/4.2.2/linux-riscv64/libcactus.a",
       "releases/4.2.2/linux-x86_64/cactus",
-      "releases/4.2.2/linux-x86_64/cactus.h",
       "releases/4.2.2/linux-x86_64/libcactus.a",
       "releases/4.2.2/macos-arm64/cactus",
-      "releases/4.2.2/macos-arm64/cactus.h",
       "releases/4.2.2/macos-arm64/libcactus.a",
-      "releases/4.2.2/manifest.json",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-macosx_11_0_arm64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-macosx_11_0_x86_64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-manylinux2014_aarch64.whl",
@@ -233,25 +221,18 @@
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-musllinux_1_2_x86_64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-win_amd64.whl",
       "releases/4.2.2/python/cactus_runtime-4.2.2-py3-none-win_arm64.whl",
-      "releases/4.2.2/tvos-arm64/cactus.h",
       "releases/4.2.2/tvos-arm64/libcactus.a",
       "releases/4.2.2/wasm-component/cactus.component.wasm",
-      "releases/4.2.2/wasm-component/cactus.wit",
-      "releases/4.2.2/wasm/cactus.h",
-      "releases/4.2.2/wasm/cactus.js",
       "releases/4.2.2/wasm/cactus.wasm",
-      "releases/4.2.2/watchos-arm64/cactus.h",
       "releases/4.2.2/watchos-arm64/libcactus.a",
       "releases/4.2.2/windows-arm64/cactus.exe",
-      "releases/4.2.2/windows-arm64/cactus.h",
       "releases/4.2.2/windows-arm64/libcactus.a",
       "releases/4.2.2/windows-x86_64/cactus.exe",
-      "releases/4.2.2/windows-x86_64/cactus.h",
       "releases/4.2.2/windows-x86_64/libcactus.a"
      ]
     }
    ],
-   "sha256": "58fe16faf854f39962ee6fd2879e93f4bb46a08b0760b3ebd4003cf5e20a44b0"
+   "sha256": "0caf7ce8ac763c5a6951649ee0970b554a9d1d4a137e9ecb09bb5a2c479e803c"
   },
   "Cactus-Compute/mirage": {
    "revision": "3d03cee88c0acbe4e71b94b567ab14e6e55f40c9",
@@ -378,17 +359,18 @@
    "sha256": "2c685c0d57dd5a80816d79408c0a775b636251642f7b822e6c3024d402be4d13"
   },
   "Comfy-Org/MiniMax-H3-Image": {
-   "revision": "a70325ac34ca5c0c83df578bb5e02237460c1d8d",
+   "revision": "bacff39403ac8e4a4cb6e34d5a130455b3da3bf2",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/Comfy-Org/MiniMax-H3-Image/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "diffusion_models/minimax_h3_image_pruned_nvfp4.safetensors"
      ]
     }
    ],
-   "sha256": "894b7afd312071e045367080305d361231f9595a474c6ec0342f2d1b615f3792"
+   "sha256": "bcfd8e0eb4f6047c595ca275f926a377750f89ae6628b3abd4a6fe16baf25cd7"
   },
   "Comfy-Org/Qwen-Image-2.1": {
    "revision": "aacf31a6d48e707f352ecba714cee0680da3479b",
@@ -476,16 +458,19 @@
      "resolve": "https://modelscope.cn/models/ConceptCountry/qwen-concept-27b/resolve/master/",
      "missing": [
       ".gitattributes",
-      "bf16/.gitattributes"
+      "bf16/.gitattributes",
+      "bf16/tokenizer.json",
+      "fp8/tokenizer.json",
+      "nvfp4a16/tokenizer.json"
      ]
     }
    ],
-   "sha256": "deb3283aa7d6dd6aa7e566fff77b66ed27ba09344e523774f2877a048bab3b2a"
+   "sha256": "d367c60fbd6a8f1cbba72f104d5683853ca9f04ad02815ce9d4e9e0ed56a3af5"
   },
   "ContinuousIntelligence/ci-proto": {
-   "revision": "ee3031351a151e3f6febf8c62b53e6ea1008bef6",
+   "revision": "6e348e9dfa343723b655ca892d1d495598b30409",
    "sources": [],
-   "sha256": "a0df7ab76ceb0efcb79a1633fa8289ee40a7f30a4ae4a9da61c0db041d85a764"
+   "sha256": "3a58d562b07d5379ac799326a495c5cbb8c281f17f0a2a816a0a63a14f36de35"
   },
   "ConwayResearch/Underdog-Saluki-27B-1.0": {
    "revision": "442e28ec9d89d9e732ddea2f0b9e017db20730a8",
@@ -527,17 +512,17 @@
    "sha256": "d782db690dc73295a79d9fe120a21ce48ccb2d9ffebc52889d5c6e0f6c34e667"
   },
   "DavidAU/Qwen3.5-9B-The-Defiant-Fable-Uncensored-Heretic-NEO-IMATRIX-MAX-MTP-GGUF": {
-   "revision": "4d47954f2ef8277567a20508dd3f88def5404455",
+   "revision": "44338b9e1de418f4b7452a8289159d6ae48774cb",
    "sources": [],
-   "sha256": "d342ce2c42fdfbac6de0230b7a6d0061ed938d394f6994db9754e8b0d86a49fd"
+   "sha256": "2d589bab3d15648402809e693e24af45ee3732f04f995b9ded76aff28b976d4e"
   },
   "DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF": {
-   "revision": "c5d70cf08a2b0e4671e17cf2cc0ce3d822eae83a",
+   "revision": "656cb7ad4d195117c79944ff077a534cd4714819",
    "sources": [],
-   "sha256": "34270521f8ef8491ff60f1e132738487e60ea6f39bf80a7f4f123b615c997865"
+   "sha256": "3eb9236959d31be96b6e288065967087effbbe326e593ef412ca6481a0c0d6ea"
   },
   "DavidAU/Qwen3.8-27B-Turbo-Brilliance-50X-Reasoning-Instruct-NEO-MAX-MTP-GGUF": {
-   "revision": "657b80fe61334271ae8b7f6cece7f289845abbdb",
+   "revision": "0a8e81d2720160e3807bfc564c6723932d79507d",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -547,22 +532,22 @@
      ]
     }
    ],
-   "sha256": "e51b5ce9797dfb4407c64016453c4844fdb9822ef45f9d6e6683e645c3740d10"
+   "sha256": "d9bb761ee2afc77a567cfd778a72f2b321702e7f6c86358bb08aeb8c17eb7e70"
   },
   "DavidAU/Qwen3.8-27B-Ultimate-Heretic-Uncensored-Turbo-Brilliance-50x-AGI-NEO-GGUF": {
-   "revision": "bba6ed737809d5b0619e8b56dafff4b55af0bd67",
+   "revision": "478edda2b9b143cdaf9ea6566669c19fbe32de54",
    "sources": [],
-   "sha256": "59ca8e50fde7768ba5e5e6b32b49977865a814fd9925872a1e7e3ecefb96df21"
+   "sha256": "9ed98d7a6c0cf4334c795cb9b0917718ba365d49d7a305ca1d3ee4a4eee0aa78"
   },
   "DavidAU/Qwen3.8-40B-Ultimate-Heretic-Uncensored-Turbo-Brilliance-50x-AGI-NEO-GGUF": {
-   "revision": "16ff9d7e1a9187d0b3d931ec0c34587774748651",
+   "revision": "44fee9c6c76f4d69864eddb05ecb35c3abd743ff",
    "sources": [],
-   "sha256": "b8c5841995394a0667a97510a7e0209bbc3a23978087d5bee2931db53647b71b"
+   "sha256": "65f7b1022410533613aec4519ab9a2001215637544de55e7664462dd2244abb5"
   },
   "DavidAU/Qwen3.8-Flash-Next-Abliterated-Uncensored-Turbo-Brilliance-50x-Reasoning-Instruct-GSQ-RCO-GGUF": {
-   "revision": "623b419bd443e6e76ec51ca4b95d951da93c6969",
+   "revision": "8dd9976e507dd2071eaeb09a27c0e1febcb5dcb7",
    "sources": [],
-   "sha256": "7c5e638f1de767ceffc7b6738b47f6145ca4f9ee6023ee85cda0aa2f196db9c4"
+   "sha256": "e3fb0e44551d63e0e2b4d484835ed592dcaac9c6e5824cfd5f9917273fd22697"
   },
   "DeepHat/DeepHat-V1-7B": {
    "revision": "361a5ce60e67c815ff868a253fdfd54364dbb84f",
@@ -596,7 +581,7 @@
    "sha256": "ab0e7eaef51c7cad6f56d404431c83854a26bb5b2d1dbf55b3994ebd88ef3ab1"
   },
   "Edge0/Edge0-120B-NVFP4": {
-   "revision": "b0628ee6f3655c40a1afde343d6e265387eea094",
+   "revision": "3f46ac1802cd7b57c96f0e7bd8b67e3875a52d80",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -606,7 +591,7 @@
      ]
     }
    ],
-   "sha256": "b744a71a892a5494636529a1cc5150bae57ac654be287e03812e881e180b3874"
+   "sha256": "33a10d410fd79f9c59609a87da274f7b56e8a3040f8315ed5221dc00f4fdbeca"
   },
   "Edge0/Edge0-120B-q3k": {
    "revision": "7afdd5ccf388f1d21e4c77778cbca5b03cd7a62c",
@@ -622,7 +607,7 @@
    "sha256": "0e6a0c6bf689994649a2c37bf042b4c18a8e517b68a94935d21486f8cf5b417e"
   },
   "Edge0/Edge0-145B-NVFP4": {
-   "revision": "f7a465395af029f3f59a624caefb0fc273988faa",
+   "revision": "8109172f603900ab820f0c7a553083393de5ec73",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -632,7 +617,7 @@
      ]
     }
    ],
-   "sha256": "a30254da979d8ef36af11f867f8d736dda9a47e9e4c809dd29aacbf2a7b7b86d"
+   "sha256": "3a85c82caa482f3615554127c3eda574f86c514907f680d42420bee7c6875aca"
   },
   "Edge0/Edge0-145B-q3k": {
    "revision": "f9112004b0c8ef94fea5ca18e9852a9032d0af1e",
@@ -756,7 +741,7 @@
    "sha256": "b68edcdfe984e1302f29b75538ba9a7036c7ef2e13e28fe0aaa7e58877ccab49"
   },
   "IFM/PAN2": {
-   "revision": "82f54c6cea3e20a9c451b61d7360016e5970503d",
+   "revision": "1f05a63ff668ba1489e94e8969fa3c9d848a5313",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -766,7 +751,7 @@
      ]
     }
    ],
-   "sha256": "f0fe025d7dabb3c83abe784dc9db16c43dc0b7e909f4f22a1e2c163b67911827"
+   "sha256": "fcf408a1bc77dd1ca8df61fa1b496e2fe432a1396eaaecff720970660fb40911"
   },
   "ISTA-DASLab/DeepSeek-V4.1-Flash-1017-GSQ-RCO-Coder-GGUF": {
    "revision": "54229d38d588a66d1c6cff08af7b281b9326c656",
@@ -911,17 +896,18 @@
    "sha256": "2cb4a8630729f793e7f1ed0b09f70ff7c5185dd1464ea78ea436b3eb177a24f1"
   },
   "KRAFTON/Raon-1-nano-litert-lm": {
-   "revision": "bb9aade43f75c20750d19566d8f519e48276e9bb",
+   "revision": "3fd884cfb1aab4de8660f57d7a152973320c70e6",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/KRAFTON/Raon-1-nano-litert-lm/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "model.litertlm"
      ]
     }
    ],
-   "sha256": "c8f6abab8d0e6bc164df7f6c726c6361a92ada9d1388581e8936f90e9835da53"
+   "sha256": "9e3704b335ad9f89092e01e7d8765a0d296f069504b4c2bdf59dd8fd10f6e08e"
   },
   "KRAFTON/Raon-1-nano-mlx": {
    "revision": "c9631d8119519004fe72f66a3414df0765c44f78",
@@ -1012,7 +998,7 @@
    "sha256": "6423f78596c7d2086435e1a006692e60fb121917d9c3a4be19de23fd3392a7dc"
   },
   "LiquidAI/LFM3-1.7B": {
-   "revision": "1da06bec6a819da10b54c67e5c90972b46d81871",
+   "revision": "f382538cba9c99c6706a608e91c567c7b530b751",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1022,7 +1008,7 @@
      ]
     }
    ],
-   "sha256": "82e624c846272e3ad49de56b233e38e1531ffc8338e6b49b73c2fed2e6422c1e"
+   "sha256": "b9437d1d2b6ba260ca2bfb3e5e95cad3f2b3a83d2ed08e70d4f346ed005e8f4c"
   },
   "LiquidAI/LFM3-1.7B-GGUF": {
    "revision": "cd0c74c575b5c416f3011b5b4c298077f26ca8c2",
@@ -1038,7 +1024,7 @@
    "sha256": "78a8320878483d9bb34da9c55667535d984842f3bbf04b82f3a18a065b6f78b0"
   },
   "LiquidAI/LFM3-Audio-2B": {
-   "revision": "2d6c1f99c129b3ef07a8d168bc0ff08e2bdb93f1",
+   "revision": "58b8831d765fdb2e68e67595b0ff638616c7f8ce",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1048,10 +1034,10 @@
      ]
     }
    ],
-   "sha256": "de237224c72e8f046e9ee7d690dd46376afd213fff4ed8cf1492fb8047cc7da2"
+   "sha256": "98a2c151492c25b08fe409c8cd3e3ea6f1b40c95995ddd05cd3032fc67d2cf22"
   },
   "LiquidAI/LFM3-Omni-2B": {
-   "revision": "c01718a568e53ae936e6b5e1ff5ab2de7d7f388b",
+   "revision": "8a1db8d1217a2d50931d2b2e65038c9b362e2a83",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1061,7 +1047,7 @@
      ]
     }
    ],
-   "sha256": "d3924820e9310d176f35da45570096e01957d4959d20e48e3c687609aae4146a"
+   "sha256": "8648e9b6dd53ae2a4fd611ebb71d499d1327b2c9674f019ed7b805fb562c59c0"
   },
   "LiquidAI/LFM3-Omni-2B-GGUF": {
    "revision": "d508b88f08a5b4286f2d2805a6a8d69a0ff44c72",
@@ -1077,7 +1063,7 @@
    "sha256": "be1333354eb78905b7365d0b01ec2eba6427a2125bdd64297874943b12302370"
   },
   "LiquidAI/LFM3-VL-2B": {
-   "revision": "23387beda43c60310348e83e25f78f33c3140d3a",
+   "revision": "2c4698d322e04fd09df81e41d9a21dbe88b438ea",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1087,7 +1073,7 @@
      ]
     }
    ],
-   "sha256": "67aa035eafcb65f915712985baceda5b6ff1eb4caf2e07a4dd69922f087f63ce"
+   "sha256": "71218480f52fcc9cd3a3051535d9ea59bb7775f63348e19cb355b0ab09467cb0"
   },
   "LiquidAI/Liquid-Codec": {
    "revision": "b5abfac46ef92275f191a52c41013315f237301d",
@@ -1103,7 +1089,7 @@
    "sha256": "51876230d65b7c4a0d1ca9d5358bb46d59c74949b4f3cf38727e81695b5cb864"
   },
   "LiquidAI/d1-2B": {
-   "revision": "a6bce774e6dde338dcc3036ceb5d91f78bf4c19e",
+   "revision": "8d1a2371d74692795ed438fef5c425f2978c80f0",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1113,7 +1099,7 @@
      ]
     }
    ],
-   "sha256": "b4afc33a5c2b72686c445d310264bf66990a7b7b841936fe89e0b1297aa0201a"
+   "sha256": "e866b012410ddc3e7a15b48960be896c0d531e32f42fb84345cf3806df2ddf9b"
   },
   "MicksHF/Qwen-Image-2.1-Anime-Fusal": {
    "revision": "1ede9cf0a801d2d8e38f84538328caf8ec4876cd",
@@ -1141,7 +1127,7 @@
    "sha256": "5dee32798127630d8bdfe3de05d0779fc6986203e61d03abd5a318673025aee6"
   },
   "MinimaLabs/KLM-1.6": {
-   "revision": "8fabc98abe194f7450cf19ed743caa7e85a4e5b0",
+   "revision": "9290c15c1bcff3f72c23ed63d2d1305b6f1c46a6",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1151,12 +1137,12 @@
      ]
     }
    ],
-   "sha256": "61b423aa1df1d696199c8c7abb59490be1a49f2e6f13ac45b08cb823c0d22080"
+   "sha256": "88d3323a11d2ac6a51b2dc369c7f7e43d20f5bc6f2f79d00d488c799de955480"
   },
   "MoonMath-ai/DeepSeek-V4.1-Flash-1017-uncensored": {
-   "revision": "bec0742e10fec66d20436a78ffa22a193ec9021c",
+   "revision": "2d64120eee6db1904a2394cd158d1d9470a42e10",
    "sources": [],
-   "sha256": "a4fad60e12e7c712813be4ba933e4a57c1aa82356704eab36ef3b9e3e2730544"
+   "sha256": "8d5234e56f74b9432c097b7e906428cb03bb599601f6b40988dfeaf47b835ea3"
   },
   "Nanbeige/Nanbeige4.3-33B": {
    "revision": "df919e1e2cf077a22204c78b6c826bf3db18bc08",
@@ -1232,7 +1218,7 @@
    "sha256": "299c0ec2d83d4b438129dfe4b51ae240a92c527f7009322ee0c4f89cc2310296"
   },
   "PaddlePaddle/PaddleOCR-VL-1.6": {
-   "revision": "132c45f52c0a26ed5a6b2f6bd8e3985794cc27dd",
+   "revision": "7eb299a0d1cc8368566523e2f75a2aea95033bb5",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -1242,7 +1228,7 @@
      ]
     }
    ],
-   "sha256": "6e0efb572d3c49cc8916fca034d40105efe240f502ca93ed9a1f97860d8d354c"
+   "sha256": "4146e3d0c8b0097ee9983556f557f5e4e780ac1045a800acb0ede16f86b755f1"
   },
   "PedroMarinhoDev/ReCaVSR-ComfyUI": {
    "revision": "2fffebd4413433ad4b8be7aec44b7fb60c897d6a",
@@ -1251,11 +1237,17 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/PedroMarinhoDev/ReCaVSR-ComfyUI/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "assets/banner-light.png",
+      "assets/compare-precision-portrait.webp",
+      "assets/compare-precision-street.webp",
+      "assets/hero-portrait.mp4",
+      "assets/hero-street.mp4",
+      "recavsr/transformer_int8_convrot.safetensors"
      ]
     }
    ],
-   "sha256": "e9004799cd62e3d909ed845e9cde13a599614435343c96a36fa278dfd89716cf"
+   "sha256": "bac6fe3d1813250a6e5fdd73c16c837e02d20086374e675529f3465636d79021"
   },
   "Pika-Labs/Pika-H3-Flex": {
    "revision": "ca45d99f9b1d1859ffb9dc1cd6bfaaa994257f56",
@@ -1323,17 +1315,18 @@
    "sha256": "6ddd3c987b40481291f25d15ad88e23108a42ee6501182e7d717cc57ffa5e00e"
   },
   "PrunaAI/P-Q-Image-2.1-Remove-Object": {
-   "revision": "fa5b4fee99c04a2b85c91ab6e471173a23d6c976",
+   "revision": "e47fcf801ea294b763f2fee72b8b41b97a9882c9",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/PrunaAI/P-Q-Image-2.1-Remove-Object/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "README.md"
      ]
     }
    ],
-   "sha256": "10f3b930ea29bee37eb200f946e0312c69582f3381044436308c507371d36448"
+   "sha256": "644040840f5020497f804fbb68cbd9ff27aa2c069f79b3b7b963f5d329c018bc"
   },
   "PrunaAI/P-Q-Image-2.1-Remove-Object-Comfy": {
    "revision": "675588fc7126be52f991d07c5c9242031f3ade1b",
@@ -1523,6 +1516,19 @@
    ],
    "sha256": "2fd5104c465b60c015b238029c8d6abee0802adabd9c012fea56c38934594cb8"
   },
+  "Qwen/Qwen3-0.6B-GGUF": {
+   "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+   "sources": [
+    {
+     "kind": "modelscope.cn",
+     "resolve": "https://modelscope.cn/models/Qwen/Qwen3-0.6B-GGUF/resolve/master/",
+     "missing": [
+      ".gitattributes"
+     ]
+    }
+   ],
+   "sha256": "b8f2272ab1f4533eb09caba453105613612a437110f3fd8b32c1367e6d93d13a"
+  },
   "Qwen/Qwen3-8B-GGUF": {
    "revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
    "sources": [
@@ -1665,11 +1671,12 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/Qwen/Qwen3.8-2.4T-A95B/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "d973921fda32b796cf704752b6152ffca97c608f2926a540a7672b5fffd3ec44"
+   "sha256": "c5afbf54b9a585387e57cad1caf316b279a1e447834f83656cf78b145b95c93e"
   },
   "Qwen/Qwen3.8-27B": {
    "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
@@ -1680,11 +1687,12 @@
      "missing": [
       ".gitattributes",
       "LICENSE",
-      "README.md"
+      "README.md",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "4be3ed1e0fa6a357a2323576a9959e49ed28ff64fa558e9d46279b39a49d8eda"
+   "sha256": "3d282a01c296cbb06b423bcb066b31eafd53063ec97ff52cafb720763f2cc02b"
   },
   "Qwen/Qwen3.8-27B-FP8": {
    "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
@@ -1695,11 +1703,12 @@
      "missing": [
       ".gitattributes",
       "LICENSE",
-      "README.md"
+      "README.md",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "c7a96c86c2cdde8c94342af5cb0b2c940bfbcf9b6da4a3b803cdf484a9af620a"
+   "sha256": "fa6b6a0e9735596e025fcb375fdf283672e42e415e51ff688c634ef45741c708"
   },
   "Qwen/Qwen3.8-Flash-Next": {
    "revision": "812d96e10a0dd82b69d749e68693698cf6c36daa",
@@ -1709,11 +1718,12 @@
      "resolve": "https://modelscope.cn/models/Qwen/Qwen3.8-Flash-Next/resolve/master/",
      "missing": [
       ".gitattributes",
-      "LICENSE"
+      "LICENSE",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "5c764428d1329b6285801fcbb85e08d5134e4e847c81a110ed353bf1e305e63e"
+   "sha256": "db9108cff434a055d482711e7ed52800156cddfa1ed3ddc7a37a7ccf29fd2e90"
   },
   "Qwen/Qwen3.8-Flash-Next-FP8": {
    "revision": "7fb48d708ca6cd8eeed8f4db0433be18af96984f",
@@ -1723,11 +1733,12 @@
      "resolve": "https://modelscope.cn/models/Qwen/Qwen3.8-Flash-Next-FP8/resolve/master/",
      "missing": [
       ".gitattributes",
-      "LICENSE"
+      "LICENSE",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "39634eaa6d51722f9865e3b8da07f41213a8703a33a0c3e5d1ffa1c315331577"
+   "sha256": "0e63362b90b246cbcb28ffdd3ae45388de3034b52d918c59c3e106c80503f2b9"
   },
   "RavichandranJ/Dolphin3-Cyber-8B-GGUF": {
    "revision": "145d66f096c8a99aad63be19ada1fbc46d3230bd",
@@ -1748,9 +1759,9 @@
    "sha256": "b4aca138fb5ad4e7157fe65cc746c1a29973927e781467594023b6b7d2843731"
   },
   "Respair/Nichijou_TTS": {
-   "revision": "127ccbebc9cf55085a7a05af634caeb8a84117f4",
+   "revision": "f85c2e56880fbb2405824bcbd2b1fe1c2db8745b",
    "sources": [],
-   "sha256": "8b1b932ec7620b000d4e7e5b084f978670eae21e5a2eb1ae031e547107bfaef3"
+   "sha256": "767002b2b20c3bd616cae4fda88211a336f4ed2895dac6510ff30946f4e95bef"
   },
   "RikiyaT/Qwen3.5-0.8B-weight-space-programming": {
    "revision": "d1671a178705bcab7644806d23c535517f35723b",
@@ -1767,9 +1778,9 @@
    "sha256": "962863ad54b5ed64dda0ee411553c4796c0ddc5267429c3b2084f38175f0cef7"
   },
   "SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF": {
-   "revision": "90a3350cd800ec1fe0d1660a38414ad9e985782f",
+   "revision": "04a2337d39ffd8cc9e2f1e9e4d89ee63cc33443e",
    "sources": [],
-   "sha256": "3c666f803583335f32a7abf3bae8fbd8c1d9a75dce3bffecde82ec0889caee84"
+   "sha256": "cad72614144c75d28d6150f657e2a93916557fa4474daa1a8753f282f47d029a"
   },
   "SC117/Qwen3.8-Flash-Next-abliterated-UD-GGUF": {
    "revision": "2eb0ef18bfb05164030b5559539bc1e183fa977f",
@@ -1777,9 +1788,9 @@
    "sha256": "8c452822a484ed74fa32e2141cb1e6fca4e904c11ab300cdc46b370300d6ee8e"
   },
   "SC117/Swift-1.5-Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF": {
-   "revision": "3db919a964b1f0ae0d1000ba7be90b3e38b1f7a3",
+   "revision": "354a255bace225632dd6a877df69e71c349b3f12",
    "sources": [],
-   "sha256": "6fe563fb72f9325996ae0a806150dfd8f09c5eb414c78f42b8d806a100ec8bbf"
+   "sha256": "b94cb1ae7b32beb9d59e52d412b6a1dc23740460b88ecde4dc4eb6db622fc285"
   },
   "Sakura721/DeepSeek-V4-Pro-Qwen3.5-9B-UNCENSORED-heretic-GGUF": {
    "revision": "5306fb4e901fa7aa8a4896b6e1d46f670164d595",
@@ -1801,29 +1812,13 @@
   },
   "ScarletKc/ScarletKc-2.0": {
    "revision": "ddebd3b2d5f6a91e1d9491c3dc2982551ffb3340",
-   "sources": [
-    {
-     "kind": "modelscope.cn",
-     "resolve": "https://modelscope.cn/models/ScarletKc/ScarletKc-2.0/resolve/master/",
-     "missing": [
-      ".gitattributes"
-     ]
-    }
-   ],
-   "sha256": "c8be9b4c9166b2051dde600623e34fae0468f12c57cdb409814f23ddd4ae9a6f"
+   "sources": [],
+   "sha256": "3f3e108d99a7b9d050969c15c01fbff068bb59c2177ca90b65fcce3c8599a794"
   },
   "ScarletKc/ScarletKc-2.0-GGUF": {
    "revision": "d1b46d09985f2dc7e1d5d3f7a128ce96f0a8f40f",
-   "sources": [
-    {
-     "kind": "modelscope.cn",
-     "resolve": "https://modelscope.cn/models/ScarletKc/ScarletKc-2.0-GGUF/resolve/master/",
-     "missing": [
-      ".gitattributes"
-     ]
-    }
-   ],
-   "sha256": "cd313c7ff531080e82e6a7f109bea8e764c18d1923350077803a9ce408aa841c"
+   "sources": [],
+   "sha256": "6db1eac6f453e3a6efbc4a15898ae7c1dc31930393795eb08f2914ee20706f52"
   },
   "Semub/Seedance-2-AI-Video-Generator-free": {
    "revision": "17eaa083081ed429de0ed24023af71aae2c031c9",
@@ -1838,11 +1833,12 @@
      "resolve": "https://modelscope.cn/models/Sparset/Thinklite-27B/resolve/master/",
      "missing": [
       ".gitattributes",
-      "LICENSE"
+      "LICENSE",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "8767880ff24e73d39b5187706ce33396a1fadbe5d7a2f5fff7f139c05220706f"
+   "sha256": "ef2b3f02ad5ccd20969f2c73689569a32e018154c5a533c5ebff6164324aca43"
   },
   "StarpowerTechnology/WVY-Blender-5m": {
    "revision": "872b00fc9f63d05dc58ca6900e16b04707bb74e5",
@@ -1872,17 +1868,22 @@
    "sha256": "b06fd22464f34f9256cb1123e49abdbdea42c7ade07ad2847b30700ec279e59e"
   },
   "TenStrip/10Eros-Max": {
-   "revision": "a1da02c55bcc1985735d33f8f2ea72beffb831e6",
+   "revision": "e2411fbe43e7a4629e271aba9aad68fe3a5c0137",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/TenStrip/10Eros-Max/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "10Eros_Max_8stepTurbo_v1.0_ref2va-native_int8_mseclip_local_HQ.safetensors",
+      "10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix.safetensors",
+      "10Eros_Max_8stepTurbo_v1.0_ref2va_orthfix_int8.safetensors",
+      "10Eros_Max_raw_v1.0_ref2va.safetensors",
+      "10Eros_Max_raw_v1.0_ref2va_int8.safetensors"
      ]
     }
    ],
-   "sha256": "a0c5f6a0670b225523e4dc9262e7d6a633db4d46a1a50836ef2735a23b526d96"
+   "sha256": "1d491a4220968d9e6fa29e228bfe691fdfb917d8100b6ba92a412ee07805e907"
   },
   "TheDrummer/Artemis-31B-v1.2": {
    "revision": "6f8871c5772bcd29a179e26e895d78b10f6fde6b",
@@ -1924,9 +1925,9 @@
    "sha256": "9faa61b380228b4d6a5518bfdb81ad1e55a87fdc3980b64e80c7c8db5de6e2a6"
   },
   "TontaubeAI/TontaubeV1.1-int4": {
-   "revision": "1c46dd146fb9c37dd895d35af0b344931458d9cd",
+   "revision": "579ed1f5bd45357aeffdf4a76629a593a053cb2f",
    "sources": [],
-   "sha256": "c5b7af7091cff3a99d4a71fc71731495cd7b941c5cab40220bf573db6d8966bd"
+   "sha256": "e3075d49234291fdbb3244079cc59253cfcc2de6329e647d1331da1b38b358a4"
   },
   "Ultralytics/YOLO26": {
    "revision": "070ac3c51435984d992ba92eb3f234daf4e4500d",
@@ -2028,12 +2029,11 @@
      "missing": [
       ".gitattributes",
       "README.md",
-      "Wan2.1_VAE.pth",
       "configuration.json"
      ]
     }
    ],
-   "sha256": "c802a64d1f027e160cf07449562badbcc389c4c9047b3be720a9fff59f90adbb"
+   "sha256": "b8a2c8da67ae8589e7c700dc4d599a261fd6c245a5465133a1ef328cd391883c"
   },
   "Wan-AI/Wan2.2-TI2V-5B": {
    "revision": "921dbaf3f1674a56f47e83fb80a34bac8a8f203e",
@@ -2067,32 +2067,56 @@
    "sha256": "d4fc548a85cd280ac9eb264397580bf278ad9674673ef31a09493811260b057b"
   },
   "XHToken/Spark-X2.6-4B": {
-   "revision": "64ca8f2a295b8ceb2757b9d4749a6558c4759e5b",
+   "revision": "0f78c936133d08b1fe5a87e60ba9cab1f4b10815",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/XHToken/Spark-X2.6-4B/resolve/master/",
      "missing": [
-      "README.md"
+      "README.md",
+      "images/benchmark_spark26_4b.svg"
      ]
     }
    ],
-   "sha256": "b12792b7b6add630ff3a8d26a6c2b2b8bfb348d3b5a850fc63d8f36b08b986fd"
+   "sha256": "149aba8ea908741834cd52483e5ff908abc24714e5881fd93e689c2706d93d8f"
   },
   "XHToken/Spark-X2.6-4B-GGUF": {
-   "revision": "9d716770ac7477776de5f891f70cdf98b003a5cd",
+   "revision": "fae6a00409d2eca299624e8690f8f15617c4552e",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/XHToken/Spark-X2.6-4B-GGUF/resolve/master/",
      "missing": [
       ".gitattributes",
+      "COMMUNITY-BENCHMARKS.md",
+      "FAQ.md",
       "LICENSE",
-      "README.md"
+      "README.md",
+      "SKILLHUB-CROSSFOOT-QUICKSTART.md",
+      "SUBAGENT-KNOWN-ISSUES.md",
+      "THINKING-BUDGET.md",
+      "examples/backup_signal_regression.py",
+      "examples/budget-smoke-low.json",
+      "examples/budget-smoke-off.json",
+      "examples/crossfoot_quickstart.py",
+      "examples/error_locator_regression.py",
+      "examples/evidence/budget-off-low-smoke.json",
+      "examples/evidence/budget-smoke-validator-results.json",
+      "examples/evidence/community-backup-signal-4b.json",
+      "examples/evidence/community-error-locator-17b.json",
+      "examples/evidence/community-error-locator-4b.json",
+      "examples/evidence/lm-studio-q4-short-budget.json",
+      "examples/evidence/official-q4-budget-and-tool-choice.json",
+      "examples/evidence/spark-1.7b-trace-calibration.json",
+      "examples/evidence/windows-q4-runtime-regressions.json",
+      "examples/evidence_regression.py",
+      "examples/subagent_gate.py",
+      "examples/validate_budget_smoke.py",
+      "lmstudio/model.yaml"
      ]
     }
    ],
-   "sha256": "e8a8e22b99b9fc6516cb6d48de04e5d325ae0e7c16a089de03165f27b25659d9"
+   "sha256": "0f1291f3e49d1ad21a5fa00d78fc562a27a71594dd80a94638b7f607e11b6ca1"
   },
   "Xenova/all-MiniLM-L6-v2": {
    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
@@ -2163,28 +2187,30 @@
    "sha256": "2d898ae2769b355de1efd2d7a38aedb9871fdc516a13e929881ff39f0066ff1f"
   },
   "adventists-ai/Sophon-Realtime-v1": {
-   "revision": "d925b0da61f4be5d9055805288ee336a672e225c",
+   "revision": "f028e21de88f7ccebf4e7ab4db7cccb5c4f2a7ff",
    "sources": [],
-   "sha256": "3c6612b737eb99eb98c610b7fff0816d5bdbc109e0e8d507ff3a1b3433bd284a"
+   "sha256": "526edc406400564aed9bdb6b343f9e011da1a6a999f15d0a048cd151f1dd5b26"
   },
   "agentionai/Qwen3.8-Flash-Next-Gyro-GGUF": {
-   "revision": "72bbf63b508cfefb60faa90cc4be523d4fd4b133",
+   "revision": "fb2330c27fa946dceee90ed146ce02fac5f18790",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF/resolve/master/",
      "missing": [
       ".gitattributes",
-      "README.md"
+      "Qwen3.8-Flash-Next-Gyro-S-TQ1_0-noPLE.gguf",
+      "Qwen3.8-Flash-Next-Gyro-S-TQ1_0.gguf",
+      "gyro-header.png"
      ]
     }
    ],
-   "sha256": "c004ff1081ece21340e4689ecf9d837225e30138558b31867449a8bfec9957a9"
+   "sha256": "09e76680fd8308543686d2c06570db1777b5541c12b9514b784fe154c95ad518"
   },
   "agentionai/Qwen3.8-Flash-Next-Gyro-abliterated-Huihui-GGUF": {
-   "revision": "3ed83d4d98a144d34edb3ca564bcecb41f5066dd",
+   "revision": "f184ca4a172dcb79a9ad4decd19881a9a9605f4c",
    "sources": [],
-   "sha256": "cd5593c57431f103b59e3786df59aa12ea3c7395c5bbb7be3cdced64b5855494"
+   "sha256": "48da6cd81d049d08de6d7417dc0e624102bd474ea1962584d2bda7eeadda03c2"
   },
   "agents-course/notebooks": {
    "revision": "cecf8edffb02101c90634b84076bd93b1a20c713",
@@ -2226,22 +2252,60 @@
    "sha256": "3cbc4463cdcc60f03508878f0eaee360edd8741eb05e92e54153d93e34bdc707"
   },
   "alesha-pro/Qwen3.8-Flash-Next-abliterated-GSQ-RCO-Strata-GGUF": {
-   "revision": "d4af3be5701549435e0770d625f79dd2def1358f",
+   "revision": "81ffc3aea411ba07c69e77c4a1e292161404ea99",
    "sources": [],
-   "sha256": "4ddc73caf38f2d173cfa2fabfbfd70cbe620b539c5672786a8b43fc9dbee3901"
+   "sha256": "f5339d8d136394f942d467ef75087b25ce455a4c98d0e8d41c7b45d2b44bcee6"
   },
   "audio-cpp/audio.cpp-gguf": {
-   "revision": "260c7cdefe0c7508190235869deae079782dd5e4",
+   "revision": "d10b30545a7488e023baf7e34833c26a431734d7",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/audio-cpp/audio.cpp-gguf/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "BS-RoFormer-SW-GGUF/bs-roformer-sw-f32.gguf",
+      "BS-RoFormer-SW-GGUF/bs-roformer-sw-q8_0.gguf",
+      "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-bf16.gguf",
+      "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-bf16.gguf",
+      "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-nano-q8_0.gguf",
+      "Cohere-Transcribe-2-GGUF/cohere-transcribe-2.0-q8_0.gguf",
+      "DBS-GGUF/dbs-bsrnn-dnr-f32.gguf",
+      "DBS-GGUF/dbs-tiger-dnr-f32.gguf",
+      "DialogueSidon2-GGUF/dialogue-sidon2-f16.gguf",
+      "DialogueSidon2-GGUF/dialogue-sidon2-q8_0.gguf",
+      "GigaAM-ASR-GGUF/gigaam-multilingual-v2-rnnt-f16.gguf",
+      "GigaAM-ASR-GGUF/gigaam-multilingual-v2-rnnt-q8_0.gguf",
+      "Libra-TTS-GGUF/libra-tts-bf16.gguf",
+      "Libra-TTS-GGUF/libra-tts-f16.gguf",
+      "Libra-TTS-GGUF/libra-tts-q8_0.gguf",
+      "Parakeet-TDT-0.6B-v3-GGUF/parakeet-tdt-0.6b-v3-f16.gguf",
+      "Parakeet-TDT-0.6B-v3-GGUF/parakeet-tdt-0.6b-v3-q8_0.gguf",
+      "PocketTTS-GGUF/greek/embeddings/athina.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/eleni.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/giorgos.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/katerina.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/kostas.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/nikos.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/sophia.safetensors",
+      "PocketTTS-GGUF/greek/embeddings/spyros.safetensors",
+      "PocketTTS-GGUF/greek/pocket-tts-greek-bf16.gguf",
+      "PocketTTS-GGUF/greek/pocket-tts-greek-q8_0.gguf",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-en/melody.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-en/output.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-en/reference.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/lyric-edit-zh/output.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-en/melody.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-en/output.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-zh/melody.wav",
+      "YingMusic-Singer-Plus-GGUF/demos/melody-control-zh/output.wav",
+      "YingMusic-Singer-Plus-GGUF/yingmusic-singer-plus-f16.gguf",
+      "YingMusic-Singer-Plus-GGUF/yingmusic-singer-plus-f32.gguf",
+      "YingMusic-Singer-Plus-GGUF/yingmusic-singer-plus-q8_0.gguf"
      ]
     }
    ],
-   "sha256": "e29a9ae81061ba4adfeaa5dae2bff3de082be6eac354d324a343d1e83d04cbee"
+   "sha256": "1da189d42b032bd0895fa379b9f0c9d7acdd07bad9e4d6b3be2251ac2e54817a"
   },
   "autotrust/AutoTrust-Decider-Pro-Vision-27B-v1.1": {
    "revision": "ae156900e9f338e423042b89e25d0fd8093064d4",
@@ -2250,11 +2314,12 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/autotrust/AutoTrust-Decider-Pro-Vision-27B-v1.1/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "015af5f90d136bce64e584635b15007290687bbcf63926fca59e286f98d3d998"
+   "sha256": "985d5d71a4f78505a0f857c91be25bff8eadd7befce00002f78670548cb54f1b"
   },
   "autotrust/Qwen3.8-Flash-Next-E384-FP4-V2": {
    "revision": "17a920e58033e325152783f633aad87209da8a45",
@@ -2263,11 +2328,12 @@
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/autotrust/Qwen3.8-Flash-Next-E384-FP4-V2/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "1988720dbe44582478f3d0a106fdc7f02f92bc098f1c6bf8f7d1373020086d58"
+   "sha256": "4dde366c5b07b4b2946e53d4a3e10c48eede6d2b369fd726ec2231cd0c335f9a"
   },
   "baidu/ERNIE-5.5-Flash-Base": {
    "revision": "028544b2ffceea189b2d8768ed2b9d09b06f2343",
@@ -2296,7 +2362,7 @@
    "sha256": "46bd097cb68f5910d2642555ca35a724387072388c752b3ab070238898fe1fe1"
   },
   "baidu/Unlimited-OCR": {
-   "revision": "8249d20b2822a7d8a4c22c8d8c9069b5ac36bda3",
+   "revision": "17613a82366d5139300f00cf8984aef90dbfe57f",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -2306,7 +2372,7 @@
      ]
     }
    ],
-   "sha256": "19a4778803f381960b63d78262fdc42957a32f39c037e49666b0b69a96ceb36d"
+   "sha256": "7b0cbf662dcb25de053002123cb783cb196bb574a9ced52ad93bd24514655798"
   },
   "baidu/Unlimited-OCR-2": {
    "revision": "cb16b920ec2249c4b280f3aa67942e00b5099122",
@@ -2454,41 +2520,42 @@
    "sha256": "96fb3b24f7396dae83af89e1ceb5b7e578cb66312af6ae7da5571c3f0091ebc6"
   },
   "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-LoRA-v0.1": {
-   "revision": "04651bc83877565575c7da47e470696c3d5f43fa",
+   "revision": "63a5339deed64c829baef5600c8c199c64d18a58",
    "sources": [],
-   "sha256": "79e2a789bb1d9b6439cc8d0f13e9319667628d6a6375044c6dae6a3562a8918c"
+   "sha256": "5a36a0abe75b2f8dfd2e427be21a2b1531fca4f602af1d8653aa1f0eb8569fe5"
   },
   "chatrlabs/Qwen-Image-2.1-Uncensored-Omni-Quantized": {
-   "revision": "af0343c259513913de8056af85819c70f627d681",
+   "revision": "79d823a994650dd1d9ba3222f2950a4cc088570a",
    "sources": [],
-   "sha256": "fc551aec4b049ed6c6d21a9070ae0b85000320eb144ffa94471ac28a4fe7a4eb"
+   "sha256": "0b24bbbd18a66ac07469e911cd96e6898f5d294c0fd3c4e5aa9bed2800c73376"
   },
   "circlestone-labs/Anima": {
-   "revision": "6e0b2da2112573380abfb6a1435a60a994b254f2",
+   "revision": "1bb9a04f43992ebb2ad28bcdb79bf14fc6ddf101",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/circlestone-labs/Anima/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "split_files/diffusion_models/anima-turbo-v1.2.safetensors",
+      "split_files/diffusion_models/anima-turbo-v1.2b.safetensors"
      ]
     }
    ],
-   "sha256": "0e69ecb11f948ba4d0c21d19233b89523547e4395d695ec564b0640782b6f90b"
+   "sha256": "209f42b58e4b5c86ae8c88a06bb2b913f0ce411bf81bf0b9abac0b322c1d7438"
   },
   "convaiinnovations/laya": {
-   "revision": "e0b4d1828fa6b06c18f5d8cf62bc2803bc09d670",
+   "revision": "ed6524f5ce8961e6b8dbd25004fa9b8ac8e80ec5",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/convaiinnovations/laya/resolve/master/",
      "missing": [
-      ".gitattributes",
-      "README.md"
+      ".gitattributes"
      ]
     }
    ],
-   "sha256": "bed9f5ce864e1eba4948fc2b2cd8b7c27fc6dee8d8c4cc205b57b47a4d8c10c4"
+   "sha256": "f16e60a60574c92195e03faacee70596e937309fc6fe3c880df92a2c728d6b9b"
   },
   "data-archetype/moss_image_base_dmd2": {
    "revision": "f36d91fc11a3135cf499504e57f2bc9a17a0c1dc",
@@ -2496,7 +2563,7 @@
    "sha256": "a1b1125c916d4068590a2828163c7c0b41316bd57491facedac48cfee7700162"
   },
   "datalab-to/indra-ocr": {
-   "revision": "a04fa100e778192aa54d040a983983c6d3ee4ce5",
+   "revision": "63b51193da18e1ca1e9ca225475904c1ddfdd6a8",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -2506,7 +2573,7 @@
      ]
     }
    ],
-   "sha256": "e81713406a553a39e8ea77fbe69afb281c31ace1f80f248a4caca35bca83628a"
+   "sha256": "f2d253b3b0907b652009449f1d6181238ac5f4009d2e286d6d1fb157b43c45c8"
   },
   "dealignai/DeepSeek-V4.1-Flash-1017-UNCENSORED-FP8": {
    "revision": "c19ca5ca4eaeb79d29fdf08aea8327da95b1116a",
@@ -2629,9 +2696,9 @@
    "sha256": "6e6fb46389c06b81bf63572d5c48426a749008e992c54a90eef151563bd925a8"
   },
   "fafsaf1/flowhmr-0.46B": {
-   "revision": "a6b069c6529a07259b290f5fff05de674fe20474",
+   "revision": "f5d1888cfd890f1facd0d9530ff9901e619af785",
    "sources": [],
-   "sha256": "ed38a26db48e72aad0e910a94ed5298ba0a9dcf6c62fd8f8fdc438c2e1d4d114"
+   "sha256": "830abb43846992b739476ec41e57e602401f8e4bb2aba70d1433672b2e39e378"
   },
   "fal/MiniMax-H3-Realism-People-LoRA": {
    "revision": "039cc8579d7aa357a882d7f4111b25da4f72dccc",
@@ -2714,11 +2781,12 @@
      "resolve": "https://modelscope.cn/models/gevaertlab/MANTA-27B/resolve/master/",
      "missing": [
       ".gitattributes",
-      "LICENSE_base_model"
+      "LICENSE_base_model",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "96db3d61c9b9d1ba4e95e00c1e05b139300eed7ea60d97ca83e1ed811a7e508b"
+   "sha256": "21fca0fcb4a491d9a08351bd7be0bfe7216aab3a6de41326a945753e588c2235"
   },
   "google/embeddinggemma-2": {
    "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
@@ -2799,7 +2867,7 @@
    "sha256": "6989bc3e90a75dd3209bd0e9c96d6928e76a2e17814d6b8bb95e9ec0133638a5"
   },
   "gradium/phonon-31m-en": {
-   "revision": "8f7a37c94a4c58b04c8287300c53f11d2e208eae",
+   "revision": "0a1604157a6c659480e779361a61f809451d0d49",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -2809,7 +2877,7 @@
      ]
     }
    ],
-   "sha256": "f3d1378c7dd547da4b3516dc1358900a7627cbd9fcb243d3fc7efcf383d164ea"
+   "sha256": "0cb8e848f2d02a3496674b6ee2287504c7d7a86b38b3eeff053e9509878b324c"
   },
   "hexgrad/Kokoro-82M": {
    "revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
@@ -2848,9 +2916,9 @@
    "sha256": "99eeb30e464f58904795ffd2c5ab7d8c047aecfd0b7974b7da6744675df8432b"
   },
   "huawei-csl/Qwen3.6-35B-A3B-MACaQ-R-GGUF": {
-   "revision": "8f8d8fdd67a1c4d1773bae87b849324c820c6b2e",
+   "revision": "18885533c2d4a785b1f35a8341c7f3934b808729",
    "sources": [],
-   "sha256": "52792a22569f8fb39b326255449351033e66de0a5042f090da96ea8e4647afdd"
+   "sha256": "b01afe26592cc206d62c360786089994b6d5c992f4cb8e169d6a5b7259bff062"
   },
   "huihui-ai/Huihui-DeepSeek-V4.1-Flash-1017-abliterated-GGUF": {
    "revision": "73fa239749dfc09e847ea5e1149626d064224d92",
@@ -2888,7 +2956,7 @@
    "sha256": "1fc21fc04eca67a08c59f03601015b546613d95e0aa037e6796eff2ce2906c14"
   },
   "iapp/OpenThai2.0-OCR-Markdown": {
-   "revision": "a9357989091e4d70310d6fb29de5527b9febe825",
+   "revision": "5218d5b17b49f07422d548703ccb77d2f06c76a3",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -2898,7 +2966,7 @@
      ]
     }
    ],
-   "sha256": "02b742fcb121fea211a13960eeb3303075e4e1311f02b39622fcd62f9fd18b3f"
+   "sha256": "cdf61929baa2a19c3c91721094c83250acdcbf758f38e25a4b5c4d6abd51e8b0"
   },
   "iapp/OpenThai2.0-OCR-Text": {
    "revision": "81237a7e44cee9588ca31bea0f0abdf0653adcb1",
@@ -2971,7 +3039,7 @@
    "sha256": "88197c846759b2c374a545e050f2ec2ba275590c7fa5a45cb8faed9ef4726861"
   },
   "jesdga/Qwen3.8-Flash-Next-Basalt": {
-   "revision": "ba4f945556ceab750076bdbea8b1b3a7b8bf34a8",
+   "revision": "04e6599c57eb043058f1514ce4491f0b730601f3",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -2982,7 +3050,7 @@
      ]
     }
    ],
-   "sha256": "1ca349bcc72a8b6f58fa7cff733eac115aa50c769557e646c90bd3b1d2a15269"
+   "sha256": "78d742b91e5a13b8eb46d7f37bdb8dcda00455d6126e9b55e428196849c259ae"
   },
   "jgkwak/solv3r": {
    "revision": "994c4de5008241dab7839c5d3c3b0c5a61918038",
@@ -3097,17 +3165,20 @@
    "sha256": "56123043c90e4455a0156d0435369c418123657a86ef164a0403baa7051f9fcd"
   },
   "litert-community/gemma-4-E2B-it-litert-lm": {
-   "revision": "2e12bfd869b2962984f97a1f2a26807316d534cc",
+   "revision": "0cf3bf1bda4b23e529296ca85ea8ba97807e027c",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/litert-community/gemma-4-E2B-it-litert-lm/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "README.md",
+      "gemma-4-E2B-it_coreai_4k.litertlm",
+      "gemma-4-E2B-it_coreai_4k_32k.litertlm"
      ]
     }
    ],
-   "sha256": "a67b84ad68c512dbca108275b4635f242e515b89730ab77821186415c80241f0"
+   "sha256": "83229ba9c248878223a207822dd9d3b3f8b4304c31984fc37321204178ba222f"
   },
   "llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF": {
    "revision": "93619707525a1c3d95ca011b4058ac0907043be5",
@@ -3120,17 +3191,135 @@
    "sha256": "7e70a7f1cbf1faa708c48ab9e9282390d7e3b1878bd6beab62a133c1f77db5cd"
   },
   "lodestones/Kromoss": {
-   "revision": "f2267fbae7c038441b8d3bd8b7c90f2107ce58f4",
+   "revision": "6aa0ae3503a073dc1b23d506a188972cc3cb8972",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/lodestones/Kromoss/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "assets/opd-priming-dmd-4k-to-32k.webp",
+      "experimental/cfg-ramp-neg_clip.png",
+      "experimental/cfg-ramp-neg_losses.png",
+      "experimental/cfg-static_Q_heatmap.png",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp-neg_12000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp-neg_16000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp-neg_20000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp-neg_4000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp-neg_8000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp_12000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp_16000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp_20000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-ramp_8000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_12000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_16000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_20000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_22000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_24000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_26000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_28000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_30000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_32000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_34000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_36000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_38000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_40000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_42000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_44000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_46000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_48000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_50000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_52000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_54000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_56000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_58000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_60000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_62000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_64000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_66000.safetensors",
+      "experimental/dataspace_components/Q_matrix_cfg-static_8000.safetensors",
+      "experimental/dataspace_components/Q_matrix_dmd2_cfg-ramp.safetensors",
+      "experimental/dataspace_components/Q_matrix_dmd2_cfg-static.safetensors",
+      "experimental/dataspace_components/Q_matrix_dmd2_layout-only.safetensors",
+      "experimental/dataspace_components/Q_matrix_layout-only.safetensors",
+      "experimental/dataspace_components/Q_trajectory_cfg-ramp-neg.safetensors",
+      "experimental/dataspace_components/Q_trajectory_cfg-ramp.safetensors",
+      "experimental/dataspace_components/Q_trajectory_cfg-static.safetensors",
+      "experimental/dataspace_components/Q_trajectory_dmd2_cfg-ramp.safetensors",
+      "experimental/dataspace_components/Q_trajectory_dmd2_cfg-static.safetensors",
+      "experimental/dataspace_components/Q_trajectory_dmd2_layout-only.safetensors",
+      "experimental/dataspace_components/Q_trajectory_layout-only.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp-neg_12000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp-neg_16000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp-neg_20000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp-neg_4000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp-neg_8000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp_12000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp_16000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp_20000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-ramp_8000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_12000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_16000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_20000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_22000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_24000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_26000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_28000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_30000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_32000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_34000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_36000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_38000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_40000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_42000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_44000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_46000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_48000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_50000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_52000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_54000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_56000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_58000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_60000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_62000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_64000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_66000.safetensors",
+      "experimental/dataspace_components/time_embedder_cfg-static_8000.safetensors",
+      "experimental/dataspace_components/time_embedder_dmd2_cfg-ramp.safetensors",
+      "experimental/dataspace_components/time_embedder_dmd2_cfg-static.safetensors",
+      "experimental/dataspace_components/time_embedder_dmd2_layout-only.safetensors",
+      "experimental/dataspace_components/time_embedder_layout-only.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_22000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_24000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_26000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_28000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_30000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_32000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_34000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_36000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_38000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_40000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_42000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_44000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_48000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_50000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_52000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_54000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_56000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_58000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_60000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_62000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_64000.safetensors",
+      "experimental/opd-priming-8-steps-dmd-lora_cfg-static_66000.safetensors"
      ]
     }
    ],
-   "sha256": "977d0c69e7bbb1a9ec6dc904274c3852b78593e61d0a13ceedfb7ff79f7c7434"
+   "sha256": "acdf6e71996626ca6e9120fe20326d2127da812df7d98878d157ba4962022230"
   },
   "lodestones/MOSS-Image-SFT-8-steps-dmd": {
    "revision": "f95df83b5e90ae91ea412434b3f9b7f1c8c6314f",
@@ -3273,7 +3462,7 @@
    "sha256": "d53d99e0f32e5adfe550558bcd183fd544b36aa721bab78c367e88af8fea4d00"
   },
   "minishlab/blink-8M": {
-   "revision": "54c84674b9493639220a4762db2ce261a61daa4d",
+   "revision": "ba7762055430a762ddaa820f27ce1595a8832783",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -3281,11 +3470,12 @@
      "missing": [
       ".gitattributes",
       "config.json",
+      "model.safetensors",
       "tokenizer.json"
      ]
     }
    ],
-   "sha256": "2ac76daff11161081eb72b2e3268893cd2ee3ea235820f626f2921a8cd2e16f4"
+   "sha256": "e5758ab1d1916032a6aa59246d54955139e9a3be0e8ce6fb0cf823d62374bae6"
   },
   "mistralai/Mistral-Large-4-1T-A52B": {
    "revision": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
@@ -3308,11 +3498,12 @@
      "resolve": "https://modelscope.cn/models/mlx-community/Qwen3.8-27B-4bit/resolve/master/",
      "missing": [
       ".gitattributes",
-      "README.md"
+      "README.md",
+      "tokenizer.json"
      ]
     }
    ],
-   "sha256": "38a1c4716901dbdc3a330f4ed8dbadb94509b8259714028333395c003797edf3"
+   "sha256": "cf094351b03d1dbfb698f230097717f98d9d19228b9b4c3d00b18ebbfb07c63d"
   },
   "moganai/MoganOCR-TR": {
    "revision": "40b9be5359c6e2e138717be08e813073643ab52f",
@@ -3333,7 +3524,7 @@
    "sha256": "c6cb7bb54c5fb70da12a838665d2a46f1f9a475fb3a8324d8f9fc1ace900e394"
   },
   "moonshotai/Kimi-K3": {
-   "revision": "c7945ea0e737dcaddd22c68ddb7639b1407c081c",
+   "revision": "0352df43ab9ad7b90c37b473adbcdda2d4a7a66b",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -3343,7 +3534,7 @@
      ]
     }
    ],
-   "sha256": "f630c7da4b9114cbf5617a667aae480fbe70c849af1a21b229f6c515a1e647d2"
+   "sha256": "5b25bf460cde883b2db7118d0c77ab5843ca558580d662269ad9f2c8dfcefd76"
   },
   "moonshotai/Kimi-K3.1-Pro": {
    "revision": "80aff651e9b2d2f5b9f70f92a0a7a77054418e16",
@@ -3392,7 +3583,7 @@
    "sha256": "714028c8e4a5538cb8e5110ab05903d23771ed0e7afa84889bda33c57c38440c"
   },
   "nace-ai/drex-max-v1": {
-   "revision": "e64e2b82d1d37a4ec00fd6d009cff582664db990",
+   "revision": "0f438087ae207dda13fabb58997813e5f649ee4c",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -3402,7 +3593,7 @@
      ]
     }
    ],
-   "sha256": "31f6ef413b6774a9c889aca6c6e72ee6d62a0aff2484c94b75be8a3a1d2e8692"
+   "sha256": "8841546ff7d2e24b7ad03f7c1b6b37125dd63e394c679910304e988797ffeb2c"
   },
   "naklecha/caramel-1": {
    "revision": "3b1fa6db2750654c22229be81e068ffd2dbaa13c",
@@ -3480,9 +3671,9 @@
    "sha256": "8a06880d978f990e8747678cb9cfe3b223d07c304fe72514ddd30a231e6c5782"
   },
   "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB": {
-   "revision": "0e5d71fc20036486786f71befa103d23a97b79b1",
+   "revision": "f42033d1f1cbbb6c01610ee05d33644e7a611f49",
    "sources": [],
-   "sha256": "d33e8227f905b5ad619d87e08f282d63a0723d38d5924698aafb22941453824a"
+   "sha256": "80ca3b29008f6030e56fbfb30ccdc77701f6ff90eda7b566799d3850bd19f46f"
   },
   "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-NVFP4": {
    "revision": "ae1368329b1fc76b71534c5d04b87b35d9cc6e15",
@@ -3490,9 +3681,9 @@
    "sha256": "8e4c60628e097e6d6b04aca471e9e82bf1ab26fbdd394bf7938df7217931b67b"
   },
   "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B": {
-   "revision": "c17667641642c4265ff2b7037dd101b7d4567634",
+   "revision": "c889ab03f31f12d73b74227bc56f3d3b22ac1fa6",
    "sources": [],
-   "sha256": "123e4c389b40a4ccf8debd4d07de65384d63e1b42819927541bf856a1347e45e"
+   "sha256": "d08663be5f07f41b6b303eb9d479b93ddfe3675113d2a891982d6a39c61db524"
   },
   "nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16": {
    "revision": "ee517dd388a9b348890ae1e00dacc5eb4d0c750d",
@@ -3510,9 +3701,9 @@
    "sha256": "49eec45e8ce74d69077ec26bc82d110409cd332a5201ac17eda0ad70d4bdbe79"
   },
   "nvidia/Nemotron-3.5-Parse": {
-   "revision": "ea2e1fe486bea3e7d0d505df9bafa4ad562407a0",
+   "revision": "c06ae3d0360b0c7ad02dd2c8ca678eb8d379f423",
    "sources": [],
-   "sha256": "db8fbe5315df63abbb0016dab6c096e8056bcc113fd0bb1f45a8e09088bd4f57"
+   "sha256": "ae3dabfba075d4581ab216c90562b86e2ca064130918688863a0053c98a9c107"
   },
   "nvidia/Qwen3.8-27B-NVFP4": {
    "revision": "482ca0f3832238542f8f5295dde86b5f22711d80",
@@ -3692,9 +3883,9 @@
    "sha256": "f68175b6ef61a1ce03a497d7cda54d80eb746b2f8bf2fb4e393f7b45bf219941"
   },
   "orcarouter/Qwen3.8-27B-Uncensored-MLX": {
-   "revision": "a92a9d3492320048ca96924262d158f75ab5ce8b",
+   "revision": "734ed5ef13fb484834b5b326e8020d5a50937e9e",
    "sources": [],
-   "sha256": "459a795207375285d5f8d207ceb2674aa9571cf6aacd476c82978a76c5a9facf"
+   "sha256": "80d8db11d6d39380a8f7eeaded599d7cc9dda5e063cf3737c42354d63b408155"
   },
   "ornith-ai/Ornith-1.5-35B-A3B": {
    "revision": "10fbf86fed7ecee4a061f8b499a618f46001cac1",
@@ -3797,17 +3988,18 @@
    "sha256": "690a518919c7d2769d1138f2bbaae998dd8244e232bb9c68e814b8c083941256"
   },
   "peonist-ai/halogen-qwen3.8-flash-next": {
-   "revision": "3842e1096091b74d1e62c1651bc6cf88dd6e063b",
+   "revision": "ed5702cbc7951372df5c90743a243f4f6f2362ac",
    "sources": [
     {
      "kind": "modelscope.cn",
      "resolve": "https://modelscope.cn/models/peonist-ai/halogen-qwen3.8-flash-next/resolve/master/",
      "missing": [
-      ".gitattributes"
+      ".gitattributes",
+      "tokenizer/tokenizer.json"
      ]
     }
    ],
-   "sha256": "45a67748b8704e5d60f98f32d872c632b2837ce5bf4a767294135e231e6012f7"
+   "sha256": "af01e553ea6aeb38b814e35b3aa4b35c5c9512956deb1d9eb2da607ecb6f79bb"
   },
   "perplexity-ai/pplx-decider-flash-v1.3": {
    "revision": "3df8d577c17facbdc995536bfb65785f1582a1e6",
@@ -3838,7 +4030,7 @@
    "sha256": "6c02991f85fdc0b8ebf9be89c8eb0cc4273af881f98d36ef28f9f5ba83973b05"
   },
   "pfnet/plamo-3-translate-0.8b": {
-   "revision": "c5a33c561bc6a4fbac38c3460bbb384e15c0b231",
+   "revision": "81cf269eda669a128657aae7337fe6518eda772a",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -3848,10 +4040,10 @@
      ]
     }
    ],
-   "sha256": "bbd596c3c3794531c50293c1af137cdb9505f4555f417ab4878461a0b0f417ca"
+   "sha256": "2a495d8dddbb9fa8cf461c8e21187fbc4d4d918af7776a5f1862e46b90090470"
   },
   "pfnet/plamo-3-translate-0.8b-GGUF": {
-   "revision": "7de4409f84a9d70e3a5e87b81e84883d49f77b58",
+   "revision": "437115d67f543bcf630eac1cdc0735f8cdee4b2e",
    "sources": [
     {
      "kind": "modelscope.cn",
@@ -3861,7 +4053,7 @@
      ]
     }
    ],
-   "sha256": "36758ed9f0a84079d1d98b451de7647097a048985d2b6686a66f83e3efe9cba0"
+   "sha256": "5757168dd10f2914dee079cea812e79f01ce3148412b5252318d317dc87a8a96"
   },
   "pixai-labs/pixai-tagger-v1.0": {
    "revision": "9fe10addf9326e292da8a85a98ea74cd91b41771",
@@ -3906,13 +4098,33 @@
   },
   "qvac/BotPsy-0.8B": {
    "revision": "24561e9681643eaf807fc28b0875210cb17f89c1",
-   "sources": [],
-   "sha256": "59cd33d2119df016750251a203aa2ea4f061ddd8854699f0382545520fdfde05"
+   "sources": [
+    {
+     "kind": "modelscope.cn",
+     "resolve": "https://modelscope.cn/models/qvac/BotPsy-0.8B/resolve/master/",
+     "missing": [
+      ".gitattributes",
+      "model.safetensors"
+     ]
+    }
+   ],
+   "sha256": "72f3161ce4cb4b3a896a7712609b95374a3d3ab86d8baaffadd8b4c3b9c56518"
   },
   "qvac/BotPsy-0.8B-GGUFs": {
    "revision": "17bb36aa29c58fcde8e321aaaad3f2f7372aa655",
-   "sources": [],
-   "sha256": "5704640b8094321ee7acc4961632806b81585f6c37cdb19a83ec24805dfb503a"
+   "sources": [
+    {
+     "kind": "modelscope.cn",
+     "resolve": "https://modelscope.cn/models/qvac/BotPsy-0.8B-GGUFs/resolve/master/",
+     "missing": [
+      ".gitattributes",
+      "botpsy-0.8b-bf16.gguf",
+      "botpsy-0.8b-q4_k_m-imat.gguf",
+      "botpsy-0.8b-q8_0.gguf"
+     ]
+    }
+   ],
+   "sha256": "05b3fce5099203e02f17c47569ddd6f05e56bd3fd5cc48a58c706e3ffd7b79ef"
   },
   "rayline-ai/ARC-1.0": {
    "revision": "3b581eac6613d0bc680d28059bd643dbbd3d8304",
