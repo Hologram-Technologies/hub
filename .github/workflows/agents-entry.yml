@@ -4,8 +4,9 @@
 # takes that model at the one commit named below, has prism-code build and verify it, and asks it for holohub.io's two
 # files. No copy of either is kept in this repository, so none can drift from the model.
 #
-# Its own job, called by pages.yml, so the tool it installs never runs where the site is signed: it may read and nothing
-# else. It also runs on a pull request that touches it, because pages.yml runs only on main.
+# Its own job, called by pages.yml at a full commit, so the tool it installs never runs where the site is signed: it may
+# read and nothing else. It also runs on a pull request that touches it, because pages.yml runs only on main. A change
+# here reaches the site when pages.yml names the commit that holds it.
 name: agents-entry
 
 on:
@@ -39,6 +40,8 @@ jobs:
         with:
           repository: Hologram-Technologies/Hologram
           ref: ${{ env.HOLOGRAM }}
+          fetch-depth: 0
+          filter: blob:none
           sparse-checkout: entry
           persist-credentials: false
       - name: Build the entry and verify it
