@@ -181,15 +181,16 @@ export function createContainers({ api, verify, statePath, freeMB, minFreeMB = 1
 }
 
 // The routes, for deploy/publish/publish.mjs's server. Answers true when the request was one of them.
-// A block proves itself by its CID and the endpoint's description is public, so a page on any origin may read both
-// (HK-97). Nothing else here is opened: the other routes change or report the node's state.
+// A block proves itself by its CID, and the pins (which revision of each public repository is held) and the endpoint's
+// description are public, so a page on any origin may read them (HK-97): a page elsewhere then goes from a repository's
+// name to its block lists. Nothing else here is opened: the other routes change or report the node's state.
 const ANY_ORIGIN = { "access-control-allow-origin": "*" };
 
 export async function containersRoute(containers, req, send, sendBytes, { irohAbout = process.env.IROH_ABOUT ?? "/iroh/iroh.json" } = {}) {
   const url = new URL(req.url, "http://x"), path = url.pathname.replace(/\/$/, "");
   if (!path.startsWith("/_hologram/containers")) return false;
   const rest = path.slice("/_hologram/containers".length);
-  if (req.method === "GET" && rest === "") { send(200, await containers.pins()); return true; }
+  if (req.method === "GET" && rest === "") { send(200, await containers.pins(), ANY_ORIGIN); return true; }
   if (req.method === "GET" && rest === "/buckets") { send(200, await containers.buckets()); return true; }
   // The hub's iroh endpoint (crates/hub-iroh, HK-91): its id, so a peer can ask it for any pinned block by the BLAKE3
   // its CID names. Read from the one file that endpoint publishes; 404 while it runs nowhere.

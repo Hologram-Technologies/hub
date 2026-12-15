@@ -139,10 +139,10 @@ Feature: containers
     And a read the hub does not serve for a bucket it keeps is 501 NotImplemented, and for the other bucket is Hugging Face's own answer
 
   @HK-97 @build
-  Scenario: A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does
+  Scenario: A page on any origin may read a block the node holds by its CID, the revision each repository is pinned at, and the description of the iroh endpoint: these answers carry Access-Control-Allow-Origin for every origin, and no other containers route does
     Given the containers routes of a node that holds a block
-    When the block, the iroh endpoint's description and the bucket map are each read
-    Then the block and the description carry Access-Control-Allow-Origin for every origin
+    When the block, the pins, the iroh endpoint's description and the bucket map are each read
+    Then the block, the pins and the description carry Access-Control-Allow-Origin for every origin
     And the bucket map carries none
 
   @HK-102 @build
