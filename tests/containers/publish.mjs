@@ -121,8 +121,10 @@ try {
     const one = await fetch(`${base}/ipfs/${packed.revision}?format=raw`);
     assert.equal(one.status, 200); assert.deepEqual(new Uint8Array(await one.arrayBuffer()), blocks.get(packed.revision));
     assert.equal((await fetch(`${base}/ipfs/${stranger}?format=raw`)).status, 404);
-    // HK-97: a block and the endpoint's description are open to a page on any origin; no other route is.
+    // HK-97: a block, the pins and the endpoint's description are open to a page on any origin; no other route is.
     assert.equal(one.headers.get("access-control-allow-origin"), "*", "a block may be read from any origin");
+    assert.equal((await fetch(base)).headers.get("access-control-allow-origin"), "*", "the pins may be read from any origin");
+    assert.equal((await fetch(`${base}/round/unknown`)).headers.get("access-control-allow-origin"), null, "a round's state is not opened to other origins");
     assert.equal((await fetch(`${base}/buckets`)).headers.get("access-control-allow-origin"), null, "the node's state is not opened to other origins");
     const viaCar = await fetch(`${base}/_car`, { method: "POST", body: JSON.stringify([packed.revision]) });
     assert.deepEqual([...new Map(carBlocks(new Uint8Array(await viaCar.arrayBuffer()))).keys()], [packed.revision]);

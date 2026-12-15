@@ -584,7 +584,7 @@ statement = "A read of a file in a bucket the hub keeps that names the ETag the 
 id = "HK-97"
 level = "build"
 suite = "containers"
-statement = "A page on any origin may read a block the node holds by its CID, and the description of the iroh endpoint: both answers carry Access-Control-Allow-Origin for every origin, and no other containers route does"
+statement = "A page on any origin may read a block the node holds by its CID, the revision each repository is pinned at, and the description of the iroh endpoint: these answers carry Access-Control-Allow-Origin for every origin, and no other containers route does"
 
 [[id]]
 id = "HK-98"
