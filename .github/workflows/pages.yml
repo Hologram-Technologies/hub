@@ -46,7 +46,7 @@ jobs:
   # llms.txt and .well-known/mcp.json, answered by their model in a job that can sign nothing.
   entry:
     if: github.repository != 'UOR-Foundation/template'
-    uses: ./.github/workflows/agents-entry.yml
+    uses: Hologram-Technologies/hub/.github/workflows/agents-entry.yml@2d3424c7d264061f4e26c12fa70db9543cc36237
 
   build:
     needs: entry
