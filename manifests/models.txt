@@ -22,3 +22,12 @@ onnx-community/Llama-3.2-1B-Instruct-ONNX
 # against that list. Like the ONNX ones, it has no safetensors header, so its
 # file keeps the SHA-256 Hugging Face published, marked witnessed: false.
 Qwen/Qwen3-0.6B-GGUF
+
+# More small GGUF releases, each with an 8-bit file, listed so that a
+# browser tab can check them in the same way. Being listed here gives a model
+# its block list; it does not say the engine runs it. Of these architectures
+# the engine reads Qwen3 today, and Qwen2 and Llama not yet.
+Qwen/Qwen3-1.7B-GGUF
+Qwen/Qwen2.5-0.5B-Instruct-GGUF
+Qwen/Qwen2.5-1.5B-Instruct-GGUF
+bartowski/SmolLM2-135M-Instruct-GGUF
