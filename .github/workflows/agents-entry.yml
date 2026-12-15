@@ -1,0 +1,75 @@
+# The agents' entry of holohub.io: llms.txt and .well-known/mcp.json.
+#
+# Both are written once, as a LexLean model in Hologram (entry/), which answers each path with that file's bytes. This
+# takes that model at the one commit named below, has prism-code build and verify it, and asks it for holohub.io's two
+# files. No copy of either is kept in this repository, so none can drift from the model.
+#
+# Its own job, called by pages.yml at a full commit, so the tool it installs never runs where the site is signed: it may
+# read and nothing else. It also runs on a pull request that touches it, because pages.yml runs only on main. A change
+# here reaches the site when pages.yml names the commit that holds it.
+name: agents-entry
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/agents-entry.yml"
+      - ".github/workflows/pages.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  entry:
+    name: the agents' entry is its model's answer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      # Hologram's main when the entry was merged (Hologram pull request 413).
+      HOLOGRAM: 88ed2ec3533dac40590c251542ec01c658fda878
+      PRISM_CODE: 0.11.14
+    steps:
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Check out the model at its commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: Hologram-Technologies/Hologram
+          ref: ${{ env.HOLOGRAM }}
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: entry
+          persist-credentials: false
+      - name: Build the entry and verify it
+        shell: bash
+        working-directory: entry
+        run: |
+          set -euo pipefail
+          npx -y "prism-code@${PRISM_CODE}" build --json > "$RUNNER_TEMP/build.json" || { cat "$RUNNER_TEMP/build.json"; exit 1; }
+          npx -y "prism-code@${PRISM_CODE}" verify --json > "$RUNNER_TEMP/verify.json" || { cat "$RUNNER_TEMP/verify.json"; exit 1; }
+      - name: Ask it for holohub.io's two files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/entry"
+          ask() { npx -y "prism-code@${PRISM_CODE}" run entry/app/.prism/build/entry.holo --input "$1" --rm; }
+          ask holohub/llms.txt > "$RUNNER_TEMP/entry/llms.txt"
+          ask holohub/.well-known/mcp.json > "$RUNNER_TEMP/entry/mcp.json"
+          # A path the model does not hold is answered "no such file", so each file is held to what it must be.
+          test "$(head -n 1 "$RUNNER_TEMP/entry/llms.txt")" = "# HoloHub"
+          node -e '
+            const entry = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+            if (entry.name !== "holohub" || entry.instructions !== "https://holohub.io/llms.txt") throw new Error("mcp.json is not the entry of holohub.io");
+          ' "$RUNNER_TEMP/entry/mcp.json"
+          sha256sum "$RUNNER_TEMP"/entry/*
+      - name: Keep the two files for the build that publishes them
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: agents-entry
+          path: ${{ runner.temp }}/entry
+          if-no-files-found: error
+          retention-days: 7
