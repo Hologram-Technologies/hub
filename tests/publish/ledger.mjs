@@ -143,6 +143,10 @@ try {
   assert.equal((await ledger.release(await releaseOf(alice, root), cid)).recorded, false);
   ok("the owner's signed release whose every file is on IPFS as named is recorded, its bytes pinned, and recorded once");
 
+  await refusedWith(ledger.release(await releaseOf(alice, rootOf("acme/other", { ...files, "config.json": "[]" })), cid), "config.json is not the bytes the release names");
+  assert.ok(pinned(cid), "a refused release leaves stored files alone");
+  ok("a refused release leaves stored files alone");
+
   // ---- what anyone reads back
   const entries = JSON.parse(await readFile(ledgerPath, "utf8"));
   assert.equal(entries.format, "hologram.hub.ledger/1");
