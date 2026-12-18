@@ -334,8 +334,8 @@ fn publish_hk_71() {
             "refuse a directory that holds more than the release",
         ),
         (
-            "await call(\"pin/rm\", { arg: cid }).catch(() => {});\n        throw error;",
-            "keep nothing of a refused release",
+            "is not the bytes the release names`);\n        }\n        await call(\"pin/add\", { arg: cid, progress: false }",
+            "pin a release only after every file is checked, so a refused one leaves stored files alone",
         ),
         (
             "let queue = Promise.resolve();\n  const serial = (work) => (queue = queue.then(work, work));",
