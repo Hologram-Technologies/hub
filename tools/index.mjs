@@ -36,8 +36,11 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { blake3Hex, blake3Stream } from "./blake3.mjs";
 import { browseRow, rulesVersion } from "./facets.mjs";
+import { pinsOf, revisionsFrom } from "./containers-index.mjs";
 
 const [out, limitArg] = process.argv.slice(2);
+// Each record names its revision descriptor once holohub.io pins one, read and checked here first (HK-87).
+const withRevision = revisionsFrom({ pins: await pinsOf(), log: (m) => console.warn(`index: ${m}`) });
 if (!out) {
   console.error("usage: node tools/index.mjs <out dir> [limit]");
   process.exit(64);
@@ -325,6 +328,7 @@ for (const row of rows) {
     }
   }
   await addressListed(record);
+  await withRevision(record);
   const bytes = JSON.stringify(record);
   await mkdir(dirname(path), { recursive: true });
   await writeFile(path, bytes);

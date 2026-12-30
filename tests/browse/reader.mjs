@@ -200,6 +200,51 @@ check("a search and a filter intersect", withFilter.rows.every((r) => words(r[0]
 check("and are no wider than either", withFilter.total <= Math.min(found.total, filtered.total),
   `${withFilter.total} against ${found.total} and ${filtered.total}`);
 
+// ---- where a search's rows are, without a read a row (HK-99)
+// In an order whose root names places, a word's places sit beside its postings
+// and in their order. The answer must be the one the order file gives, and the
+// route must not go through the order file at all: only a check that counts
+// reads can tell the two apart, since the rows are the same either way.
+{
+  const placed = Object.keys(root.search ?? {}).find((name) => root.search[name].places);
+  check("an order names where its words' rows are", Boolean(placed), "no order in the root has places");
+  if (placed) {
+    const fresh = await openBrowse(base);
+    const rank = (r) => r[6]?.[F[placed]] ?? 0;
+    const slow = (rows) => [...rows].sort((a, b) => rank(b) - rank(a)).slice(0, root.pageSize).map((r) => r[0]);
+    asked.length = 0;
+    const one = await fresh.page({ sort: placed, q: term });
+    check("a search by places returns the rows the order file names", JSON.stringify(one.rows.map((r) => r[0])) === JSON.stringify(slow(byHandSearch)),
+      `${one.rows[0]?.[0]} against ${slow(byHandSearch)[0]}`);
+    check("without reading the order file", asked.filter((x) => x.includes("/order/")).length === 0,
+      `${asked.filter((x) => x.includes("/order/")).length} reads of it`);
+    const placeReads = asked.filter((x) => x.endsWith(".at")).length;
+    check("a page of one word is one read of its places", placeReads === 2, `${placeReads} reads, of which one is the count before the word`);
+    if (second) {
+      const both = await fresh.page({ sort: placed, q: `${term} ${second}` });
+      const bothByHand = all.filter((r) => words(r[0]).includes(term) && words(r[0]).includes(second));
+      check("two words by places are the rows the slow way gives", JSON.stringify(both.rows.map((r) => r[0])) === JSON.stringify(slow(bothByHand)),
+        `${both.rows[0]?.[0]} against ${slow(bothByHand)[0]}`);
+    }
+    const narrowed = await fresh.page({ sort: placed, q: term, filters: { task: [task] } });
+    const narrowedByHand = byHandSearch.filter((r) => r[6]?.[F.task] === task);
+    check("a word and a filter by places are the rows the slow way gives", JSON.stringify(narrowed.rows.map((r) => r[0])) === JSON.stringify(slow(narrowedByHand)),
+      `${narrowed.rows[0]?.[0]} against ${slow(narrowedByHand)[0]}`);
+    const last = await fresh.page({ sort: placed, q: term, page: one.pages });
+    const tailByHand = [...byHandSearch].sort((a, b) => rank(b) - rank(a)).slice((one.pages - 1) * root.pageSize).map((r) => r[0]);
+    check("the last page of a word by places is the slow way's", JSON.stringify(last.rows.map((r) => r[0])) === JSON.stringify(tailByHand),
+      `${last.rows.length} rows against ${tailByHand.length}`);
+    // An order the root names no places for is read as before.
+    const plain = Object.keys(root.search).find((name) => root.orders[name] && !root.search[name].places);
+    if (plain) {
+      asked.length = 0;
+      await fresh.page({ sort: plain, q: term });
+      check("an order without places is read through its order file", asked.some((x) => x.includes("/order/")) && !asked.some((x) => x.endsWith(".at")),
+        asked.filter((x) => x.endsWith(".at")).join(", ") || "no read of the order file");
+    }
+  }
+}
+
 // ---- one model by name, and what reaching it costs
 // `find` is how a model page opens a model the index never addressed, so it
 // runs on a click and its cost is a reader's wait. The buckets it may look in

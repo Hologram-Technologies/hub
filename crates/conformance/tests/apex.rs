@@ -80,10 +80,13 @@ fn apex_hk_30() {
             && routes.contains("reverse_proxy hub-edge:8787"),
         "the route record must send the Hugging Face dialect to this repository's edge"
     );
-    // OCI and Ollama clients speak /v2/; nothing of this repository's answers it, so the record must not route it.
-    assert!(
-        !routes.contains("/v2"),
-        "the route record must not route /v2: no runner of this repository answers it"
+    // OCI and Ollama clients speak /v2/. The edge answers a manifest and a blob there (HK-106) and nothing else of
+    // this repository's answers under it, so the record routes those two and no other /v2 path.
+    let v2: Vec<&str> = routes.lines().filter(|l| l.contains("/v2")).collect();
+    assert_eq!(
+        v2,
+        [r"	@registry path_regexp registry ^/v2/[^/]+/[^/]+/(manifests|blobs)/[^/]+$"],
+        "the route record may route /v2 only for a registry manifest and a blob, which the edge answers"
     );
     for upstream in routes
         .lines()
@@ -132,6 +135,9 @@ fn answered(path: &str, routes: &str) -> bool {
         || (path.starts_with("/via/") && path.contains("/resolve/"))
         || (segments.len() > 4 && segments[3] == "resolve" && !path.starts_with("/via/"))
         || path.starts_with("/api/v1/objects/sha256:")
+        // The bucket API is answered only while the record still hands it to the publisher (HK-90, HK-92).
+        || (path.starts_with("/api/buckets/")
+            && block(routes, HTTPS).contains("@buckets path_regexp buckets ^/(api/buckets(/.*)?|"))
         || (path == "/" && block(routes, HTTPS).contains(&tool_route()))
 }
 
@@ -351,8 +357,8 @@ fn apex_hk_57() {
     // The build adds the listed site to IPFS, signs its root, and asks the
     // server; Pages is a mirror the domain reads nothing from.
     let added = pages
-        .find("ipfs add -r -Q --cid-version=1 --raw-leaves=true /site")
-        .expect("pages.yml must add the site to IPFS");
+        .find("ipfs add -r -Q --hidden --cid-version=1 --raw-leaves=true /site")
+        .expect("pages.yml must add the whole site to IPFS, its dot folders too");
     assert!(
         listed < added,
         "the site must be listed before it is added to IPFS"
@@ -472,7 +478,7 @@ fn apex_hk_57() {
     );
 }
 
-/// `HK-64`: Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io
+/// `HK-64`: Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io first, and from another mirror only when holohub.io does not answer (HK-118)
 #[test]
 fn apex_hk_64() {
     // The name the route record serves the site under.
@@ -491,7 +497,12 @@ fn apex_hk_64() {
             "the deployed edge must load {needed} from the server's own IPFS node"
         );
     }
-    for path in ["edge/serve.mjs", "runner/serve.mjs", "runner/pull.mjs"] {
+    // The runner asks holohub.io first and another mirror only when it does not answer (HK-118).
+    assert!(
+        read("runner/mirrors.mjs").contains("export const MIRRORS = [\"https://holohub.io/\", "),
+        "runner/mirrors.mjs must ask holohub.io first by default"
+    );
+    for path in ["edge/serve.mjs", "runner/pull.mjs"] {
         let source = read(path);
         assert!(
             source.contains("const SITE = \"https://holohub.io\";"),

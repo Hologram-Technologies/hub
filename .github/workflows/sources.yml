@@ -1,0 +1,66 @@
+name: sources
+
+# Every catalogue the hub reads by itself, read whole each night and written as κ objects (HK-115): one source, one
+# listing, the listing's pages, each block named by its κ (tools/sources/read.mjs). The catalogues are listed in
+# tools/sources/catalogues.mjs; a new one is one entry there and nothing here changes.
+#
+# Not part of `pages`, for the reason the swarm walk is not: ModelScope answers 50 models a page and OpenCSG 100, so a
+# full read is about 9,200 polite requests with Kaggle's five orders, and no push to main should wait for it. The listings are left in the cache
+# `pages` restores, checked again there, signed and published under data/sources/.
+
+on:
+  schedule:
+    # Nightly, away from the swarm walk (03:17) and the hour.
+    - cron: "41 1 * * *"
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: How many pages of each catalogue to read (blank for all)
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sources
+  cancel-in-progress: false
+
+jobs:
+  read:
+    name: read every catalogue and write it down as κ objects
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - name: Check out the exact event revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
+      - name: Keep the listings between runs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/sources
+          key: sources-${{ hashFiles('tools/sources/*.mjs') }}-${{ github.run_id }}
+          restore-keys: sources-${{ hashFiles('tools/sources/*.mjs') }}-
+      - name: Read each catalogue whole
+        # A catalogue that cannot be read to its last page keeps last night's listing: a partial one is never written
+        # over a whole one.
+        shell: bash
+        run: |
+          set -uo pipefail
+          for name in $(node -e 'import("./tools/sources/catalogues.mjs").then((m) => console.log(Object.keys(m.CATALOGUES).join(" ")))'); do
+            rm -rf "$RUNNER_TEMP/next-$name"
+            if node tools/sources/read.mjs "$name" "$RUNNER_TEMP/next-$name" ${PAGES:+--pages "$PAGES"} \
+              && node tests/sources/root.mjs "$RUNNER_TEMP/next-$name"; then
+              rm -rf "$RUNNER_TEMP/sources/$name" && mkdir -p "$RUNNER_TEMP/sources" && mv "$RUNNER_TEMP/next-$name" "$RUNNER_TEMP/sources/$name"
+            else
+              echo "::warning::$name could not be read whole tonight; its last listing is kept"
+            fi
+          done
+          ls "$RUNNER_TEMP/sources"
+        env:
+          PAGES: ${{ inputs.pages }}
+          GITHUB_TOKEN: ${{ github.token }}

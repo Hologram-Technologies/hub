@@ -9,7 +9,12 @@ import { blake3Hex } from "./app/vendor/prism-code/src/blake3.mjs";
 import { PIECE_LEN, Refused, browserPool, decodeTable, foldTable, verifiedFetch } from "./pieces.mjs";
 import { verifyBundle } from "./sigstore.mjs";
 import { openBrowse } from "./browse.mjs";
-import { ICON, art } from "./icons.mjs";
+import { deviceStore } from "./kept.mjs";
+import { shortCount } from "./count.mjs";
+import { ICON, LOGO, art } from "./icons.mjs";
+import { openSources } from "./sources.mjs";
+import { loading } from "./mark.mjs";
+import { found, skillOf, skillsIn } from "./skill.mjs";
 import { swarmKeyOf } from "./swarmkey.mjs";
 import { isBlake3Label, isUorLabel, uorDigestHex, uorShardOf } from "./uorkey.mjs";
 
@@ -29,13 +34,18 @@ const decoder = new TextDecoder();
 async function boot() {
   kernel = await load(new URL("app/app.holo", root).href);
   if (!kernel.identities.verified) throw new Error("the kernel's holo failed its identity check");
-  const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"];
+  const routes = ["chrome", "home", "models", "model", "docs", "spaces", "buckets", "compute"];
   for (const [i, name] of routes.entries()) screens[name] = JSON.parse(decoder.decode(await kernel.dispatch(new Uint8Array([3, i]))));
   chrome = screens.chrome;
+  for (const [key, value] of chrome.look) html.style.setProperty(`--look-${key}`, value);
   drawChrome();
   addEventListener("popstate", route);
   document.addEventListener("click", onClick);
   await route();
+  // The catalogue's roots, asked for while the reader is still on the first
+  // screen, so the Models page has them when it is clicked.
+  openRoll().catch(() => {});
+  catalog().catch(() => {});
   // Every example the holo carries is replayed here, after first paint.
   const run = await kernel.acceptance();
   const status = $("#proof");
@@ -49,7 +59,8 @@ const trim = (n) => (n >= 100 ? Math.round(n).toString() : n.toFixed(1).replace(
 // The source the roll's models come from. Named here rather than written out
 // at the one place that asks it, so a reader can see what the page calls.
 const HF_API = "https://huggingface.co";
-const count = (n = 0) => (n >= 1e6 ? `${trim(n / 1e6)}M` : n >= 1e3 ? `${trim(n / 1e3)}k` : String(n));
+// Every count on the site is written by one rule, which never says more than there is (web/count.mjs, HK-105).
+const count = shortCount;
 const params = (n) => (!n ? "" : n >= 1e12 ? `${trim(n / 1e12)}T` : n >= 1e9 ? `${trim(n / 1e9)}B` : n >= 1e6 ? `${Math.round(n / 1e6)}M` : `${Math.round(n / 1e3)}K`);
 const context = (n) => (!n ? "" : n >= 1048576 ? `${trim(n / 1048576)}M` : `${Math.round(n / 1024)}K`);
 const bytes = (n = 0) => (n >= 1e12 ? `${trim(n / 1e12)} TB` : n >= 1e9 ? `${trim(n / 1e9)} GB` : n >= 1e6 ? `${trim(n / 1e6)} MB` : n >= 1e3 ? `${trim(n / 1e3)} kB` : `${n} B`);
@@ -90,6 +101,54 @@ function catalog() {
   return catalogRequest;
 }
 const indexUrl = (path) => new URL(`data/index/${path}`, root);
+
+// ------------------------------------------------------------ the catalogues
+// The catalogues the hub reads by itself each night, published as κ listings beside the page (HK-116). Asked for
+// once; a page served where none are published (the Pages mirror) has none, and says so when one is chosen.
+let cataloguesRequest;
+const catalogues = () => (cataloguesRequest ??= openSources(new URL("data/sources/", root)).catch(() => null));
+// A Sources value that names a catalogue, and the catalogue it names.
+const catalogueOf = (value) => Object.fromEntries(screens.models.catalogues ?? [])[value] ?? null;
+// One claim as a card's row: a model the catalogue lists, nothing more, linking to where the catalogue shows it.
+function fromClaim(c, value) {
+  const org = c.model.slice(0, c.model.indexOf("/"));
+  return {
+    id: c.model, org, author: org, name: c.model.slice(org.length + 1), revision: null, at: c.at,
+    manifest: null, sources: [value], files: 0, weightBytes: 0, gated: false, created: null, modified: null,
+    task: null, library: null, license: null, languages: [], params: 0, likes: 0, downloads: 0, trending: 0,
+    modality: null, arch: null, family: null, format: null, bucket: null, state: "listed",
+  };
+}
+// One page of the chosen catalogues, one after another in each one's own order, or the models whose name begins with
+// what was typed. Every block behind it was checked by its κ before a row is drawn.
+async function catalogueRows(values, st, size) {
+  const book = await catalogues();
+  const open = [];
+  for (const value of values) {
+    const listing = book && await book.open(catalogueOf(value));
+    if (listing) open.push([value, listing]);
+  }
+  if (st.q) {
+    const rows = [];
+    for (const [value, listing] of open) {
+      if (rows.length >= size) break;
+      rows.push(...(await listing.startingWith(st.q, size - rows.length)).map((c) => fromClaim(c, value)));
+    }
+    return { rows, total: rows.length, pages: 1, page: 1, missing: open.length < values.length };
+  }
+  const total = open.reduce((a, [, l]) => a + l.total, 0);
+  const pages = Math.max(1, Math.ceil(total / size));
+  const page = Math.min(st.page, pages);
+  let skip = (page - 1) * size;
+  const rows = [];
+  for (const [value, listing] of open) {
+    if (rows.length >= size) break;
+    if (skip >= listing.total) { skip -= listing.total; continue; }
+    rows.push(...(await listing.slice(skip, size - rows.length)).map((c) => fromClaim(c, value)));
+    skip = 0;
+  }
+  return { rows, total, pages, page, missing: open.length < values.length };
+}
 
 // ---------------------------------------------------------------- the swarm
 // Models the swarm lists that this hub does not index. There are far more of
@@ -347,7 +406,7 @@ async function openRoll() {
   if (rollSource !== undefined) return rollSource;
   rollSource = null;
   try {
-    const index = await openBrowse(new URL("data/browse/", root).href);
+    const index = await openBrowse(new URL("data/browse/", root).href, deviceStore);
     if (index) rollSource = index;
   } catch {
     // No roll published, or it could not be read: the addressed index below
@@ -459,6 +518,29 @@ function onClick(event) {
     go(a.getAttribute("href"));
     return;
   }
+  const allSources = event.target.closest("[data-all-sources]");
+  if (allSources) {
+    const strip = allSources.closest(".works");
+    for (const li of strip.querySelectorAll("li[hidden]")) li.hidden = false;
+    allSources.parentElement.remove();
+    return;
+  }
+  const agents = event.target.closest("[data-agents]");
+  if (agents) {
+    const box = agents.closest(".bucket-hero").querySelector(".agent-box");
+    box.hidden = !box.hidden;
+    agents.setAttribute("aria-expanded", String(!box.hidden));
+    return;
+  }
+  if (event.target.closest("#find")) {
+    const q = document.getElementById("q");
+    q?.closest(".results")?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    q?.focus({ preventScroll: true });
+    return;
+  }
+  const opens = event.target.closest("[data-sheet]");
+  if (opens) { document.getElementById(opens.dataset.sheet)?.showModal(); return; }
+  if (event.target.closest("[data-close]") || event.target.matches?.("dialog.sheet")) { event.target.closest("dialog")?.close(); return; }
   const copy = event.target.closest("[data-copy]");
   if (copy) {
     navigator.clipboard?.writeText(copy.dataset.copy);
@@ -472,27 +554,51 @@ function onClick(event) {
     }, 1300);
   }
 }
+// Which turn of the router a page was drawn for, so a page whose data comes
+// back after the reader has moved on does not draw over where they went.
+let routing = 0;
+let shownPath = null;
 async function route() {
   const parts = path().replace(/\/+$/, "").split("/").filter(Boolean);
   const main = $("#main");
   let section = parts[0] ?? "";
   html.dataset.page = parts.length ? "page" : "landing";
   main.className = "";
+  // The page a click leaves is gone at once, and the header says where the
+  // reader now is: the last page's content must never sit under the next
+  // page's layout while its data is on the way.
+  routing += 1;
+  if (shownPath !== null && shownPath !== path()) main.innerHTML = "";
+  shownPath = path();
+  const mark = (now) => {
+    html.dataset.section = now;
+    for (const a of $$(".top-nav a")) {
+      if (a.dataset.section === now) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+  };
+  mark(section);
+  // A page whose data is still on the way shows the H mark rather than an empty page, but only after a moment, so a
+  // page drawn at once never flashes it.
+  const mine = routing;
+  const wait = setTimeout(() => { if (mine === routing && !main.childElementCount) main.innerHTML = loading("Loading"); }, 180);
   try {
     if (!parts.length) await drawHome(main);
     else if (section === "models" && parts.length === 1) await drawModels(main);
     else if (section === "models" && parts.length >= 3) await drawModel(main, `${parts[1]}/${parts[2]}`);
     else if (section === "docs") drawDocs(main);
     else if (section === "spaces") await drawSpaces(main);
-    else if (section === "buckets") drawBuckets(main);
+    else if (section === "compute") await drawCompute(main);
+    else if (section === "buckets" && parts.length === 1) drawBuckets(main);
+    else if (section === "buckets" && parts.length === 2) await drawNamespace(main, parts[1]);
+    else if (section === "buckets") await drawBucket(main, parts[1], parts[2], parts[3] === "tree" ? parts.slice(4).join("/") : "");
     else { section = ""; html.dataset.page = "landing"; await drawHome(main); }
   } catch (error) {
     main.innerHTML = `<section class="panel note-panel">${esc(error.message)}</section>`;
+  } finally {
+    clearTimeout(wait);
   }
-  for (const a of $$(".top-nav a")) {
-    if (a.dataset.section === section) a.setAttribute("aria-current", "page");
-    else a.removeAttribute("aria-current");
-  }
+  mark(section);
 }
 
 // ---------------------------------------------------------------- search
@@ -583,6 +689,7 @@ async function drawSuggestions(s, q, results, mark) {
   if (!q) { results.innerHTML = ""; searchRows = []; return; }
 
   const spaces = await spacesFor(q);
+  const stored = await storageFor(q);
   const index = await openRoll();
   let models = [];
   let complete = true;
@@ -593,7 +700,7 @@ async function drawSuggestions(s, q, results, mark) {
     models = head.rows;
     complete = head.complete;
   }
-  paint(s, q, models, spaces, results, complete ? "" : s.deeper);
+  paint(s, q, models, spaces, stored, results, complete ? "" : s.deeper);
   mark();
   if (complete || !index) return;
 
@@ -603,10 +710,10 @@ async function drawSuggestions(s, q, results, mark) {
     const page = await index.page({ sort: "trending", q, page: 1 });
     if (seq !== searchSeq) return;
     const more = page.rows.map((r) => r[0]).filter((id) => !models.includes(id));
-    paint(s, q, [...models, ...more].slice(0, 6), spaces, results, "");
+    paint(s, q, [...models, ...more].slice(0, 6), spaces, stored, results, "");
     mark();
   } catch {
-    if (seq === searchSeq) paint(s, q, models, spaces, results, "");
+    if (seq === searchSeq) paint(s, q, models, spaces, stored, results, "");
   }
 }
 
@@ -619,11 +726,37 @@ async function spacesFor(q) {
   return spaces.filter((a) => terms.every((t) => `${a.name} ${a.id} ${a.task ?? ""}`.toLowerCase().includes(t))).slice(0, 3);
 }
 
+// The public buckets of the namespaces the storage page features, and the skills in the ones the hub keeps, read
+// once: a bucket is found by its name and a skill by the name of its folder (HK-95).
+let storageForSearch;
+async function storageFor(q) {
+  storageForSearch ??= (async () => {
+    const b = screens.buckets;
+    const buckets = (await Promise.all(b.featured.map(async (ns) => {
+      try {
+        const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+        return r.ok ? (await r.json()).map((row) => ({ ...row, source: sourceOf(r), text: row.id })) : [];
+      } catch { return []; }
+    }))).flat();
+    const skills = (await Promise.all(buckets.filter((row) => row.source === "hub" && (row.totalFiles ?? 0) <= SKILL_SCAN).map(async (row) => {
+      try {
+        const r = await fetch(bucketApi(`${encPath(row.id)}/tree?recursive=true`), { signal: AbortSignal.timeout(30000) });
+        return r.ok ? skillsIn(await r.json()).map((folder) => ({ bucket: row.id, folder, text: folder.split("/").pop() })) : [];
+      } catch { return []; }
+    }))).flat();
+    return { buckets, skills };
+  })();
+  const { buckets, skills } = await storageForSearch;
+  return { buckets: found(buckets, q, 3), skills: found(skills, q, 4) };
+}
+
 const section = (title, rows, note = "") =>
   `<div class="search-group"><h2>${esc(title)}</h2>${note ? `<p class="search-note">${esc(note)}</p>` : ""}${rows.join("")}</div>`;
 
-function paint(s, q, models, spaces, results, note) {
-  searchRows = [...models, ...spaces.map((a) => a.id)];
+function paint(s, q, models, spaces, stored, results, note) {
+  searchRows = [...models, ...spaces.map((a) => a.id), ...stored.buckets.map((b) => b.id), ...stored.skills.map((k) => k.folder)];
+  const bucketRows = stored.buckets.map((b) => `<a class="search-row" role="option" data-go data-in href="${href(`buckets/${encPath(b.id)}/`)}">${ICON.bucket}<span class="who">${esc(b.id.split("/")[0])}/</span><span class="what">${esc(b.id.split("/").slice(1).join("/"))}</span><span class="tag">${esc(bytes(b.size))}</span></a>`);
+  const skillRows = stored.skills.map((k) => `<a class="search-row" role="option" data-go data-in href="${href(`buckets/${encPath(k.bucket)}/tree/${encPath(k.folder)}`)}">${ICON.file}<span class="what">${esc(k.text)}</span><span class="tag">${esc(k.bucket)}</span></a>`);
   const modelRows = models.map((id) => {
     const [owner, name] = id.includes("/") ? [id.slice(0, id.indexOf("/")), id.slice(id.indexOf("/") + 1)] : ["", id];
     return `<a class="search-row" role="option" data-go data-in href="${href(`models/${id}/`)}">${avatar({ org: owner, avatar: searchFaces[owner] ?? null }, "avatar small")}<span class="who">${esc(owner)}${owner ? "/" : ""}</span><span class="what">${esc(name)}</span></a>`;
@@ -632,13 +765,15 @@ function paint(s, q, models, spaces, results, note) {
   const all = `<a class="search-all" data-go data-in href="${href(`models/?${encodeURIComponent(screens.models.searchParam)}=${encodeURIComponent(q)}`)}">${esc(fill(s.all, { q }))}${ICON.right}</a>`;
   const parts = [];
   if (modelRows.length || note) parts.push(section(s.models, modelRows, note));
+  if (bucketRows.length) parts.push(section(s.storage, bucketRows));
+  if (skillRows.length) parts.push(section(s.skills, skillRows));
   if (spaceRows.length) parts.push(section(s.spaces, spaceRows));
-  if (!modelRows.length && !spaceRows.length && !note) parts.push(`<p class="search-note">${esc(s.empty)}</p>`);
+  if (!modelRows.length && !spaceRows.length && !bucketRows.length && !skillRows.length && !note) parts.push(`<p class="search-note">${esc(s.empty)}</p>`);
   results.innerHTML = parts.join("") + all;
 }
 
 // ---------------------------------------------------------------- chrome
-const ROUTE_PATH = { 1: "", 2: "models/", 3: "models/", 4: "docs/", 5: "spaces/", 6: "buckets/" };
+const ROUTE_PATH = { 1: "", 2: "models/", 3: "models/", 4: "docs/", 5: "spaces/", 6: "buckets/", 7: "compute/" };
 // The switch carries all three marks and CSS draws the one in use.
 const forTheme = (icon, mode) => ICON[icon].replace('class="i"', `class="i" data-for="${mode}"`);
 function drawChrome() {
@@ -883,7 +1018,8 @@ async function drawHome(main) {
   // formatter the Models page's own pill uses, so the two agree.
   const source = await openRoll();
   const list = await catalog().catch(() => []);
-  const models = source?.total ?? list.length;
+  // The one number of models, the same the Models page shows, or none when the index's figures disagree (HK-105).
+  const models = source ? source.models : list.length;
   const total = models ? count(models) : "";
   const marks = s.families.map(([label, org]) => {
     const theirs = list.filter((m) => m.org === org);
@@ -894,36 +1030,15 @@ async function drawHome(main) {
   main.className = "land";
   main.innerHTML = `
     <div class="land-copy">
-      <a class="land-badge" href="https://github.com/${esc(s.repo)}" rel="noopener">
-        <span class="lockup">${ICON.github}<span class="label">${esc(s.badge)}</span></span>
-        <span class="tally">${marked(ICON.star, "star")}<b class="n" id="gh-stars"></b></span>
-      </a>
       <h1 class="land-title">${s.headline.map((l) => `<span>${esc(l)}</span>`).join(" ")}</h1>
-      <p class="land-sub">${esc(s.lead)} <b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span> ${esc(s.tail)}</p>
+      <p class="land-sub">${esc(s.lead)} <span class="hl-wrap" tabindex="0" aria-describedby="hl-note"><b class="hl">${esc(s.accent)}</b><span class="hl-seal">${ICON.seal}</span><span class="hl-note" id="hl-note" role="tooltip"><strong>${esc(s.accentNote.title)}</strong><span>${esc(s.accentNote.body)}</span><span class="hl-credit">${esc(s.accentNote.credit)}<span class="hl-links">${s.accentNote.links.map(([label, to]) => `<a href="${esc(to)}" target="_blank" rel="noopener">${esc(label)}${ICON.external}</a>`).join("")}</span></span></span></span> ${esc(s.tail)}</p>
       <div class="land-actions">
         <a class="button primary" data-in href="${href(ROUTE_PATH[s.ctaRoute])}">${esc(fill(s.cta, { count: total }).replace(/\s+/g, " "))}${ICON.right}</a>
         ${copyLine(s.command, "land-second copy")}
       </div>
     </div>
     <div class="land-marquee" aria-label="Model families"><div class="land-track"><ul>${marks}</ul><ul aria-hidden="true">${marks.replace(/<a /g, '<a tabindex="-1" ')}</ul></div></div>`;
-  stars(s);
 }
-// The badge's count, from GitHub, kept for the session so a page turn costs no request.
-async function stars(s) {
-  const key = `hologram-hub.stars.${s.repo}`;
-  let n = null;
-  try { n = sessionStorage.getItem(key); } catch {}
-  if (n === null) {
-    n = await fetch(`https://api.github.com/repos/${s.repo}`, { headers: { accept: "application/vnd.github+json" } })
-      .then((r) => (r.ok ? r.json() : null)).then((j) => (j ? String(j.stargazers_count) : "")).catch(() => "");
-    try { sessionStorage.setItem(key, n); } catch {}
-  }
-  const el = $("#gh-stars");
-  // The tally hides itself while the count is empty, so a repository with no
-  // stars, and a page that could not reach GitHub, show the label alone.
-  if (el && +n > 0) { el.textContent = count(+n); el.closest(".land-badge").setAttribute("aria-label", `${s.badge}, ${fill(s.stars, { n })}`); }
-}
-
 // ---------------------------------------------------------------- catalog
 const facetDefs = () => screens.models.facets.map(([key, param, label, tabs, icon, kind]) => ({ key, param, label, tabs, icon, kind }));
 const chipFacets = () => facetDefs().filter((f) => f.kind !== "range");
@@ -1022,50 +1137,73 @@ function tags(m, { full = false } = {}) {
 }
 function meta(m) {
   const s = screens.models;
+  // A catalogue that states no likes or downloads is not shown as having none: its row says where it is listed.
+  if (m.at) return `<span>${ICON.nodes}${esc(sourceName(m.sources[0]))}</span>`;
   const spans = [`<span>${ICON.heart}${count(m.likes)}</span>`, `<span>${ICON.down}${count(m.downloads)}</span>`];
   if ((m.sources?.length ?? 0) > 1) spans.push(`<span title="${esc(fill(s.held, { sources: m.sources.map(sourceName).join(" and ") }))}">${ICON.nodes}${m.sources.length}</span>`);
   if (m.created) spans.push(`<span>${ICON.calendar}${esc(month(m.created))}</span>`);
   return spans.join("");
 }
-const card = (m) => `<a class="card" data-in href="${href(`models/${m.id}/`)}" title="${esc(m.id)}">${art(m.manifest || m.id)}
+// A model only a catalogue lists opens where that catalogue shows it; every other opens its page here.
+const card = (m) => `<a class="card"${m.at ? ` href="${esc(m.at)}" rel="noopener"` : ` data-in href="${href(`models/${m.id}/`)}"`} title="${esc(m.id)}">${art(m.manifest || m.id)}
   <span class="tags">${tags(m)}</span><span class="title">${esc(m.name)}</span><span class="meta">${meta(m)}</span>${avatar(m)}</a>`;
+
+// A section's opening, the same on every page that has one: a heading, one line, a button for people and, beside it,
+// the commands an agent already knows, then the places the section reaches. Models and Storage open with it.
+const hero = ({ heading, lead, action, agents, hint, commands, copy, strip = "" }) => `<section class="bucket-hero">
+      <h1>${esc(heading)}</h1>
+      <p class="hero-lead">${esc(lead)}</p>
+      <div class="hero-pair">${action}<button type="button" class="button hero-ghost" aria-expanded="false" data-agents>${ICON.terminal}${esc(agents)}</button></div>
+      <div class="agent-box" hidden><pre><span class="dim">${esc(hint)}</span>\n${commands.map(esc).join("\n")}</pre><button type="button" class="control square" data-copy="${esc(commands.join("\n"))}" title="${esc(copy)}" aria-label="${esc(copy)}">${ICON.copy}</button></div>
+      ${strip}
+    </section>`;
 
 // The filter panel, the search, the sort listbox and the pager: one page of the
 // catalog, its state in the URL.
 async function drawModels(main) {
   const s = screens.models;
-  const source = await openRoll();
-  // The addressed index is read either way. Without it the roll is the whole
-  // catalogue, and the roll does not know which source holds a release or
-  // whether this hub has checked one - so every row read as Unverified and
-  // the Source filter had nothing to filter on. It is one shard of a few
-  // hundred rows against the roll's three million, and it is the only place
-  // those answers exist.
-  const list = await catalog().catch(() => []);
-  const faces = await fetch(new URL("data/avatars/index.json", root)).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-  if (source) { listing.signed = false; listing.rows = source.total; listing.shards = 0; listing.rules = "roll"; }
+  const turn = routing;
   const st = readState();
   const order = {};
+  const sourcesParam = s.facets.find(([key]) => key === "sources")[1];
+  const mark = (logo, name) => (logo ? LOGO[logo] : `<span class="mono" aria-hidden="true">${esc(name.slice(0, 1))}</span>`);
+  const strip = `<ul class="works" aria-label="${esc(s.facets.find(([key]) => key === "sources")[2])}">${s.heroSources.map(([v, logo], i) => `<li${i >= s.heroShown ? " hidden" : ""}><a data-in href="${href("models/")}?${sourcesParam}=${encodeURIComponent(v)}">${mark(logo, sourceName(v))}${esc(sourceName(v))}<span class="dot ok" title="${esc(s.heroLive)}"></span><span class="sr-only">, ${esc(s.heroLive)}</span></a></li>`).join("")}${s.heroSoon.map(([name, logo], i) => `<li class="next"${s.heroSources.length + i >= s.heroShown ? " hidden" : ""}>${mark(logo, name)}${esc(name)}<span class="sr-only">, ${esc(s.heroSoonHint)}</span></li>`).join("")}${s.heroSources.length + s.heroSoon.length > s.heroShown ? `<li class="all"><button type="button" data-all-sources>${esc(s.heroAll.replace("{n}", s.heroSources.length + s.heroSoon.length))}</button></li>` : ""}</ul>`;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span>${copyLine(s.command)}
-      <span class="status listing ${listing.signed ? "" : "bad"}" title="${esc(fill(s.listing.detail, { n: listing.rows, shards: listing.shards, rules: listing.rules }))}">${esc(listing.signed ? s.listing.signed : s.listing.unsigned)}</span></div>
-    <div class="browse">
+    <div class="bucket-land models-land">${hero({ heading: s.heading, lead: s.lead, action: `<button type="button" class="button primary" id="find">${ICON.search}${esc(s.find)}</button>`, agents: s.agents, hint: s.agentHint, commands: s.agentCommands, copy: s.copy, strip })}</div>
+    <div class="browse list">
       <aside class="panel filters" id="filters" aria-label="${esc(s.filters)}">
         <button type="button" class="control square close-filters" id="close-filters" aria-label="${esc(s.close)}">${ICON.close}</button>
         <div id="filters-body"></div>
       </aside>
-      <section class="results">
+      <section class="panel results">
+        <div class="lead"><h1>${esc(s.title)}</h1><span class="pill" id="count"></span></div>
         <div class="results-head"><div class="bar">
           <label class="field search">${ICON.search}<input id="q" type="search" placeholder="${esc(s.search)}" autocomplete="off" aria-label="${esc(s.search)}" /></label>
           <button type="button" class="open-filters" id="open-filters">${ICON.sliders}${esc(s.filters)}</button>
           ${sortControl(s.sorts, st.sort)}
         </div></div>
         <p class="note" id="partial" hidden></p>
-        <div class="grid" id="cards"></div>
+        <div class="grid" id="cards">${'<div class="card ghost" aria-hidden="true"></div>'.repeat(12)}</div>
         <nav class="pager" id="pager" aria-label="Pages"></nav>
       </section>
       <div class="sheet-footer" id="sheet-footer" hidden><button type="button" class="button primary" id="show"></button></div>
     </div>`;
+  // The page is on screen before any of its data is asked for; the three
+  // reads below do not depend on each other, so they are made together.
+  //
+  // The addressed index is read either way. Without it the roll is the whole
+  // catalogue, and the roll does not know which source holds a release or
+  // whether this hub has checked one - so every row read as Unverified and
+  // the Source filter had nothing to filter on. It is one shard of a few
+  // hundred rows against the roll's three million, and it is the only place
+  // those answers exist.
+  const [source, list, faces] = await Promise.all([
+    openRoll(),
+    catalog().catch(() => []),
+    fetch(new URL("data/avatars/index.json", root)).then((r) => (r.ok ? r.json() : {})).catch(() => ({})),
+  ]);
+  if (turn !== routing) return;
+  if (source) { listing.signed = false; listing.rows = source.total; listing.shards = 0; listing.rules = "roll"; }
   $("#q").value = st.q;
   // Which of the interface's sorts and facets the roll can answer. The rest
   // are the index's: they come from a model's tags and its files, and the roll
@@ -1100,14 +1238,35 @@ async function drawModels(main) {
     const cards = $("#cards");
     if (cards && s.searching && !cards.querySelector(".card")) {
       cards.setAttribute("aria-busy", "true");
-      cards.innerHTML = `<p class="note">${esc(s.searching)}</p>`;
+      cards.innerHTML = loading(s.searching);
     }
     let shown, total, pages, pre = null;
     // Only the addressed index can answer where bytes are held or whether
     // this hub has checked them, so asking either question asks that index
     // rather than the roll. A chip that cannot be acted on is not offered.
     const byHub = HUB_FACETS.some((k) => (st.f[k]?.length ?? 0) > 0);
-    if (source && !byHub) {
+    // A catalogue chosen in Sources is read from its own listing where it is published here. ModelScope is both a
+    // catalogue and a host of Hugging Face's bytes, so where its listing is not published it is answered as a host.
+    const chosen = (st.f.sources ?? []).filter(catalogueOf);
+    const book = chosen.length ? await catalogues() : null;
+    const published = chosen.filter((v) => book?.names.includes(catalogueOf(v)));
+    const unpublished = chosen.length > 0 && !published.length && (st.f.sources ?? []).every((v) => catalogueOf(v) && v !== "modelscope.cn");
+    if (unpublished) {
+      shown = null; total = 0; pages = 1; st.page = 1;
+    } else if (published.length) {
+      let got;
+      try {
+        got = await catalogueRows(published, st, s.pageSize);
+      } catch {
+        got = { rows: [], total: 0, pages: 1, page: 1, missing: true };
+      }
+      st.page = got.page;
+      total = got.total;
+      pages = got.pages;
+      // Where this hub has checked the same model, its answer wins, as on every other path.
+      shown = got.rows.map((row) => { const known = addressed.get(row.id.toLowerCase()); return known ?? row; });
+      if (got.missing && !shown.length) shown = null;
+    } else if (source && !byHub) {
       const filters = {};
       for (const [key, facet] of Object.entries(ROLL_FACET)) {
         const codes = codesOf(key, st.f[key]);
@@ -1123,6 +1282,14 @@ async function drawModels(main) {
         filters.parameters = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
       }
       const sort = ROLL_SORT[st.sort] ?? "downloads";
+      // Asked for before the page rather than after it: the counts do not
+      // depend on the rows, and the rows should not wait a round trip for them.
+      const counting = Promise.all(Object.entries(ROLL_FACET).map(async ([key, facet]) => {
+        const dict = source.dictionaries[facet] ?? [];
+        const counted = await source.counts(sort, facet);
+        return [key, new Map([...counted].map(([v, n]) => [dict[v], n]).filter(([label]) => label))];
+      }));
+      counting.catch(() => {});
       const got = await source.page({ sort, filters, page: st.page, q: st.q });
       st.page = got.page;
       total = got.total;
@@ -1145,11 +1312,7 @@ async function drawModels(main) {
       // Asked for together rather than one after another: they do not depend
       // on each other, and in series each one's latency was added to the
       // wait before anything could be drawn.
-      pre = Object.fromEntries(await Promise.all(Object.entries(ROLL_FACET).map(async ([key, facet]) => {
-        const dict = source.dictionaries[facet] ?? [];
-        const counted = await source.counts(sort, facet);
-        return [key, new Map([...counted].map(([v, n]) => [dict[v], n]).filter(([label]) => label))];
-      })));
+      pre = Object.fromEntries(await counting);
     } else {
       const results = list.filter((m) => matches(m, st)).sort(SORTERS[st.sort]);
       total = results.length;
@@ -1161,11 +1324,14 @@ async function drawModels(main) {
     // are already out of date and must not land.
     if (mine !== drawing) return;
     cards?.removeAttribute("aria-busy");
-    $("#count").textContent = count(total);
-    $("#show").textContent = fill(s.show, { n: count(total) });
+    // The whole catalogue is counted by the one rule the home page uses; a filtered list is what was found.
+    const whole = source && !byHub && total === source.total ? source.models : total;
+    $("#count").textContent = whole === null ? "" : count(whole);
+    $("#show").textContent = fill(s.show, { n: whole === null ? "" : count(whole) }).replace(/\s+/g, " ");
     $("#filters-body").innerHTML = filtersHtml(list, st, order, pre);
     clampChips();
-    $("#cards").innerHTML = shown.length ? shown.map(card).join("")
+    $("#cards").innerHTML = shown === null ? `<div class="empty"><p>${esc(s.notPublished)}</p><button type="button" class="link" data-clear>${esc(s.clear)}</button></div>`
+      : shown.length ? shown.map(card).join("")
       : `<div class="empty"><p>${esc(s.empty)}</p><button type="button" class="link" data-clear>${esc(s.clear)}</button></div>`;
     $("#pager").innerHTML = pagerHtml(st.page, pages, s);
     showPartial(st);
@@ -1506,6 +1672,7 @@ async function drawModel(main, id) {
         <div class="who">
           <div class="title-row"><h1>${esc(m.name)}</h1><span class="stats"><span>${ICON.down}<b>${count(m.downloads)}</b></span><span>${ICON.heart}<b>${count(m.likes)}</b></span></span></div>
           <p class="org">${sub.map(esc).join(" · ")}</p>
+          <div class="tags">${tags(m, { full: true })}</div>
         </div>
         <div class="actions">${verified(m) ? `<button type="button" class="button" id="verify">${ICON.seal}${esc(s.verify.label)}</button>` : ""}</div>
       </div>
@@ -1521,7 +1688,6 @@ async function drawModel(main, id) {
       </dl>
     </section>
     <div class="detail">
-      <aside class="panel facts"><dl>${factRows(s.facts)}</dl></aside>
       <section class="panel body">
         <div class="ptabs" role="tablist">${s.tabs.map((t, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-tab="${i}">${esc(t)}</button>`).join("")}<button type="button" role="tab" aria-selected="false" data-tab="2" id="tensors-tab" hidden>${esc(s.trust.tensorsTab)}</button>${s.uor ? `<button type="button" role="tab" aria-selected="false" data-tab="3" id="uor-tab" hidden>${esc(s.uor.tab)}</button>` : ""}</div>
         <div id="tab"></div>
@@ -1533,7 +1699,7 @@ async function drawModel(main, id) {
     for (const b of t.parentElement.children) b.setAttribute("aria-selected", String(b === t));
     $(".get", main).innerHTML = copyLine(command(+t.dataset.tool), "command copy");
   });
-  const overview = `<div class="tags">${tags(m, { full: true })}</div><h2>${esc(s.glance)}</h2><dl class="facts glance">${factRows(s.facts)}</dl>`;
+  const overview = `<dl class="facts glance">${factRows(s.facts)}</dl>`;
   let treeRequest;
   // A model the roll knows and the index has not addressed brought its files
   // with it, from Hugging Face. Asking this hub's API for them would be asking
@@ -1599,7 +1765,7 @@ async function drawModel(main, id) {
         </tbody></table></div></section>`).join("")}`;
   };
   const show = async (i) => {
-    $("#tab").innerHTML = i ? `<p class="note">...</p>` : overview;
+    $("#tab").innerHTML = i ? loading("Loading", true) : overview;
     if (i === 1) $("#tab").innerHTML = await filesTab();
     if (i === 2) $("#tab").innerHTML = await tensorsTab();
     if (i === 3) $("#tab").innerHTML = await uorTab();
@@ -1663,11 +1829,15 @@ let spacesData;
 async function drawSpaces(main) {
   const s = screens.spaces;
   spacesData ??= fetch(new URL("data/spaces.json", root)).then((r) => r.json());
+  const turn = routing;
   const { from, spaces } = await spacesData;
+  if (turn !== routing) return;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
-    <p class="intro">${esc(s.lead)}</p>
-    <div class="grid spaces" id="cards"></div>
+    <section class="panel results page">
+      <div class="lead"><h1>${esc(s.title)}</h1><span class="pill">${spaces.length}</span><div class="lead-end">${sortControl(s.sorts, "featured")}</div></div>
+      <p class="intro">${esc(s.lead)}</p>
+      <div class="grid spaces" id="cards"></div>
+    </section>
     ${copied(s, from)}`;
   const draw = (sort) => {
     const list = [...spaces];
@@ -1675,15 +1845,11 @@ async function drawSpaces(main) {
     if (sort === "smallest") list.sort((a, b) => (a.modelBytes ?? 0) - (b.modelBytes ?? 0));
     if (sort === "largest") list.sort((a, b) => (b.modelBytes ?? 0) - (a.modelBytes ?? 0));
     $("#cards").innerHTML = list.map((a) => `<article class="card entry">${art(a.root || a.id)}
-      <span class="tags">${a.task ? `<span class="tag">${esc(a.task)}</span>` : ""}<span class="tag">${esc(fill(s.files, { n: a.files ?? 0 }))}</span><span class="tag">${esc(bytes(a.bytes ?? 0))}</span></span>
+      <span class="tags">${a.task ? `<span class="tag">${esc(a.task)}</span>` : ""}${a.modelBytes ? `<span class="tag">${esc(bytes(a.modelBytes))}</span>` : ""}</span>
       <span class="title">${esc(a.name)}</span>
       <span class="desc">${esc(a.tagline ?? "")}</span>
-      ${(a.models ?? []).length ? `<span class="meta"><span>${esc(s.model)}: ${a.models.map((m) => `<a class="link" data-in href="${href(`models/${m}/`)}">${esc(m)}</a>`).join(", ")}</span>${a.modelBytes ? `<span>${esc(bytes(a.modelBytes))}</span>` : ""}</span>` : ""}
-      ${(a.requires ?? []).length ? `<span class="meta"><span>${esc(s.requires)}: ${a.requires.map(esc).join(", ")}</span></span>` : ""}
       <span class="entry-actions">
         <a class="button primary" href="${esc(s.openBase + (a.entry ?? `${a.id}/`))}" rel="noopener">${esc(s.open)}${ICON.right}</a>
-        ${a.root ? `<button type="button" class="control" data-copy="${esc(a.root)}">${esc(s.copy)}${ICON.copy}</button>` : ""}
-        ${a.source ? `<a class="control" href="${esc(a.source)}" rel="noopener">${esc(s.source)}${ICON.external}</a>` : ""}
       </span>
     </article>`).join("");
   };
@@ -1695,22 +1861,104 @@ async function drawSpaces(main) {
 // Check an object: the page fetches it from the hub's object store, hashes it
 // with the address's own hash, and the kernel's accept rule (HK-10) says
 // whether these are the addressed bytes.
+// ---------------------------------------------------------------- buckets
+// Storage at one address. The hub answers the Hugging Face bucket API itself
+// for the κ buckets it keeps, every block checked, and passes any other public
+// bucket through from huggingface.co with `x-hub-source: huggingface`; the
+// page shows which of the two each answer was. Nothing here writes.
+const bucketApi = (path) => `${chrome.api}/api/buckets/${path}`;
+// The most files a bucket may hold and still be listed whole to find its skills.
+const SKILL_SCAN = 5000;
+const sourceOf = (r) => (r.headers.get("x-hub-source") === "huggingface" ? "huggingface" : "hub");
+const sourceTag = (s, source) => `<span class="pill source-${source}" title="${esc(s.sourceHints[source])}">${esc(s.sources[source])}</span>`;
+const day = (iso) => (iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "");
+const startLines = (s, vars) => s.start.map((c) => copyLine(fill(c, vars))).join("");
+
+// A sheet over the page, as Hugging Face opens "Sync this bucket": the commands are one press away and the page
+// under it stays one screen. A native dialog, so Escape, focus and the backdrop are the browser's.
+const sheet = (id, title, body) => `<dialog class="sheet" id="${id}" aria-labelledby="${id}-title">
+  <header><h2 id="${id}-title">${esc(title)}</h2><button type="button" class="control square" data-close aria-label="${esc(screens.buckets.close)}" title="${esc(screens.buckets.close)}">${ICON.close}</button></header>
+  <div class="sheet-body">${body}</div></dialog>`;
+const encPath = (p) => p.split("/").map(encodeURIComponent).join("/");
+
+// A list that is longer than the screen scrolls inside its own frame, so the page itself never does.
+function fit() {
+  for (const el of document.querySelectorAll("[data-fit]")) {
+    el.style.maxHeight = "none";
+    const top = el.getBoundingClientRect().top + scrollY;
+    const below = $(".shell").getBoundingClientRect().bottom + scrollY - (top + el.offsetHeight);
+    el.style.maxHeight = `${Math.max(160, innerHeight - top - below)}px`;
+  }
+}
+addEventListener("resize", fit);
+
 function drawBuckets(main) {
   const s = screens.buckets;
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1>${copyLine(s.command)}</div>
-    <div class="doc-grid">
-      <article class="panel doc">
-        <p class="intro">${esc(s.lead)}</p>
-        <section><h2>${esc(s.checkTitle)}</h2><p>${esc(s.checkLead)}</p>
-          <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
-            <button type="submit" class="button primary">${esc(s.check)}</button></form>
-          <button type="button" class="link" id="example">${esc(s.exampleLabel)}</button>
-          <div class="verdict" id="object" hidden></div>
-        </section>
-        <p><a class="button" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}${ICON.right}</a></p>
-      </article>
-    </div>`;
+    <div class="bucket-land">
+    <section class="bucket-hero">
+      <h1>${esc(s.heading)}</h1>
+      <p class="hero-lead">${esc(s.lead)}</p>
+      <form class="check" id="open"><label class="field search">${ICON.search}<input id="bucket-name" spellcheck="false" autocomplete="off" autofocus placeholder="${esc(s.openPlaceholder)}" aria-label="${esc(s.openPlaceholder)}" /></label>
+        <button type="submit" class="button primary">${esc(s.open)}${ICON.right}</button></form>
+      ${copyLine(s.command)}
+      <ul class="works" aria-label="${esc(s.providers)}">${[...s.live.map((p) => [...p, false]), ...s.planned.map((p) => [...p, true])].map(([logo, name, soon]) => `<li${soon ? ` class="soon" title="${esc(s.soon)}"` : ""}>${LOGO[logo]}${esc(name)}</li>`).join("")}<li class="works-label">${esc(s.soon)}</li></ul>
+      <p class="hero-note"><button type="button" data-sheet="use">${esc(s.startTitle)}</button><button type="button" data-sheet="check-sheet">${esc(s.checkTitle)}</button></p>
+    </section>
+    <section class="panel results bucket-browse" aria-labelledby="browse-title">
+      <div class="browse-bar"><h2 id="browse-title">${esc(s.browse)}</h2><span id="browse-count" class="meta"></span>
+        <div class="browse-filter" id="browse-filter" role="group" aria-label="${esc(s.filterBy)}">${[["", s.allSources], ...Object.entries(s.sources)].map(([key, label], i) => `<button type="button" data-source="${esc(key)}" aria-pressed="${i === 0}">${esc(label)}</button>`).join("")}</div></div>
+      <div id="browse" class="browse-list" data-fit></div>
+    </section>
+    </div>
+    ${sheet("use", s.startTitle, `${copyLine(s.command)}${startLines(s, { ns: "<namespace>", id: "<namespace>/<name>", path: "<path>", name: "<name>" })}`)}
+    ${sheet("check-sheet", s.checkTitle, `<p>${esc(s.checkLead)}</p>
+      <form class="check" id="check"><label class="field search">${ICON.search}<input id="address" spellcheck="false" autocomplete="off" placeholder="${esc(s.placeholder)}" aria-label="${esc(s.placeholder)}" /></label>
+        <button type="submit" class="button primary">${esc(s.check)}</button></form>
+      <div class="verdict" id="object" hidden></div>
+      ${copyLine(s.objectCommand)}
+      <p class="sheet-foot"><button type="button" class="link" id="example">${esc(s.exampleLabel)}</button><a class="link" data-in href="${href(ROUTE_PATH[s.docsRoute])}">${esc(s.docs)}</a></p>`)}`;
+  const open = (name) => {
+    const clean = name.trim().replace(/^hf:\/\/buckets\//, "").replace(/^\/+|\/+$/g, "");
+    if (clean) go(href(`buckets/${clean.split("/").slice(0, 2).map(encodeURIComponent).join("/")}/`));
+  };
+  $("#open").addEventListener("submit", (event) => { event.preventDefault(); open($("#bucket-name").value); });
+  // The public buckets of the namespaces the page features. The one field searches them as it is typed in, and the
+  // filter narrows them to one source; Enter still opens whatever name is in the field.
+  let rows = [];
+  let source = "";
+  const show = () => {
+    const list = $("#browse");
+    if (!list) return;
+    const q = $("#bucket-name").value.trim().toLowerCase().replace(/^hf:\/\/buckets\//, "");
+    const hit = rows.filter((b) => (!source || b.source === source) && b.id.toLowerCase().includes(q));
+    $("#browse-count").textContent = String(hit.length);
+    list.innerHTML = hit.length ? hit.map((b) => {
+      const [ns, ...rest] = b.id.split("/");
+      return `<a class="browse-row" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+        ${ICON.bucket}<strong><span class="ns">${esc(ns)}/</span>${esc(rest.join("/"))}</strong>
+        <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}</span>${ICON.right}</a>`;
+    }).join("") : `<p class="browse-none">${esc(q ? fill(s.noMatch, { q }) : s.noneHere)}</p>`;
+    fit();
+  };
+  $("#bucket-name").addEventListener("input", show);
+  $("#browse-filter").addEventListener("click", (event) => {
+    const pick = event.target.closest("[data-source]");
+    if (!pick) return;
+    source = pick.dataset.source;
+    for (const b of $$("#browse-filter [data-source]")) b.setAttribute("aria-pressed", String(b === pick));
+    show();
+  });
+  Promise.all(s.featured.map(async (ns) => {
+    try {
+      const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+      return r.ok ? (await r.json()).map((b) => ({ ...b, source: sourceOf(r) })) : [];
+    } catch { return []; }
+  })).then((found) => {
+    rows = found.flat();
+    if (!rows.length && $("#browse")) { $("#browse").closest("section").hidden = true; return; }
+    show();
+  });
   $("#example").addEventListener("click", () => { $("#address").value = s.example; $("#check").requestSubmit(); });
   $("#check").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -1740,6 +1988,263 @@ function drawBuckets(main) {
     box.className = `verdict ${code === 20 ? "ok" : code === 21 ? "bad" : ""}`;
     box.innerHTML = `<p>${esc(fill(s.verdicts[code] ?? s.verdicts[0], { size: bytes(size) }))}</p>`;
   });
+}
+
+// ---------------------------------------------------------------- compute
+// Every provider of open-model inference, each with its own published price and specs (HK-104). The page ranks
+// nothing itself: the reader picks one fact and web/compute.mjs puts the rows in the order hubOrder gives (HK-103),
+// saying in a line which order that is. What a provider's pages do not state is written in words, never as zero.
+async function drawCompute(main) {
+  const s = screens.compute;
+  const turn = routing;
+  const head = (n) => `<section class="bucket-hero compute-hero">
+      <h1>${esc(s.heading)}</h1>
+      <p class="hero-lead">${esc(s.lead)}</p>
+      <p class="compute-state"><span class="pill" id="compute-count">${n === null ? "" : esc(fill(s.count, { n }))}</span><span class="status wait" id="compute-status">${esc(s.status)}</span><span class="pill quiet">${esc(s.endpoint)}</span></p>
+    </section>`;
+  main.innerHTML = `<div class="bucket-land compute">${head(null)}<section class="panel results compute-table" aria-busy="true"></section></div>`;
+  let listing, C;
+  try {
+    [listing, C] = await Promise.all([
+      fetch(new URL(s.rows, root)).then((r) => { if (!r.ok) throw new Error(s.failed); return r.json(); }),
+      import("./compute.mjs"),
+    ]);
+  } catch {
+    if (turn === routing) $(".compute-table").outerHTML = `<section class="panel note-panel">${esc(s.failed)}</section>`;
+    return;
+  }
+  if (turn !== routing) return;
+  const rows = listing.rows;
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const marks = new Map(s.marks.map(([id, file, tone]) => [id, { file, tone }]));
+  const none = `<span class="unstated">${esc(s.none)}</span>`;
+  const mark = (r) => (marks.has(r.id) ? `<img class="provider-mark ${esc(marks.get(r.id).tone)}" src="${href(s.logos + marks.get(r.id).file)}" alt="" loading="lazy" decoding="async" />` : `<span class="provider-mark text" aria-hidden="true">${esc(r.name.slice(0, 1))}</span>`);
+  const pick = (r) => `${href("compute/")}?provider=${encodeURIComponent(r.id)}`;
+  const price = (p) => (p ? `<span class="num">${esc(C.dollars(p.input))} / ${esc(C.dollars(p.output))}</span>` : none);
+  const size = (n) => (Number.isInteger(n) ? `<span class="num">${esc(context(n))}</span>` : none);
+  const proof = (r) => { const [label, hint] = s.evidence[r.evidence] ?? [r.evidence, ""]; return `<span class="evidence ${esc(r.evidence)}" title="${esc(hint)}">${esc(label)}</span>`; };
+  // What a tool on the person's own machine said when asked. Nothing is asked until the reader presses the button.
+  const asked = new Map();
+  const local = (r) => {
+    if (!r.local) return "";
+    const state = !r.local.address ? (r.local.speaks === "receipts" ? "app" : "tab") : asked.has(r.id) ? C.localStatus(r.local, asked.get(r.id)) : "unasked";
+    return `<span class="local ${state}">${esc(s.local[state])}</span>`;
+  };
+  let sort = s.sorts[0];
+  const table = () => {
+    const [key, , want, line] = sort;
+    const list = C.sorted(rows, key, want, s.ranks);
+    return `<div class="browse-bar"><h2 id="compare-title">${esc(s.compare)}</h2>
+        <div class="browse-filter compute-sorts" role="group" aria-label="${esc(s.sortBy)}">${s.sorts.map(([k, label]) => `<button type="button" data-sort="${esc(k)}" aria-pressed="${k === key}">${esc(label)}</button>`).join("")}</div></div>
+      <p class="sort-line" aria-live="polite">${esc(line)}${key ? ` ${esc(s.unstated)}` : ""}</p>
+      <div class="compare-wrap"><table class="compare" aria-labelledby="compare-title">
+        <thead><tr><th scope="col">${esc(s.columns.provider)}</th><th scope="col">${esc(s.columns.kind)}</th><th scope="col">${esc(s.columns.evidence)}</th><th scope="col">${esc(s.columns.pricing)}</th>${s.sameModels.map(([, label]) => `<th scope="col" class="money" title="${esc(s.perMillion)}">${esc(label)}</th>`).join("")}<th scope="col" class="money">${esc(s.columns.context)}</th><th scope="col" class="money">${esc(s.columns.models)}</th></tr></thead>
+        <tbody>${list.map((r) => `<tr>
+          <th scope="row"><a href="${pick(r)}" data-provider="${esc(r.id)}">${mark(r)}<span>${esc(r.name)}</span></a></th>
+          <td>${esc(s.kinds[r.kind] ?? r.kind)}${local(r)}</td>
+          <td>${proof(r)}</td>
+          <td>${esc(s.pricing[r.pricing] ?? r.pricing)}</td>
+          ${s.sameModels.map(([id]) => `<td class="money">${price(r.same_model?.[id])}</td>`).join("")}
+          <td class="money">${size(r.context)}</td>
+          <td class="money">${Number.isInteger(r.models) ? `<span class="num">${r.models}</span>` : none}</td></tr>`).join("")}</tbody></table></div>
+      <p class="fine">${esc(s.perMillion)}. ${esc(fill(s.priceNote, { date: listing.read }))}</p>
+      <p class="fine local-ask"><button type="button" class="button" id="ask-local">${esc(s.local.ask)}</button><span>${esc(s.local.hint)}</span></p>`;
+  };
+  const pairs = (list) => `<dl class="facts">${list.filter(([, v]) => v !== undefined).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v === null || v === "" ? none : v}</dd></div>`).join("")}</dl>`;
+  const out = (url, label) => `<a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}${ICON.external}</a>`;
+  const detail = (r) => {
+    const d = s.detail;
+    const models = [...(r.cheapest ? [{ ...r.cheapest, tag: d.cheapest }] : []), ...r.examples.filter((e) => e.model !== r.cheapest?.model)];
+    return `<p class="provider-head">${mark(r)}<span>${esc(r.summary)}</span></p>
+      <p class="provider-tags">${proof(r)}<span>${esc(s.kinds[r.kind] ?? r.kind)}</span>${local(r)}</p>
+      ${pairs([[d.pricing, esc(s.pricing[r.pricing] ?? r.pricing)], [d.context, Number.isInteger(r.context) ? esc(context(r.context)) : null], [d.models, Number.isInteger(r.models) ? String(r.models) : null],
+        [d.free, r.free && esc(r.free)], [d.payment, r.payment && esc(r.payment)], [d.hardware, r.hardware && esc(r.hardware)], [d.limits, r.limits && esc(r.limits)], [d.data, r.data && esc(r.data)],
+        [d.api, r.api ? esc(s.apis[r.api] ?? r.api) : null]])}
+      ${models.length ? `<table class="compare models"><thead><tr><th scope="col">${esc(d.model)}</th><th scope="col" class="money">${esc(d.input)}</th><th scope="col" class="money">${esc(d.output)}</th></tr></thead>
+        <tbody>${models.map((m) => `<tr><th scope="row">${esc(m.model)}${m.tag ? `<span class="unstated"> ${esc(m.tag)}</span>` : ""}</th><td class="money"><span class="num">${esc(C.dollars(m.input))}</span></td><td class="money"><span class="num">${esc(C.dollars(m.output))}</span></td></tr>`).join("")}</tbody></table>
+        <p class="fine">${esc(s.perMillion)}</p>` : ""}
+      ${r.price_note ? `<p class="fine">${esc(r.price_note)}</p>` : ""}
+      <p class="fine">${esc(fill(d.read, { date: r.read }))}</p>
+      <p class="sheet-foot">${out(r.site, fill(d.visit, { name: r.name }))}${[...new Set([r.source, ...r.price_sources])].filter((u) => /^https:\/\//.test(u ?? "")).map((u) => out(u, new URL(u).hostname + new URL(u).pathname.replace(/\/$/, ""))).join("")}</p>`;
+  };
+  const grid = `<section class="panel results compute-marks" aria-labelledby="marks-title">
+      <div class="browse-bar"><h2 id="marks-title">${esc(s.grid)}</h2></div>
+      <ul class="marks">${C.sorted(rows, "", "low").map((r) => `<li><a href="${pick(r)}" data-provider="${esc(r.id)}" title="${esc(r.name)}">${mark(r)}<span>${esc(r.name)}</span></a></li>`).join("")}</ul>
+      <p class="fine">${esc(s.ownership)}</p></section>`;
+  main.innerHTML = `<div class="bucket-land compute">${head(rows.length)}${grid}
+    <section class="panel results compute-table" id="compute-table">${table()}</section></div>
+    <dialog class="sheet provider" id="provider" aria-labelledby="provider-title"><header><h2 id="provider-title"></h2><button type="button" class="control square" data-close aria-label="${esc(s.close)}" title="${esc(s.close)}">${ICON.close}</button></header><div class="sheet-body"></div></dialog>`;
+  $("#compute-status").title = fill(s.statusHint, { date: listing.read });
+  fit();
+  const sheetEl = $("#provider");
+  const show = (id) => {
+    const r = byId.get(id);
+    if (!r) return;
+    $("#provider-title").textContent = r.name;
+    $(".sheet-body", sheetEl).innerHTML = detail(r);
+    if (!sheetEl.open) sheetEl.showModal();
+  };
+  // A provider that is open is a link: the address says which, and closing it says none.
+  sheetEl.addEventListener("close", () => { if (new URLSearchParams(location.search).has("provider")) history.replaceState(null, "", href("compute/")); });
+  main.addEventListener("click", async (event) => {
+    const a = event.target.closest("a[data-provider]");
+    if (a && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+      event.preventDefault();
+      history.replaceState(null, "", a.getAttribute("href"));
+      show(a.dataset.provider);
+      return;
+    }
+    const by = event.target.closest("[data-sort]");
+    if (by) {
+      sort = s.sorts.find(([k]) => k === by.dataset.sort) ?? s.sorts[0];
+      $("#compute-table").innerHTML = table();
+      fit();
+      return;
+    }
+    if (event.target.closest("#ask-local")) {
+      const tools = rows.filter((r) => r.local?.address);
+      const answers = await Promise.all(tools.map((r) => C.probe(r.local)));
+      if (turn !== routing) return;
+      tools.forEach((r, i) => asked.set(r.id, answers[i]));
+      $("#compute-table").innerHTML = table();
+      fit();
+    }
+  });
+  const open = new URLSearchParams(location.search).get("provider");
+  if (open) show(open);
+}
+
+// The page's own answer as JSON, named in the head, so an agent reading the page reads the API and not the markup.
+function alternate(path) {
+  let link = $('link[rel="alternate"][type="application/json"]');
+  if (!link) { link = document.createElement("link"); link.rel = "alternate"; link.type = "application/json"; document.head.append(link); }
+  link.href = bucketApi(path);
+}
+
+async function drawNamespace(main, ns) {
+  const s = screens.buckets;
+  ns = decodeURIComponent(ns);
+  alternate(encodeURIComponent(ns));
+  main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs"><a data-in href="${href("buckets/")}">${esc(s.title)}</a> / ${esc(ns)}</h1><span id="bucket-source"></span>${copyLine(fill(s.start[0], { ns }))}</div>
+    <div id="buckets-list" class="bucket-list" data-fit>...</div>`;
+  const list = $("#buckets-list");
+  try {
+    const r = await fetch(bucketApi(encodeURIComponent(ns)), { signal: AbortSignal.timeout(30000) });
+    const rows = r.ok ? await r.json() : [];
+    if (!rows.length) { list.innerHTML = `<p class="panel note-panel">${esc(fill(s.empty, { ns }))}</p>`; return; }
+    $("#bucket-source").innerHTML = sourceTag(s, sourceOf(r));
+    list.innerHTML = rows.map((b) => `<a class="card entry bucket" data-in href="${href(`buckets/${encPath(b.id)}/`)}">
+      <strong>${ICON.bucket}${esc(b.id.split("/").slice(1).join("/"))}</strong>
+      <span class="meta">${esc(fill(s.files, { n: b.totalFiles ?? 0 }))} · ${esc(bytes(b.size))}${b.updatedAt ? ` · ${esc(fill(s.updated, { date: day(b.updatedAt) }))}` : ""}</span></a>`).join("");
+  } catch {
+    list.innerHTML = `<p class="panel note-panel">${esc(s.failed)}</p>`;
+  }
+  fit();
+}
+
+async function drawBucket(main, ns, name, prefix) {
+  const s = screens.buckets;
+  ns = decodeURIComponent(ns); name = decodeURIComponent(name); prefix = decodeURIComponent(prefix);
+  const id = `${ns}/${name}`;
+  alternate(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}`);
+  const crumbs = [`<a data-in href="${href("buckets/")}">${esc(s.title)}</a>`, `<a data-in href="${href(`buckets/${encPath(ns)}/`)}">${esc(ns)}</a>`, `<a data-in href="${href(`buckets/${encPath(id)}/`)}">${esc(name)}</a>`];
+  let at = "";
+  for (const part of prefix.split("/").filter(Boolean)) { at = at ? `${at}/${part}` : part; crumbs.push(`<a data-in href="${href(`buckets/${encPath(id)}/tree/${encPath(at)}`)}">${esc(part)}</a>`); }
+  main.innerHTML = `<div class="lead bucket-lead"><h1 class="crumbs">${crumbs.join(" / ")}</h1>
+      <button type="button" class="control square" data-copy="${esc(id)}" title="${esc(s.copyName)}" aria-label="${esc(s.copyName)}">${ICON.copy}</button><span id="bucket-source"></span>
+      <label class="field compact search">${ICON.search}<input id="bucket-filter" spellcheck="false" autocomplete="off" placeholder="${esc(s.filter)}" aria-label="${esc(s.filter)}" /></label></div>
+    <section id="skill-card" class="panel skill-card" hidden></section>
+    <div class="bucket-grid">
+      <section class="panel bucket-files">
+        <div id="skill-tabs" class="browse-filter skill-tabs" role="group" hidden><button type="button" data-view="skills" aria-pressed="true">${esc(s.skills)}</button><button type="button" data-view="files" aria-pressed="false">${esc(s.filesLabel)}</button></div>
+        <div id="skill-list" class="browse-list skill-list" data-fit hidden></div>
+        <div class="bucket-bar row"><span></span><span>${esc(s.name)}</span><span class="size">${esc(s.size)}</span><span class="when">${esc(s.updatedCol)}</span><span></span></div>
+        <div id="bucket-tree" class="bucket-tree" data-fit>...</div>
+      </section>
+      <aside class="bucket-side">
+        <button type="button" class="button primary" data-sheet="sync">${ICON.down}${esc(s.sync)}</button>
+        <dl class="facts" id="bucket-facts"></dl>
+      </aside>
+    </div>
+    ${sheet("sync", s.sync, `<div id="sync-lines"></div>`)}`;
+  const tree = $("#bucket-tree");
+  $("#bucket-filter").addEventListener("input", (event) => {
+    const q = event.target.value.trim().toLowerCase();
+    for (const row of main.querySelectorAll("#bucket-tree .row, #skill-list .browse-row")) row.hidden = !row.dataset.name.includes(q);
+  });
+  const view = (which) => {
+    for (const b of $$("#skill-tabs [data-view]")) b.setAttribute("aria-pressed", String(b.dataset.view === which));
+    $("#skill-list").hidden = which !== "skills";
+    tree.hidden = which === "skills";
+    tree.previousElementSibling.hidden = which === "skills";
+    fit();
+  };
+  $("#skill-tabs").addEventListener("click", (event) => { const b = event.target.closest("[data-view]"); if (b) view(b.dataset.view); });
+  try {
+    const [info, r] = await Promise.all([
+      fetch(bucketApi(encPath(id)), { signal: AbortSignal.timeout(30000) }),
+      fetch(bucketApi(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}?recursive=false`), { signal: AbortSignal.timeout(30000) }),
+    ]);
+    if (!info.ok) { tree.innerHTML = `<p>${esc(fill(s.missing, { id }))}</p>`; return; }
+    const b = await info.json();
+    const source = sourceOf(info);
+    const resolve = (path) => `${chrome.api}/buckets/${encPath(id)}/resolve/${path}`;
+    const fetchLine = (path, shown = path) => (source === "hub" ? fill(s.fetch, { url: resolve(shown) }) : fill(s.start[1], { id, path }));
+    $("#bucket-source").innerHTML = sourceTag(s, source);
+    $("#sync-lines").innerHTML = source === "hub" ? copyLine(fetchLine("", "<path>"))
+      : `${copyLine(s.command)}${copyLine(fill(s.start[2], { id, name }))}${copyLine(fetchLine("<path>"))}`;
+    $("#bucket-facts").innerHTML = [[s.totalSize, bytes(b.size)], [s.filesLabel, String(b.totalFiles ?? 0)], [s.lastUpdated, day(b.updatedAt)]]
+      .filter(([, v]) => v).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+    const entries = r.ok ? await r.json() : [];
+    entries.sort((x, y) => (x.type === y.type ? x.path.localeCompare(y.path) : x.type === "directory" ? -1 : 1));
+    tree.parentElement.classList.toggle("undated", !entries.some((e) => e.uploadedAt ?? e.mtime));
+    tree.innerHTML = entries.map((e) => {
+      const leaf = e.path.split("/").pop();
+      const when = `<span class="when">${esc(day(e.uploadedAt ?? e.mtime))}</span>`;
+      if (e.type === "directory") return `<a class="row" data-in data-name="${esc(leaf.toLowerCase())}" href="${href(`buckets/${encPath(id)}/tree/${encPath(e.path)}`)}">${ICON.folder}<span class="name">${esc(leaf)}</span><span></span>${when}<span class="acts">${ICON.right}</span></a>`;
+      const url = resolve(encPath(e.path));
+      return `<div class="row" data-name="${esc(leaf.toLowerCase())}">${ICON.file}<span class="name">${esc(leaf)}</span><span class="size">${esc(bytes(e.size))}</span>${when}
+        <span class="acts"><a class="control square" href="${esc(url)}" download="${esc(leaf)}" title="${esc(s.download)}" aria-label="${esc(s.download)}">${ICON.down}</a>
+        <button type="button" class="control square" data-copy="${esc(fetchLine(e.path, encPath(e.path)))}" title="${esc(s.copy)}" aria-label="${esc(s.copy)}">${ICON.copy}</button></span></div>`;
+    }).join("") || `<p>${esc(fill(s.empty, { ns: id }))}</p>`;
+    // A folder that holds SKILL.md is a skill, named by that file's own front matter (HK-94).
+    const read = async (folder) => {
+      const r = await fetch(resolve(encPath(`${folder ? `${folder}/` : ""}SKILL.md`)), { signal: AbortSignal.timeout(30000) });
+      return r.ok ? skillOf(await r.text()) : null;
+    };
+    if (entries.some((e) => e.type === "file" && e.path.split("/").pop() === "SKILL.md")) {
+      const skill = await read(prefix).catch(() => null);
+      if (skill) {
+        const card = $("#skill-card");
+        card.hidden = false;
+        card.innerHTML = `<div><span class="skill-kind">${esc(s.skill)}</span><h2>${esc(skill.name)}</h2><p>${esc(skill.description)}</p></div>${copyLine(`hf://buckets/${id}/${prefix}`)}`;
+      }
+    }
+    // A bucket's skills come from its file listing alone. Only a bucket small enough to list whole is asked.
+    if ((b.totalFiles ?? 0) <= SKILL_SCAN) {
+      const all = await fetch(bucketApi(`${encPath(id)}/tree${prefix ? `/${encPath(prefix)}` : ""}?recursive=true`), { signal: AbortSignal.timeout(30000) });
+      const folders = all.ok ? skillsIn(await all.json(), prefix) : [];
+      if (folders.length) {
+        const list = $("#skill-list");
+        list.innerHTML = folders.map((folder) => `<a class="browse-row" data-in data-name="${esc(folder.toLowerCase())}" data-skill="${esc(folder)}" href="${href(`buckets/${encPath(id)}/tree/${encPath(folder)}`)}">
+          ${ICON.file}<strong>${esc(folder.split("/").pop())}</strong><span class="meta"></span>${ICON.right}</a>`).join("");
+        $("#skill-tabs").hidden = false;
+        $("#skill-tabs [data-view=skills]").textContent = `${s.skills} ${folders.length}`;
+        view("skills");
+        for (const row of list.querySelectorAll("[data-skill]")) {
+          read(row.dataset.skill).then((skill) => {
+            if (!skill) return;
+            row.querySelector("strong").textContent = skill.name;
+            row.querySelector(".meta").textContent = skill.description;
+            row.dataset.name = `${row.dataset.name} ${skill.name} ${skill.description}`.toLowerCase();
+          }).catch(() => {});
+        }
+      }
+    }
+  } catch {
+    tree.innerHTML = `<p>${esc(s.failed)}</p>`;
+  }
+  fit();
 }
 
 // ---------------------------------------------------------------- signature
@@ -1843,10 +2348,10 @@ function drawDocs(main) {
     ${x.body.map((p) => `<p>${esc(p)}</p>`).join("")}${(x.commands ?? []).map(cmd).join("")}</section>`).join("");
   const toc = [...s.sections.map((x) => [x.id, x.title]), ["record", s.record.title], ["routes", s.endpointsTitle], ["answers", s.answersTitle]];
   main.innerHTML = `
-    <div class="lead"><h1>${esc(s.title)}</h1>${copyLine(s.command)}</div>
     <div class="doc-grid">
       <nav class="panel toc" aria-label="On this page">${toc.map(([id, t]) => `<a href="${href("docs/")}#${esc(id)}">${esc(t)}</a>`).join("")}</nav>
       <article class="panel doc">
+        <div class="lead"><h1>${esc(s.title)}</h1></div>
         <p class="intro">${esc(s.lead)}</p>
         ${sections}
         <section id="record"><h2>${esc(s.record.title)}</h2><p>${esc(s.record.lead)}</p>

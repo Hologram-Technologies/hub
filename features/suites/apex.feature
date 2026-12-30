@@ -37,11 +37,11 @@ Feature: apex
     And only then publishes the root under the key the route record's IPNS name belongs to, and unpins the root it replaces
 
   @HK-64 @build
-  Scenario: Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io
+  Scenario: Serving holohub.io takes nothing from GitHub: the edge as deployed loads the kernel and the signed index from the site's IPNS name through the server's own IPFS node, and the runner by default reads them from holohub.io first, and from another mirror only when holohub.io does not answer (HK-118)
     Given the edge as deployed, the runner and the edge sources, and the route record
     When the edge starts on the server and the runner starts with no URL set
     Then the edge loads the kernel and the signed index from the site IPNS name through the server own IPFS node
-    And the runner and the edge read them from holohub.io by default, naming no GitHub host
+    And the edge reads them from holohub.io by default, naming no GitHub host, and the runner asks holohub.io first
     And the route record proxies nothing to GitHub
 
   @HK-72 @build

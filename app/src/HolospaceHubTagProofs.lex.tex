@@ -1,0 +1,178 @@
+\begin{lexlean}{HolospaceHubTagProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubTag}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubTagBreaksInv001,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  result: Bool,
+  body: (((((((project request manifest) <? 2) && ((project request model) <? 2)) && ((project request address) <? 2)) && ((project request size) <? 2)) && ((project request manifest) =? (HolospaceHubTag::hubTagManifestRefused))) && ((HolospaceHubTag::hubTagJudge request) =? (HolospaceHubTag::hubTagAnswerPublish)))
+}
+
+theorem{
+  name: hubTagInv001Holds,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  statement: ((hubTagBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubTag::hubTagAddressHeld,
+      HolospaceHubTag::hubTagAddressUnknown,
+      HolospaceHubTag::hubTagAnswerPublish,
+      HolospaceHubTag::hubTagAnswerSkip,
+      HolospaceHubTag::hubTagJudge,
+      HolospaceHubTag::hubTagManifestRead,
+      HolospaceHubTag::hubTagManifestRefused,
+      HolospaceHubTag::hubTagModelOne,
+      HolospaceHubTag::hubTagModelOther,
+      HolospaceHubTag::hubTagRule1,
+      HolospaceHubTag::hubTagRule2,
+      HolospaceHubTag::hubTagRule3,
+      HolospaceHubTag::hubTagRule4,
+      HolospaceHubTag::hubTagSizeAgree,
+      HolospaceHubTag::hubTagSizeDiffer,
+      hubTagBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagBreaksInv002,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  result: Bool,
+  body: (((((((project request manifest) <? 2) && ((project request model) <? 2)) && ((project request address) <? 2)) && ((project request size) <? 2)) && ((project request model) =? (HolospaceHubTag::hubTagModelOther))) && ((HolospaceHubTag::hubTagJudge request) =? (HolospaceHubTag::hubTagAnswerPublish)))
+}
+
+theorem{
+  name: hubTagInv002Holds,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  statement: ((hubTagBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubTag::hubTagAddressHeld,
+      HolospaceHubTag::hubTagAddressUnknown,
+      HolospaceHubTag::hubTagAnswerPublish,
+      HolospaceHubTag::hubTagAnswerSkip,
+      HolospaceHubTag::hubTagJudge,
+      HolospaceHubTag::hubTagManifestRead,
+      HolospaceHubTag::hubTagManifestRefused,
+      HolospaceHubTag::hubTagModelOne,
+      HolospaceHubTag::hubTagModelOther,
+      HolospaceHubTag::hubTagRule1,
+      HolospaceHubTag::hubTagRule2,
+      HolospaceHubTag::hubTagRule3,
+      HolospaceHubTag::hubTagRule4,
+      HolospaceHubTag::hubTagSizeAgree,
+      HolospaceHubTag::hubTagSizeDiffer,
+      hubTagBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagBreaksInv003,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  result: Bool,
+  body: (((((((project request manifest) <? 2) && ((project request model) <? 2)) && ((project request address) <? 2)) && ((project request size) <? 2)) && ((project request address) =? (HolospaceHubTag::hubTagAddressUnknown))) && ((HolospaceHubTag::hubTagJudge request) =? (HolospaceHubTag::hubTagAnswerPublish)))
+}
+
+theorem{
+  name: hubTagInv003Holds,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  statement: ((hubTagBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubTag::hubTagAddressHeld,
+      HolospaceHubTag::hubTagAddressUnknown,
+      HolospaceHubTag::hubTagAnswerPublish,
+      HolospaceHubTag::hubTagAnswerSkip,
+      HolospaceHubTag::hubTagJudge,
+      HolospaceHubTag::hubTagManifestRead,
+      HolospaceHubTag::hubTagManifestRefused,
+      HolospaceHubTag::hubTagModelOne,
+      HolospaceHubTag::hubTagModelOther,
+      HolospaceHubTag::hubTagRule1,
+      HolospaceHubTag::hubTagRule2,
+      HolospaceHubTag::hubTagRule3,
+      HolospaceHubTag::hubTagRule4,
+      HolospaceHubTag::hubTagSizeAgree,
+      HolospaceHubTag::hubTagSizeDiffer,
+      hubTagBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagBreaksInv004,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  result: Bool,
+  body: (((((((project request manifest) <? 2) && ((project request model) <? 2)) && ((project request address) <? 2)) && ((project request size) <? 2)) && ((project request size) =? (HolospaceHubTag::hubTagSizeDiffer))) && ((HolospaceHubTag::hubTagJudge request) =? (HolospaceHubTag::hubTagAnswerPublish)))
+}
+
+theorem{
+  name: hubTagInv004Holds,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  statement: ((hubTagBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubTag::hubTagAddressHeld,
+      HolospaceHubTag::hubTagAddressUnknown,
+      HolospaceHubTag::hubTagAnswerPublish,
+      HolospaceHubTag::hubTagAnswerSkip,
+      HolospaceHubTag::hubTagJudge,
+      HolospaceHubTag::hubTagManifestRead,
+      HolospaceHubTag::hubTagManifestRefused,
+      HolospaceHubTag::hubTagModelOne,
+      HolospaceHubTag::hubTagModelOther,
+      HolospaceHubTag::hubTagRule1,
+      HolospaceHubTag::hubTagRule2,
+      HolospaceHubTag::hubTagRule3,
+      HolospaceHubTag::hubTagRule4,
+      HolospaceHubTag::hubTagSizeAgree,
+      HolospaceHubTag::hubTagSizeDiffer,
+      hubTagBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubTagBreaksInv005,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  result: Bool,
+  body: ((((((((((project request manifest) <? 2) && ((project request model) <? 2)) && ((project request address) <? 2)) && ((project request size) <? 2)) && ((project request manifest) =? (HolospaceHubTag::hubTagManifestRead))) && ((project request model) =? (HolospaceHubTag::hubTagModelOne))) && ((project request address) =? (HolospaceHubTag::hubTagAddressHeld))) && ((project request size) =? (HolospaceHubTag::hubTagSizeAgree))) && (not ((HolospaceHubTag::hubTagJudge request) =? (HolospaceHubTag::hubTagAnswerPublish))))
+}
+
+theorem{
+  name: hubTagInv005Holds,
+  parameters: [request : HolospaceHubTag::HubTagRequest],
+  statement: ((hubTagBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubTag::hubTagAddressHeld,
+      HolospaceHubTag::hubTagAddressUnknown,
+      HolospaceHubTag::hubTagAnswerPublish,
+      HolospaceHubTag::hubTagAnswerSkip,
+      HolospaceHubTag::hubTagJudge,
+      HolospaceHubTag::hubTagManifestRead,
+      HolospaceHubTag::hubTagManifestRefused,
+      HolospaceHubTag::hubTagModelOne,
+      HolospaceHubTag::hubTagModelOther,
+      HolospaceHubTag::hubTagRule1,
+      HolospaceHubTag::hubTagRule2,
+      HolospaceHubTag::hubTagRule3,
+      HolospaceHubTag::hubTagRule4,
+      HolospaceHubTag::hubTagSizeAgree,
+      HolospaceHubTag::hubTagSizeDiffer,
+      hubTagBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

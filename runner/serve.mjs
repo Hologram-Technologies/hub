@@ -16,12 +16,17 @@
 //   HF_API         "off" answers from the signed index alone
 //   DRAIN          sources to take out of rotation, comma-separated
 //   CACHE_DIR      where verified bytes are kept, addressed by their SHA-256
+//   MIRRORS        the hub's mirrors, comma-separated base URLs, asked in turn
+//                  (holohub.io, then the GitHub Pages mirror)
 import { createServer } from "node:http";
 import { Readable } from "node:stream";
 import { start, handle, SOURCES } from "./local.mjs";
+import { mirrored, mirrorsFrom } from "./mirrors.mjs";
 
-// The hub's own domain, served from IPFS (HK-64), not the Pages mirror this repository checks itself against.
-const SITE = "https://holohub.io";
+// The hub is read from whichever of its mirrors answers (HK-118): no one host is needed for the runner to run.
+const mirrors = mirrorsFrom(process.env.MIRRORS);
+globalThis.fetch = mirrored(mirrors, globalThis.fetch);
+const SITE = mirrors[0].slice(0, -1);
 const port = Number(process.argv[2] ?? process.env.PORT ?? 8788);
 const host = process.env.HOST ?? (process.env.PORT ? "0.0.0.0" : "127.0.0.1");
 const ready = await start({
@@ -37,6 +42,7 @@ const ready = await start({
 console.log(`runner: kernel ${ready.fingerprint.slice(0, 16)}, ${ready.examples} examples replayed; index ${ready.index}`);
 console.log(`runner: sources ${SOURCES.join(", ")}; verified bytes cached in ${ready.cache}`);
 console.log(`runner: ${ready.addressed} releases addressed by the swarm snapshot`);
+console.log(`runner: the hub read from ${mirrors.join(", ")}, in turn`);
 
 const note = (line) => console.log(`runner: ${line}`);
 

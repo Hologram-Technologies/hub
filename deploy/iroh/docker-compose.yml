@@ -1,0 +1,25 @@
+# The hub's iroh endpoint as holohub.io would run it, at /root/hub-iroh on the VPS (HK-91). It reaches the IPFS node's
+# API as hub-ipfs:5001 and serves, over iroh-blobs, the blocks that node pins alone, under each CID's BLAKE3. Peers
+# reach it directly over UDP when they can and through n0's public relays when they cannot; no host port is published.
+# It keeps its key and blob store in ./state; the publish service is shown only ./state/public (read only), whose
+# iroh.json names the endpoint id it answers at GET /_hologram/containers/iroh.
+name: hub-iroh
+services:
+  iroh:
+    image: ${IROH_IMAGE:?set IROH_IMAGE in .env to the image built from deploy/iroh/Dockerfile}
+    restart: unless-stopped
+    environment:
+      IPFS_API: http://hub-ipfs:5001
+      STATE: /state
+      SYNC_SECONDS: "60"
+    volumes:
+      - /root/hub-iroh/state:/state
+    mem_limit: 512m
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+networks:
+  default:
+    name: twenty_default
+    external: true

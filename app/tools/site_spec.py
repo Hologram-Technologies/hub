@@ -36,7 +36,7 @@ EXAMPLE_OBJECT = next(s["root"] for s in _json.loads((_Path(__file__).resolve().
                                                      .read_text(encoding="utf-8"))["spaces"] if s["id"] == EXAMPLE_SPACE)
 
 # Routes the guest renders, by number. Request `03 nn` asks for route nn.
-ROUTES = ["chrome", "home", "models", "model", "docs", "spaces", "buckets"]
+ROUTES = ["chrome", "home", "models", "model", "docs", "spaces", "buckets", "compute"]
 ROUTE = {name: i for i, name in enumerate(ROUTES)}
 
 # The header. `route` is internal: the renderer asks the guest for that
@@ -47,8 +47,8 @@ ROUTE = {name: i for i, name in enumerate(ROUTES)}
 # because the hub has no accounts.
 NAV = [
     {"label": "Models", "icon": "grid", "route": "models"},
-    {"label": "Spaces", "icon": "cpu", "route": "spaces"},
-    {"label": "Buckets", "icon": "bucket", "route": "buckets"},
+    {"label": "Compute", "icon": "cpu", "route": "compute"},
+    {"label": "Storage", "icon": "bucket", "route": "buckets"},
     {"label": "Docs", "icon": "file", "route": "docs"},
 ]
 
@@ -218,6 +218,14 @@ SURFACE = [
     (("GET",), "/docs/{path}", (), "relay", False, "The documentation as text: llms.txt and Markdown pages"),
     (("GET",), "/{prefix}{namespace}/{repo}/raw/{rev}/{path}", ALL, "relay", False, "One file, its bytes in the answer"),
     (("POST", "GET"), "/mcp", (), "relay", False, "The MCP server, over streamable HTTP, its session carried both ways (HK-73)"),
+    # The registry dialect Ollama and llama.cpp pull a GGUF model in (HK-106).
+    # Hugging Face answers it at /v2/ and shapes the manifest by the client's
+    # name; the model's blob is its redirect to the resolve route, so the bytes
+    # are still the kernel's file decision.
+    (("GET",), "/v2/{namespace}/{repo}/manifests/{tag}", (), "relay", False,
+     "The registry manifest of a GGUF model for a tag, as Ollama and llama.cpp read it (HK-106)"),
+    (("HEAD", "GET"), "/v2/{namespace}/{repo}/blobs/{digest}", (), "relay", False,
+     "A registry blob by its SHA-256: the model as a redirect to the resolve route, the rest as bytes (HK-106)"),
 ]
 # Request `08 method kind operation`: the method's number here, the kind's
 # number (0 for a row that names no repository type), the row's index.
@@ -258,7 +266,7 @@ SCREENS = {
     # at home.
     "spaces": {
         "title": "Spaces",
-        "lead": "Spaces that run entirely in your browser, every file and every model weight named by its hash.",
+        "lead": "Apps that run entirely in your browser.",
         "sorts": [["featured", "Featured"], ["name", "Name"], ["smallest", "Smallest model"], ["largest", "Largest model"]],
         "open": "Open",
         "source": "View the source",
@@ -269,24 +277,145 @@ SCREENS = {
         "openBase": f"{API}/spaces/",
         "snapshot": "Copied from {source} on {date}. sha256 {hash}",
     },
+    # Storage at one address (owner, 2026-12-11): a drop-in for Hugging Face's Storage Buckets. One HF_ENDPOINT
+    # reaches the hub's κ buckets, checked block by block, and every public bucket on huggingface.co, passed through
+    # and labelled as such. Writing waits for Prism ID sign-in and the person's own storage.
     "buckets": {
         "title": "Buckets",
-        "lead": "A bucket is a named place for objects, each stored and fetched by its address. Reading any object, and checking it against its address yourself, needs nothing at all.",
-        "command": f"curl -s {API}/api/v1/objects/{EXAMPLE_OBJECT} | sha256sum",
-        "checkTitle": "Check an object",
-        "checkLead": "Paste an address. The page fetches the object, hashes it here with the address's own hash, and asks the kernel whether these are the addressed bytes.",
+        # The page's heading and lead in the plain words Hugging Face's own storage page uses, so nothing here has to
+        # be learned (owner, 2026-12-11). `title` stays the header's word for the section.
+        "heading": "Sovereign Storage",
+        "lead": "Storage for AI files. Works with the hf CLI and huggingface_hub, unchanged.",
+        "command": f"export HF_ENDPOINT={API}",
+        "openPlaceholder": "Search buckets, or open namespace/name",
+        "open": "Open",
+        "providers": "Storage providers",
+        "live": [["ipfs", "IPFS"], ["huggingface", "Hugging Face"]],
+        "planned": [["cloudflare", "Cloudflare R2"], ["backblaze", "Backblaze B2"], ["googlecloud", "Google Cloud"],
+                    ["wasabi", "Wasabi"], ["digitalocean", "DigitalOcean"], ["hetzner", "Hetzner"], ["minio", "MinIO"]],
+        "soon": "Soon",
+        "browse": "Public buckets",
+        "skills": "Skills",
+        "skill": "Skill",
+        "filterBy": "Filter by source",
+        "allSources": "All",
+        "noMatch": "No public bucket matches \u201c{q}\u201d. Press Enter to open it by name.",
+        "noneHere": "No public buckets from this source yet.",
+        "featured": ["hologram", "huggingface"],
+        "startTitle": "Use the hf CLI",
+        "start": ["hf buckets ls {ns}", "hf buckets cp hf://buckets/{id}/{path} .", "hf sync hf://buckets/{id} ./{name}"],
+        # One bucket's page, in the words Hugging Face's own bucket page uses, so a reader who knows one knows this.
+        "sync": "Sync this bucket",
+        # `hf buckets cp` and `hf sync` read through Xet, which the hub does not answer for a bucket it keeps
+        # (measured 2026-12-11: "Could not parse xet file data"), so such a bucket prints the command that works.
+        "fetch": "curl -LO {url}",
+        "name": "Name",
+        "size": "Size",
+        "updatedCol": "Updated",
+        "filter": "Go to file",
+        "totalSize": "Total size",
+        "filesLabel": "Files",
+        "lastUpdated": "Last updated",
+        "copyName": "Copy the bucket name",
+        "close": "Close",
+        "files": "{n} files",
+        "updated": "Updated {date}",
+        "empty": "No public buckets in {ns}.",
+        "missing": "No bucket {id}, here or on Hugging Face.",
+        "failed": "The bucket could not be read. Try again.",
+        "sources": {"hub": "Verified", "huggingface": "Hugging Face"},
+        "sourceHints": {
+            "hub": "Every byte is verified before it is served.",
+            "huggingface": "Served by Hugging Face.",
+        },
+        "download": "Download",
+        "copy": "Copy the command",
+        "objectCommand": f"curl -s {API}/api/v1/objects/{EXAMPLE_OBJECT} | sha256sum",
+        "checkTitle": "Verify a file",
+        "checkLead": "Paste a file's hash. The page downloads the file and checks that its bytes match.",
         "placeholder": "blake3:... or sha256:...",
         "example": EXAMPLE_OBJECT,
-        "exampleLabel": "Try a Space's manifest",
+        "exampleLabel": "Try an example",
         "check": "Check",
         "verdicts": {
-            "20": "These {size} are exactly the addressed object.",
-            "21": "The bytes received do not match the address. Do not use them.",
-            "0": "The object could not be fetched.",
-            "invalid": "An address is blake3: or sha256: followed by 64 hexadecimal digits.",
+            "20": "Verified: these {size} match the hash.",
+            "21": "The bytes do not match the hash. Do not use them.",
+            "0": "The file could not be fetched.",
+            "invalid": "A hash is blake3: or sha256: followed by 64 hexadecimal digits.",
         },
-        "docs": "How addresses work",
+        "docs": "How verification works",
         "docsRoute": ROUTE["docs"],
+    },
+    # Compute (owner, 2026-12-11): every provider of open-model inference on one page, each with its own published
+    # price and specs, so a reader can compare and choose. The page ranks nothing itself: the reader picks one fact
+    # and hubOrder (HK-103) puts the rows in the order it gives. A fact a provider's pages do not state is written
+    # as `none`, never as zero. The rows are web/providers/rows.json, read from each provider's own pages.
+    "compute": {
+        "title": "Compute",
+        "heading": "Decentralized Compute",
+        "lead": "Run open models on compute nobody owns. Compare every provider by its own published price and specs.",
+        "count": "{n} providers",
+        "status": "Unsigned listing",
+        "statusHint": "Read from each provider's own pages on {date}. Not yet signed.",
+        "endpoint": "One address for all of them: not live yet",
+        "rows": "providers/rows.json",
+        "logos": "providers/logos/",
+        # A provider's own logo, served unchanged (web/providers/logos/SOURCES.json says where each came from). The
+        # tone says what it needs to be seen: a dark logo sits on a light tile, a light one on a dark tile, and one
+        # drawn with no colour of its own takes the page's text colour. No logo is recoloured.
+        "marks": [["0g-compute", "0g-compute.svg", "dark"], ["aethir", "aethir.svg", "own"], ["akash", "akash.svg", "own"], ["antseed", "antseed.svg", "dark"], ["chutes", "chutes.svg", "ink"], ["darkbloom", "darkbloom.svg", "own"], ["engy", "engy.svg", "own"], ["exo", "exo.png", "own"], ["flock", "flock.svg", "light"], ["flop", "flop.svg", "own"], ["gensyn", "gensyn.svg", "light"], ["gonka", "gonka.svg", "own"], ["io-net", "io-net.svg", "own"], ["near-ai", "near-ai.svg", "own"], ["nosana", "nosana.svg", "own"], ["pearl", "pearl.svg", "light"], ["phala", "phala.svg", "own"], ["prime-intellect", "prime-intellect.svg", "light"], ["saladcloud", "saladcloud.svg", "own"], ["terza", "terza.svg", "own"], ["theta-edgecloud", "theta-edgecloud.svg", "own"], ["venice", "venice.svg", "ink"]],
+        "grid": "Providers",
+        "ownership": "Logos belong to their owners. Listing is not endorsement.",
+        "compare": "Compare",
+        "sortBy": "Sort by",
+        # key, label, whether the reader wants the low or the high number first, and the line that says so.
+        "sorts": [
+            ["", "Name", "low", "Sorted by name."],
+            ["price:qwen-3.8-27b", "Price: Qwen 3.8 27B", "low", "Sorted by price for Qwen 3.8 27B, input plus output, lowest first."],
+            ["price:glm-5.3", "Price: GLM 5.3", "low", "Sorted by price for GLM 5.3, input plus output, lowest first."],
+            ["context", "Context", "high", "Sorted by largest context, largest first."],
+            ["evidence", "Evidence", "high", "Sorted by how far a reply can be checked, strongest first."],
+            ["kind", "Runs on", "high", "Sorted by where it runs, your own machine first."],
+        ],
+        "unstated": "A provider that states nothing for this is listed after every one that does.",
+        # The two facts that are words, weakest first, so hubOrder has a whole number to compare.
+        "ranks": {"evidence": ["unchecked", "attested", "checkable", "countersigned", "recomputed"], "kind": ["network", "device"]},
+        "columns": {"provider": "Provider", "kind": "Runs on", "evidence": "Evidence", "pricing": "Priced", "context": "Context", "models": "Models"},
+        "sameModels": [["qwen-3.8-27b", "Qwen 3.8 27B"], ["glm-5.3", "GLM 5.3"]],
+        "perMillion": "$ per million tokens, in / out",
+        "none": "Not stated",
+        "kinds": {"device": "Your machine", "network": "Network"},
+        "evidence": {
+            "recomputed": ["Recomputed", "You can run it again yourself and compare."],
+            "countersigned": ["Countersigned", "A second party signs each reply."],
+            "checkable": ["Checkable", "A reply comes with something you can check."],
+            "attested": ["Attested", "The hardware signs what it ran, and you can check that signature."],
+            "unchecked": ["Unchecked", "You trust the provider that the named model ran."],
+        },
+        "pricing": {"per-token": "Per token", "free": "Free", "token-or-stake": "Own token or stake",
+                    "not-published": "Not published", "per-gpu-hour": "Per GPU hour"},
+        "local": {
+            "ask": "Check this machine",
+            "hint": "Asks the tools you run yourself at their local addresses. Nothing is installed.",
+            "unasked": "Not checked",
+            "use": "Running on this machine",
+            "check": "Running, checks replies",
+            "absent": "Not running",
+            "skip": "Running, not used",
+            "tab": "Runs in this tab",
+            "app": "Desktop app only",
+        },
+        "detail": {
+            "pricing": "Priced", "cheapest": "Its cheapest model", "examples": "Example models", "context": "Largest context",
+            "models": "Models", "free": "Free tier", "payment": "Payment", "hardware": "Hardware", "limits": "Limits",
+            "data": "Prompts and data", "api": "API", "sources": "Sources", "visit": "Visit {name}",
+            "model": "Model", "input": "Input", "output": "Output",
+            "read": "Read from its own pages on {date}.",
+        },
+        "apis": {"openai-compatible": "Compatible with the OpenAI API. Bring your own key."},
+        "priceNote": "Prices are each provider's own list prices, read on {date}. They change: check the source before relying on one.",
+        "close": "Close",
+        "failed": "The provider list could not be read. Try again.",
     },
     "chrome": {
         "brand": "HoloHub",
@@ -309,7 +438,7 @@ SCREENS = {
         # taken from the head of the list below, so the order the panel draws
         # them in - Foundry's own - and the one the site opens on are two
         # decisions rather than one accident of position.
-        "wallpaper": "t7EL2iG3jMc",
+        "wallpaper": "Q1p7bh3SHj8",
         "wallpapers": [
             {"file": 'E0AHdsENmDg', "id": 'E0AHdsENmDg', "alt": 'The Milky Way in blue and violet',
 
@@ -370,12 +499,14 @@ SCREENS = {
         # answered in the page without a request. `web/browsekey.mjs` holds the
         # rule the builder files by and the page resolves by.
         "search": {
-            "placeholder": "Search models and Spaces",
+            "placeholder": "Search models, storage and skills",
             "label": "Search",
             "hint": "Ctrl K",
             "hintMac": "\u2318 K",
             "models": "Models",
             "spaces": "Spaces",
+            "storage": "Storage",
+            "skills": "Skills",
             # Said while the head of the catalogue is being fetched, and again
             # when a query is rare enough that the full index has to be read.
             "looking": "Looking\u2026",
@@ -388,6 +519,24 @@ SCREENS = {
             "select": "Select",
             "close": "esc",
         },
+        # The measures of a list page: one heading size, one row shape, one panel shape. The page sets each as a
+        # CSS property named --look-<key>, so a list is drawn from these and from nowhere else.
+        "look": [
+            ["title", "1.5rem"],
+            ["panel-radius", "0.75rem"],
+            ["panel-pad", "1rem"],
+            ["row-radius", "0.5rem"],
+            ["row-pad", "0.75rem 1rem"],
+            ["row-gap", "0.625rem"],
+            ["row-title", "0.9375rem"],
+            ["row-meta", "0.75rem"],
+            ["field", "2.5rem"],
+            ["tag", "0.625rem"],
+            ["count", "0.75rem"],
+            ["label", "0.875rem"],
+            ["tab", "0.75rem"],
+            ["section", "1.25rem"],
+        ],
         "proof": "Proved by Lean",
         "proofDetail": "{passed} of {total} examples hold",
         "proofHref": "app/",
@@ -398,6 +547,13 @@ SCREENS = {
         "headline": ["The Open Platform", "for Sovereign AI"],
         "lead": "Discover, use and share",
         "accent": "self-verifying",
+        # What the word means, shown when a reader rests on it: why it matters, how it works, what follows.
+        "accentNote": {
+            "title": "Trust the file, not the host.",
+            "body": "Everything is an object, addressed by its own self-verifying attributes: a hash of its bytes. Your device can check any copy, from any source, without trusting who served it.",
+            "credit": "Built on research by the UOR Foundation",
+            "links": [["uor.foundation", "https://uor.foundation"], ["GitHub", "https://github.com/UOR-Foundation"]],
+        },
         "tail": "models, skills and artifacts.",
         "cta": "Browse {count} models",
         "ctaRoute": ROUTE["models"],
@@ -429,6 +585,11 @@ SCREENS = {
             "  sha256sum <file>                       large files, against lfs.oid",
             "  git hash-object --no-filters <file>    small files, against oid",
             "",
+            "Storage buckets, the same way:",
+            "",
+            "  hf buckets ls huggingface",
+            f"  curl {API}/api/buckets/huggingface",
+            "",
             "The same file from one named source, to compare two hosts:",
             "",
             f"  curl -L {API}/via/modelscope/openai-community/gpt2/resolve/main/config.json",
@@ -456,6 +617,27 @@ SCREENS = {
     },
     "models": {
         "title": "Models",
+        # The page opens as Storage does (owner, 2026-12-12: "update Models page UX to match Storage so that holohub is
+        # consistent throughout"): a heading, one line, a button for people and the commands for agents, then where
+        # the models come from, each a link to the list filtered by that source.
+        "heading": "Open Models",
+        "lead": "Discover, compare, and run self-verifying open models from any source. All in one content-addressable index that works with your existing tools.",
+        "find": "Find a model",
+        "agents": "For agents",
+        "agentHint": "# any agent with the hf CLI or huggingface_hub",
+        "agentCommands": [f"export HF_ENDPOINT={API}", "hf download openai-community/gpt2"],
+        "copy": "Copy",
+        # Every source the list can be filtered by, each a link: the catalogues the nightly read publishes
+        # (sources.yml, 2026-12-12: OpenCSG, Kaggle, Ollama, NVIDIA NGC, Docker Hub, PyTorch Hub) among them.
+        "heroSources": [["huggingface.co", "huggingface"], ["modelscope.cn", "modelscope"], ["opencsg", ""], ["kaggle", "kaggle"],
+                        ["ollama", "ollama"], ["ngc", "nvidia"], ["docker", "docker"], ["pytorch", "pytorch"], ["ipfs", "ipfs"],
+                        ["pirateface", ""]],
+        # Sources the index is adding, shown after the ones it serves; none is a link until it is.
+        "heroSoon": [["GitHub", "github"], ["Civitai", ""], ["Zenodo", "zenodo"], ["Internet Archive", "internetarchive"],
+                     ["BitTorrent", "bittorrent"]],
+        "heroLive": "Serving now", "heroSoonHint": "Being indexed",
+        # Nine chips fill two rows, as on Storage; the last chip shows the rest.
+        "heroShown": 9, "heroAll": "All {n} sources",
         "command": f"curl {API}/api/models?search=gpt2",
         "search": "Search models",
         "filters": "Filters",
@@ -505,7 +687,13 @@ SCREENS = {
         # are: they are paths in `/via/<source>` and the names of source
         # slots, and a space in one would be a different change.
         "sourceNames": [["huggingface.co", "Hugging Face"], ["modelscope.cn", "ModelScope"],
-                        ["ipfs", "IPFS"], ["pirateface", "Pirate Face"]],
+                        ["ipfs", "IPFS"], ["pirateface", "Pirate Face"], ["opencsg", "OpenCSG"], ["kaggle", "Kaggle"],
+                        ["ngc", "NVIDIA NGC"], ["docker", "Docker Hub"], ["ollama", "Ollama"], ["pytorch", "PyTorch Hub"]],
+        # Sources that are whole catalogues the hub reads each night (tools/sources/catalogues.mjs), by the name each
+        # listing is published under.
+        "catalogues": [["modelscope.cn", "modelscope"], ["opencsg", "opencsg"], ["kaggle", "kaggle"], ["ngc", "ngc"],
+                       ["docker", "docker"], ["ollama", "ollama"], ["pytorch", "pytorch"]],
+        "notPublished": "This catalogue is read every night and is not published at this address yet.",
         "searchParam": "search",
         "pageParam": "p",
         "tabs": [["main", "Main", "sliders"], ["sources", "Sources", "nodes"], ["tasks", "Tasks", "grid"],
@@ -610,6 +798,11 @@ SCREENS = {
                 "predicateType": "https://hologram.foundation/hub/witness/v1",
                 "indexPredicateType": "https://hologram.foundation/hub/index/v1",
                 "sitePredicateType": "https://hologram.foundation/hub/site/v1",
+                # The containers sweep signs its rounds from its own workflow, so a run of hours never holds the site's.
+                "containersIdentity": "https://github.com/Hologram-Technologies/hub/.github/workflows/containers.yml@refs/heads/main",
+                "containersPredicateType": "https://hologram.foundation/hub/containers/v1",
+                "bucketsIdentity": "https://github.com/Hologram-Technologies/hub/.github/workflows/buckets.yml@refs/heads/main",
+                "bucketsPredicateType": "https://hologram.foundation/hub/buckets/v1",
                 "fulcioIntermediate": "MIICGjCCAaGgAwIBAgIUALnViVfnU0brJasmRkHrn/UnfaQwCgYIKoZIzj0EAwMwKjEVMBMGA1UEChMMc2lnc3RvcmUuZGV2MREwDwYDVQQDEwhzaWdzdG9yZTAeFw0yMjA0MTMyMDA2MTVaFw0zMTEwMDUxMzU2NThaMDcxFTATBgNVBAoTDHNpZ3N0b3JlLmRldjEeMBwGA1UEAxMVc2lnc3RvcmUtaW50ZXJtZWRpYXRlMHYwEAYHKoZIzj0CAQYFK4EEACIDYgAE8RVS/ysH+NOvuDZyPIZtilgUF9NlarYpAd9HP1vBBH1U5CV77LSS7s0ZiH4nE7Hv7ptS6LvvR/STk798LVgMzLlJ4HeIfF3tHSaexLcYpSASr1kS0N/RgBJz/9jWCiXno3sweTAOBgNVHQ8BAf8EBAMCAQYwEwYDVR0lBAwwCgYIKwYBBQUHAwMwEgYDVR0TAQH/BAgwBgEB/wIBADAdBgNVHQ4EFgQU39Ppz1YkEZb5qNjpKFWixi4YZD8wHwYDVR0jBBgwFoAUWMAeX5FFpWapesyQoZMi0CrFxfowCgYIKoZIzj0EAwMDZwAwZAIwPCsQK4DYiZYDPIaDi5HFKnfxXx6ASSVmERfsynYBiX2X6SJRnZU84/9DZdnFvvxmAjBOt6QpBlc4J/0DxvkTCqpclvziL6BCCPnjdlIB3Pu3BxsPmygUY7Ii2zbdCdliiow=",
                 "rekorKey": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2G2Y+2tabdTV5BcGiBIx0a9fAFwrkBbmLSGtks4L3qX6yYY0zufBnhC8Ur/iy55GhWP/9A/bY2LhC30M9+RYtw==",
                 "rekorLogId": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
@@ -678,8 +871,8 @@ SCREENS = {
         },
     },
     "docs": {
-        "title": "The Hugging Face dialect",
-        "lead": "Set HF_ENDPOINT to a hub and every Hugging Face tool talks to it unchanged. These are the routes it answers, and every answer the hub's kernel can give, with the status and error code a tool receives. Both tables are served by the proved kernel itself.",
+        "title": "Docs",
+        "lead": "Set HF_ENDPOINT to the hub and every Hugging Face tool works unchanged. Below: how to start, how files are checked, and every route and answer.",
         "command": f"export HF_ENDPOINT={API}",
         "endpointsTitle": "Routes",
         "endpoints": [list(e) for e in ENDPOINTS],

@@ -26,7 +26,8 @@ const pages = [
   ["models/openai-community/gpt2/", ".model-head h1"],
   ["docs/", "#answers table"],
   ["spaces/", ".grid.spaces .card"],
-  ["buckets/", "#check"],
+  // The open-a-bucket form; the verify form waits in its own tab.
+  ["buckets/", "#open"],
   // A witnessed model: its signature, made by this deploy, must check out.
   ["models/BAAI/bge-small-en-v1.5/", "#signed.s1"],
 ];

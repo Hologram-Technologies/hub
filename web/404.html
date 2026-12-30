@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark" data-theme="immersive" data-wallpaper="t7EL2iG3jMc" data-page="landing">
+<html lang="en" class="dark" data-theme="immersive" data-wallpaper="Q1p7bh3SHj8" data-page="landing">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,7 +13,7 @@
       (function () {
         // A route page carries its own <base>; a deep link answered by 404.html
         // works it out from the path, up to the first route the hub owns.
-        var p = location.pathname, m = p.match(/^(.*?\/)(models|docs|spaces|buckets)(\/|$)/);
+        var p = location.pathname, m = p.match(/^(.*?\/)(models|docs|spaces|buckets|compute)(\/|$)/);
         if (!document.querySelector("base")) {
           var base = document.createElement("base");
           base.href = m ? m[1] : p.replace(/[^/]*$/, "");
@@ -27,7 +27,7 @@
           t = localStorage.getItem("hologram-hub.theme") || t;
           pic = JSON.parse(localStorage.getItem("hologram-hub.picture") || "null");
         } catch (e) {}
-        var wall = pic && pic.file ? base + "wallpapers/" + pic.file + ".jpg" : pic && pic.wall ? pic.wall : base + "wallpapers/t7EL2iG3jMc.jpg";
+        var wall = pic && pic.file ? base + "wallpapers/" + pic.file + ".jpg" : pic && pic.wall ? pic.wall : base + "wallpapers/Q1p7bh3SHj8.jpg";
         h.dataset.theme = t;
         h.dataset.page = m ? "page" : "landing";
         h.className = t === "light" ? "" : "dark";
@@ -37,10 +37,28 @@
     <!-- The prism-code runtime imports node:crypto; in a browser that is the
          shim the proof page ships. An import map must precede every module. -->
     <script type="importmap">{ "imports": { "node:crypto": "./app/vendor/node-crypto-shim.mjs" } }</script>
+    <script>
+      // Everything the first paint waits for, asked for at once rather than
+      // one import after another. Asked here and not above: a module asked
+      // for before the import map makes the browser ignore the map, and the
+      // kernel's runtime then cannot find node:crypto. And here rather than
+      // in the markup: a link written there is fetched against the wrong path
+      // on a deep link, before the base is known.
+      (function () {
+      function ask(rel, href, as) {
+        var l = document.createElement("link");
+        l.rel = rel; l.href = href;
+        if (as) { l.as = as; l.crossOrigin = "anonymous"; }
+        document.head.appendChild(l);
+      }
+      ["pieces.mjs", "sigstore.mjs", "browse.mjs", "kept.mjs", "count.mjs", "icons.mjs", "skill.mjs", "swarmkey.mjs", "uorkey.mjs", "piece-hash.mjs", "browsekey.mjs", "app/vendor/prism-code/src/browser.mjs", "app/vendor/prism-code/src/blake3.mjs", "app/vendor/prism-code/src/index.mjs", "app/vendor/prism-code/src/errors.mjs", "app/vendor/prism-code/src/archive.mjs", "app/vendor/prism-code/src/core.mjs", "app/vendor/prism-code/src/view.mjs", "app/vendor/prism-code/src/closure.mjs", "app/vendor/prism-code/src/canonical/index.js", "app/vendor/prism-code/src/sha256.mjs", "app/vendor/node-crypto-shim.mjs"].forEach(function (m) { ask("modulepreload", m); });
+      ["app/app.holo", "data/browse/root.json", "data/index/root.json", "data/avatars/index.json"].forEach(function (d) { ask("preload", d, "fetch"); });
+      })();
+    </script>
     <link rel="icon" href="app/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="app/brand/hologram-warm.css" />
     <link rel="stylesheet" href="tokens.css" />
-    <link rel="preload" href="fonts/Geist-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/Barlow-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="hub.css" />
     <link rel="modulepreload" href="hub.mjs" />
   </head>
@@ -48,7 +66,7 @@
     <div class="veil" aria-hidden="true"></div>
     <div class="shell">
       <header class="top" id="chrome"></header>
-      <main id="main" tabindex="-1"><p class="boot">Loading the proved kernel</p></main>
+      <main id="main" tabindex="-1"><div class="boot" role="status" aria-label="Loading"><svg class="hmark" viewBox="-104 -104 208 208" aria-hidden="true"><circle cx="0.20" cy="-97.39" r="2.61"/><circle cx="-22.86" cy="-86.55" r="2.71"/><circle cx="22.54" cy="-86.32" r="2.81"/><circle cx="-0.03" cy="-76.01" r="2.71"/><circle cx="45.26" cy="-75.92" r="7.80"/><circle cx="-45.82" cy="-75.86" r="2.61"/><circle cx="68.34" cy="-65.13" r="7.70"/><circle cx="-68.83" cy="-65.00" r="2.61"/><circle cx="-22.91" cy="-64.90" r="2.61"/><circle cx="22.71" cy="-64.88" r="2.51"/><circle cx="91.24" cy="-54.34" r="2.61"/><circle cx="-45.94" cy="-54.25" r="7.83"/><circle cx="-91.17" cy="-54.19" r="2.71"/><circle cx="-0.03" cy="-54.19" r="2.71"/><circle cx="45.35" cy="-54.19" r="7.80"/><circle cx="-22.86" cy="-43.64" r="2.71"/><circle cx="22.71" cy="-43.49" r="2.51"/><circle cx="68.29" cy="-43.47" r="7.73"/><circle cx="-68.60" cy="-43.37" r="7.73"/><circle cx="-45.85" cy="-32.63" r="7.77"/><circle cx="45.36" cy="-32.60" r="7.80"/><circle cx="-91.26" cy="-32.55" r="2.71"/><circle cx="0.10" cy="-32.51" r="2.61"/><circle cx="91.24" cy="-32.51" r="2.61"/><circle cx="68.22" cy="-21.95" r="7.83"/><circle cx="22.67" cy="-21.84" r="7.87"/><circle cx="-22.86" cy="-21.82" r="2.71"/><circle cx="-68.57" cy="-21.80" r="7.80"/><circle cx="45.45" cy="-11.06" r="7.73"/><circle cx="-0.19" cy="-11.04" r="7.87"/><circle cx="91.35" cy="-11.01" r="2.81"/><circle cx="-91.54" cy="-10.97" r="2.51"/><circle cx="-45.87" cy="-10.87" r="7.73"/><circle cx="22.71" cy="-0.27" r="8.06"/><circle cx="-22.89" cy="-0.21" r="7.90"/><circle cx="68.28" cy="-0.15" r="7.87"/><circle cx="-68.62" cy="-0.11" r="8.00"/><circle cx="-0.06" cy="10.98" r="7.87"/><circle cx="45.54" cy="11.00" r="7.83"/><circle cx="-45.85" cy="11.02" r="7.77"/><circle cx="-91.26" cy="11.10" r="2.71"/><circle cx="91.24" cy="11.13" r="2.61"/><circle cx="22.71" cy="21.64" r="2.71"/><circle cx="-68.74" cy="21.66" r="7.87"/><circle cx="-22.86" cy="21.67" r="7.87"/><circle cx="68.28" cy="21.67" r="7.87"/><circle cx="-91.54" cy="32.46" r="2.61"/><circle cx="0.15" cy="32.46" r="2.71"/><circle cx="-45.72" cy="32.50" r="7.73"/><circle cx="45.54" cy="32.59" r="7.83"/><circle cx="91.35" cy="32.63" r="2.81"/><circle cx="-23.01" cy="43.23" r="2.61"/><circle cx="68.25" cy="43.31" r="7.83"/><circle cx="-68.71" cy="43.34" r="7.83"/><circle cx="22.71" cy="43.37" r="2.90"/><circle cx="91.39" cy="53.92" r="2.71"/><circle cx="45.48" cy="53.95" r="7.87"/><circle cx="-45.86" cy="53.97" r="7.80"/><circle cx="-91.34" cy="53.99" r="2.61"/><circle cx="0.20" cy="54.09" r="2.61"/><circle cx="-68.57" cy="64.90" r="7.80"/><circle cx="-22.86" cy="64.92" r="2.71"/><circle cx="68.28" cy="64.92" r="2.71"/><circle cx="22.54" cy="65.15" r="2.81"/><circle cx="-45.88" cy="75.56" r="7.80"/><circle cx="0.10" cy="75.62" r="2.61"/><circle cx="45.32" cy="75.62" r="2.61"/><circle cx="22.53" cy="86.47" r="2.71"/><circle cx="-22.86" cy="86.75" r="2.71"/><circle cx="-0.03" cy="97.29" r="2.71"/></svg></div></main>
       <footer class="foot"><a class="status wait" id="proof" href="app/"><span id="proof-text">Proved by Lean</span></a></footer>
     </div>
     <script type="module" src="hub.mjs"></script>

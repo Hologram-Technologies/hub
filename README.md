@@ -40,6 +40,11 @@ the fetch takes: `HF_HUB_DOWNLOAD_TIMEOUT` raises the Hugging Face client's
 ten seconds. It needs Docker and
 nothing else; `node runner/serve.mjs` runs the same runner from a checkout.
 
+The runner needs no one host: it reads the hub's kernel and signed index from
+holohub.io, and from the GitHub Pages mirror when holohub.io does not answer
+(HK-118). `MIRRORS` names others, comma-separated; whichever answers, what it
+serves is checked on arrival.
+
 This repository was created from the
 [UOR Prism template](https://github.com/UOR-Foundation/template), so its gate,
 SDK pin and claim discipline are the template's. The sections below the hub

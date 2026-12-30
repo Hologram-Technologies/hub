@@ -113,8 +113,7 @@ export function createLedger({ api, statePath, origins, hash, stream, listed, re
       const free = await freeMB();
       if (free < bytes / MB + minFreeMB) refuse(`only ${Math.floor(free)} MB free on the node's disk`);
 
-      // The bytes: fetched over IPFS, then every file checked against the root.
-      await call("pin/add", { arg: cid, progress: false }, { ms: timeoutMs }).catch((e) => refuse(`the directory could not be fetched over IPFS: ${e.message}`));
+      // The bytes: fetched over IPFS and checked against the root, then pinned. A refused release leaves stored files alone.
       try {
         const under = await filesUnder(cid);
         const named = new Map(signed.root.files.map((f) => [f.path, f]));
@@ -127,9 +126,10 @@ export function createLedger({ api, statePath, origins, hash, stream, listed, re
           const seen = h.finish();
           if (seen.length !== f.size || seen.blake3 !== f.blake3) refuse(`${f.path} is not the bytes the release names`);
         }
+        await call("pin/add", { arg: cid, progress: false }, { ms: timeoutMs });
       } catch (error) {
-        await call("pin/rm", { arg: cid }).catch(() => {});
-        throw error;
+        if (error instanceof Refused) throw error;
+        refuse(`the directory could not be fetched over IPFS: ${error?.message ?? error}`);
       }
       ledger.releases.push({ name: v.name, repo: v.repo, account: v.account, cid, at: Date.now(), root: signed.root, assertion: signed.assertion, records: signed.records });
       await save(ledger);

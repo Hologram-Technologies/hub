@@ -327,15 +327,54 @@ for (const [key, held] of buckets) {
   wordBytes += bytes.length;
 }
 
+// Where a word's rows are, beside its postings and in their order, for the
+// sorts named here (HK-99). A posting is a position in a sort's order, and the
+// order file turns a position into a place one read at a time: forty-two
+// scattered reads before the first row of a search could be asked for,
+// measured 2026-12-11 on the live site as half of a search's 87 requests.
+// Written in the posting's own order, a page of one word is one run of this
+// file. It costs eight bytes a posting, which is several times the postings
+// themselves, so it is written for the order a visitor meets first and not
+// for all five; a reader uses it where the root names it and the order file
+// where it does not.
+const PLACED = new Set(["trending"]);
+
 for (const [name, compare] of Object.entries(SORTS)) {
   const numbers = rows.map((_, n) => n).sort((x, y) => compare(rows[x], rows[y]));
   const at = new Uint32Array(rows.length);
   numbers.forEach((n, i) => { at[n] = i; });
   await mkdir(join(out, "search", name), { recursive: true });
   let bytesWritten = 0;
+  let placeBytes = 0;
   for (const [key, held] of buckets) {
     const names = order.get(key);
-    const blocks = names.map((w) => varints(held.get(w).map((n) => at[n]).sort((a, b) => a - b)));
+    const lists = names.map((w) => held.get(w).map((n) => at[n]).sort((a, b) => a - b));
+    const blocks = lists.map((list) => varints(list));
+    if (PLACED.has(name)) {
+      // How many postings come before each word, then every posting's place,
+      // laid out as an order entry is: shard, first byte, length.
+      const counts = Buffer.alloc((names.length + 1) * 4);
+      let before = 0;
+      for (const [i, list] of lists.entries()) {
+        counts.writeUInt32LE(before, i * 4);
+        before += list.length;
+      }
+      counts.writeUInt32LE(before, names.length * 4);
+      const places = new DataView(new ArrayBuffer(before * STRIDE));
+      let entry = 0;
+      for (const list of lists) {
+        for (const position of list) {
+          const r = rows[numbers[position]];
+          places.setUint16(entry * STRIDE, r.shardIndex);
+          places.setUint32(entry * STRIDE + 2, r.offset);
+          places.setUint16(entry * STRIDE + 6, r.length);
+          entry += 1;
+        }
+      }
+      const placed = Buffer.concat([counts, Buffer.from(places.buffer)]);
+      await writeFile(join(out, "search", name, `${key}.at`), placed);
+      placeBytes += placed.length;
+    }
     const head = Buffer.alloc((names.length + 1) * 4);
     let cursor = 0;
     for (const [i, block] of blocks.entries()) {
@@ -347,7 +386,8 @@ for (const [name, compare] of Object.entries(SORTS)) {
     await writeFile(join(out, "search", name, `${key}.bin`), bytes);
     bytesWritten += bytes.length;
   }
-  search[name] = { path: `search/${name}/`, buckets: buckets.size, bytes: bytesWritten };
+  search[name] = { path: `search/${name}/`, buckets: buckets.size, bytes: bytesWritten + placeBytes };
+  if (PLACED.has(name)) search[name].places = { suffix: ".at", stride: STRIDE, bytes: placeBytes };
 }
 search.words = { path: "search/words/", buckets: buckets.size, bytes: wordBytes, sizes: wordSizes };
 

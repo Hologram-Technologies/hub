@@ -1,0 +1,124 @@
+\begin{lexlean}{HolospaceHubSequenceProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubSequence}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubSequenceBreaksInv001,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  result: Bool,
+  body: (((((project request held) <? 2) && ((project request sources) <? 2)) && ((project request held) =? (HolospaceHubSequence::hubSequenceHeldSome))) && ((HolospaceHubSequence::hubSequenceJudge request) =? (HolospaceHubSequence::hubSequenceAnswerDone)))
+}
+
+theorem{
+  name: hubSequenceInv001Holds,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  statement: ((hubSequenceBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSequence::hubSequenceAnswerDone,
+      HolospaceHubSequence::hubSequenceAnswerRefuse,
+      HolospaceHubSequence::hubSequenceAnswerResume,
+      HolospaceHubSequence::hubSequenceHeldAll,
+      HolospaceHubSequence::hubSequenceHeldSome,
+      HolospaceHubSequence::hubSequenceJudge,
+      HolospaceHubSequence::hubSequenceRule1,
+      HolospaceHubSequence::hubSequenceRule2,
+      HolospaceHubSequence::hubSequenceSourcesLeft,
+      HolospaceHubSequence::hubSequenceSourcesNone,
+      hubSequenceBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSequenceBreaksInv002,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  result: Bool,
+  body: (((((project request held) <? 2) && ((project request sources) <? 2)) && ((project request held) =? (HolospaceHubSequence::hubSequenceHeldAll))) && (not ((HolospaceHubSequence::hubSequenceJudge request) =? (HolospaceHubSequence::hubSequenceAnswerDone))))
+}
+
+theorem{
+  name: hubSequenceInv002Holds,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  statement: ((hubSequenceBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSequence::hubSequenceAnswerDone,
+      HolospaceHubSequence::hubSequenceAnswerRefuse,
+      HolospaceHubSequence::hubSequenceAnswerResume,
+      HolospaceHubSequence::hubSequenceHeldAll,
+      HolospaceHubSequence::hubSequenceHeldSome,
+      HolospaceHubSequence::hubSequenceJudge,
+      HolospaceHubSequence::hubSequenceRule1,
+      HolospaceHubSequence::hubSequenceRule2,
+      HolospaceHubSequence::hubSequenceSourcesLeft,
+      HolospaceHubSequence::hubSequenceSourcesNone,
+      hubSequenceBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSequenceBreaksInv003,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  result: Bool,
+  body: (((((project request held) <? 2) && ((project request sources) <? 2)) && ((project request sources) =? (HolospaceHubSequence::hubSequenceSourcesLeft))) && ((HolospaceHubSequence::hubSequenceJudge request) =? (HolospaceHubSequence::hubSequenceAnswerRefuse)))
+}
+
+theorem{
+  name: hubSequenceInv003Holds,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  statement: ((hubSequenceBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSequence::hubSequenceAnswerDone,
+      HolospaceHubSequence::hubSequenceAnswerRefuse,
+      HolospaceHubSequence::hubSequenceAnswerResume,
+      HolospaceHubSequence::hubSequenceHeldAll,
+      HolospaceHubSequence::hubSequenceHeldSome,
+      HolospaceHubSequence::hubSequenceJudge,
+      HolospaceHubSequence::hubSequenceRule1,
+      HolospaceHubSequence::hubSequenceRule2,
+      HolospaceHubSequence::hubSequenceSourcesLeft,
+      HolospaceHubSequence::hubSequenceSourcesNone,
+      hubSequenceBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSequenceBreaksInv004,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  result: Bool,
+  body: ((((((project request held) <? 2) && ((project request sources) <? 2)) && ((project request held) =? (HolospaceHubSequence::hubSequenceHeldSome))) && ((project request sources) =? (HolospaceHubSequence::hubSequenceSourcesNone))) && (not ((HolospaceHubSequence::hubSequenceJudge request) =? (HolospaceHubSequence::hubSequenceAnswerRefuse))))
+}
+
+theorem{
+  name: hubSequenceInv004Holds,
+  parameters: [request : HolospaceHubSequence::HubSequenceRequest],
+  statement: ((hubSequenceBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubSequence::hubSequenceAnswerDone,
+      HolospaceHubSequence::hubSequenceAnswerRefuse,
+      HolospaceHubSequence::hubSequenceAnswerResume,
+      HolospaceHubSequence::hubSequenceHeldAll,
+      HolospaceHubSequence::hubSequenceHeldSome,
+      HolospaceHubSequence::hubSequenceJudge,
+      HolospaceHubSequence::hubSequenceRule1,
+      HolospaceHubSequence::hubSequenceRule2,
+      HolospaceHubSequence::hubSequenceSourcesLeft,
+      HolospaceHubSequence::hubSequenceSourcesNone,
+      hubSequenceBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

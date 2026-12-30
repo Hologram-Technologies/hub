@@ -43,7 +43,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # llms.txt and .well-known/mcp.json, answered by their model in a job that can sign nothing.
+  entry:
+    if: github.repository != 'UOR-Foundation/template'
+    uses: Hologram-Technologies/hub/.github/workflows/agents-entry.yml@2d3424c7d264061f4e26c12fa70db9543cc36237
+
   build:
+    needs: entry
     name: build and verify the holo, sign its provenance, assemble the page
     # The template repository publishes its try page instead (try-page.yml).
     if: github.repository != 'UOR-Foundation/template'
@@ -244,6 +250,21 @@ jobs:
       - name: The browse list is only what the signed root names
         shell: bash
         run: node tests/index/shards.mjs "$RUNNER_TEMP/index"
+      - name: Keep Hugging Face's registry answers between runs
+        # A revision's registry manifests do not change, so a release asks only about revisions it has not asked about.
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/registry-keep
+          key: registry-${{ hashFiles('tools/registry.mjs', 'web/registry.mjs') }}-${{ github.run_id }}
+          restore-keys: registry-${{ hashFiles('tools/registry.mjs', 'web/registry.mjs') }}-
+      - name: Write the registry manifests of the GGUF models the index holds, as plain files (HK-107)
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/registry.mjs "$RUNNER_TEMP/index" "$RUNNER_TEMP/registry" --keep "$RUNNER_TEMP/registry-keep" --budget 600
+      - name: Every registry manifest is one the index bears out, and the bytes its root names (HK-107)
+        shell: bash
+        run: node tests/registry/tree.mjs "$RUNNER_TEMP/registry" "$RUNNER_TEMP/index"
       - name: Sign the index root as this repository's workflow
         id: indexsig
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -347,7 +368,11 @@ jobs:
           set -euo pipefail
           node tools/browse-index.mjs "$RUNNER_TEMP/roll" "$RUNNER_TEMP/browse"
           node tests/browse/page.mjs "$RUNNER_TEMP/browse"
+          node tests/browse/count.mjs "$RUNNER_TEMP/browse"
           node tests/browse/quick.mjs "$RUNNER_TEMP/browse"
+          node tests/browse/kept.mjs
+          node tests/stream/routes.mjs
+          node tools/stream-routes.mjs web/providers/stream-rows.json "$RUNNER_TEMP/roll" "$RUNNER_TEMP/stream-routes.json"
 
       - name: Take the swarm address snapshot the nightly run left
         # Written by `.github/workflows/swarm.yml`, not here: a full catalog
@@ -384,8 +409,46 @@ jobs:
           predicate-type: https://hologram.foundation/hub/swarm/v1
           predicate: '{"addresses":"https://huggingface.co","catalog":"https://pirateface.co","tool":"tools/swarm-index.mjs"}'
           show-summary: false
+      - name: Take the catalogue listings the nightly read left (HK-115)
+        # Written by `.github/workflows/sources.yml`, not here: about 8,000 polite requests must not sit in front of
+        # a deploy. A deploy that finds none publishes none.
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/sources
+          key: sources-${{ hashFiles('tools/sources/*.mjs') }}-
+          restore-keys: sources-${{ hashFiles('tools/sources/*.mjs') }}-
+      - name: Every listing is whole and every block its κ, and one file names them all
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/sources/claim.mjs
+          mkdir -p "$RUNNER_TEMP/sources"
+          for root in "$RUNNER_TEMP"/sources/*/root.json; do
+            [ -f "$root" ] || continue
+            node tests/sources/root.mjs "$(dirname "$root")"
+          done
+          # The one file the publish signs: each catalogue's root, so a reader checks one signature and then every
+          # block by its κ.
+          node -e '
+            const fs = require("fs"), path = require("path"), dir = process.argv[1], roots = {};
+            for (const name of fs.readdirSync(dir).sort()) {
+              const at = path.join(dir, name, "root.json");
+              if (fs.existsSync(at)) roots[name] = JSON.parse(fs.readFileSync(at, "utf8"));
+            }
+            fs.writeFileSync(path.join(dir, "sources.json"), JSON.stringify({ format: "hologram.index.sources/1", roots }));
+            console.log(`sources: ${Object.keys(roots).length} catalogues`);
+          ' "$RUNNER_TEMP/sources"
+      - name: Sign the catalogue listings as this repository's workflow
+        id: sourcessig
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/sources/sources.json
+          predicate-type: https://hologram.foundation/hub/sources/v1
+          predicate: '{"tool":"tools/sources/read.mjs","catalogues":"tools/sources/catalogues.mjs"}'
+          show-summary: false
       - name: Put the hub at the root and the proof page under app/
         env:
+          SOURCES_BUNDLE: ${{ steps.sourcessig.outputs.bundle-path }}
           WITNESS_BUNDLE: ${{ steps.witness.outputs.bundle-path }}
           INDEX_BUNDLE: ${{ steps.indexsig.outputs.bundle-path }}
           SWARM_BUNDLE: ${{ steps.swarmsig.outputs.bundle-path }}
@@ -406,12 +469,15 @@ jobs:
           # The index goes in before the two page tools run: both read the
           # models from it, so the pages and the browse list name one set.
           cp -r "$RUNNER_TEMP/index" "$RUNNER_TEMP/pages/data/index"
+          # The registry manifests, their one redirect rule and their root (HK-107), at the paths a registry client asks.
+          cp -r "$RUNNER_TEMP/registry/." "$RUNNER_TEMP/pages/"
           cp -r "$RUNNER_TEMP/uor" "$RUNNER_TEMP/pages/data/uor"
           # The roll, when there is one. It is the largest thing the site
           # carries by a wide margin, so the deploy says how large.
           if [ -f "$RUNNER_TEMP/roll/root.json" ]; then
             cp -r "$RUNNER_TEMP/roll" "$RUNNER_TEMP/pages/data/roll"
             cp -r "$RUNNER_TEMP/browse" "$RUNNER_TEMP/pages/data/browse"
+            mkdir -p "$RUNNER_TEMP/pages/data/stream" && cp "$RUNNER_TEMP/stream-routes.json" "$RUNNER_TEMP/pages/data/stream/routes.json"
             echo "roll: $(du -sh "$RUNNER_TEMP/pages/data/roll" | cut -f1), index $(du -sh "$RUNNER_TEMP/pages/data/browse" | cut -f1)"
           fi
           node tools/web-routes.mjs "$RUNNER_TEMP/pages"
@@ -430,6 +496,14 @@ jobs:
             try { bundle = JSON.parse(text); } catch { bundle = JSON.parse(text.split("\n")[0]); }
             writeFileSync(process.argv[2], JSON.stringify(bundle));
           ' "$INDEX_BUNDLE" "$RUNNER_TEMP/pages/data/index/index.sigstore.json"
+          cp -r "$RUNNER_TEMP/sources" "$RUNNER_TEMP/pages/data/sources"
+          node -e '
+            const { readFileSync, writeFileSync } = require("node:fs");
+            const text = readFileSync(process.argv[1], "utf8").trim();
+            let bundle;
+            try { bundle = JSON.parse(text); } catch { bundle = JSON.parse(text.split("\n")[0]); }
+            writeFileSync(process.argv[2], JSON.stringify(bundle));
+          ' "$SOURCES_BUNDLE" "$RUNNER_TEMP/pages/data/sources/sources.sigstore.json"
           if [ -f "$RUNNER_TEMP/swarm/root.json" ]; then
             cp -r "$RUNNER_TEMP/swarm" "$RUNNER_TEMP/pages/data/swarm"
             node -e '
@@ -440,6 +514,22 @@ jobs:
               writeFileSync(process.argv[2], JSON.stringify(bundle));
             ' "$SWARM_BUNDLE" "$RUNNER_TEMP/pages/data/swarm/swarm.sigstore.json"
           fi
+      - name: Take the agents' entry its model answered
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: agents-entry
+          path: ${{ runner.temp }}/entry
+      - name: Put the agents' entry at the paths an agent asks
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/pages/.well-known"
+          cp "$RUNNER_TEMP/entry/llms.txt" "$RUNNER_TEMP/pages/llms.txt"
+          cp "$RUNNER_TEMP/entry/mcp.json" "$RUNNER_TEMP/pages/.well-known/mcp.json"
+      - name: List the model the site is generated from, and check the list against this checkout (HK-100)
+        run: |
+          node tools/model-list.mjs app "$RUNNER_TEMP/pages"
+          node tools/model-list.mjs --check "$RUNNER_TEMP/pages/model.json" app
       - name: List every file of the site with its SHA-256, the list holohub.io is published from (HK-57)
         run: node tools/site-manifest.mjs "$RUNNER_TEMP/pages" "$GITHUB_SHA"
       # ---- holohub.io, published over IPFS from this build (HK-57)
@@ -471,14 +561,16 @@ jobs:
           # 2026-12-05).
           for _ in $(seq 1 120); do docker logs ipfs 2>&1 | grep -q "Daemon is ready" && break; sleep 1; done
           docker logs ipfs 2>&1 | grep -q "Daemon is ready" || { docker logs ipfs 2>&1 | tail -20; exit 1; }
-          root=$(docker exec ipfs ipfs add -r -Q --cid-version=1 --raw-leaves=true /site)
+          # --hidden, or the node leaves out .well-known/, which the list names, and the server refuses the site.
+          root=$(docker exec ipfs ipfs add -r -Q --hidden --cid-version=1 --raw-leaves=true /site)
           # Kept connected to the server's node, which fetches the site from here.
           docker exec ipfs ipfs swarm peering add "$PEER" >/dev/null
           for _ in $(seq 1 10); do docker exec ipfs ipfs swarm connect "$PEER" >/dev/null 2>&1 && break; sleep 5; done
           docker exec ipfs ipfs swarm peers | grep -q "${PEER##*/}" || { echo "::error::this build's node could not connect to the server's"; exit 1; }
           manifest=$(sha256sum < "$RUNNER_TEMP/pages/site-manifest.json" | cut -c1-64)
-          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s"}\n' \
-            "$root" "$manifest" "$GITHUB_SHA" > "$RUNNER_TEMP/site-root.json"
+          model=$(sha256sum < "$RUNNER_TEMP/pages/model.json" | cut -c1-64)
+          printf '{"format":"hologram.hub.site-root/1","root":"%s","manifest":"%s","revision":"%s","model":"%s"}\n' \
+            "$root" "$manifest" "$GITHUB_SHA" "$model" > "$RUNNER_TEMP/site-root.json"
           echo "site: /ipfs/$root"
       - name: Sign the site root as this repository's workflow
         id: sitesig
@@ -486,7 +578,7 @@ jobs:
         with:
           subject-path: ${{ runner.temp }}/site-root.json
           predicate-type: https://hologram.foundation/hub/site/v1
-          predicate: '{"tool":"ipfs add -r --cid-version=1 --raw-leaves, kubo 0.43.1","list":"site-manifest.json"}'
+          predicate: '{"tool":"ipfs add -r --hidden --cid-version=1 --raw-leaves, kubo 0.43.1","list":"site-manifest.json"}'
           show-summary: false
       - name: Ask holohub.io to publish the signed site root, and wait for its answer
         shell: bash
@@ -507,6 +599,22 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf "$RUNNER_TEMP/pages/data/uor"
+          # Nor the catalogue listings (HK-115), tens of MB of κ blocks: holohub.io serves them from IPFS.
+          rm -rf "$RUNNER_TEMP/pages/data/sources"
+          # Nor the places beside the search postings (HK-99, 141 MB measured 2026-12-11): the mirror's index says
+          # it has none, so a search there reads each row's place from the order file, as before HK-99.
+          node -e '
+            const fs = require("fs"), path = require("path");
+            const dir = path.join(process.argv[1], "data", "browse"), at = path.join(dir, "root.json");
+            const root = JSON.parse(fs.readFileSync(at, "utf8"));
+            for (const [name, order] of Object.entries(root.search)) {
+              if (!order.places) continue;
+              for (const f of fs.readdirSync(path.join(dir, order.path))) if (f.endsWith(order.places.suffix)) fs.rmSync(path.join(dir, order.path, f));
+              delete order.places;
+              console.log(`pages mirror: search/${name} keeps no places`);
+            }
+            fs.writeFileSync(at, JSON.stringify(root));
+          ' "$RUNNER_TEMP/pages"
           size=$(du -sm "$RUNNER_TEMP/pages" | cut -f1)
           echo "pages mirror: ${size} MB of the 1024 MB a published Pages site may be"
           if [ "$size" -gt 950 ]; then

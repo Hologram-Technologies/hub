@@ -131,3 +131,128 @@ fn buckets_hk_28() {
         "the example sha256:{hex} is not the manifest of any Space the store holds"
     );
 }
+
+/// `HK-94`: A bucket folder that holds SKILL.md is shown as a skill, by the name and description its own front matter gives, and a bucket's skills are listed from its file listing alone: a folder without SKILL.md, or a SKILL.md without a name, is shown as plain files
+#[test]
+fn buckets_hk_94() {
+    // The reader takes a skill from SKILL.md's own front matter, and a bucket's skills from its listing.
+    let reader = code("web/skill.mjs");
+    for (line, why) in [
+        (
+            "if (e.type !== \"file\" || !/(^|\\/)SKILL\\.md$/.test(e.path)) continue;",
+            "find a skill only by a file named SKILL.md",
+        ),
+        (
+            "const matter = /^\\uFEFF?---\\r?\\n([\\s\\S]*?)\\r?\\n---(\\r?\\n|$)/.exec(text);",
+            "read front matter only at the head of the file",
+        ),
+        (
+            "return name ? { name, description: field(matter[1], \"description\") } : null;",
+            "declare no skill without a name",
+        ),
+    ] {
+        assert!(reader.contains(line), "web/skill.mjs must {why}");
+    }
+    // The page shows what the reader returns, and asks nothing else what a skill is.
+    let page = code("web/hub.mjs");
+    for (line, why) in [
+        (
+            "return r.ok ? skillOf(await r.text()) : null;",
+            "name a skill from the bytes of its SKILL.md",
+        ),
+        (
+            "const folders = all.ok ? skillsIn(await all.json(), prefix) : [];",
+            "list a bucket's skills from its file listing",
+        ),
+    ] {
+        assert!(page.contains(line), "web/hub.mjs must {why}");
+    }
+    // The behaviour itself is exercised on every change.
+    let test = code("tests/containers/buckets.mjs");
+    assert!(
+        test.contains("\"front matter without a name declares no skill\"")
+            && test.contains("\"the folders that hold SKILL.md, and no other\""),
+        "tests/containers/buckets.mjs must exercise the reader"
+    );
+    assert!(
+        code(".github/workflows/runner.yml")
+            .contains("run: node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\""),
+        "runner.yml must run the bucket test on every change"
+    );
+}
+
+/// `HK-95`: The one search bar in the header finds public buckets and skills beside models and Spaces: a bucket by its name and a skill by the name of its folder, each opening its own page, and never a row that some word of the query does not match
+#[test]
+fn buckets_hk_95() {
+    let reader = code("web/skill.mjs");
+    assert!(
+        reader.contains("return rows.filter((row) => words.every((w) => row.text.toLowerCase().includes(w))).slice(0, most);"),
+        "web/skill.mjs must find a row only when every word of the query is in it"
+    );
+    let page = code("web/hub.mjs");
+    for (line, why) in [
+        (
+            "return { buckets: found(buckets, q, 3), skills: found(skills, q, 4) };",
+            "search buckets and skills with the one rule",
+        ),
+        (
+            "return r.ok ? skillsIn(await r.json()).map((folder) => ({ bucket: row.id, folder, text: folder.split(\"/\").pop() })) : [];",
+            "find a skill by the name of its folder",
+        ),
+        (
+            "if (bucketRows.length) parts.push(section(s.storage, bucketRows));",
+            "show the buckets a query finds in the header's panel",
+        ),
+        (
+            "if (skillRows.length) parts.push(section(s.skills, skillRows));",
+            "show the skills a query finds in the header's panel",
+        ),
+    ] {
+        assert!(page.contains(line), "web/hub.mjs must {why}");
+    }
+    let test = code("tests/containers/buckets.mjs");
+    assert!(
+        test.contains("\"a row that lacks one word is not found\""),
+        "tests/containers/buckets.mjs must exercise the search rule"
+    );
+    assert!(
+        code(".github/workflows/runner.yml")
+            .contains("run: node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\""),
+        "runner.yml must run the bucket test on every change"
+    );
+}
+
+/// `HK-96`: A read of a file in a bucket the hub keeps that names the ETag the reader already holds is answered 304 with no body and without reading a block; a read that names any other ETag is answered with the file
+#[test]
+fn buckets_hk_96() {
+    let server = code("deploy/publish/containers.mjs");
+    let answer = server
+        .find("if (held(q.headers[\"if-none-match\"], entry.sha256)) { r.writeHead(304,")
+        .expect("deploy/publish/containers.mjs must answer 304 to the ETag a reader holds");
+    let read = server
+        .find("first = await readObject(entry, get,")
+        .expect("deploy/publish/containers.mjs must read a file's first window");
+    assert!(
+        answer < read,
+        "the 304 must be decided before any block is read"
+    );
+    assert!(
+        server.contains("some((t) => t === \"*\" || t === `\"${etag}\"`)"),
+        "deploy/publish/containers.mjs must match only the file's own ETag"
+    );
+    let test = code("tests/containers/buckets.mjs");
+    for line in [
+        "\"the ETag the reader holds is answered 304 with no body\"",
+        "\"any other ETag is answered as a plain read is\"",
+    ] {
+        assert!(
+            test.contains(line),
+            "tests/containers/buckets.mjs must assert {line}"
+        );
+    }
+    assert!(
+        code(".github/workflows/runner.yml")
+            .contains("run: node tests/containers/buckets.mjs \"$RUNNER_TEMP/hf/bin/python\""),
+        "runner.yml must run the bucket test on every change"
+    );
+}

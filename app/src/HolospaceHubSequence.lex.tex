@@ -1,0 +1,134 @@
+\begin{lexlean}{HolospaceHubSequence}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{Foundation.Bytes}
+\importmodule{Foundation.View.Text.V1.Model}
+\title{Text application model}
+\begin{semanticmodule}
+definition{name: hubSequenceHeldAll, parameters: [], result: Nat, body: 0}
+
+definition{name: hubSequenceHeldSome, parameters: [], result: Nat, body: 1}
+
+definition{name: hubSequenceSourcesLeft, parameters: [], result: Nat, body: 0}
+
+definition{name: hubSequenceSourcesNone, parameters: [], result: Nat, body: 1}
+
+definition{name: hubSequenceAnswerDone, parameters: [], result: Nat, body: 0}
+
+definition{name: hubSequenceAnswerResume, parameters: [], result: Nat, body: 1}
+
+definition{name: hubSequenceAnswerRefuse, parameters: [], result: Nat, body: 2}
+
+structure{
+  name: HubSequenceRequest,
+  type_parameters: [],
+  parameters: [],
+  fields: [{name: held, type: Nat}, {name: sources, type: Nat}]
+}
+
+definition{
+  name: hubSequenceByteAt,
+  parameters: [s : Bytes, i : Nat],
+  result: (Option Nat),
+  body: (match (prim index s i : (Option UInt8))
+    | Option.none => (ctor Option.none [Nat])
+    | Option.some b => (ctor Option.some [Nat] (prim to_nat b : Nat))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSequenceParseHeld,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x616c6c : Bool) then (ctor Option.some [Nat] (hubSequenceHeldAll)) else (if (prim equal value 0x736f6d65 : Bool) then (ctor Option.some [Nat] (hubSequenceHeldSome)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubSequenceParseSources,
+  parameters: [value : Bytes],
+  result: (Option Nat),
+  body: (if (prim equal value 0x6c656674 : Bool) then (ctor Option.some [Nat] (hubSequenceSourcesLeft)) else (if (prim equal value 0x6e6f6e65 : Bool) then (ctor Option.some [Nat] (hubSequenceSourcesNone)) else (ctor Option.none [Nat])))
+}
+
+definition{
+  name: hubSequenceSliceOf,
+  parameters: [s : Bytes, start : Nat, count : Nat],
+  result: Bytes,
+  body: (match (prim slice s start count : (Option Bytes))
+    | Option.none => 0x
+    | Option.some part => part)
+}
+
+definition{
+  name: hubSequenceFieldEnd,
+  parameters: [s : Bytes, i : Nat, fuel : Nat],
+  result: Nat,
+  body: (match fuel
+    | Nat.zero => i
+    | Nat.succ rest => (match (hubSequenceByteAt s i)
+      | Option.none => i
+      | Option.some d => (if (d =? 32) then i else (hubSequenceFieldEnd s (i + 1) rest)))),
+  axioms: [Quot.sound, propext],
+  recursive_argument: fuel
+}
+
+definition{
+  name: hubSequenceDecodeField2,
+  parameters: [s : Bytes, start : Nat, v1 : Nat],
+  result: (Option HubSequenceRequest),
+  body: (let e : Nat := (hubSequenceFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubSequenceParseSources (hubSequenceSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubSequenceRequest])
+    | Option.some v2 => (if (e =? (Foundation.Bytes::byteLength s)) then (ctor Option.some [HubSequenceRequest] (record HubSequenceRequest {held := v1, sources := v2})) else (ctor Option.none [HubSequenceRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSequenceDecodeField1,
+  parameters: [s : Bytes, start : Nat],
+  result: (Option HubSequenceRequest),
+  body: (let e : Nat := (hubSequenceFieldEnd s start (Foundation.Bytes::byteLength s)); (match (hubSequenceParseHeld (hubSequenceSliceOf s start (prim subtract e start : Nat)))
+    | Option.none => (ctor Option.none [HubSequenceRequest])
+    | Option.some v1 => (if (e <? (Foundation.Bytes::byteLength s)) then (hubSequenceDecodeField2 s (e + 1) v1) else (ctor Option.none [HubSequenceRequest])))),
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubSequenceRule1,
+  parameters: [request : HubSequenceRequest],
+  result: Bool,
+  body: ((project request held) =? (hubSequenceHeldAll))
+}
+
+definition{
+  name: hubSequenceRule2,
+  parameters: [request : HubSequenceRequest],
+  result: Bool,
+  body: ((project request sources) =? (hubSequenceSourcesLeft))
+}
+
+definition{
+  name: hubSequenceJudge,
+  parameters: [request : HubSequenceRequest],
+  result: Nat,
+  body: (if (hubSequenceRule1 request) then (hubSequenceAnswerDone) else (if (hubSequenceRule2 request) then (hubSequenceAnswerResume) else (hubSequenceAnswerRefuse)))
+}
+
+definition{
+  name: hubSequenceEncodeAnswer,
+  parameters: [code : Nat],
+  result: Bytes,
+  body: (if (code =? (hubSequenceAnswerDone)) then 0x646f6e65 else (if (code =? (hubSequenceAnswerResume)) then 0x726573756d65 else (if (code =? (hubSequenceAnswerRefuse)) then 0x726566757365 else 0x696e76616c6964)))
+}
+
+definition{
+  name: hubSequenceDispatch,
+  parameters: [value : Bytes],
+  result: Bytes,
+  body: (if (112 <? (Foundation.Bytes::byteLength value)) then 0x696e76616c6964 else (match (hubSequenceDecodeField1 value 0)
+    | Option.none => 0x696e76616c6964
+    | Option.some request => (hubSequenceEncodeAnswer (hubSequenceJudge request)))),
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}

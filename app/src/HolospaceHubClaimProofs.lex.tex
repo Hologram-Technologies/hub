@@ -1,0 +1,488 @@
+\begin{lexlean}{HolospaceHubClaimProofs}
+\useglossary{lexlean.std.bool@1.2.0}
+\useglossary{lexlean.std.nat@1.2.0}
+\useglossary{prism.arch@1.0.0}
+\importmodule{HolospaceHubClaim}
+\title{Text application model}
+\begin{semanticmodule}
+definition{
+  name: hubClaimBreaksInv001,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request signed) =? (HolospaceHubClaim::hubClaimSignedInvalid))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerHolds)))
+}
+
+theorem{
+  name: hubClaimInv001Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv001 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv001
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv002,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request signed) =? (HolospaceHubClaim::hubClaimSignedInvalid))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerDerived)))
+}
+
+theorem{
+  name: hubClaimInv002Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv002 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv002
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv003,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request signed) =? (HolospaceHubClaim::hubClaimSignedInvalid))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerListed)))
+}
+
+theorem{
+  name: hubClaimInv003Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv003 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv003
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv004,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request source) =? (HolospaceHubClaim::hubClaimSourceUnknown))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerHolds)))
+}
+
+theorem{
+  name: hubClaimInv004Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv004 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv004
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv005,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request source) =? (HolospaceHubClaim::hubClaimSourceUnknown))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerListed)))
+}
+
+theorem{
+  name: hubClaimInv005Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv005 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv005
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv006,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesDiffer))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerHolds)))
+}
+
+theorem{
+  name: hubClaimInv006Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv006 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv006
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv007,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesDiffer))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerDerived)))
+}
+
+theorem{
+  name: hubClaimInv007Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv007 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv007
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv008,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesDiffer))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerListed)))
+}
+
+theorem{
+  name: hubClaimInv008Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv008 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv008
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv009,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesMatch))) && ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerListed)))
+}
+
+theorem{
+  name: hubClaimInv009Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv009 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv009
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv010,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: (((((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request signed) =? (HolospaceHubClaim::hubClaimSignedValid))) && ((project request source) =? (HolospaceHubClaim::hubClaimSourceAdmitted))) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesMatch))) && (not ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerHolds))))
+}
+
+theorem{
+  name: hubClaimInv010Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv010 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv010
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv011,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: ((((((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request signed) =? (HolospaceHubClaim::hubClaimSignedValid))) && ((project request source) =? (HolospaceHubClaim::hubClaimSourceAdmitted))) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesUnread))) && ((project request witness) =? (HolospaceHubClaim::hubClaimWitnessNone))) && (not ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerListed))))
+}
+
+theorem{
+  name: hubClaimInv011Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv011 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv011
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+
+definition{
+  name: hubClaimBreaksInv012,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  result: Bool,
+  body: ((((((((((project request signed) <? 2) && ((project request source) <? 2)) && ((project request bytes) <? 3)) && ((project request witness) <? 3)) && ((project request signed) =? (HolospaceHubClaim::hubClaimSignedValid))) && ((project request source) =? (HolospaceHubClaim::hubClaimSourceAdmitted))) && ((project request bytes) =? (HolospaceHubClaim::hubClaimBytesUnread))) && ((project request witness) =? (HolospaceHubClaim::hubClaimWitnessOne))) && (not ((HolospaceHubClaim::hubClaimJudge request) =? (HolospaceHubClaim::hubClaimAnswerDerived))))
+}
+
+theorem{
+  name: hubClaimInv012Holds,
+  parameters: [request : HolospaceHubClaim::HubClaimRequest],
+  statement: ((hubClaimBreaksInv012 request) = false),
+  proof: linear_arithmetic{
+    definitions: [
+      HolospaceHubClaim::hubClaimAnswerDerived,
+      HolospaceHubClaim::hubClaimAnswerHolds,
+      HolospaceHubClaim::hubClaimAnswerListed,
+      HolospaceHubClaim::hubClaimAnswerRefused,
+      HolospaceHubClaim::hubClaimBytesDiffer,
+      HolospaceHubClaim::hubClaimBytesMatch,
+      HolospaceHubClaim::hubClaimBytesUnread,
+      HolospaceHubClaim::hubClaimJudge,
+      HolospaceHubClaim::hubClaimRule1,
+      HolospaceHubClaim::hubClaimRule2,
+      HolospaceHubClaim::hubClaimRule3,
+      HolospaceHubClaim::hubClaimRule4,
+      HolospaceHubClaim::hubClaimRule5,
+      HolospaceHubClaim::hubClaimRule6,
+      HolospaceHubClaim::hubClaimSignedInvalid,
+      HolospaceHubClaim::hubClaimSignedValid,
+      HolospaceHubClaim::hubClaimSourceAdmitted,
+      HolospaceHubClaim::hubClaimSourceUnknown,
+      HolospaceHubClaim::hubClaimWitnessNone,
+      HolospaceHubClaim::hubClaimWitnessOne,
+      HolospaceHubClaim::hubClaimWitnessTwo,
+      hubClaimBreaksInv012
+    ]
+  },
+  axioms: [Quot.sound, propext]
+}
+\end{semanticmodule}
+\end{lexlean}
