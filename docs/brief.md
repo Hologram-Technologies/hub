@@ -6,7 +6,7 @@ You are a principal systems architect with working knowledge of the Hugging Face
 
 ## Mission
 
-Turn the Hologram Model Hub (live at https://holohub.io) into a Prism application: a decentralized Hugging Face whose decisions are a LexLean kernel proved in Lean and shipped as a `.holo` through the standard `npx prism-code@latest setup` toolchain, and whose byte movement runs on Hologram (https://github.com/Hologram-Technologies/hologram).
+Turn the Hologram Model Hub (live at https://holohub.io) into a Prism application: a decentralized Hugging Face whose decisions are a LexLean kernel proved in Lean and shipped as a `.holo` through the standard `npx prism-code@latest setup` toolchain, and whose byte movement runs on Hologram (https://github.com/Hologram-Technologies/hologram-compute).
 
 The product, in one sentence: any model, stored anywhere, named by the content address of every tensor, signed by whoever vouches for it, and reached by every Hugging Face tool through one setting, `HF_ENDPOINT`, with no felt difference and lower latency.
 
@@ -21,7 +21,7 @@ Four properties, in priority order:
 
 Do not rebuild from `Hologram-Technologies/hologram-website`. Its README says it is "Formerly the source of holohub.io"; it now only hosts `public/benches/`. The live hub is `Hologram-Technologies/hologram-live` at `apps/model-hub` (Apache-2.0).
 
-Do not put the app inside `Hologram-Technologies/hologram`. The engine stays a dependency with its own release cadence (crate `uor-hologram` 0.13.1, MIT OR Apache-2.0).
+Do not put the app inside `Hologram-Technologies/hologram-compute`. The engine stays a dependency with its own release cadence (crate `uor-hologram` 0.13.1, MIT OR Apache-2.0).
 
 Create one new repository in the Hologram-Technologies org from `UOR-Foundation/template`, working name `Hologram-Technologies/hub` (confirm the name with the user before creating it; creating a public repository is outward facing). A Prism app needs its own repository because the template's `bootstrap` gate, `template.lock` and `build.yml` assume they own the tree. Port, do not rewrite, the proven parts of `apps/model-hub`: the dialect routes in `deploy/hub-resolve.mjs`, the tensor pipeline in `tensors/`, the web UI in `web/` and its zip service worker, the daily ledger. Retire `apps/model-hub` only after the new hub passes the conformance suite against the same clients.
 
@@ -37,7 +37,7 @@ Hologram Model Hub today (`hologram-live/apps/model-hub`, `ROADMAP.md` reviewed 
 - Gaps: about 1,261 models indexed, 11 pinned on IPFS through one provider (Filebase), 4 pilot torrents, no self-publishing, no Range or ETag in the upstreamed shim yet, one VPS with Caddy and cron, search held in memory for 500 models. Inference is "Won't (v1)".
 - The browser Verify button hashes small files only. Weights are not yet verified by streaming hash.
 
-Hologram today (`Hologram-Technologies/hologram`, `main` at `b6d9a76`):
+Hologram today (`Hologram-Technologies/hologram-compute`, `main` at `b6d9a76`):
 
 - κ-labels from `uor-addr` 0.2.0, default `blake3:<64 hex>` (71 bytes, `KappaLabel71`, `crates/hologram-space/src/substrate.rs`), also sha256, sha3-256, keccak256, sha512 axes. `verify_kappa` re-hashes on receipt.
 - `hologram-store`: `native` (redb), `opfs` (browser), `bare`. `hologram-net`: HTTP-CAS `GET /cas/{κ}` (no Range support found), a κ-XOR Kademlia DHT over TCP/QUIC, a bare-metal frame protocol. `spaces/holospaces-browser`: WebRTC fetch by κ. Archives load by `memmap2`; weights deduplicate by BLAKE3 (`WeightStore`).

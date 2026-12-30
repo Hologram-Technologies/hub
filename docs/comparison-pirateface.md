@@ -7,7 +7,7 @@ of that is in this repository. This repository runs no models and has no code
 path that could. It is a drop-in Hugging Face Hub whose decisions a Lean proof
 settles for every possible input, and whose index a reader can check without
 trusting the host. The claims the summary makes about execution belong to
-`Hologram-Technologies/hologram`, a different repository with its own release
+`Hologram-Technologies/hologram-compute`, a different repository with its own release
 cadence.
 
 The summary also has the inference line backwards. It says Hologram makes
